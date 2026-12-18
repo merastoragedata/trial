@@ -1,9 +1,9 @@
 // Shareable test results of one phase unit / bay (or one phase of a bay) in the portal's own sheet
 // format, exported as PNG (image) or PDF; on phones the system share sheet is offered.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261218.1404';
-import { findingsFor, SEV } from './rules.js?v=20261218.1404';
-import { model, fullName, cellSev, COLS } from './results.js?v=20261218.1404';
-import { esc } from './ui.js?v=20261218.1404';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261218.1422';
+import { findingsFor, SEV } from './rules.js?v=20261218.1422';
+import { model, fullName, cellSev, COLS } from './results.js?v=20261218.1422';
+import { esc } from './ui.js?v=20261218.1422';
 
 const SEVTXT = { ok: 'Healthy', watch: 'Monitor', alert: 'Planned action', critical: 'Priority action', none: 'Healthy' };
 
@@ -144,7 +144,7 @@ async function exportFrame() {
   ifr.style.cssText = 'position:absolute;left:-14000px;top:0;width:1280px;height:1600px;border:0;background:#fff';
   document.body.appendChild(ifr);
   const d = ifr.contentDocument, links = [...document.querySelectorAll('link[rel="stylesheet"], style')].map(n => n.outerHTML).join('');
-  d.open(); d.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="${location.href.split('#')[0]}">${links}<style>html,body{background:#fff!important;margin:0;width:1280px}.export-wrap{padding:6px 24px}</style></head><body class="${document.body.className}"><div class="shell"><main class="main"><div class="view export-wrap"></div></main></div></body></html>`); d.close();
+  d.open(); d.write(`<!doctype html><html lang="en" class="no-anim"><head><meta charset="utf-8"><base href="${location.href.split('#')[0]}">${links}<style>html,body{background:#fff!important;margin:0;width:1280px}.export-wrap{padding:6px 24px}</style></head><body class="${document.body.className}"><div class="shell"><main class="main"><div class="view export-wrap"></div></main></div></body></html>`); d.close();
   await new Promise(res => { const ls = [...d.querySelectorAll('link[rel="stylesheet"]')]; let n = ls.length; if (!n) return res(); ls.forEach(l => { l.onload = l.onerror = () => { if (--n <= 0) res(); }; }); setTimeout(res, 4000); });
   await d.fonts?.ready;
   return ifr;
