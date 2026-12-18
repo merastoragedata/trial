@@ -1,22 +1,22 @@
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261218.1549';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261218.1549';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261218.1549';
-import { IC, LOGO } from './icons.js?v=20261218.1549';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261218.1549';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261218.1549';
-import { art, skyline } from './art.js?v=20261218.1549';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261218.1549';
-import { testHeader } from './testviz.js?v=20261218.1549';
-import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261218.1549';
-import { loadExtra, extraUnits } from './extra.js?v=20261218.1549';
-import { bayArt } from './bayart.js?v=20261218.1549';
-import { puCards, puPage } from './pu.js?v=20261218.1549';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261218.1549';
-import { downloadsPage } from './downloads.js?v=20261218.1549';
-import { initMotion, pageMotion } from './motion.js?v=20261218.1549';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261218.1549';
-import { isAdmin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261218.1549';
-import { refresh } from './data.js?v=20261218.1549';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261218.1622';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261218.1622';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261218.1622';
+import { IC, LOGO } from './icons.js?v=20261218.1622';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261218.1622';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261218.1622';
+import { art, skyline } from './art.js?v=20261218.1622';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261218.1622';
+import { testHeader } from './testviz.js?v=20261218.1622';
+import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261218.1622';
+import { loadExtra, extraUnits } from './extra.js?v=20261218.1622';
+import { bayArt } from './bayart.js?v=20261218.1622';
+import { puCards, puPage } from './pu.js?v=20261218.1622';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261218.1622';
+import { downloadsPage } from './downloads.js?v=20261218.1622';
+import { initMotion, pageMotion } from './motion.js?v=20261218.1622';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261218.1622';
+import { isAdmin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261218.1622';
+import { refresh } from './data.js?v=20261218.1622';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -319,7 +319,7 @@ function schedTable(list, compact) {
 }
 
 function vSchedule(q) {
-  setCrumbs([['Overview', '#/'], ['Test schedule']]);
+  setCrumbs([['Test schedule']]);
   const f = q.get('f') || 'open';
   const list = SCHED.filter(s => f === 'all' || (f === 'open' ? s.status !== 'ok' : s.status === f));
   view().innerHTML = heroHead('Planning', 'Test schedule', 'One due date per equipment and test, counted from its <b>latest completed</b> test. A test done in 2025 and repeated in 2026 is due from the 2026 date. A row with a date but no measurement (e.g. "Rain, couldn\'t be tested") does not count as done. LA follows the circular\'s pre-monsoon (by 31 May) and post-monsoon (by 30 Nov) windows. "Due" = within 120 days.', printBtn)

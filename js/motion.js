@@ -33,6 +33,5 @@ export function pageMotion(view) {
   view.classList.add('enter');
   setTimeout(() => view.classList.remove('enter'), 1400);
   const vh = innerHeight;
-  if (io) view.querySelectorAll(REVEAL).forEach(el => { if (el.getBoundingClientRect().top > vh) io.observe(el); });
   view.querySelectorAll('.hl b, .hero-stats b').forEach(countUp);
 }

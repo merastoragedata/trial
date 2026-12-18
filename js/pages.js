@@ -1,11 +1,11 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261218.1549';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261218.1549';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261218.1549';
-import { esc, $, $$, pill } from './ui.js?v=20261218.1549';
-import { extraInRange } from './extra.js?v=20261218.1549';
-import { isAdmin } from './edit.js?v=20261218.1549';
-import { IC } from './icons.js?v=20261218.1549';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261218.1622';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261218.1622';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261218.1622';
+import { esc, $, $$, pill } from './ui.js?v=20261218.1622';
+import { extraInRange } from './extra.js?v=20261218.1622';
+import { isAdmin } from './edit.js?v=20261218.1622';
+import { IC } from './icons.js?v=20261218.1622';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
@@ -57,7 +57,7 @@ export function pendingPage(mount, q, head) {
         <td><a href="${elHref(t, u, x.e.sub)}">${esc(fullName(t, u, x.e.sub, true))}</a></td><td class="r">${x.e.L ? fmtDate(x.e.L.date) : '<span class="dim">never tested</span>'}</td><td class="r keyv">${keyVals(t, x.e.L)}</td><td class="r">${oltcHeld(t, x.e.sub) ? `<span class="due-held">Not scheduled</span>` : dueTxt(x.due)}</td>
         <td class="r">${oltcHeld(t, x.e.sub) ? '<span class="dim">no date — see remark above</span>' : x.due < today ? `<b class="due due-red">${-days(x.due)} d overdue</b>` : `in ${days(x.due)} d`}</td><td><a class="btn sm ghost" href="${elHref(t, u, x.e.sub)}">Open ${IC.arrow}</a></td></tr>`).join('')).join('')}
       </tbody></table></div></div></details>`; };
-  mount.innerHTML = head('Planning', 'Pending tests', `Every CT, bushing, winding insulation, oil sampling point, CB pole and LA whose next due date falls on or before the chosen date — counted from its own latest completed test (never tested: commissioning + circular interval). Overdue items are always included.`, `<button class="btn" onclick="window.print()">${IC.print}Print / PDF</button>`)
+  mount.innerHTML = head('Planning', 'Pending tests', `Every CT, bushing, winding insulation, oil sampling point, CB pole and LA whose next due date falls on or before the chosen date — counted from its own latest completed test (never tested: commissioning + circular interval). Overdue items are always included.`, `<a class="btn" href="#/downloads">${IC.download} Download outage list</a><button class="btn" onclick="window.print()">${IC.print}Print / PDF</button>`)
     + `<section class="card filt"><div class="filt-r"><span class="filt-k">Due within</span><div class="seg">${[['30', 'Next 30 days'], ['60', 'Next 60 days'], ['90', 'Next 90 days'], ['fy', `This FY (to ${fmtDate(fyEnd)})`]].map(([k, l]) => `<a class="${h === k ? 'on' : ''}" href="${base({ h: k })}">${l}</a>`).join('')}</div>
         <label class="filt-d ${h === 'date' ? 'on' : ''}">Up to <input type="date" id="pendTo" value="${h === 'date' ? iso(horizon) : ''}"></label></div>
       <div class="filt-r"><span class="filt-k">Test</span>${testChips(tSel, (k) => base({ t: k }))}</div>
