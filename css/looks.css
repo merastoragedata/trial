@@ -1,0 +1,115 @@
+/* Design options for review. A = current "Switchyard" (app.css). B–E override it
+   when <html data-look="b|c|d|e">. Tables keep Inter in every option, so table
+   layouts are identical across options. */
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Noto+Sans:wght@400;500;600;700&display=swap');
+
+/* ============ B · Hyperlegible — built for readers with low vision ============ */
+html[data-look="b"]{
+  --display:'Atkinson Hyperlegible',system-ui,sans-serif!important;
+  --sans:'Atkinson Hyperlegible',system-ui,sans-serif!important;
+  --bg:#f3f6f4; --line:#cfd8d3; --ink:#0f1a15; --ink-2:#26352e; --ink-3:#45544c;
+  --brand:#0b5d4b; --brand-2:#0b6e58; --brand-soft:#e3f1ec; --brand-ink:#083f33;
+  --bus:linear-gradient(#0b6e58,#0b6e58); --bus-v:linear-gradient(#0b6e58,#0b6e58);
+}
+html[data-look="b"] body{font-size:18px}
+html[data-look="b"] .topnav{background:#0b5d4b!important}
+html[data-look="b"] .topnav::after{height:5px!important;bottom:-5px!important;background:#f2b705!important}
+html[data-look="b"] h1,html[data-look="b"] h2,html[data-look="b"] h3{font-weight:700!important;letter-spacing:0!important}
+html[data-look="b"] .hero.hero-s::before{height:5px!important;width:120px!important;background:#f2b705!important}
+html[data-look="b"] .th2-mid h1::after{height:5px!important;width:120px!important;background:#f2b705!important}
+html[data-look="b"] details.sec>summary::before,html[data-look="b"] details.sec:not([open])>summary::before{width:5px!important;background:#0b6e58!important;border-radius:3px!important}
+html[data-look="b"] details.sec:not([open])>summary::before{background:#a9b8b0!important}
+html[data-look="b"] details.sec>summary .sec-t svg,html[data-look="b"] .ub-h,html[data-look="b"] .ub-h:hover,html[data-look="b"] .btn.pri{background:#0b5d4b!important;border-color:#0b5d4b!important}
+html[data-look="b"] .ub-h::before{background:#f2b705!important;height:4px!important}
+html[data-look="b"] .card,html[data-look="b"] details.sec,html[data-look="b"] .tile,html[data-look="b"] .test-card{border-radius:14px!important;border-width:2px!important}
+html[data-look="b"] .hero:not(.hero-s)::after{background:#f2b705!important;height:5px!important}
+html[data-look="b"] .eyebrow{color:#0b6e58!important}
+
+/* ============ C · Drawing sheet — technical title blocks, condensed headings ============ */
+html[data-look="c"]{
+  --display:'Barlow Semi Condensed','Arial Narrow',sans-serif!important;
+  --sans:'Source Sans 3',system-ui,sans-serif!important;
+  --bg:#eef1f4; --line:#c9d1d9; --ink:#1b2129; --ink-2:#36404b; --ink-3:#56616d;
+  --brand:#0b5f94; --brand-2:#0b6aa2; --brand-soft:#e4eff7; --brand-ink:#0a3f63;
+  --bus:linear-gradient(#0b6aa2,#0b6aa2); --bus-v:linear-gradient(#0b6aa2,#0b6aa2);
+}
+html[data-look="c"] body{background-color:#eef1f4!important;background-image:linear-gradient(rgba(11,106,162,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(11,106,162,.05) 1px,transparent 1px)!important;background-size:24px 24px!important}
+html[data-look="c"] .topnav{background:#22272e!important}
+html[data-look="c"] .topnav::after{height:3px!important;bottom:-3px!important;background:#0b6aa2!important}
+html[data-look="c"] h1,html[data-look="c"] h2,html[data-look="c"] h3{font-weight:600!important;letter-spacing:.005em!important}
+html[data-look="c"] h1{font-size:38px!important}
+html[data-look="c"] .hero.hero-s{border:2px solid #22272e!important;background:#fff!important;padding:18px 22px 20px!important;border-radius:0!important}
+html[data-look="c"] .hero.hero-s::before{display:none}
+html[data-look="c"] .hero.hero-s .eyebrow{display:inline-block;border:1.5px solid #22272e;padding:1px 10px;font-family:var(--display)!important;font-size:15px!important;color:#22272e!important}
+html[data-look="c"] .th2-mid h1::after{height:3px!important;background:#0b6aa2!important;width:160px!important}
+html[data-look="c"] .card,html[data-look="c"] details.sec,html[data-look="c"] .tile,html[data-look="c"] .test-card,html[data-look="c"] .ob,html[data-look="c"] .dl-step{border-radius:2px!important;border:1.5px solid #9aa6b2!important;box-shadow:none!important}
+html[data-look="c"] details.sec>summary::before,html[data-look="c"] details.sec:not([open])>summary::before{width:4px!important;background:#0b6aa2!important;border-radius:0!important}
+html[data-look="c"] details.sec:not([open])>summary::before{background:#9aa6b2!important}
+html[data-look="c"] details.sec>summary .sec-t svg,html[data-look="c"] .ub-h,html[data-look="c"] .ub-h:hover,html[data-look="c"] .btn.pri{background:#22272e!important;border-color:#22272e!important;border-radius:2px!important}
+html[data-look="c"] .ub-h::before{background:#0b6aa2!important;height:3px!important}
+html[data-look="c"] .btn{border-radius:2px!important}
+html[data-look="c"] .hero:not(.hero-s){border-radius:2px!important}
+html[data-look="c"] .hero:not(.hero-s)::after{background:#0b6aa2!important;height:3px!important}
+
+/* ============ D · Gazette — formal serif headings, report-like ============ */
+html[data-look="d"]{
+  --display:'Source Serif 4',Georgia,serif!important;
+  --sans:'Source Sans 3',system-ui,sans-serif!important;
+  --bg:#f4f4f2; --line:#d9d6d0; --ink:#1d1b19; --ink-2:#3a3633; --ink-3:#5c5651;
+  --brand:#7a1f2b; --brand-2:#8f2433; --brand-soft:#f6e9eb; --brand-ink:#5a1520;
+  --bus:linear-gradient(#7a1f2b,#7a1f2b); --bus-v:linear-gradient(#7a1f2b,#7a1f2b);
+}
+html[data-look="d"] .topnav{background:#fff!important;border-bottom:1px solid #d9d6d0}
+html[data-look="d"] .topnav::after{height:4px!important;bottom:-4px!important;background:#7a1f2b!important}
+html[data-look="d"] .topnav .brand .t,html[data-look="d"] .topnav .brand *{color:#5a1520!important}
+html[data-look="d"] .tnav .tn,html[data-look="d"] .topnav button,html[data-look="d"] .topnav .ic{color:#3a3633!important}
+html[data-look="d"] .tnav .tn.on{background:#f6e9eb!important;color:#7a1f2b!important}
+html[data-look="d"] .topnav .menu-btn{background:#f6e9eb!important;border-color:#e3c9cd!important}
+html[data-look="d"] h1,html[data-look="d"] h2,html[data-look="d"] h3{font-weight:600!important;letter-spacing:0!important}
+html[data-look="d"] h1{font-size:38px!important}
+html[data-look="d"] .hero.hero-s{text-align:left}
+html[data-look="d"] .hero.hero-s::before{height:1px!important;width:100%!important;background:#7a1f2b!important;box-shadow:0 -4px 0 #7a1f2b}
+html[data-look="d"] .th2-mid h1::after{height:2px!important;width:120px!important;background:#7a1f2b!important}
+html[data-look="d"] .card,html[data-look="d"] details.sec,html[data-look="d"] .tile,html[data-look="d"] .test-card{border-radius:4px!important;box-shadow:none!important}
+html[data-look="d"] details.sec>summary::before{width:3px!important;background:#7a1f2b!important}
+html[data-look="d"] details.sec:not([open])>summary::before{width:3px!important;background:#c9c3bb!important}
+html[data-look="d"] details.sec>summary .sec-t svg,html[data-look="d"] .ub-h,html[data-look="d"] .ub-h:hover,html[data-look="d"] .btn.pri{background:#7a1f2b!important;border-color:#7a1f2b!important}
+html[data-look="d"] .ub-h::before{background:#d8b36a!important;height:3px!important}
+html[data-look="d"] .eyebrow{color:#8f2433!important;font-style:italic;font-family:var(--display)!important}
+html[data-look="d"] .hero:not(.hero-s)::after{background:#7a1f2b!important;height:4px!important}
+
+/* ============ E · Control room — dark header band, amber signal ============ */
+html[data-look="e"]{
+  --display:'Noto Sans',system-ui,sans-serif!important;
+  --sans:'Noto Sans',system-ui,sans-serif!important;
+  --bg:#edeff2; --line:#d3d8de; --ink:#141a21; --ink-2:#2f3843; --ink-3:#525d69;
+  --brand:#1f2a36; --brand-2:#1c64b0; --brand-soft:#e6eef7; --brand-ink:#1f2a36;
+  --bus:linear-gradient(#e0a100,#e0a100); --bus-v:linear-gradient(#e0a100,#e0a100);
+}
+html[data-look="e"] .topnav{background:#141b23!important}
+html[data-look="e"] .topnav::after{height:3px!important;bottom:-3px!important;background:#e0a100!important}
+html[data-look="e"] .hero.hero-s{background:#1f2a36!important;color:#fff!important;padding:22px 26px 26px!important;border-radius:12px!important}
+html[data-look="e"] .hero.hero-s h1{color:#fff!important}
+html[data-look="e"] .hero.hero-s .lede,html[data-look="e"] .hero.hero-s .lede b{color:#d5dde6!important}
+html[data-look="e"] .hero.hero-s .eyebrow{color:#f0c040!important}
+html[data-look="e"] .hero.hero-s::before{left:26px!important;bottom:14px!important;width:90px!important;height:4px!important;background:#e0a100!important}
+html[data-look="e"] .th2-mid h1::after{height:4px!important;width:90px!important;background:#e0a100!important}
+html[data-look="e"] h1,html[data-look="e"] h2,html[data-look="e"] h3{font-weight:700!important;letter-spacing:-.01em!important}
+html[data-look="e"] details.sec>summary::before{width:4px!important;background:#e0a100!important}
+html[data-look="e"] details.sec:not([open])>summary::before{width:4px!important;background:#aeb7c1!important}
+html[data-look="e"] details.sec>summary .sec-t svg,html[data-look="e"] .ub-h,html[data-look="e"] .ub-h:hover,html[data-look="e"] .btn.pri{background:#1f2a36!important;border-color:#1f2a36!important}
+html[data-look="e"] .ub-h::before{background:#e0a100!important;height:3px!important}
+html[data-look="e"] .hero:not(.hero-s)::after{background:#e0a100!important;height:4px!important}
+
+/* ============ the picker ============ */
+.look-pick{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;gap:6px;align-items:center;background:#fff;border:1px solid #c9d1d9;border-radius:10px;padding:6px 8px;box-shadow:0 6px 20px -10px rgba(0,0,0,.4);font:500 15px/1 system-ui,sans-serif}
+.look-pick span{color:#444;margin-right:4px}
+.look-pick button{min-width:34px;height:32px;border:1px solid #c9d1d9;border-radius:7px;background:#f6f7f8;font:600 15px system-ui;cursor:pointer}
+.look-pick button.on{background:#14385e;color:#fff;border-color:#14385e}
+.no-anim .look-pick{display:none}
+@media print{.look-pick{display:none}}
+/* home hero call-to-action keeps an accent that reads on the dark scene */
+html[data-look="b"] .hero:not(.hero-s) .btn.pri{background:#f2b705!important;border-color:#f2b705!important;color:#1b1400!important}
+html[data-look="c"] .hero:not(.hero-s) .btn.pri{background:#0b6aa2!important;border-color:#0b6aa2!important;color:#fff!important}
+html[data-look="d"] .hero:not(.hero-s) .btn.pri{background:#d8b36a!important;border-color:#d8b36a!important;color:#2a1a05!important}
+html[data-look="e"] .hero:not(.hero-s) .btn.pri{background:#e0a100!important;border-color:#e0a100!important;color:#1b1400!important}
