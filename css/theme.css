@@ -1,0 +1,152 @@
+/* ==========================================================================
+   v22 · "Drawing office" — the final design layer (loads after app.css).
+   Formal and modern: white sheets on a cool canvas, a frosted top bar,
+   title blocks taken from engineering drawings, one deep-navy ink and one
+   signal blue. Type: Barlow Semi Condensed for headings, Source Sans 3 for
+   text; tables keep Inter so every table layout stays exactly as it was.
+   Motion: a short staggered settle when a page opens, and motion that
+   answers the reader (hover, press, open, expand). Exports carry .no-anim.
+   ========================================================================== */
+html:not([data-theme="dark"]){
+  --bg:#f2f4f7; --panel:#ffffff; --panel-2:#f7f9fb; --panel-3:#eef2f6;
+  --line:#e1e6ec; --line-2:#c7d0da;
+  --ink:#121b26; --ink-2:#2e3a48; --ink-3:#4f5c6b; --ink-4:#7a8693;
+  --brand:#0f2c4c; --brand-2:#1f5bb8; --brand-soft:#e9f0fb; --brand-ink:#0f2c4c;
+  --sig:#1f5bb8; --sig-2:#0e8a7a;
+  --sh-1:0 1px 2px rgba(16,28,45,.05),0 1px 1px rgba(16,28,45,.03);
+  --sh-2:0 1px 2px rgba(16,28,45,.05),0 8px 24px -12px rgba(16,28,45,.22);
+  --sh-3:0 2px 4px rgba(16,28,45,.06),0 18px 40px -18px rgba(16,28,45,.35);
+}
+html{
+  --display:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif!important;
+  --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif!important;
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --r-s:8px; --r-m:12px; --r-l:16px;
+}
+
+/* ---------- type ---------- */
+html body{font-family:var(--sans)!important;font-size:18px;line-height:1.55;color:var(--ink);-webkit-font-smoothing:antialiased}
+html h1,html h2,html h3,html .sec-t,html .card-h h2,html .card-h h3,html .hero h1,html .th2-mid h1,html .ub-n,html .puc-t,html .dl-h h2,html .topnav .brand .t,html .sb-h .n{font-family:var(--display)!important;letter-spacing:.003em!important}
+html h1{font-size:40px!important;line-height:1.1!important;font-weight:600!important}
+html h2{font-size:27px!important;font-weight:600!important;line-height:1.2}
+html h3{font-size:21px!important;font-weight:600!important}
+html .lede{font-size:18.5px!important;line-height:1.6!important;color:var(--ink-2)!important;max-width:78ch}
+html .eyebrow{font-family:var(--display)!important;font-size:15px!important;font-weight:600!important;color:var(--sig)!important;text-transform:none!important;letter-spacing:.01em!important}
+html table th,html table.seq thead th{font-family:var(--tbl)!important}
+html:not([data-theme="dark"]) body{background-color:var(--bg)!important;background-image:radial-gradient(1200px 420px at 15% -120px,rgba(31,91,184,.08),transparent 70%),radial-gradient(900px 380px at 100% -80px,rgba(14,138,122,.06),transparent 70%)!important;background-attachment:fixed!important}
+::selection{background:#cfe0fb;color:#0f2c4c}
+
+/* ---------- top bar: frosted white, ink text, navy pill for the current page ---------- */
+html:not([data-theme="dark"]) .topnav{background:rgba(255,255,255,.82)!important;backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)!important;box-shadow:0 1px 0 rgba(16,28,45,.02),0 6px 20px -16px rgba(16,28,45,.4)!important}
+html .topnav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px!important;background:linear-gradient(90deg,var(--brand) 0,var(--sig) 55%,var(--sig-2) 100%)!important;opacity:1!important;transform:none!important;animation:none!important}
+html:not([data-theme="dark"]) .topnav .brand .k{color:var(--ink-3)!important}
+html:not([data-theme="dark"]) .topnav .brand .t{color:var(--brand)!important;font-weight:700!important;font-size:21px!important}
+html:not([data-theme="dark"]) .tnav .tn{color:var(--ink-2)!important;font-weight:600!important;border-radius:999px!important;transition:background .2s var(--ease),color .2s var(--ease)!important}
+html:not([data-theme="dark"]) .tnav .tn:hover{background:var(--panel-3)!important;color:var(--brand)!important}
+html:not([data-theme="dark"]) .tnav .tn.on{background:var(--brand)!important;color:#fff!important}
+html:not([data-theme="dark"]) .tnav .tn .ct{background:#fde7e4!important;color:#a3271b!important}
+html:not([data-theme="dark"]) .tnav .tn.on .ct{background:rgba(255,255,255,.2)!important;color:#fff!important}
+html:not([data-theme="dark"]) .topnav .icon-btn,html:not([data-theme="dark"]) .topnav .search-btn,html:not([data-theme="dark"]) .topnav .menu-btn{background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--ink-2)!important;border-radius:10px!important;transition:border-color .2s,box-shadow .2s,transform .15s!important}
+html:not([data-theme="dark"]) .topnav .icon-btn:hover,html:not([data-theme="dark"]) .topnav .search-btn:hover{border-color:var(--line-2)!important;box-shadow:var(--sh-1)!important}
+html:not([data-theme="dark"]) .topnav .search-btn i,html:not([data-theme="dark"]) .topnav .search-btn svg{color:var(--ink-2)!important;stroke:currentColor}
+html:not([data-theme="dark"]) .tn-menu{border-radius:var(--r-m)!important;box-shadow:var(--sh-3)!important;border:1px solid var(--line)!important;animation:pop .18s var(--ease)}
+html .pathbar{background:transparent!important;border:0!important;box-shadow:none!important;margin-top:4px!important}
+
+/* ---------- page header: the drawing title block, modernised ---------- */
+html .hero.hero-s{position:relative;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:var(--r-l)!important;box-shadow:var(--sh-2)!important;padding:26px 30px 26px 36px!important;margin-bottom:26px!important;overflow:hidden}
+html .hero.hero-s::before{content:""!important;display:block!important;position:absolute;inset:0 auto 0 0!important;width:6px!important;height:auto!important;background:linear-gradient(180deg,var(--brand),var(--sig) 60%,var(--sig-2))!important;transform:none!important}
+html .hero.hero-s::after{content:""!important;display:block!important;position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(31,91,184,.08),transparent 65%);pointer-events:none}
+html .hero.hero-s h1{color:var(--brand)!important;margin:8px 0 8px!important}
+html .hero.hero-s .eyebrow{display:inline-flex;align-items:center;gap:6px;border:1px solid #bcd0ee;background:var(--brand-soft);color:var(--sig)!important;padding:3px 12px;border-radius:999px}
+html .hero.hero-s .lede b{color:var(--ink)!important}
+html .hero.hero-s .btn{background:var(--panel)!important;color:var(--brand)!important;border:1px solid var(--line-2)!important}
+html .hero.hero-s .btn.pri{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
+
+/* home: the substation scene, with frosted stat chips */
+html .hero:not(.hero-s){border-radius:20px!important;box-shadow:var(--sh-3)!important;overflow:hidden}
+html .hero:not(.hero-s)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px!important;background:linear-gradient(90deg,var(--sig),var(--sig-2))!important;transform:none!important}
+html .hero:not(.hero-s) h1{font-size:44px!important;color:#fff!important}
+html .hero-stats>*{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.22)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:var(--r-m)!important}
+html .hero:not(.hero-s) .btn{border-radius:10px!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important}
+html .hero:not(.hero-s) .btn.pri{background:#fff!important;color:var(--brand)!important;border-color:#fff!important}
+
+/* test page title */
+html .th2-mid h1{color:var(--brand)!important}
+html .th2-mid h1::after{height:3px!important;width:72px!important;border-radius:3px;background:linear-gradient(90deg,var(--sig),var(--sig-2))!important;transform:none!important}
+
+/* ---------- surfaces ---------- */
+html:not([data-theme="dark"]) :is(.card,.chart-card,details.sec,.tile,.test-card,.pcard,.filt,.gl,.dl-step,section.el-sec,.el-hero,.test-hero,.asset,.ob,.th2>div,.ph-card,.hl,.kpi,.sld-card,.callout){background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:var(--r-l)!important;box-shadow:var(--sh-1)!important}
+html :is(.tile,.test-card,a.ph-card,a.card,.pcard,.hl,.dl-opt){transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s var(--ease)!important}
+html :is(.tile,.test-card,a.ph-card,a.card,.pcard,.hl):hover{transform:translateY(-3px)!important;box-shadow:var(--sh-3)!important;border-color:#b8c9e0!important}
+html .hl{border-left:1px solid var(--line)!important;position:relative;overflow:hidden}
+html .hl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#1c7a52,#3fae7d)}
+html .hl b{color:#155c3d!important;font-family:var(--display)!important;font-size:36px!important}
+html .card-h{border-bottom:1px solid var(--line)!important}
+
+/* sections: a card whose head is a calm bar; chevron turns, content glides in */
+html details.sec>summary{padding:16px 20px 16px 20px!important;border-radius:var(--r-l)!important;transition:background .2s var(--ease)!important}
+html details.sec>summary::before{display:none!important}
+html details.sec>summary:hover{background:var(--panel-2)!important}
+html details.sec[open]>summary{border-bottom:1px solid var(--line);border-radius:var(--r-l) var(--r-l) 0 0!important}
+html details.sec>summary .sec-t svg{background:linear-gradient(135deg,var(--brand),var(--sig))!important;color:#fff!important;border-radius:10px!important;box-shadow:0 4px 10px -4px rgba(31,91,184,.6)!important}
+html details.sec>summary .caret,html details.sec>summary .chev{transition:transform .3s var(--ease)!important}
+html details.sec[open]>summary .caret,html details.sec[open]>summary .chev{transform:rotate(180deg)}
+html details.sec[open]>:not(summary){animation:glide .38s var(--ease) both}
+html .ub-h,html .ub-h:hover{background:linear-gradient(90deg,var(--brand),#173f6b)!important;border-radius:var(--r-m) var(--r-m) 0 0}
+html .ub-h::before{height:3px!important;background:linear-gradient(90deg,var(--sig),var(--sig-2))!important;transform:none!important}
+
+/* ---------- controls ---------- */
+html .btn{border-radius:10px!important;font-weight:600!important;box-shadow:none!important;transition:background .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease),transform .12s!important}
+html:not([data-theme="dark"]) .btn:not(.pri){background:var(--panel)!important;border:1px solid var(--line-2)!important;color:var(--brand)!important}
+html:not([data-theme="dark"]) .btn:not(.pri):hover{border-color:var(--sig)!important;box-shadow:0 0 0 3px rgba(31,91,184,.12)!important}
+html .btn.pri{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 14px -8px rgba(15,44,76,.8)!important}
+html .btn.pri:hover{background:#173f6b!important}
+html .btn:active{transform:scale(.97)!important}
+html .btn:focus-visible,html a:focus-visible,html summary:focus-visible,html button:focus-visible{outline:3px solid rgba(31,91,184,.45)!important;outline-offset:2px!important}
+html .ob-btns .btn.pri,html .dl-btns .btn.pri{background:linear-gradient(180deg,#22875a,#1a6d48)!important;border-color:#1a6d48!important}
+html .ob-btns .btn.pri.alt,html .dl-btns .btn.pri.alt{background:linear-gradient(180deg,#b3392c,#952b20)!important;border-color:#952b20!important}
+
+/* segmented controls: a sunken track with a raised white thumb */
+html:not([data-theme="dark"]) .seg{background:var(--panel-3)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:3px!important;gap:2px!important;box-shadow:inset 0 1px 2px rgba(16,28,45,.06)!important}
+html:not([data-theme="dark"]) .seg>*{border:0!important;background:transparent!important;border-radius:9px!important;color:var(--ink-2)!important;font-weight:600!important;transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)!important}
+html:not([data-theme="dark"]) .seg>*:hover{color:var(--brand)!important}
+html:not([data-theme="dark"]) .seg>.on,html:not([data-theme="dark"]) .seg>[aria-pressed="true"]{background:#fff!important;color:var(--brand)!important;box-shadow:0 1px 2px rgba(16,28,45,.12),0 2px 6px -2px rgba(16,28,45,.18)!important}
+html .tag{border-radius:999px!important}
+html input,html select{border-radius:10px!important}
+html:not([data-theme="dark"]) :is(input[type=text],input[type=date],input[type=search],select){border:1px solid var(--line-2)!important;background:#fff!important;transition:border-color .2s,box-shadow .2s}
+html :is(input[type=text],input[type=date],input[type=search],select):focus{border-color:var(--sig)!important;box-shadow:0 0 0 3px rgba(31,91,184,.15)!important;outline:0}
+
+/* tables: colours only, structure untouched */
+html:not([data-theme="dark"]) .tbl-wrap{border-radius:var(--r-m)!important}
+html:not([data-theme="dark"]) table thead th{background:#eef3f9!important;color:var(--brand)!important}
+
+/* side menu */
+html:not([data-theme="dark"]) .sb{border-radius:0 var(--r-l) var(--r-l) 0;box-shadow:var(--sh-3)!important}
+html:not([data-theme="dark"]) .sb .nav a{border-radius:10px!important;transition:background .2s,color .2s}
+html:not([data-theme="dark"]) .sb .nav a:hover{background:var(--brand-soft)!important;color:var(--brand)!important}
+
+/* ---------- motion ---------- */
+html .view.enter>*{animation:rise .55s var(--ease) both!important}
+html .view.enter>*:nth-child(2){animation-delay:.06s!important}
+html .view.enter>*:nth-child(3){animation-delay:.12s!important}
+html .view.enter>*:nth-child(4){animation-delay:.18s!important}
+html .view.enter>*:nth-child(n+5){animation-delay:.24s!important}
+html .view.enter .hero.hero-s::before{animation:draw .8s var(--ease) .1s both!important}
+html .view.enter .hero h1{animation:rise .6s var(--ease) .08s both}
+html .view.enter .th2-mid h1::after{animation:grow .7s var(--ease) .25s both!important}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes glide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes draw{from{transform:scaleY(0);transform-origin:top}to{transform:scaleY(1);transform-origin:top}}
+@keyframes grow{from{width:0}}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important}}
+.no-anim *{animation:none!important;transition:none!important}
+@media print{html .topnav{backdrop-filter:none!important}html :is(.tile,.test-card,.card){box-shadow:none!important;transform:none!important}}
+
+/* plain page headers (.page-h) get the same title block as .hero-s */
+html .page-h{position:relative;display:flex;gap:20px;align-items:flex-start;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:var(--r-l)!important;box-shadow:var(--sh-2)!important;padding:26px 30px 26px 36px!important;margin-bottom:26px!important;overflow:hidden}
+html .page-h::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:linear-gradient(180deg,var(--brand),var(--sig) 60%,var(--sig-2))}
+html .page-h h1{color:var(--brand)!important;margin:8px 0!important}
+html .page-h .eyebrow{display:inline-flex;border:1px solid #bcd0ee;background:var(--brand-soft);padding:3px 12px;border-radius:999px}
+html .view.enter .page-h::before{animation:draw .8s var(--ease) .1s both}
+html[data-theme="dark"] .page-h,html[data-theme="dark"] .hero.hero-s{background:var(--panel)!important;border-color:var(--line)!important}
