@@ -27,9 +27,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261218.1622">
-<script src="vendor/chart.umd.min.js?v=20261218.1622"></script>
-<script type="module" src="js/app.js?v=20261218.1622"></script>
+<link rel="stylesheet" href="css/app.css?v=20261218.1636">
+<link rel="stylesheet" href="css/looks.css?v=20261218.1636">
+<script>(function(){var q=(location.search.match(/look=([a-e])/)||[])[1];try{q=q||localStorage.getItem("look")}catch(e){}if(q&&q!=="a")document.documentElement.setAttribute("data-look",q)})();</script>
+<script src="vendor/chart.umd.min.js?v=20261218.1636"></script>
+<script type="module" src="js/app.js?v=20261218.1636"></script>
 </head>
 <body>
 <a class="hide" href="#view">Skip to content</a>
@@ -75,11 +77,13 @@
       <a href="#/data" data-ic="data"><span class="ic"></span>Data &amp; sources</a>
       <a href="#/about" data-ic="roadmap"><span class="ic"></span>Roadmap</a>
     </nav>
-    <div class="sb-foot">Evaluated per MSETCL circular 06961 (18 Oct 2024) · IEC / IEEE cross-check<br>Build <span id="build" class="mono">20261218.1622</span></div>
+    <div class="sb-foot">Evaluated per MSETCL circular 06961 (18 Oct 2024) · IEC / IEEE cross-check<br>Build <span id="build" class="mono">20261218.1636</span></div>
   </aside>
   <main class="main">
     <div class="view" id="view" tabindex="-1"><div class="empty">Loading data…</div></div>
   </main>
 </div>
+<div class="look-pick" aria-label="Design options"><span>Design</span><button>A</button><button>B</button><button>C</button><button>D</button><button>E</button></div>
+<script>(function(){var r=document.documentElement,bs=document.querySelectorAll(".look-pick button");function mark(){var c=r.getAttribute("data-look")||"a";bs.forEach(function(b){b.classList.toggle("on",b.textContent.toLowerCase()===c)})}bs.forEach(function(b){b.onclick=function(){var c=b.textContent.toLowerCase();if(c==="a")r.removeAttribute("data-look");else r.setAttribute("data-look",c);try{localStorage.setItem("look",c)}catch(e){}mark()}});mark()})();</script>
 </body>
 </html>
