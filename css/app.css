@@ -685,12 +685,12 @@ table.seq thead th:hover{background:#efd9a6}
 table.seq th .srt{margin-left:3px;color:#8a6a1a}
 table.seq tbody tr:nth-child(even) td:not([class*="c-"]){background:rgba(15,27,42,.025)}
 table.seq tbody tr:hover td{box-shadow:inset 0 0 0 9999px rgba(26,111,194,.08)}
-table.seq tbody tr.hl td{box-shadow:inset 0 0 0 9999px rgba(242,169,0,.22)}
+table.seq tbody tr.rowhl td{box-shadow:inset 0 0 0 9999px rgba(242,169,0,.22)}
 table.seq tr.xcl td{color:var(--ink-4);text-decoration:line-through;text-decoration-color:rgba(196,22,28,.4)}
 table.seq tr.xcl td.rem{text-decoration:none}
 .mchart .pt{transition:r .1s}
-.mchart .pt.hl{stroke-width:4;r:6.5}
-.mchart rect.pt.hl{opacity:1;stroke:#f2a900;stroke-width:2}
+.mchart .pt.rowhl{stroke-width:4;r:6.5}
+.mchart rect.pt.rowhl{opacity:1;stroke:#f2a900;stroke-width:2}
 .mc-grid{stroke:var(--line-2);stroke-dasharray:2 3}
 .mc-tr{font-size:9px;font-weight:700;font-family:var(--mono)}
 
@@ -789,7 +789,7 @@ table.seq tbody tr:nth-child(even) td{background:#fbf7ee}
 table.seq tbody tr td:nth-child(2){border-right:2px solid rgba(196,22,28,.28)}   /* ledger margin rule */
 table.seq tbody tr td:first-child{color:var(--ink-3);font-family:var(--mono);font-size:11.5px}
 table.seq tbody tr:hover td{background:#eef5fd}
-table.seq tbody tr.hl td{background:#fff1c7}
+table.seq tbody tr.rowhl td{background:#fff1c7}
 /* status cells: soft inset chips instead of flat fills */
 table.seq td.c-ok,table.seq td.c-watch,table.seq td.c-alert,table.seq td.c-critical,table.seq td.c-fy{background-clip:padding-box}
 table.seq td.c-ok{background:linear-gradient(180deg,#eef9f1,#e1f3e7)!important;color:#1d5c37;box-shadow:inset 0 0 0 1px rgba(31,122,77,.14)}
