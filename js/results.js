@@ -1,16 +1,16 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261218.1404';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261218.1404';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261218.1404';
-import { isAdmin, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261218.1404';
-import { art } from './art.js?v=20261218.1404';
-import { oltcBar, wireOltc } from './pages.js?v=20261218.1404';
-import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261218.1404';
-import { dgaAnalysis } from './dga.js?v=20261218.1404';
-import { shareButtons, wireShare } from './report.js?v=20261218.1404';
-import { IC } from './icons.js?v=20261218.1404';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261218.1422';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261218.1422';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261218.1422';
+import { isAdmin, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261218.1422';
+import { art } from './art.js?v=20261218.1422';
+import { oltcBar, wireOltc } from './pages.js?v=20261218.1422';
+import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261218.1422';
+import { dgaAnalysis } from './dga.js?v=20261218.1422';
+import { shareButtons, wireShare } from './report.js?v=20261218.1422';
+import { IC } from './icons.js?v=20261218.1422';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -338,15 +338,6 @@ function wireTank(root, u) {
 
 // ------------------------------------------------------------------ interactive tables ↔ graphs
 export function wireInteractive(root) {
-  root.addEventListener('mouseover', (ev) => {
-    const tr = ev.target.closest('tr[data-date]'), pt = ev.target.closest('.pt');
-    if (!tr && !pt) return;
-    const el = (tr || pt).closest('.el, .el-sec'); if (!el) return;
-    const d = tr ? tr.dataset.date : pt.dataset.date;
-    $$('.rowhl', el).forEach(x => x.classList.remove('rowhl'));
-    $$(`[data-date="${d}"]`, el).forEach(x => x.classList.add('rowhl'));
-  });
-  root.addEventListener('mouseout', (ev) => { const el = ev.target.closest('.el, .el-sec'); if (el && !el.contains(ev.relatedTarget)) $$('.rowhl', el).forEach(x => x.classList.remove('rowhl')); });
   root.addEventListener('click', (ev) => {
     const gl = ev.target.closest('[data-gl]');
     if (gl) { ev.preventDefault(); ev.stopPropagation(); const el = gl.closest('.el, .el-sec'); const on = !el.classList.contains('gx-local'); el.classList.toggle('gx-local', on); gl.classList.toggle('on', on); gl.textContent = on ? '📈 Hide graph' : '📈 Graph'; return; }
@@ -369,7 +360,7 @@ function cellHtml(t, r, c, prev) {
   const title = [r.f?.[c.k] ? `Formula: ${r.f[c.k]}` : '', ed ? `Edited ${fmtDate(ed.at.slice(0, 10))}${!ed.raw.startsWith('=') && r.v0?.[c.k] != null ? ` · was ${r.v0[c.k]}` : ''}` : '', err ? `Error: ${err}` : ''].filter(Boolean).join('\n');
   const txt = c.txt ? esc(v || '') : err ? '#ERR' : fmt(v, c.dp);
   const tt = [title, ch != null ? `${ch > 0 ? '+' : ''}${fmt(ch, 1)} % since the previous test — no limit exists for this quantity, so a change above 5 % is marked for attention` : ''].filter(Boolean).join('\n');
-  return `<td class="r c-${ch != null && !sev ? 'watch chg5' : sev} ${c.f ? 'fx' : ''} ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${ed ? 'edited' : ''} ${isAdmin() ? 'ed' : ''}" data-src="${esc(r.src)}" data-k="${c.k}" ${tt ? `title="${esc(tt)}"` : ''}>${txt}${ch != null ? `<sup class="c5">${ch > 0 ? '▲' : '▼'}${fmt(Math.abs(ch), 0)}%</sup>` : ''}</td>`;
+  return `<td class="r c-${ch != null && !sev ? 'watch chg5' : sev} ${c.f ? 'fx' : ''} ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${ed ? 'edited' : ''} ${isAdmin() ? 'ed' : ''}" data-src="${esc(r.src)}" data-k="${c.k}">${txt}${ch != null ? `<sup class="c5">${ch > 0 ? '▲' : '▼'}${fmt(Math.abs(ch), 0)}%</sup>` : ''}</td>`;
 }
 // width of a column = enough for its longest header word and for its numbers, so headers wrap at most once
 function colW(c) {
@@ -749,7 +740,7 @@ export function renderElementPage(t, u, sub, mount) {
       <div class="d dim">${B && B !== L ? `first ${fmt(bv, k.dp)} (${fmtDate(B.date)}) · ` : ''}${e.done.length} test${e.done.length === 1 ? '' : 's'}</div></a>`; }).join('');
   const GRP = ['ct', 'bushing', 'winding'].includes(t) ? [['tand20', 'dTand'], ['C', 'dC']] : big.map(b => [b[0]]);
   const bl = (k) => big.find(b => b[0] === k)?.[1] || k;
-  const charts = (e, n) => GRP.slice(0, n ?? GRP.length).map((g) => `<div class="chart-card gx"><div class="card-h"><h3>${g.length > 1 ? (g[0] === 'tand20' ? 'Tan δ' : 'Capacitance') : bl(g[0])}</h3><span class="sub">${esc(fullName(t, u, e.sub))}</span>${g.length > 1 ? `<div class="mc-chips sm">${g.map((k, j) => `<button class="${j ? '' : 'on'}" data-bk="${k}">${bl(k)}</button>`).join('')}</div>` : ''}</div><div class="chart-box" style="height:270px"><canvas data-k="${g[0]}" data-e="${esc(e.sub)}"></canvas></div><div class="legend-note">grid at a round step ≈ 20 % of this ${NOUN[t][0]}'s average · dashed = circular / industry limit · hover a table row to find it here</div></div>`).join('');
+  const charts = (e, n) => GRP.slice(0, n ?? GRP.length).map((g) => `<div class="chart-card gx"><div class="card-h"><h3>${g.length > 1 ? (g[0] === 'tand20' ? 'Tan δ' : 'Capacitance') : bl(g[0])}</h3><span class="sub">${esc(fullName(t, u, e.sub))}</span>${g.length > 1 ? `<div class="mc-chips sm">${g.map((k, j) => `<button class="${j ? '' : 'on'}" data-bk="${k}">${bl(k)}</button>`).join('')}</div>` : ''}</div><div class="chart-box" style="height:270px"><canvas data-k="${g[0]}" data-e="${esc(e.sub)}"></canvas></div><div class="legend-note">grid at a round step ≈ 20 % of this ${NOUN[t][0]}'s average · dashed = circular / industry limit</div></div>`).join('');
   const tabs = `${TANT.includes(t) ? `<div class="row-flex mb">${tvSwitch(t)}${tvBanner(t)}</div>` : ''}<nav class="tabs el-tabs"><a class="${sub ? '' : 'on'}" href="${elHref(t, u, null)}">All ${NOUN[t][1]} (${U.es.length})</a>${pus[0][0] !== null
       ? pus.map(([ph, list]) => `<a class="${sub === ph || (one && one.ph === ph) ? 'on' : ''}" href="${elHref(t, u, ph)}"><span class="dot-ph ph-${ph}"></span>${ph}-phase unit <span class="dim">(${list.length})</span></a>`).join('')
       : U.es.map(e => `<a class="${e.sub === sub ? 'on' : ''}" href="${elHref(t, u, e.sub)}">${e.ph !== '-' ? `<span class="dot-ph ph-${e.ph}"></span>` : ''}${esc(subLabel(t, e.sub))}</a>`).join('')}</nav>
@@ -765,7 +756,7 @@ export function renderElementPage(t, u, sub, mount) {
     ${tabs}
     <div class="ph-cards">${stats}</div>
     ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}"><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? pill(statusOf(e.L)) : pill('none', `never tested · due ${fmtDate(codDue(t, u))}`)}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">📈 Graph</button></div>
-      <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort · hover a row to find it on the graphs</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${seqTable(t, e, false)}</div></div>
+      <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${seqTable(t, e, false)}</div></div>
       <div class="grid g2 mt">${charts(e, one ? null : 2)}</div></section>`).join('')}
     ${findingsSection([t], u, isPU ? sub : one && /^[RYB]$/.test(one.ph) ? one.ph : null)}
     ${dgaPanels}`;
@@ -782,10 +773,6 @@ export function renderElementPage(t, u, sub, mount) {
   $$('canvas[data-k]', mount).forEach(drawBig);
   $$('[data-bk]', mount).forEach(b => b.onclick = () => { const card = b.closest('.chart-card'), cv = card.querySelector('canvas'); $$('[data-bk]', card).forEach(x => x.classList.toggle('on', x === b)); cv.dataset.k = b.dataset.bk; drawBig(cv); });
   applyView(); wireToggles(mount);
-  mount.addEventListener('mouseover', (ev) => { const tr = ev.target.closest('tr[data-date]'); if (!tr) return; const sec = tr.closest('.el-sec'); if (!sec) return;
-    $$('canvas[data-k]', sec).forEach(cv => { const ch = cv.__chart; if (!ch) return; const act = [];
-      ch.data.datasets.forEach((ds, di) => { if (ds.isLimit || ds.isRef) return; const i = ds.data.findIndex(p => new Date(p.x).toISOString().slice(0, 10) === tr.dataset.date); if (i >= 0) act.push({ datasetIndex: di, index: i }); });
-      ch.setActiveElements(act); ch.update('none'); }); });
   { const npPh = isPU ? sub : (one && PH_UNIT(u, one.ph) ? one.ph : null);   // nameplate of the phase unit / reactor / spare ICT
     const np = isTF(u) ? (npPh ? nameplateSection(u, npPh) : (!/^(ICT1|ICT2)$/.test(u) ? nameplateSection(u, null) : '')) : '';
     if (np) { const anchor = $('.el-hero', mount) || $('.ph-cards', mount); (anchor || mount.firstElementChild)?.insertAdjacentHTML('afterend', `<div class="np-wrap">${np}</div>`); wireNameplates(mount); } }

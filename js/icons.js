@@ -17,6 +17,7 @@ export const IC = {
   norms: s('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7M9 8h3"/>'),
   standards: s('<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2.5"/>'),
   data: s('<ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"/><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/>'),
+  download: s('<path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v2.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2.5"/>'),
   roadmap: s('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
   search: s('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
   theme: s('<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/>'),
