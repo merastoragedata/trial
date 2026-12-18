@@ -1,16 +1,16 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261218.1549';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261218.1549';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261218.1549';
-import { isAdmin, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261218.1549';
-import { art } from './art.js?v=20261218.1549';
-import { oltcBar, wireOltc } from './pages.js?v=20261218.1549';
-import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261218.1549';
-import { dgaAnalysis } from './dga.js?v=20261218.1549';
-import { shareButtons, wireShare } from './report.js?v=20261218.1549';
-import { IC } from './icons.js?v=20261218.1549';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261218.1622';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261218.1622';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261218.1622';
+import { isAdmin, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261218.1622';
+import { art } from './art.js?v=20261218.1622';
+import { oltcBar, wireOltc } from './pages.js?v=20261218.1622';
+import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261218.1622';
+import { dgaAnalysis } from './dga.js?v=20261218.1622';
+import { shareButtons, wireShare } from './report.js?v=20261218.1622';
+import { IC } from './icons.js?v=20261218.1622';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -735,7 +735,7 @@ export function renderElementPage(t, u, sub, mount) {
   const pus = groupPU(t, U);
   const title = one ? fullName(t, u, one.sub, true) : isPU ? phaseUnitName(u, sub) : '';
   const stats = es.map(e => { const L = e.L, Pv = e.done.at(-2), B = e.done[0]; const v = L ? k.get(L) : null, pv = Pv ? k.get(Pv) : null, bv = B ? k.get(B) : null;
-    return `<a class="ph-card hc-${L ? statusOf(L) : 'none'}" href="${elHref(t, u, e.sub)}"><div class="k">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))} ${hChip(e.health)}</div><div class="v num">${fmt(v, k.dp)} <span class="u">${k.unit}</span></div>
+    return `<a class="ph-card hc-${L ? statusOf(L) : 'none'}" href="${elHref(t, u, e.sub)}"><div class="k">${e.ph !== '-' ? phase(e.ph) : ''} <span class="pc-nm">${esc(fullName(t, u, e.sub, true).replace(/^[RYBN]ph, /, "")) || esc(fullName(t, u, e.sub, true))}</span> ${hChip(e.health)}</div><div class="v num">${fmt(v, k.dp)} <span class="u">${k.unit}</span></div>
       <div class="d">${pv != null ? `${v > pv ? '▲' : v < pv ? '▼' : '='} ${fmt(Math.abs(v - pv), k.dp)} since ${fmtDate(Pv.date)}` : L ? 'single test' : 'never tested'}</div>
       <div class="d dim">${B && B !== L ? `first ${fmt(bv, k.dp)} (${fmtDate(B.date)}) · ` : ''}${e.done.length} test${e.done.length === 1 ? '' : 's'}</div></a>`; }).join('');
   const GRP = ['ct', 'bushing', 'winding'].includes(t) ? [['tand20', 'dTand'], ['C', 'dC']] : big.map(b => [b[0]]);

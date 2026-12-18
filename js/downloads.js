@@ -1,9 +1,10 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261218.1549';
-import { model, COLS, fullName, curFY, fyRange, prevFY } from './results.js?v=20261218.1549';
-import { esc, $, $$ } from './ui.js?v=20261218.1549';
+import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261218.1622';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY } from './results.js?v=20261218.1622';
+import { esc, $, $$ } from './ui.js?v=20261218.1622';
+import { elemDue, lastRowDate } from './rules.js?v=20261218.1622';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false };
@@ -87,11 +88,15 @@ async function toExcel(data) {
 // ------------------------------------------------------------------ PDF
 let FONT = null;
 const b64 = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
-async function toPdf(data) {
+async function newPdf() {
   await loadScript('vendor/jspdf.umd.min.js'); await loadScript('vendor/jspdf.plugin.autotable.min.js');
   if (!FONT) FONT = await Promise.all(['DejaVuSansCondensed', 'DejaVuSansCondensed-Bold'].map(f => fetch(`vendor/fonts/${f}.ttf`).then(r => r.arrayBuffer()).then(b64)));
-  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' }), site = DB.site.substation;
+  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
   pdf.addFileToVFS('dj.ttf', FONT[0]); pdf.addFont('dj.ttf', 'dj', 'normal'); pdf.addFileToVFS('djb.ttf', FONT[1]); pdf.addFont('djb.ttf', 'dj', 'bold'); pdf.setFont('dj', 'normal');
+  return pdf;
+}
+async function toPdf(data) {
+  const pdf = await newPdf(), site = DB.site.substation;
   const brand = [11, 83, 148];
   data.forEach((d, i) => {
     if (i) pdf.addPage();
@@ -119,8 +124,10 @@ export function downloadsPage(mount, headFn) {
   if (!SEL.units) SEL.units = new Set(units);
   const groups = ['tf', '400', '220', 'oth'].map(g => [g, units.filter(u => GROUP(u) === g)]).filter(([, us]) => us.length);
   const chk = (attr, val, on, label, sub = '', tip = '') => `<label class="dl-chk ${on ? 'on' : ''}" ${tip ? `title="${esc(tip)}"` : ''}><input type="checkbox" ${attr}="${esc(val)}" ${on ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
-  mount.innerHTML = headFn('Downloads', 'Download test results', 'Choose the tests, the bays or equipment and the period. Results are saved exactly as shown in the detailed tables, as an Excel workbook (one sheet per test) or a PDF (one table per test).') + `
+  mount.innerHTML = headFn('Downloads', 'Downloads', 'The list of upcoming outages for planning shutdowns, and test results for any tests, bays and period. Both come as an Excel workbook or a PDF.') + `
   <div class="dl">
+    ${outageBlock()}
+    <h2 class="dl-title">Test results</h2>
     <section class="card dl-step"><div class="dl-n">1</div><div class="dl-b">
       <div class="dl-h"><h2>Tests</h2><div class="dl-q"><button class="btn sm" data-all="t">Select all</button><button class="btn sm ghost" data-none="t">Clear</button></div></div>
       <div class="dl-grid t">${TK().map(t => chk('data-t', t, SEL.tests.has(t), esc(TESTS[t].name), esc(TESTS[t].eq))).join('')}</div></div></section>
@@ -144,8 +151,9 @@ export function downloadsPage(mount, headFn) {
     return d;
   };
   const sync = () => { $$('.dl-chk', mount).forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); groups.forEach(([g, us]) => { const b = $(`[data-grp="${g}"]`, mount); if (b) b.textContent = us.every(u => SEL.units.has(u)) ? 'Clear group' : 'Select group'; }); sum(); };
+  wireOutages(mount);
   mount.addEventListener('change', (ev) => {
-    const i = ev.target;
+    const i = ev.target; if (i.closest('#outages')) return;
     if (i.dataset.t) i.checked ? SEL.tests.add(i.dataset.t) : SEL.tests.delete(i.dataset.t);
     else if (i.dataset.u) i.checked ? SEL.units.add(i.dataset.u) : SEL.units.delete(i.dataset.u);
     else if ('latest' in i.dataset) SEL.latest = i.checked;
@@ -154,7 +162,7 @@ export function downloadsPage(mount, headFn) {
     sync();
   });
   mount.addEventListener('click', async (ev) => {
-    const b = ev.target.closest('button'); if (!b) return;
+    const b = ev.target.closest('button'); if (!b || b.closest('#outages')) return;
     const setAll = (kind, on, list) => { (list || (kind === 't' ? TK() : units)).forEach(v => { const s = kind === 't' ? SEL.tests : SEL.units; on ? s.add(v) : s.delete(v); const el = $(`input[data-${kind}="${CSS.escape(v)}"]`, mount); if (el) el.checked = on; }); sync(); };
     if (b.dataset.all) setAll(b.dataset.all, true);
     else if (b.dataset.none) setAll(b.dataset.none, false);
@@ -170,4 +178,101 @@ export function downloadsPage(mount, headFn) {
     }
   });
   sum();
+}
+
+// ------------------------------------------------------------------ upcoming outages
+// Tests that need the equipment switched off. LA leakage current and oil sampling (DGA)
+// are done with the equipment in service, so they are left out unless asked for.
+const OUTAGE_T = ['ct', 'bushing', 'winding', 'cb_crm', 'cb_timing'];
+const ONLINE_T = ['la', 'dga'];
+const OUT = { h: '90', to: '', online: false };
+const dISO = (d) => d ? iso(d) : '';
+function horizon() {
+  const today = DB.today;
+  if (OUT.h === 'fy') return fyRange(curFY())[1];
+  if (OUT.h === 'nfy') return fyRange(nextFY())[1];
+  if (OUT.h === 'date') return OUT.to ? new Date(OUT.to + 'T23:59:00') : new Date(today.getTime() + 90 * 864e5);
+  return new Date(today.getTime() + (+OUT.h) * 864e5);
+}
+const HLAB = () => ({ '30': 'next 30 days', '60': 'next 60 days', '90': 'next 90 days', fy: `this FY (to ${fmtDate(dISO(fyRange(curFY())[1]))})`, nfy: `up to the end of FY ${nextFY()}`, date: `up to ${fmtDate(dISO(horizon()))}` })[OUT.h];
+const days = (d) => Math.round((d - DB.today) / 864e5);
+/** One entry per bay / unit: every element due on or before the horizon (overdue always included). */
+export function outageList() {
+  const hz = horizon(), tests = OUT.online ? [...OUTAGE_T, ...ONLINE_T] : OUTAGE_T, byU = new Map();
+  for (const t of tests) for (const e of model(t).elements) {
+    const due = elemDue(t, e.u, lastRowDate(e.rows), e.sub); if (!due || due > hz) continue;
+    if (!byU.has(e.u)) byU.set(e.u, []); byU.get(e.u).push({ t, e, due, last: e.L?.date || null });
+  }
+  return [...byU].map(([u, xs]) => ({ u, xs: xs.sort((a, b) => a.due - b.due), due: xs.reduce((m, x) => x.due < m ? x.due : m, xs[0].due) }))
+    .sort((a, b) => a.due - b.due || sortUnits(a.u, b.u));
+}
+const testsTxt = (xs) => { const c = new Map(); xs.forEach(x => c.set(x.t, (c.get(x.t) || 0) + 1)); return [...c].map(([t, n]) => `${TESTS[t].short} (${n})`).join(', '); };
+const stTxt = (d) => d < DB.today ? `${-days(d)} days overdue` : `in ${days(d)} days`;
+async function outageXlsx(L) {
+  await loadScript('vendor/xlsx.mini.min.js');
+  const X = window.XLSX, wb = X.utils.book_new(), site = DB.site.substation;
+  const top = [[`${site.name} · ${site.org} — upcoming outages for diagnostic tests`], [`Due ${HLAB()} · overdue items included · ${OUT.online ? 'includes in-service tests (LA leakage, DGA)' : 'shutdown tests only (LA leakage and DGA are done in service)'}`], [`Generated ${fmtDate(iso(new Date()))}`], [],
+    ['Sr', 'Bay / equipment', 'Voltage', 'Earliest due', 'Status', 'Tests due (elements)', 'Elements']];
+  L.forEach((o, i) => top.push([i + 1, unitName(o.u), isTF(o.u) ? '400/220 kV' : String(o.u).startsWith('2') ? '220 kV' : '400 kV', o.due, stTxt(o.due), testsTxt(o.xs), o.xs.length]));
+  const w1 = X.utils.aoa_to_sheet(top, { cellDates: true }); w1['!cols'] = [{ wch: 5 }, { wch: 46 }, { wch: 11 }, { wch: 13 }, { wch: 18 }, { wch: 52 }, { wch: 9 }];
+  for (let r = 5; r < top.length; r++) { const c = w1[X.utils.encode_cell({ r, c: 3 })]; if (c) c.z = 'dd-mmm-yyyy'; }
+  w1['!autofilter'] = { ref: `A5:G${top.length}` };
+  X.utils.book_append_sheet(wb, w1, 'Outages by bay');
+  const det = [['Bay / equipment', 'Test', 'Element', 'Last tested', 'Next due', 'Status']];
+  L.forEach(o => o.xs.forEach(x => det.push([unitName(o.u), TESTS[x.t].name, fullName(x.t, o.u, x.e.sub, true), x.last ? new Date(x.last + 'T00:00:00') : 'never tested', x.due, stTxt(x.due)])));
+  const w2 = X.utils.aoa_to_sheet(det, { cellDates: true }); w2['!cols'] = [{ wch: 46 }, { wch: 24 }, { wch: 30 }, { wch: 13 }, { wch: 13 }, { wch: 18 }];
+  for (let r = 1; r < det.length; r++) [3, 4].forEach(c => { const x = w2[X.utils.encode_cell({ r, c })]; if (x && x.t !== 's') x.z = 'dd-mmm-yyyy'; });
+  w2['!autofilter'] = { ref: w2['!ref'] };
+  X.utils.book_append_sheet(wb, w2, 'Element detail');
+  X.writeFile(wb, `Karjat_Upcoming_Outages_${iso(new Date())}.xlsx`);
+}
+async function outagePdf(L) {
+  const pdf = await newPdf(), site = DB.site.substation, brand = [11, 83, 148];
+  pdf.setFont('dj', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...brand); pdf.text('Upcoming outages for diagnostic tests', 10, 13);
+  pdf.setFont('dj', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70);
+  pdf.text(`${site.name} · ${site.org} · due ${HLAB()} · overdue included · ${OUT.online ? 'includes in-service tests' : 'shutdown tests only'} · ${L.length} bays / units`, 10, 19);
+  const body = [];
+  L.forEach((o, i) => {
+    const od = o.due < DB.today;
+    body.push([{ content: `${i + 1}.  ${unitName(o.u)}`, colSpan: 2, styles: { fontStyle: 'bold', fillColor: [230, 239, 249], textColor: brand, halign: 'left' } },
+      { content: fmtDate(dISO(o.due)), styles: { fontStyle: 'bold', fillColor: [230, 239, 249] } }, { content: stTxt(o.due), styles: { fontStyle: 'bold', fillColor: od ? [253, 226, 226] : [230, 239, 249], textColor: od ? [163, 20, 26] : [25, 32, 44] } },
+      { content: testsTxt(o.xs), styles: { fillColor: [230, 239, 249], halign: 'left' } }]);
+    o.xs.forEach(x => body.push([TESTS[x.t].name, fullName(x.t, o.u, x.e.sub, true), fmtDate(dISO(x.due)), stTxt(x.due), x.last ? `last tested ${fmtDate(x.last)}` : 'never tested']));
+  });
+  pdf.autoTable({ head: [['Test', 'Element', 'Due', 'Status', 'Remarks']], body, startY: 23, theme: 'grid', margin: { left: 10, right: 10, top: 14, bottom: 12 },
+    styles: { font: 'dj', fontSize: 8.6, cellPadding: 1.4, valign: 'middle', halign: 'center', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44] },
+    headStyles: { font: 'dj', fontStyle: 'bold', fillColor: brand, textColor: 255 },
+    columnStyles: { 0: { cellWidth: 52, halign: 'left' }, 1: { cellWidth: 78, halign: 'left' }, 2: { cellWidth: 26 }, 3: { cellWidth: 34 }, 4: { halign: 'left' } },
+    didDrawPage: () => { pdf.setFont('dj', 'normal'); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`Upcoming outages · ${site.name}`, 10, 205); pdf.text(`Page ${pdf.getNumberOfPages()}`, 287, 205, { align: 'right' }); } });
+  pdf.save(`Karjat_Upcoming_Outages_${iso(new Date())}.pdf`);
+}
+/** Outage-list block: horizon, in-service toggle, preview and the two download buttons. */
+export function outageBlock(opts = {}) {
+  if (opts.h) OUT.h = opts.h; if (opts.to) OUT.to = opts.to;
+  return `<section class="card ob" id="outages"><div class="ob-h"><div><h2>Upcoming outages</h2><p class="dim">Bays and equipment that need a shutdown for a diagnostic test, earliest first. One line per bay, with every test due in it, so a single outage can cover them all.</p></div></div>
+    <div class="ob-ctl"><div class="seg" role="group" aria-label="Due within">${[['30', 'Next 30 days'], ['60', 'Next 60 days'], ['90', 'Next 90 days'], ['fy', 'This FY'], ['nfy', `Till end of FY ${nextFY()}`], ['date', 'Up to a date']].map(([k, l]) => `<button class="${OUT.h === k ? 'on' : ''}" data-oh="${k}">${l}</button>`).join('')}</div>
+      <label class="ob-date ${OUT.h === 'date' ? '' : 'hide'}">Up to <input type="date" data-oto value="${OUT.to}"></label>
+      <label class="dl-chk ob-on ${OUT.online ? 'on' : ''}"><input type="checkbox" data-oon ${OUT.online ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Include in-service tests</b><small>LA leakage current and DGA oil samples</small></span></label></div>
+    <div class="ob-prev" id="obPrev"></div>
+    <div class="dl-btns ob-btns"><button class="btn pri lg" data-og="xlsx"><span class="fi">XLSX</span>Download outage list</button><button class="btn pri lg alt" data-og="pdf"><span class="fi">PDF</span>Download outage list</button><span class="ob-msg" id="obMsg" role="status" aria-live="polite"></span></div></section>`;
+}
+export function wireOutages(root) {
+  const box = $('#outages', root); if (!box) return;
+  const prev = () => { const L = outageList(), od = L.filter(o => o.due < DB.today).length;
+    $('#obPrev', box).innerHTML = L.length ? `<p class="ob-sum"><b>${L.length}</b> bays / units due ${esc(HLAB())}${od ? `, <b class="due due-red">${od} already overdue</b>` : ''}.</p>
+      <ol class="ob-list">${L.slice(0, 8).map(o => `<li class="${o.due < DB.today ? 'od' : ''}"><span class="ob-n">${esc(abbr(o.u))}</span><span class="ob-t">${esc(testsTxt(o.xs))}</span><span class="ob-d">${fmtDate(dISO(o.due))}</span></li>`).join('')}</ol>${L.length > 8 ? `<p class="dim">and ${L.length - 8} more in the file.</p>` : ''}`
+      : '<p class="ob-sum">No outage is needed in this period.</p>';
+    $$('[data-og]', box).forEach(b => b.disabled = !L.length); return L; };
+  box.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.oh) { OUT.h = b.dataset.oh; $$('[data-oh]', box).forEach(x => x.classList.toggle('on', x === b)); $('.ob-date', box).classList.toggle('hide', OUT.h !== 'date'); prev(); }
+    else if (b.dataset.og) { const L = prev(); if (!L.length) return; const m = $('#obMsg', box); b.classList.add('busy'); m.textContent = 'Preparing…';
+      try { await (b.dataset.og === 'pdf' ? outagePdf(L) : outageXlsx(L)); m.textContent = `Saved — ${L.length} bays / units.`; } catch (e) { m.textContent = 'Could not create the file: ' + e.message; }
+      b.classList.remove('busy'); }
+  });
+  box.addEventListener('change', (ev) => { const i = ev.target;
+    if ('oon' in i.dataset) { OUT.online = i.checked; i.closest('.dl-chk').classList.toggle('on', i.checked); }
+    if ('oto' in i.dataset) OUT.to = i.value;
+    prev(); ev.stopPropagation(); });
+  prev();
 }

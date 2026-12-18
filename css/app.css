@@ -2011,3 +2011,161 @@ details.np-sec>summary{background:#fff!important}
 .topnav .brand .k{font-size:10.5px!important}
 .topnav .search-btn,.topnav .search-btn i,.topnav .search-btn svg{color:#e7eef7!important;stroke:currentColor}
 .topnav .search-btn{width:44px!important;min-width:44px!important;height:44px!important;border-width:1px!important}
+
+/* ==========================================================================
+   v21 · "Switchyard" — the design takes its identity from the substation itself.
+   Canvas  : switchgear grey (RAL 7035 family) instead of paper or SaaS white.
+   Ink     : control-panel navy text on white sheets; one blue for actions.
+   Motif   : the three-phase bus — thin red / yellow / blue conductors — is the one
+             memorable element: it underlines the top bar, every page title and the
+             spine of open sections, and "energises" left-to-right when a page opens.
+   Type    : IBM Plex Sans throughout (an engineering face with Greek δ, µ),
+             sentence-case labels, no tracked capitals; tables keep Inter.
+   Motion  : one orchestrated moment per page (title + bus energise, content fade);
+             otherwise only motion that answers an action (open, expand, press).
+   ========================================================================== */
+:root:not([data-theme="dark"]){
+  --bg:#e9edee; --panel:#ffffff; --panel-2:#f5f7f8; --panel-3:#eceff1; --line:#d5dcdf; --line-2:#b9c3c9;
+  --ink:#16212c; --ink-2:#33414e; --ink-3:#505e6b; --ink-4:#7c8893;
+  --brand:#14385e; --brand-2:#1d5ea8; --brand-soft:#e7eef7; --brand-ink:#102c4a;
+  --R:#c0392b; --Y:#c99a06; --B:#1f5fb8;
+  --lift:0 1px 0 rgba(22,33,44,.04),0 1px 3px rgba(22,33,44,.06);
+  --lift-h:0 1px 0 rgba(22,33,44,.04),0 6px 18px -10px rgba(22,33,44,.35);
+}
+:root{
+  --display:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif!important;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif!important;
+  --bus:linear-gradient(180deg,var(--R) 0 2px,transparent 2px 4px,var(--Y) 4px 6px,transparent 6px 8px,var(--B) 8px 10px);
+  --bus-v:linear-gradient(90deg,var(--R) 0 2px,transparent 2px 4px,var(--Y) 4px 6px,transparent 6px 8px,var(--B) 8px 10px);
+}
+/* ---------- type: one family, a clear scale (16 / 18 / 21 / 26 / 34), sentence case */
+body{font-family:var(--sans);font-feature-settings:'tnum' 0;line-height:1.55;color:var(--ink)}
+h1,h2,h3,.sec-t,.ub-n,.hero h1,.th-body h1,.el-hero h1,.th2-mid h1,.card-h h2,.card-h h3,.dl-h h2,.puc-t,.a11y-h b,.sb-h .n,.topnav .brand .t{font-family:var(--display)!important;font-weight:600!important;letter-spacing:-.01em!important}
+h1{font-size:34px!important;line-height:1.15!important}
+h2{font-size:24px}h3{font-size:20px}
+.eyebrow,.fk,.gl span,.pr-h,.filt-k,.tn-menu-h,.np-ph-h,.share-k,.dl-sum span,.hero-stats span,.ly-c span,.pb-k,.kpi .k,.fc-k,.puc-k{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-family:var(--sans)!important}
+.eyebrow{color:var(--brand-2)!important;font-size:16px!important;margin-bottom:4px}
+.hero .eyebrow{color:#9fc3ea!important}
+.lede{color:var(--ink-2)!important;max-width:72ch}
+.hl b,.hero-stats b,.gl b,.ly-c b,.pc-n,.fc-v,.kpi .v,.dl-sum b,.puc-r b,.ck-d{font-family:var(--sans)!important;font-weight:600!important;font-feature-settings:'tnum'}
+table th,table.seq thead th{font-family:var(--tbl)!important}
+
+/* ---------- canvas */
+:root:not([data-theme="dark"]) body{background:var(--bg)!important}
+
+/* ---------- top bar: navy, and the three-phase bus as its lower edge */
+.topnav{background:#14385e!important;box-shadow:none!important}
+.topnav::after{height:10px!important;bottom:-10px!important;background:var(--bus)!important;background-size:100% 10px!important;opacity:1!important;animation:none!important;transform:scaleY(.6);transform-origin:top}
+.pathbar{margin-top:6px;background:#fff!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+.pb-k{display:none!important}
+.tnav .tn{color:#d9e4ef!important;font-weight:500!important}
+.tnav .tn.on{background:rgba(255,255,255,.12)!important;box-shadow:none!important;font-weight:600!important}
+.tnav .tn::after{display:none!important}
+.topnav .menu-btn{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.22)!important}
+.scroll-prog{display:none}
+
+/* ---------- page titles: light, typographic, energised by the bus underneath */
+.hero.hero-s{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;padding:8px 0 22px!important;min-height:0!important;border-radius:0!important;margin-bottom:22px!important;overflow:visible}
+.hero.hero-s::before,.hero.hero-s::after{content:"";position:absolute;left:0;bottom:0;width:min(560px,60%);height:10px;background:var(--bus);transform:scaleY(.6);transform-origin:bottom;inset:auto auto 0 0;animation:none}
+.hero.hero-s .skyline,.hero.hero-s .hero-art{display:none!important}
+.hero.hero-s h1{color:var(--brand-ink)!important}
+.hero.hero-s .lede{color:var(--ink-2)!important}
+.hero.hero-s .eyebrow{color:var(--brand-2)!important}
+.hero.hero-s .btn{background:#fff!important;border-color:var(--line-2)!important;color:var(--brand-2)!important}
+.hero.hero-s .btn.pri{background:#14385e!important;border-color:#14385e!important;color:#fff!important}
+.hero-in{max-width:none!important}
+.hero-s .actions{margin-top:16px!important}
+
+/* home: the scene stays, flatter and quieter */
+.hero:not(.hero-s){border-radius:12px!important;border:0!important;box-shadow:none!important}
+.hero:not(.hero-s)::before{display:none}
+.hero:not(.hero-s)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--bus);transform:scaleY(.6);transform-origin:bottom}
+
+/* the one orchestrated moment: the bus energises left to right, then the page settles in */
+.view.enter>*{animation:settle .45s ease-out backwards!important;animation-delay:0s!important}
+.view.enter .hero::after,.view.enter .hero-s::before{animation:energise .9s cubic-bezier(.2,.7,.1,1) .1s backwards!important}
+.view.enter .th2-mid h1::after{animation:energise .9s cubic-bezier(.2,.7,.1,1) .1s backwards}
+@keyframes settle{from{opacity:0}}
+@keyframes energise{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.th2-mid h1{position:relative;padding-bottom:14px}
+.th2-mid h1::after{content:"";position:absolute;left:0;bottom:0;width:220px;height:10px;background:var(--bus);transform:scaleY(.6);transform-origin:bottom}
+
+/* ---------- surfaces: sheets on grey, hierarchy by weight not by shadow */
+.card,.chart-card,details.sec,.tile,.test-card,.th2>div,.pcard,.filt,.gl,.dl-step,section.el-sec,.el-hero,.test-hero,.asset,.ob{border-radius:10px!important;box-shadow:var(--lift)!important;border:1px solid var(--line)!important}
+.tile:hover,.test-card:hover,a.ph-card:hover,.hl:hover,a.card:hover,.pcard:hover{transform:none!important;box-shadow:var(--lift-h)!important;border-color:#9fb3c8!important}
+.hl::after{display:none!important}
+.card-h{border-bottom:1px solid var(--line)!important}
+.fact,.gl,.eqd-i,.ly-c,.dl-chk{border-radius:8px!important}
+
+/* open sections: the bus runs down the spine */
+details.sec>summary::before{width:10px!important;left:8px!important;top:14px!important;bottom:14px!important;border-radius:0!important;background:var(--bus-v)!important;transform:scaleX(.6);transform-origin:left}
+details.sec:not([open])>summary::before{background:linear-gradient(90deg,#9aa8b5 0 2px,transparent 2px 4px,#9aa8b5 4px 6px,transparent 6px 8px,#9aa8b5 8px 10px)!important}
+details.sec>summary{padding-left:30px!important}
+details.sec>summary .sec-t svg{background:#14385e!important;box-shadow:none!important;border-radius:7px!important}
+details.sec[open]>:not(summary){animation:open .3s ease-out backwards}
+@keyframes open{from{opacity:0;transform:translateY(-4px)}}
+
+/* bay / transformer bands */
+.ub{border:1px solid #2a4b70!important;border-radius:10px!important}
+.ub-h,.ub-h:hover{background:#14385e!important;position:relative}
+.ub-h::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--bus);transform:scaleY(.4);transform-origin:bottom}
+.ub-k{color:#9fc3ea!important}
+
+/* ---------- controls */
+.btn{border-radius:8px!important;font-weight:500!important;box-shadow:none!important}
+.btn:hover{transform:none!important}
+.btn:active{transform:translateY(1px)!important}
+.btn.pri{background:#14385e!important;border-color:#14385e!important;color:#fff!important}
+.btn.pri:hover{background:#1b4672!important}
+.seg{border-radius:9px!important;padding:3px}
+.seg button.on,.seg a.on{background:#14385e!important;box-shadow:none!important}
+.tn-menu a .ic,.pc-ic,.fi,.dl-n,.nv-ic{background:#14385e!important;box-shadow:none!important;border-radius:8px!important}
+
+/* home headline figures: plain sheets, a green phase-mark on the left */
+.hl{border:1px solid var(--line)!important;border-left:5px solid #1c6b45!important;border-top:1px solid var(--line)!important;border-radius:10px!important}
+.hl b{color:#17573a!important}
+
+/* element page: compact cards with the short element name */
+.ph-card .k{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pc-nm{font-weight:600;color:var(--ink)}
+
+/* accessibility button */
+.a11y-fab{background:#14385e!important;opacity:.9!important;border-color:rgba(255,255,255,.3)!important}
+
+/* ---------- downloads: outage list */
+.ob{padding:22px 24px!important;display:flex;flex-direction:column;gap:16px}
+.ob-h h2{margin:0 0 4px}
+.ob-h p{margin:0;max-width:75ch}
+.ob-ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.ob-date{display:flex;align-items:center;gap:8px;font-weight:600}
+.ob-date input{font:inherit;padding:7px 10px;border:1px solid var(--line-2);border-radius:8px}
+.ob-on{max-width:420px}
+.ob-sum{margin:0;font-size:18px}
+.ob-list{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;counter-reset:ob}
+.ob-list li{counter-increment:ob;display:grid;grid-template-columns:44px minmax(180px,240px) 1fr 140px;align-items:center;gap:12px;padding:10px 14px;border-top:1px dotted var(--line-2);font-size:16px}
+.ob-list li:first-child{border-top:0}
+.ob-list li::before{content:counter(ob);font-weight:600;color:var(--ink-3);text-align:right}
+.ob-list li.od{background:#fdf4f3}
+.ob-n{font-weight:600;color:var(--brand-ink)}
+.ob-t{color:var(--ink-2)}
+.ob-d{text-align:right;font-weight:600;font-feature-settings:'tnum'}
+.ob-list li.od .ob-d{color:#a3141a}
+.ob-btns{align-items:center}
+.ob-btns .btn.pri{background:#1c6b45!important;border-color:#1c6b45!important}
+.ob-btns .btn.pri.alt{background:#9b2c22!important;border-color:#9b2c22!important}
+.ob-msg{color:var(--ink-3)}
+.dl-title{margin:18px 0 0;font-size:26px!important}
+.dl-go{background:#14385e!important}
+.dl-btns .btn.pri{background:#1c6b45!important;border-color:#1c6b45!important}
+.dl-btns .btn.pri.alt{background:#9b2c22!important;border-color:#9b2c22!important}
+
+@media (prefers-reduced-motion:reduce){.view.enter>*,.view.enter .hero::after,.view.enter .hero-s::before,.view.enter .th2-mid h1::after{animation:none!important}}
+/* bus: drawn at full size, three clearly separate conductors */
+.topnav::after,.hero.hero-s::before,.hero:not(.hero-s)::after,.th2-mid h1::after,.ub-h::before{transform:none!important}
+.topnav::after{height:9px!important;bottom:-9px!important;background:linear-gradient(180deg,var(--R) 0 2px,#fff 2px 3.5px,var(--Y) 3.5px 5.5px,#fff 5.5px 7px,var(--B) 7px 9px)!important}
+.hero.hero-s::before,.th2-mid h1::after{height:10px!important}
+.ub-h::before{height:6px!important;background:linear-gradient(180deg,var(--R) 0 2px,var(--Y) 2px 4px,var(--B) 4px 6px)!important}
+details.sec>summary::before{transform:none!important}
+.hero.hero-s .lede b,.hero.hero-s .lede strong{color:var(--ink)!important}
+.hero.hero-s code{background:var(--panel-3)!important;color:var(--ink)}
+.pathbar{margin-top:9px!important}
