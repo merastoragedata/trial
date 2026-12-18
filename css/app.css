@@ -1699,3 +1699,11 @@ details.cb-np{margin-top:16px}
 .ly-g.on{outline:2px solid #1a6fc2}
 .page-host{position:absolute;left:-10000px;top:0;background:#fff;padding:16px}
 .kvg .kvp.ph-R{background:#c93434!important;color:#fff!important}.kvg .kvp.ph-Y{background:#c99a12!important;color:#fff!important}.kvg .kvp.ph-B{background:#2563c9!important;color:#fff!important}
+
+/* bushing factory reports */
+.fr-btn{display:inline-flex;align-items:center;gap:4px;border-color:#1a6fc2!important;color:#1a5fc2!important;font-weight:800;white-space:nowrap}
+.fr-btn:hover{background:#1a6fc2!important;color:#fff!important}
+.fr-flag{font:700 13.5px Inter,sans-serif;color:#9a3412;background:#ffedd5;border:1.5px solid #fdba74;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.fr-miss{font:600 13.5px Inter,sans-serif;color:#6b7280;background:#f3f4f6;border:1.5px dashed #cbd5e1;border-radius:8px;padding:2px 7px}
+.pu-sr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.el-h .fr-btn{margin-left:4px}
