@@ -1,15 +1,27 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20261126.1953';
-import { esc, $, $$ } from './ui.js?v=20261126.1953';
+import { DB, isTF, unitName } from './data.js?v=20261218.1151';
+import { esc, $, $$ } from './ui.js?v=20261218.1151';
 
 let NP = null;
 export async function loadNameplates() {
   if (!NP) NP = await fetch(`data/nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({}));
   if (!CBN) CBN = await fetch(`data/cb_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
+  if (!BF) BF = await fetch(`data/bushing_factory.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ items: {} }));
   return NP;
 }
-let CBN = null;
+let CBN = null, BF = null;
+/** Factory routine-test data of an ICT bushing: sub is 'R|HV', '-|LV-3.1', … */
+export const bushingFactory = (u, sub) => BF?.items?.[`${u}|${sub}`] || null;
+export const factoryUrl = (f) => `https://drive.google.com/file/d/${f.id}/view`;
+/** Serial chip + factory-report button for a bushing; flags a sheet serial that differs from the report. */
+export function bushingSrChip(u, sub, sheetMk) {
+  const f = bushingFactory(u, sub);
+  const sheetSr = (sheetMk || '').split('-').pop().trim();
+  if (!f) return sheetMk ? `<span class="el-sr">Bushing ${esc(sheetMk.replace(/\n/g, ' ').replace(/^MAKE\s*:\s*/i, 'make ').replace(/SNO\.\s*-\s*/i, '· Sr no. '))}</span>${/^ICT2\|R\|/.test(`${u}|${sub}`) ? '<span class="fr-miss" title="Factory test report not in the Drive folder">factory report not available</span>' : ''}` : '';
+  const wrong = sheetSr && sheetSr !== f.sr;
+  return `<span class="el-sr">CGL bushing · Sr no. ${esc(f.sr)}</span>${wrong ? `<span class="fr-flag" title="The diagnostic sheet lists ${esc(sheetSr)} (an ICT 1 serial); the factory report gives ${esc(f.sr)}">sheet shows ${esc(sheetSr)}</span>` : ''}<a class="btn sm fr-btn" href="${factoryUrl(f)}" target="_blank" rel="noopener" data-fr title="Factory routine test report (CG Power, ${esc(f.date)}) · C1 ${f.C} pF · tan δ ${f.tand} %">📄 Factory test report</a>`;
+}
 /** Circuit-breaker nameplate data of a bay (type, serial, year, operation), or null. */
 export const cbInfo = (u) => CBN?.bays?.[u] || null;
 /** Collapsed section on a bay page: recreated CB nameplate with the type's full rating. */

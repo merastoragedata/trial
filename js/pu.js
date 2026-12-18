@@ -1,14 +1,14 @@
 // ICT phase units (R / Y / B single-phase 167 MVA units): big cards on the ICT page and a dedicated
 // phase-unit page bringing bushing, winding and DGA results of one unit together.
-import { DB, fmt, fmtDate, unitName } from './data.js?v=20261126.1953';
-import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261126.1953';
-import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt } from './results.js?v=20261126.1953';
-import { extraSection } from './extra.js?v=20261126.1953';
-import { nameplateSection, wireNameplates } from './nameplate.js?v=20261126.1953';
-import { shareButtons, wireShare } from './report.js?v=20261126.1953';
-import { art } from './art.js?v=20261126.1953';
-import { esc, $, pill } from './ui.js?v=20261126.1953';
-import { IC } from './icons.js?v=20261126.1953';
+import { DB, fmt, fmtDate, unitName } from './data.js?v=20261218.1151';
+import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261218.1151';
+import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt } from './results.js?v=20261218.1151';
+import { extraSection } from './extra.js?v=20261218.1151';
+import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261218.1151';
+import { shareButtons, wireShare } from './report.js?v=20261218.1151';
+import { art } from './art.js?v=20261218.1151';
+import { esc, $, pill } from './ui.js?v=20261218.1151';
+import { IC } from './icons.js?v=20261218.1151';
 
 const TESTS3 = [['bushing', 'Bushings', 'tand20', 'Corr. tan δ', '%', 3], ['winding', 'Winding insulation', 'tand20', 'Corr. tan δ', '%', 3], ['dga', 'Main tank & OLTC (DGA)', 'TDCG', 'TDCG', 'ppm', 0]];
 const PHC = { R: '#c4161c', Y: '#b78a00', B: '#1a5fc2' };
@@ -51,7 +51,7 @@ export function puPage(u, ph, mount, { setCrumbs, rerender }) {
     const S = sum(t, u, ph, key);
     const rows = S.es.map(e => { const L = e.L, d = elemDue(t, u, lastRowDate(e.rows), e.sub);
       const cols = t === 'dga' ? [['TDCG', 0], ['H2', 1], ['C2H2', 1], ['CO', 0], ['BDV', 0], ['H2O', 1]] : [['C', 1], ['tand20', 3], ['dTand', 3], ['dC', 2]];
-      return `<tr><td class="l"><a href="${elHref(t, u, e.sub)}"><b>${esc(fullName(t, u, e.sub, true).replace(/^[RYB]ph, /, ''))}</b></a></td><td>${L ? fmtDate(L.date) : '<span class="dim">never</span>'}</td>
+      return `<tr><td class="l"><a href="${elHref(t, u, e.sub)}"><b>${esc(fullName(t, u, e.sub, true).replace(/^[RYB]ph, /, ''))}</b></a>${t === 'bushing' ? `<div class="pu-sr">${bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk)}</div>` : ''}</td><td>${L ? fmtDate(L.date) : '<span class="dim">never</span>'}</td>
         ${cols.map(([k, dpp]) => { const v = L?.v[k]; const s = L ? cellSev(t, k, v, L) : ''; return `<td class="r ${s ? 'c-' + s : ''}">${fmt(v, dpp)}</td>`; }).join('')}
         <td>${L ? pill(sevOf(L)) : '—'}</td><td class="r">${oltcHeld(t, e.sub) ? heldTxt() : dueTxt(d)}</td></tr>`; }).join('');
     const head = t === 'dga' ? ['TDCG ppm', 'H₂', 'C₂H₂', 'CO', 'BDV kV', 'Water ppm'] : ['C (pF)', 'Corr. tan δ %', 'Tan δ rise', 'C change %'];

@@ -1,0 +1,31 @@
+{
+ "source": "CG Power & Industrial Solutions routine test reports (Nashik / Aurangabad), Dec 2019 – Feb 2020, from the Drive folder 'ICT Bushing factory reports'",
+ "folder": "https://drive.google.com/drive/folders/1QN9Voii19CRqPMcfSalJc8HDjccnVDaE",
+ "note": "C1 and tan δ are the factory values at 10 kV before the HV test. ICT 2 R-phase reports are not in the folder.",
+ "items": {
+  "ICT1|R|HV":     {"sr": "S74220",      "C": 556.27, "tand": 0.359, "tap": [530.4, 0.364],  "date": "2019-12-30", "id": "1K6t-JXbp5U1_ucosugi5runCWF4CMjae"},
+  "ICT1|R|IV":     {"sr": "S2453007360", "C": 401.13, "tand": 0.328, "tap": [718.3, 0.342],  "date": "2019-12-30", "id": "1Dzjw2WkwQiZSGyQtikyQ_6SSV4y8bf4d"},
+  "ICT1|R|LV-3.1": {"sr": "S7210077928", "C": 251.50, "tand": 0.321, "tap": [306.4, 0.497],  "date": "2020-01-13", "id": "1lDa5RcwaRAUUZaR2oZFT-1I6q2_tm3e9"},
+  "ICT1|R|LV-3.2": {"sr": "S7210077865", "C": 254.88, "tand": 0.293, "tap": [269.7, 0.292],  "date": "2020-01-16", "id": "1X8sp9QknDtxaA79HxEiifqewdNQgLoXv"},
+  "ICT1|Y|HV":     {"sr": "S74209",      "C": 549.29, "tand": 0.325, "tap": [564.8, 0.339],  "date": "2019-12-31", "id": "10CaNXv3g4Nx_0MvMPtP9cJPrX6jSemvz"},
+  "ICT1|Y|IV":     {"sr": "S2453007359", "C": 395.59, "tand": 0.325, "tap": [669.6, 0.440],  "date": "2019-12-30", "id": "1DLLGzNvthAZAtOut-G3LqY7B4inu6NMl"},
+  "ICT1|Y|LV-3.1": {"sr": "S7210077819", "C": 250.63, "tand": 0.381, "tap": [327.1, 0.500],  "date": "2019-12-18", "id": "1-BDU5n9ApvsWv_Wdq8m8sH4rqbUDsyV7"},
+  "ICT1|Y|LV-3.2": {"sr": "S7210077817", "C": 251.85, "tand": 0.352, "tap": [300.9, 0.460],  "date": "2019-12-18", "id": "1ZYUf-Eu85WtiGW5cqiqloweMLg44spr2"},
+  "ICT1|B|HV":     {"sr": "S74221",      "C": 556.42, "tand": 0.326, "tap": [536.8, 0.400],  "date": "2019-12-31", "id": "1WziPdEwOpCuWw1Xh-_UHeRKfSO-QaSDd"},
+  "ICT1|B|IV":     {"sr": "S2453007397", "C": 394.50, "tand": 0.334, "tap": [702.3, 0.365],  "date": "2019-12-30", "id": "19qm_Rt3ICCv7nWFicHYfnKQKg_4TsVaL"},
+  "ICT1|B|LV-3.1": {"sr": "S7210077816", "C": 251.04, "tand": 0.389, "tap": [311.3, 0.403],  "date": "2019-12-18", "id": "1oH6ZrINisvQdVcyIKix5JvcjNsND6mu_"},
+  "ICT1|B|LV-3.2": {"sr": "S7210077725", "C": 249.23, "tand": 0.319, "tap": [311.7, 0.482],  "date": "2020-01-13", "id": "1k3Yq5ev64UU9_1BO4RhccfInsC1szIsp"},
+  "ICT2|Y|HV":     {"sr": "S74213",      "C": 557.95, "tand": 0.331, "tap": [558.0, 0.369],  "date": "2020-01-01", "id": "1dIa4ipOfSX-nx3j1ed2rKR2nAEMAz-YE"},
+  "ICT2|Y|IV":     {"sr": "S2453009538", "C": 394.69, "tand": 0.322, "tap": [686.4, 0.344],  "date": "2020-02-24", "id": "17j94u2olV1oVqa8Ho79ZyghDRoJBOTXu"},
+  "ICT2|Y|LV-3.1": {"sr": "S7210078047", "C": 255.3,  "tand": 0.291, "tap": [321.1, 0.658],  "date": "2020-02-11", "id": "1--iTtoM5Ou6G_FDUDLpmlu6O7KE_E2Ma"},
+  "ICT2|Y|LV-3.2": {"sr": "S7210078045", "C": 252.7,  "tand": 0.267, "tap": [326.1, 0.918],  "date": "2020-02-13", "id": "1FUtO0cZiWnhWyhVLzcMS0uSBvxikO1R4"},
+  "ICT2|B|HV":     {"sr": "S74218",      "C": 541.39, "tand": 0.369, "tap": [590.08, 0.334], "date": "2020-01-06", "id": "1lRCVP36YHlEoFeVpbPuqiJLkFK4Sk5iB"},
+  "ICT2|B|IV":     {"sr": "S2453009546", "C": 395.64, "tand": 0.317, "tap": [705.1, 0.363],  "date": "2020-02-24", "id": "1mlOQ4CYnJr7PYWTetwW5f1gC4lIalmdL"},
+  "ICT2|B|LV-3.1": {"sr": "S7210078046", "C": 252.6,  "tand": 0.267, "tap": [318.0, 0.448],  "date": "2020-02-13", "id": "1GKMgoTz6pY_s4fZOxQSL5umY2hWWh5p4"},
+  "ICT2|B|LV-3.2": {"sr": "S7210078043", "C": 257.6,  "tand": 0.280, "tap": [305.5, 0.451],  "date": "2020-02-13", "id": "1R3JvJBDoi1H5mTdtZitvPm84y1izcFYe"},
+  "SPARE_ICT|-|HV":     {"sr": "S74217",      "C": 546.91, "tand": 0.367, "tap": [575.3, 0.379], "date": "2019-12-31", "id": "1OIf4FaIb5csc_hZnfGSrT5E_nNdzWxa4"},
+  "SPARE_ICT|-|IV":     {"sr": "S2453009543", "C": 390.07, "tand": 0.310, "tap": [719.2, 0.455], "date": "2020-02-24", "id": "1l8hJjPOYfTUx4sDSR4i3MZufo_7jGcBo"},
+  "SPARE_ICT|-|LV-3.1": {"sr": "S7210078044", "C": 252.7,  "tand": 0.281, "tap": [340.7, 0.565], "date": "2020-02-11", "id": "1vwG2l1i3PL0Tjc8n4mIv0QtpscZBEd8x"},
+  "SPARE_ICT|-|LV-3.2": {"sr": "S7210078041", "C": 256.3,  "tand": 0.303, "tap": [323.2, 0.558], "date": "2020-02-11", "id": "1TCHKOtxnz8ZY0moAgKCrt4abn6g6dPd8"}
+ }
+}
