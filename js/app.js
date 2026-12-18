@@ -1,20 +1,20 @@
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261218.1151';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261218.1151';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261218.1151';
-import { IC, LOGO } from './icons.js?v=20261218.1151';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261218.1151';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261218.1151';
-import { art, skyline } from './art.js?v=20261218.1151';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261218.1151';
-import { testHeader } from './testviz.js?v=20261218.1151';
-import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261218.1151';
-import { loadExtra, extraUnits } from './extra.js?v=20261218.1151';
-import { bayArt } from './bayart.js?v=20261218.1151';
-import { puCards, puPage } from './pu.js?v=20261218.1151';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261218.1151';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261218.1151';
-import { isAdmin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261218.1151';
-import { refresh } from './data.js?v=20261218.1151';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261218.1404';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261218.1404';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261218.1404';
+import { IC, LOGO } from './icons.js?v=20261218.1404';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261218.1404';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261218.1404';
+import { art, skyline } from './art.js?v=20261218.1404';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261218.1404';
+import { testHeader } from './testviz.js?v=20261218.1404';
+import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261218.1404';
+import { loadExtra, extraUnits } from './extra.js?v=20261218.1404';
+import { bayArt } from './bayart.js?v=20261218.1404';
+import { puCards, puPage } from './pu.js?v=20261218.1404';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261218.1404';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261218.1404';
+import { isAdmin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261218.1404';
+import { refresh } from './data.js?v=20261218.1404';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
