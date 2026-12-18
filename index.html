@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css?v=20261218.1636">
-<link rel="stylesheet" href="css/looks.css?v=20261218.1636">
-<script>(function(){var q=(location.search.match(/look=([a-e])/)||[])[1];try{q=q||localStorage.getItem("look")}catch(e){}if(q&&q!=="a")document.documentElement.setAttribute("data-look",q)})();</script>
+<link rel="stylesheet" href="css/looks.css?v=40261218.1636">
+<script>(function(){var q=(location.search.match(/look=([a-i])/)||[])[1];try{q=q||localStorage.getItem("look")}catch(e){}if(q&&q!=="a")document.documentElement.setAttribute("data-look",q)})();</script>
 <script src="vendor/chart.umd.min.js?v=20261218.1636"></script>
 <script type="module" src="js/app.js?v=20261218.1636"></script>
 </head>
@@ -83,7 +83,7 @@
     <div class="view" id="view" tabindex="-1"><div class="empty">Loading data…</div></div>
   </main>
 </div>
-<div class="look-pick" aria-label="Design options"><span>Design</span><button>A</button><button>B</button><button>C</button><button>D</button><button>E</button></div>
+<div class="look-pick" aria-label="Design options"><span>Design</span><button>A</button><button>B</button><button>C</button><button>D</button><button>E</button><button>F</button><button>G</button><button>H</button><button>I</button></div>
 <script>(function(){var r=document.documentElement,bs=document.querySelectorAll(".look-pick button");function mark(){var c=r.getAttribute("data-look")||"a";bs.forEach(function(b){b.classList.toggle("on",b.textContent.toLowerCase()===c)})}bs.forEach(function(b){b.onclick=function(){var c=b.textContent.toLowerCase();if(c==="a")r.removeAttribute("data-look");else r.setAttribute("data-look",c);try{localStorage.setItem("look",c)}catch(e){}mark()}});mark()})();</script>
 </body>
 </html>
