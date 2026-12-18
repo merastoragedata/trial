@@ -1,7 +1,7 @@
 /* Design options for review. A = current "Switchyard" (app.css). B–E override it
    when <html data-look="b|c|d|e">. Tables keep Inter in every option, so table
    layouts are identical across options. */
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Noto+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Noto+Sans:wght@400;500;600;700&family=Roboto+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=Zilla+Slab:wght@500;600;700&family=Archivo:wdth,wght@62..125,400..700&display=swap');
 
 /* ============ B · Hyperlegible — built for readers with low vision ============ */
 html[data-look="b"]{
@@ -26,30 +26,30 @@ html[data-look="b"] .hero:not(.hero-s)::after{background:#f2b705!important;heigh
 html[data-look="b"] .eyebrow{color:#0b6e58!important}
 
 /* ============ C · Drawing sheet — technical title blocks, condensed headings ============ */
-html[data-look="c"]{
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]){
   --display:'Barlow Semi Condensed','Arial Narrow',sans-serif!important;
   --sans:'Source Sans 3',system-ui,sans-serif!important;
   --bg:#eef1f4; --line:#c9d1d9; --ink:#1b2129; --ink-2:#36404b; --ink-3:#56616d;
   --brand:#0b5f94; --brand-2:#0b6aa2; --brand-soft:#e4eff7; --brand-ink:#0a3f63;
   --bus:linear-gradient(#0b6aa2,#0b6aa2); --bus-v:linear-gradient(#0b6aa2,#0b6aa2);
 }
-html[data-look="c"] body{background-color:#eef1f4!important;background-image:linear-gradient(rgba(11,106,162,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(11,106,162,.05) 1px,transparent 1px)!important;background-size:24px 24px!important}
-html[data-look="c"] .topnav{background:#22272e!important}
-html[data-look="c"] .topnav::after{height:3px!important;bottom:-3px!important;background:#0b6aa2!important}
-html[data-look="c"] h1,html[data-look="c"] h2,html[data-look="c"] h3{font-weight:600!important;letter-spacing:.005em!important}
-html[data-look="c"] h1{font-size:38px!important}
-html[data-look="c"] .hero.hero-s{border:2px solid #22272e!important;background:#fff!important;padding:18px 22px 20px!important;border-radius:0!important}
-html[data-look="c"] .hero.hero-s::before{display:none}
-html[data-look="c"] .hero.hero-s .eyebrow{display:inline-block;border:1.5px solid #22272e;padding:1px 10px;font-family:var(--display)!important;font-size:15px!important;color:#22272e!important}
-html[data-look="c"] .th2-mid h1::after{height:3px!important;background:#0b6aa2!important;width:160px!important}
-html[data-look="c"] .card,html[data-look="c"] details.sec,html[data-look="c"] .tile,html[data-look="c"] .test-card,html[data-look="c"] .ob,html[data-look="c"] .dl-step{border-radius:2px!important;border:1.5px solid #9aa6b2!important;box-shadow:none!important}
-html[data-look="c"] details.sec>summary::before,html[data-look="c"] details.sec:not([open])>summary::before{width:4px!important;background:#0b6aa2!important;border-radius:0!important}
-html[data-look="c"] details.sec:not([open])>summary::before{background:#9aa6b2!important}
-html[data-look="c"] details.sec>summary .sec-t svg,html[data-look="c"] .ub-h,html[data-look="c"] .ub-h:hover,html[data-look="c"] .btn.pri{background:#22272e!important;border-color:#22272e!important;border-radius:2px!important}
-html[data-look="c"] .ub-h::before{background:#0b6aa2!important;height:3px!important}
-html[data-look="c"] .btn{border-radius:2px!important}
-html[data-look="c"] .hero:not(.hero-s){border-radius:2px!important}
-html[data-look="c"] .hero:not(.hero-s)::after{background:#0b6aa2!important;height:3px!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) body{background-color:#eef1f4!important;background-image:linear-gradient(rgba(11,106,162,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(11,106,162,.05) 1px,transparent 1px)!important;background-size:24px 24px!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .topnav{background:#22272e!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .topnav::after{height:3px!important;bottom:-3px!important;background:#0b6aa2!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) h1,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) h2,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) h3{font-weight:600!important;letter-spacing:.005em!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) h1{font-size:38px!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .hero.hero-s{border:2px solid #22272e!important;background:#fff!important;padding:18px 22px 20px!important;border-radius:0!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .hero.hero-s::before{display:none}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .hero.hero-s .eyebrow{display:inline-block;border:1.5px solid #22272e;padding:1px 10px;font-family:var(--display)!important;font-size:15px!important;color:#22272e!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .th2-mid h1::after{height:3px!important;background:#0b6aa2!important;width:160px!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .card,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) details.sec,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .tile,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .test-card,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .ob,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .dl-step{border-radius:2px!important;border:1.5px solid #9aa6b2!important;box-shadow:none!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) details.sec>summary::before,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) details.sec:not([open])>summary::before{width:4px!important;background:#0b6aa2!important;border-radius:0!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) details.sec:not([open])>summary::before{background:#9aa6b2!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) details.sec>summary .sec-t svg,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .ub-h,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .ub-h:hover,html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .btn.pri{background:#22272e!important;border-color:#22272e!important;border-radius:2px!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .ub-h::before{background:#0b6aa2!important;height:3px!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .btn{border-radius:2px!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .hero:not(.hero-s){border-radius:2px!important}
+html:is([data-look="c"],[data-look="f"],[data-look="g"],[data-look="h"],[data-look="i"]) .hero:not(.hero-s)::after{background:#0b6aa2!important;height:3px!important}
 
 /* ============ D · Gazette — formal serif headings, report-like ============ */
 html[data-look="d"]{
@@ -113,3 +113,52 @@ html[data-look="b"] .hero:not(.hero-s) .btn.pri{background:#f2b705!important;bor
 html[data-look="c"] .hero:not(.hero-s) .btn.pri{background:#0b6aa2!important;border-color:#0b6aa2!important;color:#fff!important}
 html[data-look="d"] .hero:not(.hero-s) .btn.pri{background:#d8b36a!important;border-color:#d8b36a!important;color:#2a1a05!important}
 html[data-look="e"] .hero:not(.hero-s) .btn.pri{background:#e0a100!important;border-color:#e0a100!important;color:#1b1400!important}
+
+/* ============ C variants. F–I share C's drawing-sheet structure ============ */
+/* F · Blueprint: title block printed in blueprint blue, white linework */
+html[data-look="f"]{--brand:#123d7a;--brand-2:#1557a6;--brand-ink:#0d2d5c}
+html[data-look="f"] .topnav{background:#123d7a!important}
+html[data-look="f"] .topnav::after{background:#7fb2e5!important}
+html[data-look="f"] .hero.hero-s{background:#123d7a!important;border:2px solid #123d7a!important;outline:1px solid #fff;outline-offset:-7px}
+html[data-look="f"] .hero.hero-s h1,html[data-look="f"] .hero.hero-s .lede,html[data-look="f"] .hero.hero-s .lede b{color:#fff!important}
+html[data-look="f"] .hero.hero-s .eyebrow{color:#fff!important;border-color:#fff!important}
+html[data-look="f"] .hero.hero-s .btn{background:transparent!important;color:#fff!important;border-color:#bcd4f0!important}
+html[data-look="f"] details.sec>summary .sec-t svg,html[data-look="f"] .ub-h,html[data-look="f"] .ub-h:hover,html[data-look="f"] .btn.pri{background:#123d7a!important;border-color:#123d7a!important}
+html[data-look="f"] details.sec>summary::before,html[data-look="f"] .th2-mid h1::after,html[data-look="f"] .ub-h::before{background:#7fb2e5!important}
+html[data-look="f"] body{background-image:linear-gradient(rgba(18,61,122,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(18,61,122,.06) 1px,transparent 1px)!important}
+
+/* G · Safety orange: Roboto Condensed / Roboto, graphite with an orange marker */
+html[data-look="g"]{--display:'Roboto Condensed','Arial Narrow',sans-serif!important;--sans:'Roboto',system-ui,sans-serif!important;--brand:#2b2f33;--brand-2:#c4470f;--brand-ink:#2b2f33}
+html[data-look="g"] .topnav{background:#2b2f33!important}
+html[data-look="g"] .topnav::after{background:#e2581b!important;height:4px!important;bottom:-4px!important}
+html[data-look="g"] .hero.hero-s{border-left:10px solid #e2581b!important}
+html[data-look="g"] .hero.hero-s .eyebrow{border-color:#e2581b!important;color:#c4470f!important}
+html[data-look="g"] h1{text-transform:none;font-weight:700!important}
+html[data-look="g"] details.sec>summary::before,html[data-look="g"] .th2-mid h1::after,html[data-look="g"] .ub-h::before{background:#e2581b!important}
+html[data-look="g"] details.sec:not([open])>summary::before{background:#a3a8ad!important}
+html[data-look="g"] .hero:not(.hero-s)::after{background:#e2581b!important}
+html[data-look="g"] .hero:not(.hero-s) .btn.pri{background:#e2581b!important;border-color:#e2581b!important;color:#fff!important}
+
+/* H · Drawing frame: IBM Plex Sans Condensed, transmission green, double border frame */
+html[data-look="h"]{--display:'IBM Plex Sans Condensed','Arial Narrow',sans-serif!important;--sans:'IBM Plex Sans',system-ui,sans-serif!important;--brand:#0f5a45;--brand-2:#0f6b52;--brand-ink:#0b4434}
+html[data-look="h"] .topnav{background:#0f3d31!important}
+html[data-look="h"] .topnav::after{background:#3fa37f!important}
+html[data-look="h"] .hero.hero-s{border:4px double #0f3d31!important}
+html[data-look="h"] .hero.hero-s .eyebrow{border-color:#0f3d31!important;color:#0f3d31!important}
+html[data-look="h"] .card,html[data-look="h"] details.sec,html[data-look="h"] .tile,html[data-look="h"] .test-card,html[data-look="h"] .ob,html[data-look="h"] .dl-step{border-color:#8fa79d!important}
+html[data-look="h"] details.sec>summary .sec-t svg,html[data-look="h"] .ub-h,html[data-look="h"] .ub-h:hover,html[data-look="h"] .btn.pri{background:#0f3d31!important;border-color:#0f3d31!important}
+html[data-look="h"] details.sec>summary::before,html[data-look="h"] .th2-mid h1::after,html[data-look="h"] .ub-h::before,html[data-look="h"] .hero:not(.hero-s)::after{background:#3fa37f!important}
+html[data-look="h"] body{background-image:linear-gradient(rgba(15,90,69,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(15,90,69,.05) 1px,transparent 1px)!important}
+
+/* I · Slab: Zilla Slab headings with Archivo body, steel blue, plain canvas */
+html[data-look="i"]{--display:'Zilla Slab',Rockwell,serif!important;--sans:'Archivo',system-ui,sans-serif!important;--brand:#2c4a66;--brand-2:#2f6390;--brand-ink:#223a50}
+html[data-look="i"] body{background-image:none!important;background-color:#eef0f2!important}
+html[data-look="i"] .topnav{background:#2c4a66!important}
+html[data-look="i"] .topnav::after{background:#c9a227!important}
+html[data-look="i"] h1{font-size:40px!important;font-weight:700!important}
+html[data-look="i"] .hero.hero-s .eyebrow{border-color:#2c4a66!important;color:#2c4a66!important;font-family:var(--sans)!important}
+html[data-look="i"] details.sec>summary .sec-t svg,html[data-look="i"] .ub-h,html[data-look="i"] .ub-h:hover,html[data-look="i"] .btn.pri{background:#2c4a66!important;border-color:#2c4a66!important}
+html[data-look="i"] details.sec>summary::before,html[data-look="i"] .th2-mid h1::after,html[data-look="i"] .ub-h::before,html[data-look="i"] .hero:not(.hero-s)::after{background:#c9a227!important}
+html[data-look="i"] .hero:not(.hero-s) .btn.pri{background:#c9a227!important;border-color:#c9a227!important;color:#1d1700!important}
+html[data-look="f"] .hero:not(.hero-s) .btn.pri{background:#7fb2e5!important;border-color:#7fb2e5!important;color:#0d2d5c!important}
+html[data-look="h"] .hero:not(.hero-s) .btn.pri{background:#3fa37f!important;border-color:#3fa37f!important;color:#fff!important}
