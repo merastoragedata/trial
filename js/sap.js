@@ -1,8 +1,8 @@
 // SAP PM equipment master (from the SAP "Dynamic List Display" export) — Equipment ID and key
 // master data shown in a collapsed section on every phase-equipment page.
-import { esc } from './ui.js?v=20261219.1232';
-import { cbInfo } from './nameplate.js?v=20261219.1232';
-import { DB } from './data.js?v=20261219.1232';
+import { esc } from './ui.js?v=20261219.1244';
+import { cbInfo } from './nameplate.js?v=20261219.1244';
+import { DB } from './data.js?v=20261219.1244';
 
 let SAP = null;
 export async function loadSap() {
@@ -40,7 +40,7 @@ function record(t, u, x) {
   const ps = portalSerial(t, u, x), diff = ps && norm(ps) !== norm(x.sr);
   const F = [['Equipment ID', `<b class="sap-id">${esc(x.id)}</b>`], ['Description', v(x.desc)], ['Object type', `${v(x.type)} <span class="dim">${esc(TYPE[x.type] || '')}</span>`],
     ['Voltage rating', v(x.kv)], ['Start-up date', v(dt(x.start))], ['Manufacturer', v(x.make)],
-    ['Manufacturer serial no.', `${v(x.sr)}${diff ? ` <span class="tag chg">nameplate / portal: ${esc(ps)}</span>` : ''}`], ['Model no.', v(x.model)],
+    ['Manufacturer serial no.', diff ? `<b>${esc(ps)}</b> <span class="dim">as per nameplate</span> <span class="tag chg">SAP shows ${esc(x.sr)} · to be corrected in SAP</span>` : v(x.sr)], ['Model no.', v(x.model)],
     ['Construction year / month', x.cy ? `${esc(x.cy)}${x.cm ? ' / ' + esc(x.cm) : ''}` : v('')], ['Functional location', v(x.fl)], ['Functional location description', v(x.fld)],
     ['Location', v(x.loc)], ['Plant · planning plant', `${v(x.plant)}`], ['Planner group', v(x.pg)], ['Main work centre', v(x.wc)], ['Cost centre', v(x.cc)],
     ['System / user status', `${v(x.sys)} · ${v(x.usr)}`], ['Valid', `${esc(dt(x.from))} to ${esc(dt(x.to))}`]];
@@ -53,7 +53,7 @@ function bayList(bay, ph, skip) {
   if (!L.length) return '';
   return `<details class="sec inner sap-bay"><summary><span class="sec-t">Other SAP equipment in this bay</span><span class="dim">${L.length} items${ph ? ` · ${ph}-phase first` : ''} · CVT, isolators, relays, panels, meters</span><span class="caret">▾</span></summary>
     <div class="sec-b"><div class="tbl-wrap"><table class="t sap-t"><thead><tr><th>Equipment ID</th><th class="l">Description</th><th class="l">Object type</th><th class="l">Manufacturer</th><th class="l">Serial no.</th><th class="l">Model</th><th>Start-up</th></tr></thead>
-    <tbody>${L.map(x => `<tr><td><b>${esc(x.id)}</b></td><td class="l">${esc(x.desc)}</td><td class="l">${esc(TYPE[x.type] || x.type)}</td><td class="l">${v(x.make)}</td><td class="l">${v(x.sr)}</td><td class="l">${v(x.model)}</td><td>${esc(dt(x.start))}</td></tr>`).join('')}</tbody></table></div></div></details>`;
+    <tbody>${L.map(x => `<tr><td><b>${esc(x.id)}</b></td><td class="l">${esc(x.desc)}</td><td class="l">${esc(TYPE[x.type] || x.type)}</td><td class="l">${v(x.make)}</td><td class="l">${x.type === 'BREAKER' && cbInfo(x.bay)?.serial ? esc(cbInfo(x.bay).serial) : v(x.sr)}</td><td class="l">${v(x.model)}</td><td>${esc(dt(x.start))}</td></tr>`).join('')}</tbody></table></div></div></details>`;
 }
 
 // collapsed section: one full record per element on the page, then other equipment in the bay
