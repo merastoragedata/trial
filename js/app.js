@@ -1,23 +1,23 @@
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261219.0346';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261219.0346';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261219.0346';
-import { IC, LOGO } from './icons.js?v=20261219.0346';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261219.0346';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261219.0346';
-import { art, skyline } from './art.js?v=20261219.0346';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261219.0346';
-import { testHeader } from './testviz.js?v=20261219.0346';
-import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261219.0346';
-import { loadExtra, extraUnits } from './extra.js?v=20261219.0346';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261219.0346';
-import { bayArt } from './bayart.js?v=20261219.0346';
-import { puCards, puPage } from './pu.js?v=20261219.0346';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261219.0346';
-import { downloadsPage } from './downloads.js?v=20261219.0346';
-import { initMotion, pageMotion } from './motion.js?v=20261219.0346';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261219.0346';
-import { isAdmin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261219.0346';
-import { refresh } from './data.js?v=20261219.0346';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261219.0506';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261219.0506';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261219.0506';
+import { IC, LOGO } from './icons.js?v=20261219.0506';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261219.0506';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261219.0506';
+import { art, skyline } from './art.js?v=20261219.0506';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261219.0506';
+import { testHeader } from './testviz.js?v=20261219.0506';
+import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261219.0506';
+import { loadExtra, extraUnits } from './extra.js?v=20261219.0506';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261219.0506';
+import { bayArt } from './bayart.js?v=20261219.0506';
+import { puCards, puPage } from './pu.js?v=20261219.0506';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261219.0506';
+import { downloadsPage } from './downloads.js?v=20261219.0506';
+import { initMotion, pageMotion } from './motion.js?v=20261219.0506';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261219.0506';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261219.0506';
+import { refresh } from './data.js?v=20261219.0506';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -275,31 +275,31 @@ function vOverview() {
   const hl = (v, l, d, href) => `<a class="hl" href="${href}"><b>${v}</b><span>${l}</span><small>${d}</small></a>`;
   view().innerHTML = `<section class="hero hero-home">${skyline()}<div class="hero-in"><div class="eyebrow">MSETCL · EHV O&M · 400 / 220 / 33 kV</div><h1>${esc(DB.site.substation.name)}</h1>
       <p class="lede">A key 400 kV node linking generation from the Parli side, through 400 kV Girawali, to the Pune load centre at Lonikand, and supplying the 220 kV network of Ahilyanagar district. Every transformer, bushing, CT, breaker and arrester is tracked here against MSETCL circular 06961 (18 Oct 2024) and IEC / IEEE practice — as of <b>${fmtDate(DB.today)}</b>.</p>
-      <div class="hero-stats"><div><span>Transformation capacity</span><b>1002 MVA</b></div><div><span>After ICT 3 project</span><b>1503 MVA</b></div><div><span>Transformer fleet health</span><b>${avg(tfh)} / 100</b></div><div><span>Equipment in service, healthy or under routine monitoring</span><b>${pctH} %</b></div></div>
+      <div class="hero-stats"><div><span>Transformation capacity</span><b>1002 MVA</b></div><div><span>After ICT 3 project</span><b>1503 MVA</b></div><div class="hx"><span>Transformer fleet health</span><b>${avg(tfh)} / 100</b></div><div class="hx"><span>Equipment in service, healthy or under routine monitoring</span><b>${pctH} %</b></div></div>
       <div class="actions" style="display:flex;gap:8px;margin-top:16px">${printBtn}<a class="btn pri" href="#/results">${IC.findings}Test results this FY</a><a class="btn" href="#/targets">FY targets & progress</a></div></div></section>
     <section class="hl-row" aria-label="Highlights">
       ${hl(`${healthyU} / ${units.length}`, 'units & bays healthy or under routine monitoring', 'judged on their latest diagnostic results', '#/equipment')}
-      ${hl(`${goodBays} / ${bh.length}`, 'bays with health index ≥ 50', 'CB, CT and LA results combined', '#/equipment')}
+      ${hl(`${goodBays} / ${bh.length}`, 'bays with health index ≥ 50', 'CB, CT and LA results combined', '#/equipment').replace('class="hl"', 'class="hl hx"')}
       ${hl(fySess, `diagnostic tests completed in FY ${esc(fy)}`, `${fyRecs.length.toLocaleString('en-IN')} readings recorded since ${fmtDate(fyStart)}`, '#/results')}
       ${hl(DB.records.length.toLocaleString('en-IN'), 'test readings on record', 'complete history since commissioning, Jan 2022', '#/data')}
     </section>
     ${aboutCard()}
-    <div class="sec-h" style="margin-top:6px"><h2>Transformer & reactor health index</h2><span class="note">0–100 · DGA, oil, winding & bushing condition · worst factor governs</span></div>
-    <div class="hi-grid">${TF_UNITS.map(hiCard).join('')}</div>
+    <div class="sec-h hx" style="margin-top:6px"><h2>Transformer & reactor health index</h2><span class="note">0–100 · DGA, oil, winding & bushing condition · worst factor governs</span></div>
+    <div class="hi-grid hx">${TF_UNITS.map(hiCard).join('')}</div>
     ${[[400, sld400, '400 kV switchyard', 'one-and-a-half breaker scheme · 5 diameters'], [220, sld220, '220 kV switchyard', 'double main + transfer bus']].map(([kv, sldf, title, sub]) => { const list = best.filter(([u]) => kvOf(u) === kv);
       return `<div class="kv-sec"><div class="kv-h"><span class="kv-tag">${kv} kV</span><h2>${title}</h2><span class="note">${sub} · ${list.length} bays in service</span></div>
       <div class="grid g-7-5"><div class="card sld-card"><div class="card-h"><span style="width:18px;color:var(--brand-2)">${IC.sld}</span><h3>${kv} kV single-line diagram</h3><span class="sub">breakers coloured by test health · click any bay</span></div>
         <div class="card-b"><div class="sld-wrap">${sldf()}</div>${SLD_LEGEND}</div></div>
-      <div class="card"><div class="card-h"><h3>${kv} kV bay health</h3><span class="sub">strongest first · CB, CT, LA</span><div class="sp"></div><a class="btn sm ghost" href="#/equipment">All ${IC.arrow}</a></div>
+      <div class="card hx"><div class="card-h"><h3>${kv} kV bay health</h3><span class="sub">strongest first · CB, CT, LA</span><div class="sp"></div><a class="btn sm ghost" href="#/equipment">All ${IC.arrow}</a></div>
         <div class="bay-rank">${list.map(([u, h]) => `<a href="#/eq/${u}"><span class="b">${esc(unitName(u))}</span><span class="dim nm">${esc(h.band[2])}</span><span class="track"><span class="fill bg-${h.band[1]}" style="width:${h.hi}%"></span></span><span class="num band-${h.band[1]}">${h.hi}</span></a>`).join('')}</div></div></div></div>`; }).join('')}
     <details class="sec home-fold"><summary><span class="sec-t"><span class="kv-tag lv">33 kV</span> ICT tertiary (LV) level</span><span class="dim">LV bushings 3.1 / 3.2 of each single-phase unit · latest test</span><span class="caret">▾</span></summary><div class="sec-b">${tertiaryCard()}</div></details>
     <details class="sec home-fold"><summary><span class="sec-t">Health matrix</span><span class="dim">latest status of every unit and bay for each test · ✓ = healthy</span><span class="caret">▾</span></summary><div class="sec-b">
-      <div class="tbl-wrap"><table class="t"><thead><tr><th>Equipment</th><th class="r">Health</th>${tests.map(t => `<th><a href="#/test/${t}">${esc(TESTS[t].short)}</a></th>`).join('')}</tr></thead><tbody>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Equipment</th><th class="r hx">Health</th>${tests.map(t => `<th><a href="#/test/${t}">${esc(TESTS[t].short)}</a></th>`).join('')}</tr></thead><tbody>
       <tr class="grp"><td colspan="${tests.length + 2}">Transformers & reactor</td></tr>
       ${tfs.map(u => row(u)).join('')}<tr class="grp"><td colspan="${tests.length + 2}">400 kV bays</td></tr>${bays.filter(b => kvOf(b) === 400).map(row).join('')}
       <tr class="grp"><td colspan="${tests.length + 2}">220 kV bays</td></tr>${bays.filter(b => kvOf(b) === 220).map(row).join('')}
       </tbody></table></div></div></details>`;
-  function row(u) { const h = assetHealth(u); return `<tr><td><a href="#/eq/${u}"><b>${esc(unitName(u))}</b></a> <span class="dim">${esc(isTF(u) ? DB.site.units[u].rating : bayTitle(u))}</span></td><td class="r">${h ? `<span class="band-${h.band[1]}" style="font-weight:600">${h.hi}</span>` : '<span class="dim">—</span>'}</td>${tests.map(t => `<td>${cell(u, t)}</td>`).join('')}</tr>`; }
+  function row(u) { const h = assetHealth(u); return `<tr><td><a href="#/eq/${u}"><b>${esc(unitName(u))}</b></a> <span class="dim">${esc(isTF(u) ? DB.site.units[u].rating : bayTitle(u))}</span></td><td class="r hx">${h ? `<span class="band-${h.band[1]}" style="font-weight:600">${h.hi}</span>` : '<span class="dim">—</span>'}</td>${tests.map(t => `<td>${cell(u, t)}</td>`).join('')}</tr>`; }
 }
 
 /** Key values of the latest completed test of this equipment and test (one line per phase / element tested that day). */
@@ -344,7 +344,7 @@ function vEquipment() {
     const ts = testsForUnit(u), st = ts.length ? unitStatus(u) : 'none', last = DB.records.filter(r => r.unit === u && done(r)).map(r => r.date).sort().pop();
     const h = assetHealth(u);
     return `<a class="tile media sev-${st} ${ts.length ? '' : 'off'}" href="#/eq/${u}">${art(artKind(u), { photo: u, alt: unitName(u) })}
-      <div class="tile-b"><div class="row"><span class="n">${esc(unitName(u))}</span><span style="flex:1"></span>${h?.hi != null ? `<span class="tag band-${h.band[1]}" title="Health index">HI ${h.hi}</span>` : ''}${pill(st)}</div>
+      <div class="tile-b"><div class="row"><span class="n">${esc(unitName(u))}</span><span style="flex:1"></span>${h?.hi != null ? `<span class="tag hx band-${h.band[1]}" title="Health index">HI ${h.hi}</span>` : ''}${pill(st)}</div>
       <div class="m">${esc(isTF(u) ? DB.site.units[u].rating + (DB.site.units[u].make ? ' · ' + DB.site.units[u].make : '') : bayTitle(u))}</div>
       <div class="row">${ts.map(t => `<span class="tag">${esc(TESTS[t].short)}</span>`).join('') || '<span class="note">no tests recorded</span>'}</div>
       ${last ? `<div class="m">Last completed test ${fmtDate(last)}</div>` : ''}</div></a>`;
@@ -375,7 +375,7 @@ function vUnit(u, q) {
     ? [['Rating', info.rating], ['Make', info.make || '—'], ['Commissioned', info.commissioned ? fmtDate(info.commissioned) : '—'], ['HV bay', info.bay ? `Bay ${info.bay}` : '—'], ...(info.serials ? [['Serial nos.', Object.entries(info.serials).map(([p, s]) => `${p}: ${s}`).join(' · ')]] : []), ...(bushMake ? [['Bushings', bushMake.replace('MAKE : ', '').replace(/SNO\. - \S+/, '').trim() || bushMake]] : [])]
     : [['Voltage', `${kvOf(u)} kV`], ['Bay no.', u], ['Scheme position', bayPosition(u)], ['Tests on record', String(ts.length)]];
   const artPlate = info ? [['MAKE', info.make || '—'], ['RATING', info.rating], ['SR. NO.', info.serials ? Object.values(info.serials)[0] + (Object.keys(info.serials).length > 1 ? ' …' : '') : '—']] : [['BAY', u], ['VOLTAGE', `${kvOf(u)} kV`]];
-  view().innerHTML = `<section class="asset ${info ? 'has-art' : ''}"><div><div class="eyebrow">${info ? (u === 'BUS_REACTOR' ? 'Shunt reactor' : 'Power transformer · auto-transformer') : `${kvOf(u)} kV bay · ${bayPosition(u)}`}</div><div class="row-flex"><h1>${esc(unitName(u, !info))}</h1>${pill(st)}${h ? `<span class="tag band-${h.band[1]}" style="font-size:12.5px">${isTF(u) ? 'HI' : 'Bay health'} ${h.hi} · ${h.band[2]}</span>` : ''}</div>
+  view().innerHTML = `<section class="asset ${info ? 'has-art' : ''}"><div><div class="eyebrow">${info ? (u === 'BUS_REACTOR' ? 'Shunt reactor' : 'Power transformer · auto-transformer') : `${kvOf(u)} kV bay · ${bayPosition(u)}`}</div><div class="row-flex"><h1>${esc(unitName(u, !info))}</h1>${pill(st)}${h ? `<span class="tag band-${h.band[1]} hx" style="font-size:12.5px">${isTF(u) ? 'HI' : 'Bay health'} ${h.hi} · ${h.band[2]}</span>` : ''}</div>
       <div class="plate">${plate.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('')}</div>
       <div class="actions" style="display:flex;gap:8px;margin-top:14px">${printBtn}${!info ? `<a class="btn" href="#/sld">${IC.sld}Locate on SLD</a>` : ''}</div></div>
       ${info ? `<div class="asset-art">${art(artKind(u), { photo: u, plate: artPlate, alt: unitName(u) })}</div>` : ''}</section>
@@ -584,6 +584,8 @@ function a11yMenu() {
       const b = e.target.closest('[data-a]'); if (!b) return; const act = b.dataset.a;
       if (act === 'norms') { w.classList.remove('open'); A11Y_T ? openNorms(A11Y_T) : (location.hash = '#/norms'); return; }
       if (act === 'graphs') setViewPref('graphs', !viewPref('graphs'));
+      if (act === 'health') { if (!isMaster()) return; setViewPref('health', !viewPref('health')); }
+      if (act === 'mpin') { if (!isAdmin()) return; setMasterPin(); drawA11y(); return; }
       if (act === 'history') { if (!isAdmin()) return; setViewPref('history', !viewPref('history')); }
       if (act === 'show5') { if (!isAdmin()) return; setViewPref('show5', !viewPref('show5')); applyView(); drawA11y(); route({ keepScroll: true }); return; }
       if (act.startsWith('ts')) setViewPref('text', +act.slice(2));
@@ -597,9 +599,11 @@ function drawA11y() {
   const sw = (on) => `<i class="sw ${on ? 'on' : ''}"></i>`;
   p.innerHTML = `<div class="a11y-h"><b>Accessibility & view</b><span class="dim">tap outside to close</span></div>
     <button class="a11y-i" data-a="norms">${IC.standards}<span><b>Norms & standards</b><small>${A11Y_T ? 'circular clause + industry practice for this test' : 'MSETCL circular and industry standards'}</small></span></button>
-    <button class="a11y-i" data-a="graphs">${IC.trend}<span><b>Graphs</b><small>show or hide every graph in the results</small></span>${sw(viewPref('graphs'))}</button>
-    <button class="a11y-i ${adm ? '' : 'locked'}" data-a="show5" ${adm ? '' : 'aria-disabled="true"'}>${IC.equipment}<span><b>5 kV results</b><small>${adm ? 'kept hidden; switch on only on special occasions (shows the 10 / 5 kV selector)' : 'hidden — admin only'}</small></span>${sw(viewPref('show5'))}</button>
-    <button class="a11y-i ${adm ? '' : 'locked'}" data-a="history" ${adm ? '' : 'aria-disabled="true"'}>${IC.schedule}<span><b>Latest results: full comparison</b><small>${adm ? 'off = Latest test results show only the latest test row; previous, first and change rows are hidden' : 'set by the admin — sign in as admin to change'}</small></span>${sw(viewPref('history'))}</button>
+    <button class="a11y-i" data-a="graphs">${IC.trend}<span><b>Graphs</b><small>off = graphs folded; open one with its 📈 Graph button · on = show every graph</small></span>${sw(viewPref('graphs'))}</button>
+    ${isMaster() ? `<button class="a11y-i" data-a="health">${IC.equipment}<span><b>Health index</b><small>show or hide the health scores (0–100) across the portal · ${esc(roleName())} only</small></span>${sw(viewPref('health'))}</button>` : ''}
+    ${adm ? `<button class="a11y-i" data-a="show5">${IC.equipment}<span><b>5 kV results</b><small>kept hidden; switch on only on special occasions (shows the 10 / 5 kV selector)</small></span>${sw(viewPref('show5'))}</button>
+    <button class="a11y-i" data-a="history">${IC.schedule}<span><b>Latest results: full comparison</b><small>off = Latest test results show only the latest test row; previous, first and change rows are hidden</small></span>${sw(viewPref('history'))}</button>
+    <button class="a11y-i" data-a="mpin">${IC.settings || IC.equipment}<span><b>Substation master PIN</b><small>${hasMasterPin() ? 'set · click to change' : 'not set · click to set'} — the master can see and switch the health index</small></span></button>` : ''}
     <div class="a11y-i ts"><span class="ts-a">A</span><span><b>Text size</b><small>larger text for easier reading</small></span><span class="seg">${['A', 'A+', 'A++'].map((l, i) => `<button data-a="ts${i}" class="${viewPref('text') === i ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
 }
 
@@ -797,6 +801,14 @@ function shell() {
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.tn-dd')) { ddm.classList.toggle('open', false); dd.setAttribute('aria-expanded', false); } });
   ddm.addEventListener('click', (e) => { if (e.target.closest('a')) ddm.classList.toggle('open', false); });
   $('#printBtn').onclick = () => window.print();
+  // in-page graph toggles while graphs are folded (Accessibility → Graphs off)
+  document.addEventListener('click', (e) => {
+    if (!document.documentElement.classList.contains('no-graphs')) return;
+    const gf = e.target.closest('[data-gf]');
+    if (gf) { const f = gf.closest('.g-fold'), on = !f.classList.contains('g-open'); f.classList.toggle('g-open', on); gf.textContent = on ? '📈 Hide graph' : '📈 Show graph'; return; }
+    const h = e.target.closest('.chart-card:not(.gx) > .card-h');
+    if (h && !e.target.closest('button, a, input, select')) h.parentElement.classList.toggle('g-open');
+  });
   setupPrint();
   $('#searchBtn').onclick = openPalette;
   const ab = document.createElement('button'); ab.className = 'icon-btn admin-btn'; ab.id = 'adminBtn'; ab.title = 'Admin: edit results, remarks and targets'; ab.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Admin</span>`;

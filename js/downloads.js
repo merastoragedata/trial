@@ -1,13 +1,13 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261219.0346';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY } from './results.js?v=20261219.0346';
-import { esc, $, $$ } from './ui.js?v=20261219.0346';
-import { elemDue, lastRowDate } from './rules.js?v=20261219.0346';
+import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261219.0506';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261219.0506';
+import { esc, $, $$ } from './ui.js?v=20261219.0506';
+import { elemDue, lastRowDate } from './rules.js?v=20261219.0506';
 
 const TK = () => Object.keys(TESTS);
-const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false };
+const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const loadScript = (src) => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
@@ -38,8 +38,8 @@ function period() {
 const PLAB = () => ({ all: 'Complete history', fy: `FY ${curFY()}`, fy2: `FY ${prevFY(curFY())} and FY ${curFY()}`, range: `${SEL.from ? fmtDate(SEL.from) : 'start'} to ${SEL.to ? fmtDate(SEL.to) : 'today'}` })[SEL.period];
 
 // the rows to export: per test → per equipment → per element → rows (sheet order)
-function collect() {
-  const [from, to] = period(), out = [];
+function collect(rng, latest = SEL.latest) {
+  const [from, to] = rng || period(), out = [];
   for (const t of TK().filter(t => SEL.tests.has(t))) {
     const units = [];
     for (const U of model(t).units) {
@@ -47,7 +47,7 @@ function collect() {
       const es = [];
       for (const e of U.es) {
         let rows = e.rows.filter(r => !r.excluded && r.date >= from && r.date <= to);
-        if (SEL.latest) { const L = rows.filter(done).at(-1); rows = L ? rows.filter(r => r.date === L.date && done(r)) : []; }
+        if (latest) { const L = rows.filter(done).at(-1); rows = L ? rows.filter(r => r.date === L.date && done(r)) : []; }
         if (rows.length) es.push({ e, rows });
       }
       if (es.length) units.push({ u: U.u, es });
@@ -95,26 +95,63 @@ async function newPdf() {
   pdf.addFileToVFS('dj.ttf', FONT[0]); pdf.addFont('dj.ttf', 'dj', 'normal'); pdf.addFileToVFS('djb.ttf', FONT[1]); pdf.addFont('djb.ttf', 'dj', 'bold'); pdf.setFont('dj', 'normal');
   return pdf;
 }
+const BRAND = [11, 83, 148];
+function resultsTable(pdf, d, title, sub, foot) {
+  const site = DB.site.substation;
+  pdf.setFont('dj', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...BRAND); pdf.text(title, 10, 13);
+  pdf.setFont('dj', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70); pdf.text(sub, 10, 19);
+  const cols = COLS[d.t], H = head(d.t).slice(1), n = H.length, body = [];
+  for (const U of d.units) {
+    body.push([{ content: unitName(U.u), colSpan: n, styles: { fillColor: [230, 239, 249], textColor: BRAND, fontStyle: 'bold', fontSize: 8.5, halign: 'left' } }]);
+    for (const { e, rows } of U.es) for (const r of rows) body.push([fullName(d.t, U.u, e.sub, true), r.ses || '', fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c); return c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp); }), r.rem || '']);
+  }
+  const colStyles = { 0: { cellWidth: 30, halign: 'left' }, 1: { cellWidth: 13 }, 2: { cellWidth: 19 } }; colStyles[n - 1] = { cellWidth: Math.max(32, 277 - 60 - cols.length * 13), halign: 'left' };
+  pdf.autoTable({ head: [H], body, startY: 23, margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
+    styles: { font: 'dj', fontSize: cols.length > 12 ? 6.6 : 7.6, cellPadding: 1.1, halign: 'center', valign: 'middle', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44], overflow: 'linebreak' },
+    headStyles: { font: 'dj', fontStyle: 'bold', fillColor: BRAND, textColor: 255, halign: 'center', valign: 'middle' },
+    alternateRowStyles: { fillColor: [248, 250, 253] }, columnStyles: colStyles, didDrawPage: foot });
+}
+const footer = (pdf, txt) => () => { pdf.setFont('dj', 'normal'); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`${txt} · ${DB.site.substation.name}`, 10, 205); pdf.text(`Page ${pdf.getNumberOfPages()}`, 287, 205, { align: 'right' }); };
 async function toPdf(data) {
   const pdf = await newPdf(), site = DB.site.substation;
-  const brand = [11, 83, 148];
   data.forEach((d, i) => {
     if (i) pdf.addPage();
-    pdf.setFont('dj', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...brand); pdf.text(`${TESTS[d.t].name}`, 10, 13);
-    pdf.setFont('dj', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70); pdf.text(`${site.name} · ${site.org} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, 10, 19);
-    const cols = COLS[d.t], H = head(d.t).slice(1), n = H.length, body = [];
-    for (const U of d.units) {
-      body.push([{ content: unitName(U.u), colSpan: n, styles: { fillColor: [230, 239, 249], textColor: brand, fontStyle: 'bold', fontSize: 8.5, halign: 'left' } }]);
-      for (const { e, rows } of U.es) for (const r of rows) body.push([fullName(d.t, U.u, e.sub, true), r.ses || '', fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c); return c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp); }), r.rem || '']);
-    }
-    const colStyles = { 0: { cellWidth: 30, halign: 'left' }, 1: { cellWidth: 13 }, 2: { cellWidth: 19 } }; colStyles[n - 1] = { cellWidth: Math.max(32, 277 - 60 - cols.length * 13), halign: 'left' };
-    pdf.autoTable({ head: [H], body, startY: 23, margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
-      styles: { font: 'dj', fontSize: cols.length > 12 ? 6.6 : 7.6, cellPadding: 1.1, halign: 'center', valign: 'middle', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44], overflow: 'linebreak' },
-      headStyles: { font: 'dj', fontStyle: 'bold', fillColor: brand, textColor: 255, halign: 'center', valign: 'middle' },
-      alternateRowStyles: { fillColor: [248, 250, 253] }, columnStyles: colStyles,
-      didDrawPage: () => { pdf.setFont('dj', 'normal'); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`${TESTS[d.t].short} · ${site.name}`, 10, 205); pdf.text(`Page ${pdf.getNumberOfPages()}`, 287, 205, { align: 'right' }); } });
+    resultsTable(pdf, d, TESTS[d.t].name, `${site.name} · ${site.org} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, footer(pdf, TESTS[d.t].short));
   });
   pdf.save(`Karjat_Diagnostic_Results_${iso(new Date())}.pdf`);
+}
+
+// Complete test report: for each selected test — the FY progress page, then the detailed
+// test results (period of step 3), then, only when ticked, the test results in this FY.
+function progressPage(pdf, t) {
+  const fy = curFY(), pr = progress(t, model(t), fy), site = DB.site.substation, rows = pr.rows.filter(r => SEL.units.has(r.u));
+  pdf.setFont('dj', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...BRAND); pdf.text(`${TESTS[t].name} · progress in FY ${fy}`, 10, 13);
+  pdf.setFont('dj', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70);
+  pdf.text(`${site.name} · ${site.org} · whole-test target ${pr.T.target} of ${pr.T.pop} (${pr.T.override ? 'declared by admin' : 'one more than half the population'}) · tested ${pr.T.prog}${pr.T.pct != null ? ` · ${pr.T.pct} %` : ''}`, 10, 19);
+  const tot = (k) => rows.reduce((a, r) => a + (r[k] || 0), 0), T = tot('target'), P = tot('prog');
+  const body = rows.map(r => [unitName(r.u), r.pop, r.target, r.prog, r.pct == null ? '—' : `${r.pct} %`, r.last ? fmtDate(r.last) : 'never tested', r.next ? fmtDate(r.next) : '—']);
+  body.push([{ content: 'Total (selected bays & equipment)', styles: { fontStyle: 'bold', halign: 'left' } }, ...[tot('pop'), T, P, T ? `${Math.min(100, Math.round(P / T * 100))} %` : '—', '', ''].map(v => ({ content: v, styles: { fontStyle: 'bold' } }))]);
+  pdf.autoTable({ head: [['Bay / equipment', 'Population', 'Target this FY', 'Tested this FY', 'Progress', 'Last tested', 'Next due']], body, startY: 23,
+    margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
+    styles: { font: 'dj', fontSize: 8.4, cellPadding: 1.3, halign: 'center', valign: 'middle', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44] },
+    headStyles: { font: 'dj', fontStyle: 'bold', fillColor: BRAND, textColor: 255 }, alternateRowStyles: { fillColor: [248, 250, 253] },
+    columnStyles: { 0: { cellWidth: 105, halign: 'left' } }, didDrawPage: footer(pdf, `${TESTS[t].short} · progress`) });
+}
+async function toFullPdf() {
+  const pdf = await newPdf(), site = DB.site.substation, fy = curFY(), [a, b] = fyRange(fy);
+  const det = collect(period(), SEL.latest), inFY = SEL.withFY ? collect([iso(a), iso(b)], false) : [];
+  const ts = TK().filter(t => SEL.tests.has(t)); let first = true, pages = 0;
+  for (const t of ts) {
+    if (!first) pdf.addPage(); first = false;
+    progressPage(pdf, t); pages++;
+    const d = det.find(x => x.t === t);
+    if (d) { pdf.addPage(); resultsTable(pdf, d, `${TESTS[t].name} · detailed test results`, `${site.name} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, footer(pdf, `${TESTS[t].short} · detailed results`)); }
+    const f = inFY.find(x => x.t === t);
+    if (SEL.withFY) { pdf.addPage(); if (f) resultsTable(pdf, f, `${TESTS[t].name} · test results in FY ${fy}`, `${site.name} · ${fmtDate(iso(a))} to ${fmtDate(iso(b))} · ${f.n} rows`, footer(pdf, `${TESTS[t].short} · FY ${fy}`));
+      else { pdf.setFont('dj', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...BRAND); pdf.text(`${TESTS[t].name} · test results in FY ${fy}`, 10, 13); pdf.setFont('dj', 'normal'); pdf.setFontSize(11); pdf.setTextColor(70); pdf.text('No tests of the selected bays and equipment in this FY yet.', 10, 24); footer(pdf, `${TESTS[t].short} · FY ${fy}`)(); } }
+  }
+  pdf.save(`Karjat_Complete_Test_Report_${iso(new Date())}.pdf`);
+  return ts.length;
 }
 
 // ------------------------------------------------------------------ page
@@ -143,11 +180,17 @@ export function downloadsPage(mount, headFn) {
     <section class="card dl-go"><div class="dl-sum" id="dlSum"></div>
       <div class="dl-btns"><button class="btn pri lg" data-go="xlsx"><span class="fi">XLSX</span>Download Excel</button><button class="btn pri lg alt" data-go="pdf"><span class="fi">PDF</span>Download PDF</button></div>
       <div class="dl-msg" id="dlMsg" role="status" aria-live="polite"></div></section>
+    <section class="card dl-go dl-full"><div class="dl-fh"><h2>Complete test report <span class="fi-tag">PDF</span></h2>
+      <p class="dl-fsub">All test results in one PDF, using the tests and bays chosen above. For each test, in this order:</p>
+      <ol class="dl-order"><li><b>Progress page</b> · FY ${curFY()} target, tested and progress per bay / equipment</li><li><b>Detailed test results</b> · period chosen in step 3</li><li class="${SEL.withFY ? '' : 'off'}" id="dlFyLi"><b>Test results in this FY</b> · included only when ticked below</li></ol>
+      <label class="dl-chk ${SEL.withFY ? 'on' : ''}"><input type="checkbox" data-withfy ${SEL.withFY ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Include test results in this FY (${curFY()})</b><small>adds a third part for each test</small></span></label></div>
+      <div class="dl-btns"><button class="btn pri lg alt" data-full><span class="fi">PDF</span>Download complete report</button></div>
+      <div class="dl-msg" id="dlMsg2" role="status" aria-live="polite"></div></section>
   </div>`;
   const sum = () => {
     const d = collect(), n = d.reduce((a, x) => a + x.n, 0);
     $('#dlSum', mount).innerHTML = `<div><span>Tests</span><b>${SEL.tests.size} / ${TK().length}</b></div><div><span>Bays &amp; equipment</span><b>${SEL.units.size} / ${units.length}</b></div><div><span>Period</span><b>${esc(PLAB())}</b></div><div><span>Rows to download</span><b class="num">${n.toLocaleString('en-IN')}</b></div>`;
-    $$('[data-go]', mount).forEach(b => b.disabled = !n);
+    $$('[data-go]', mount).forEach(b => b.disabled = !n); const fb = $('[data-full]', mount); if (fb) fb.disabled = !SEL.tests.size || !SEL.units.size;
     return d;
   };
   const sync = () => { $$('.dl-chk', mount).forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); groups.forEach(([g, us]) => { const b = $(`[data-grp="${g}"]`, mount); if (b) b.textContent = us.every(u => SEL.units.has(u)) ? 'Clear group' : 'Select group'; }); sum(); };
@@ -157,6 +200,7 @@ export function downloadsPage(mount, headFn) {
     if (i.dataset.t) i.checked ? SEL.tests.add(i.dataset.t) : SEL.tests.delete(i.dataset.t);
     else if (i.dataset.u) i.checked ? SEL.units.add(i.dataset.u) : SEL.units.delete(i.dataset.u);
     else if ('latest' in i.dataset) SEL.latest = i.checked;
+    else if ('withfy' in i.dataset) { SEL.withFY = i.checked; $('#dlFyLi', mount).classList.toggle('off', !i.checked); }
     else if ('from' in i.dataset) SEL.from = i.value;
     else if ('to' in i.dataset) SEL.to = i.value;
     sync();
@@ -168,6 +212,12 @@ export function downloadsPage(mount, headFn) {
     else if (b.dataset.none) setAll(b.dataset.none, false);
     else if (b.dataset.grp) { const us = groups.find(([g]) => g === b.dataset.grp)[1]; setAll('u', !us.every(u => SEL.units.has(u)), us); }
     else if (b.dataset.p) { SEL.period = b.dataset.p; $$('[data-p]', mount).forEach(x => x.classList.toggle('on', x === b)); $('.dl-range', mount).classList.toggle('hide', SEL.period !== 'range'); sum(); }
+    else if ('full' in b.dataset) {
+      const msg = $('#dlMsg2', mount); b.disabled = true; b.classList.add('busy'); msg.textContent = 'Preparing the complete report…';
+      try { const n = await toFullPdf(); msg.textContent = `Saved — complete report for ${n} test${n === 1 ? '' : 's'}.`; }
+      catch (e) { msg.textContent = 'Could not create the file: ' + e.message; }
+      b.classList.remove('busy'); sum();
+    }
     else if (b.dataset.go) {
       const d = sum(); if (!d.length) return;
       const msg = $('#dlMsg', mount); $$('[data-go]', mount).forEach(x => x.disabled = true); b.classList.add('busy');
