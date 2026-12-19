@@ -1,25 +1,26 @@
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261219.0815';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261219.0815';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261219.0815';
-import { IC, LOGO } from './icons.js?v=20261219.0815';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261219.0815';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261219.0815';
-import { art, skyline } from './art.js?v=20261219.0815';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261219.0815';
-import { testHeader } from './testviz.js?v=20261219.0815';
-import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261219.0815';
-import { loadExtra, extraUnits } from './extra.js?v=20261219.0815';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261219.0815';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261219.0815';
-import { loadBushings, libraryPage } from './library.js?v=20261219.0815';
-import { bayArt } from './bayart.js?v=20261219.0815';
-import { puCards, puPage } from './pu.js?v=20261219.0815';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261219.0815';
-import { downloadsPage } from './downloads.js?v=20261219.0815';
-import { initMotion, pageMotion } from './motion.js?v=20261219.0815';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261219.0815';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261219.0815';
-import { refresh } from './data.js?v=20261219.0815';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261219.1154';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261219.1154';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261219.1154';
+import { IC, LOGO } from './icons.js?v=20261219.1154';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261219.1154';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261219.1154';
+import { art, skyline } from './art.js?v=20261219.1154';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261219.1154';
+import { testHeader } from './testviz.js?v=20261219.1154';
+import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261219.1154';
+import { loadExtra, extraUnits } from './extra.js?v=20261219.1154';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261219.1154';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261219.1154';
+import { loadSap, sapSection } from './sap.js?v=20261219.1154';
+import { loadBushings, libraryPage } from './library.js?v=20261219.1154';
+import { bayArt } from './bayart.js?v=20261219.1154';
+import { puCards, puPage } from './pu.js?v=20261219.1154';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261219.1154';
+import { downloadsPage } from './downloads.js?v=20261219.1154';
+import { initMotion, pageMotion } from './motion.js?v=20261219.1154';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261219.1154';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261219.1154';
+import { refresh } from './data.js?v=20261219.1154';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -393,7 +394,7 @@ function vUnit(u, q) {
   $$('.finding a.btn[href*="?t="]').forEach(a => a.onclick = (e) => { const t = a.getAttribute('href').split('?t=')[1]; if (a.getAttribute('href').startsWith('#/eq/' + u)) { e.preventDefault(); openElement(t, u, null); } });
   if (q.get('t') && ts.includes(q.get('t'))) { location.replace(`#/el/${q.get('t')}/${encodeURIComponent(u)}`); return; }
   { const h1 = $('.asset h1'); if (h1) { h1.parentElement.insertAdjacentHTML('afterend', `<div class="row-flex mt">${shareButtons(u, null, !['SPARE_ICT', 'BUS_REACTOR'].includes(u))}</div>`); wireShare(view()); } }
-  { const as = $('.asset'); if (as && isTF(u)) { as.insertAdjacentHTML('afterend', `<div class="np-wrap">${nameplateSection(u, null)}</div>` + detailsCard(u) + puCards(u) + extraUnits().filter(e => e.u === u).map(e => `<a class="card ex-card" href="#/pu/${e.u}/${e.ph}"><b>🧾 Other tests on the ${e.ph}-phase unit — ${esc(e.title)}</b><span>${esc(e.work)} · voltage ratio, OC, SC, winding resistance, IR / PI</span><small>Open the ${e.ph}-phase unit page →</small></a>`).join('') + (/^(ICT1|ICT2|SPARE_ICT)$/.test(u) ? `<a class="card ex-card" href="#/precomm"><b>🗒 Pre-commissioning tests · Sep 2021</b><span>bushing C1 / C2, winding tan δ at 5 and 10 kV, excitation current, voltage ratio at all taps — with what they say about the bushings</span><small>Open the summary →</small></a>` : '') + (u === 'SPARE_ICT' ? precommSection(u, '-') : '')); wireDetails(view(), () => route({ keepScroll: true })); wireNameplates(view()); } }
+  { const as = $('.asset'); if (as && isTF(u)) { as.insertAdjacentHTML('afterend', `<div class="np-wrap">${nameplateSection(u, null)}</div>` + (/^(SPARE_ICT|BUS_REACTOR)$/.test(u) ? sapSection('bushing', u, null) : '') + detailsCard(u) + puCards(u) + extraUnits().filter(e => e.u === u).map(e => `<a class="card ex-card" href="#/pu/${e.u}/${e.ph}"><b>🧾 Other tests on the ${e.ph}-phase unit — ${esc(e.title)}</b><span>${esc(e.work)} · voltage ratio, OC, SC, winding resistance, IR / PI</span><small>Open the ${e.ph}-phase unit page →</small></a>`).join('') + (/^(ICT1|ICT2|SPARE_ICT)$/.test(u) ? `<a class="card ex-card" href="#/precomm"><b>🗒 Pre-commissioning tests · Sep 2021</b><span>bushing C1 / C2, winding tan δ at 5 and 10 kV, excitation current, voltage ratio at all taps — with what they say about the bushings</span><small>Open the summary →</small></a>` : '') + (u === 'SPARE_ICT' ? precommSection(u, '-') : '')); wireDetails(view(), () => route({ keepScroll: true })); wireNameplates(view()); } }
 }
 
 function vTest(t, q) {
@@ -875,7 +876,7 @@ function adminBar() {
   shell();
   bindResults(RESULTS_CTX);
   try {
-    await loadAll(); await loadNameplates(); await loadExtra(); await loadPrecomm(); await loadX(); await loadBushings();
+    await loadAll(); await loadNameplates(); await loadExtra(); await loadPrecomm(); await loadX(); await Promise.all([loadBushings(), loadSap()]);
     run(); SCHED = schedule();
     bindRise((u) => findings().some(f => f.t === 'bushing' && f.unit === u && /rising/i.test(f.title)));
     afterLoad();
