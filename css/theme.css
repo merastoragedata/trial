@@ -150,3 +150,12 @@ html .page-h h1{color:var(--brand)!important;margin:8px 0!important}
 html .page-h .eyebrow{display:inline-flex;border:1px solid #bcd0ee;background:var(--brand-soft);padding:3px 12px;border-radius:999px}
 html .view.enter .page-h::before{animation:draw .8s var(--ease) .1s both}
 html[data-theme="dark"] .page-h,html[data-theme="dark"] .hero.hero-s{background:var(--panel)!important;border-color:var(--line)!important}
+
+/* pre-commissioning tables and summary */
+html .pc-note{font-size:14px;color:var(--ink-3);line-height:1.35;margin-top:3px;font-style:italic}
+html .pc-t td .dim{font-size:13.5px}
+html .pc-list{padding-left:22px;max-width:96ch}
+html .pc-list li{margin:0 0 10px;line-height:1.55}
+html .pc-sum{border-left:1px solid var(--line)!important;position:relative;overflow:hidden}
+html .pc-sum::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--brand),var(--sig))}
+html .card.pad + .card.pad, html .pc-sum + .card{margin-top:22px}

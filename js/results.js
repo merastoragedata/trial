@@ -1,16 +1,16 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261218.1642';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261218.1642';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261218.1642';
-import { isAdmin, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261218.1642';
-import { art } from './art.js?v=20261218.1642';
-import { oltcBar, wireOltc } from './pages.js?v=20261218.1642';
-import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261218.1642';
-import { dgaAnalysis } from './dga.js?v=20261218.1642';
-import { shareButtons, wireShare } from './report.js?v=20261218.1642';
-import { IC } from './icons.js?v=20261218.1642';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261219.0346';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261219.0346';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261219.0346';
+import { isAdmin, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261219.0346';
+import { art } from './art.js?v=20261219.0346';
+import { oltcBar, wireOltc } from './pages.js?v=20261219.0346';
+import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261219.0346';
+import { dgaAnalysis } from './dga.js?v=20261219.0346';
+import { shareButtons, wireShare } from './report.js?v=20261219.0346';
+import { IC } from './icons.js?v=20261219.0346';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
