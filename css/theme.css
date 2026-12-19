@@ -240,3 +240,8 @@ html:not(.no-anim) :is(.card,details.sec,.el-sec) p.note:not(:hover):not(:focus-
 .xt-act{display:flex;gap:12px;margin-top:16px}
 .dl-reg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
 .dl-reg li{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.dl-reg small{font-size:15px;color:#3a4756;flex:1;min-width:300px}
+.pc-lead{font-size:16.5px;line-height:1.6;margin:6px 0}
+.pc-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:12px 0}
+.pc-kpi>div{background:#f6f9fc;border:1px solid #dbe3ec;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.pc-kpi b{font:700 28px var(--display);color:#0f2c4c}.pc-kpi span{font-weight:700;font-size:15.5px}.pc-kpi small{font-size:13.5px;color:#5b6878}
+.pc-chk td:not(.l){text-align:center}
