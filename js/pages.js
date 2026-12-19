@@ -1,11 +1,11 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261219.1415';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261219.1415';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261219.1415';
-import { esc, $, $$, pill } from './ui.js?v=20261219.1415';
-import { extraInRange } from './extra.js?v=20261219.1415';
-import { isAdmin } from './edit.js?v=20261219.1415';
-import { IC } from './icons.js?v=20261219.1415';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261219.1549';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261219.1549';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261219.1549';
+import { esc, $, $$, pill } from './ui.js?v=20261219.1549';
+import { extraInRange } from './extra.js?v=20261219.1549';
+import { isAdmin } from './edit.js?v=20261219.1549';
+import { IC } from './icons.js?v=20261219.1549';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
@@ -27,6 +27,7 @@ export function keyGrid(t, recs, { phase = true } = {}) {
   const body = rs.map(r => (ph ? `<span class="kvp ph-${r.ph}">${r.ph && r.ph !== '-' ? r.ph : ''}</span>` : '') + keys.map(([k, , , dp]) => { const v = r.v[k], sv = v == null ? '' : cellSev(t, k, v, r); return `<span class="kvv ${sv && sv !== 'ok' ? 'c-' + sv : ''}">${v == null ? '—' : fmt(v, dp)}</span>`; }).join('')).join('');
   return `<div class="kvg" style="grid-template-columns:${cols}">${head}${body}</div>`;
 }
+export { KEYV };
 export function keyVals(t, L) {
   if (!L) return '<span class="dim">—</span>';
   return keyGrid(t, [L], { phase: false });
@@ -34,11 +35,11 @@ export function keyVals(t, L) {
 
 // ------------------------------------------------------------------ pending tests
 /** Every element whose next due date (from its own latest test, else commissioning) falls on or before the horizon. */
-export function pendingPage(mount, q, head) {
+/** The list shown on the pending page (also used by its Excel / PDF download, so both always match). */
+export function pendingData(q) {
   const today = DB.today, fyEnd = fyRange(curFY())[1];
   const h = q.get('h') || '30', tSel = q.get('t') || 'all';
   const horizon = h === 'fy' ? fyEnd : h === 'date' ? (q.get('to') ? toDate(q.get('to')) : addDays(today, 30)) : addDays(today, +h);
-  const base = (o) => '#/pending' + qs({ h, to: q.get('to'), t: tSel, ...o });
   const tests = tSel === 'all' ? TKEYS() : [tSel];
   const all = [];
   for (const t of tests) for (const e of model(t).elements) {
@@ -46,18 +47,29 @@ export function pendingPage(mount, q, head) {
     all.push({ t, e, due });
   }
   const isOd = (x) => x.due && x.due < today;
+  const sects = tests.map(t => { const L = all.filter(x => x.t === t).sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
+    const byU = new Map(); for (const x of L) { if (!byU.has(x.e.u)) byU.set(x.e.u, []); byU.get(x.e.u).push(x); }
+    return { t, L, byU, od: L.filter(isOd).length }; });
+  return { today, fyEnd, h, tSel, horizon, tests, all, isOd, od: all.filter(isOd).length, sects,
+    hLabel: h === 'fy' ? `this FY (to ${fmtDate(fyEnd)})` : h === 'date' ? `up to ${fmtDate(horizon)}` : `next ${h} days`,
+    tLabel: tSel === 'all' ? 'All tests' : TESTS[tSel].name };
+}
+export function pendingPage(mount, q, head) {
+  const P = pendingData(q), { today, fyEnd, h, tSel, horizon, tests, all } = P;
+  const base = (o) => '#/pending' + qs({ h, to: q.get('to'), t: tSel, ...o });
+  const isOd = (x) => x.due && x.due < today;
   const od = all.filter(isOd).length;
   const card = (t) => { const n = all.filter(x => x.t === t), o = n.filter(isOd).length;
     return `<a class="pcard ${n.length ? '' : 'zero'}" href="javascript:void 0" data-jump="pend-${t}" title="Show the ${esc(TESTS[t].name)} list below"><span class="pc-ic">${IC[t]}</span><span class="pc-n">${n.length}</span><span class="pc-k">${esc(TESTS[t].name)}</span><span class="pc-d">${o ? `<b class="due due-red">${o} overdue</b>` : '<span class="dim">none overdue</span>'}</span></a>`; };
   const sect = (t) => { const L = all.filter(x => x.t === t).sort((a, b) => (a.due || 9e15) - (b.due || 9e15)); if (!L.length) return '';
     const byU = new Map(); for (const x of L) { if (!byU.has(x.e.u)) byU.set(x.e.u, []); byU.get(x.e.u).push(x); }
-    return `<details class="sec" open id="pend-${t}"><summary><span class="sec-t">${IC[t]} ${esc(TESTS[t].name)}</span><span class="dim">${L.length} ${NOUN[t][L.length === 1 ? 0 : 1]} in ${byU.size} ${byU.size === 1 ? 'bay / unit' : 'bays / units'} · ${L.filter(isOd).length} overdue</span><span class="caret">▾</span></summary>
+    return `<details class="sec" id="pend-${t}"><summary><span class="sec-t">${IC[t]} ${esc(TESTS[t].name)}</span><span class="dim">${L.length} ${NOUN[t][L.length === 1 ? 0 : 1]} in ${byU.size} ${byU.size === 1 ? 'bay / unit' : 'bays / units'} · ${L.filter(isOd).length} overdue</span><span class="caret">▾</span></summary>
       <div class="sec-b">${t === 'dga' ? oltcBar() : ''}<div class="tbl-wrap"><table class="t prog pend"><thead><tr><th style="min-width:300px">Bay / unit</th><th style="min-width:230px">${esc(NOUN[t][0][0].toUpperCase() + NOUN[t][0].slice(1))}</th><th class="r">Last tested</th><th class="r" style="min-width:200px">Last result</th><th class="r">Next due</th><th class="r">Days</th><th></th></tr></thead><tbody>
       ${[...byU].map(([u, xs]) => xs.map((x, i) => `<tr>${i === 0 ? `<td rowspan="${xs.length}" class="pu-cell"><a href="#/eq/${esc(u)}?t=${t}"><b>${esc(unitName(u))}</b></a><div class="dim">${esc(isTF(u) ? DB.site.units[u].rating : bayTitle(u))}</div></td>` : ''}
         <td><a href="${elHref(t, u, x.e.sub)}">${esc(fullName(t, u, x.e.sub, true))}</a></td><td class="r">${x.e.L ? fmtDate(x.e.L.date) : '<span class="dim">never tested</span>'}</td><td class="r keyv">${keyVals(t, x.e.L)}</td><td class="r">${oltcHeld(t, x.e.sub) ? `<span class="due-held">Not scheduled</span>` : dueTxt(x.due)}</td>
         <td class="r">${oltcHeld(t, x.e.sub) ? '<span class="dim">no date — see remark above</span>' : x.due < today ? `<b class="due due-red">${-days(x.due)} d overdue</b>` : `in ${days(x.due)} d`}</td><td><a class="btn sm ghost" href="${elHref(t, u, x.e.sub)}">Open ${IC.arrow}</a></td></tr>`).join('')).join('')}
       </tbody></table></div></div></details>`; };
-  mount.innerHTML = head('Planning', 'Pending tests', `Every CT, bushing, winding insulation, oil sampling point, CB pole and LA whose next due date falls on or before the chosen date — counted from its own latest completed test (never tested: commissioning + circular interval). Overdue items are always included.`, `<a class="btn" href="#/downloads">${IC.download} Download outage list</a><button class="btn" onclick="window.print()">${IC.print}Print / PDF</button>`)
+  mount.innerHTML = head('Planning', 'Pending tests', `Every CT, bushing, winding insulation, oil sampling point, CB pole and LA whose next due date falls on or before the chosen date — counted from its own latest completed test (never tested: commissioning + circular interval). Overdue items are always included.`, `<button class="btn" data-pdl="xlsx">${IC.download} Download Excel</button><button class="btn" data-pdl="pdf">${IC.download} Download PDF</button><button class="btn ghost" onclick="window.print()">${IC.print}Print</button><span class="pdl-msg" id="pdlMsg" role="status" aria-live="polite"></span>`)
     + `<section class="card filt"><div class="filt-r"><span class="filt-k">Due within</span><div class="seg">${[['30', 'Next 30 days'], ['60', 'Next 60 days'], ['90', 'Next 90 days'], ['fy', `This FY (to ${fmtDate(fyEnd)})`]].map(([k, l]) => `<a class="${h === k ? 'on' : ''}" href="${base({ h: k })}">${l}</a>`).join('')}</div>
         <label class="filt-d ${h === 'date' ? 'on' : ''}">Up to <input type="date" id="pendTo" value="${h === 'date' ? iso(horizon) : ''}"></label></div>
       <div class="filt-r"><span class="filt-k">Test</span>${testChips(tSel, (k) => base({ t: k }))}</div>
@@ -67,6 +79,13 @@ export function pendingPage(mount, q, head) {
   wireOltc(mount, () => pendingPage(mount, q, head));
   mount.querySelectorAll('[data-jump]').forEach(a => a.onclick = (e) => { e.preventDefault(); const sec = document.getElementById(a.dataset.jump); if (sec) { sec.open = true; sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   const inp = $('#pendTo', mount); if (inp) inp.onchange = () => { if (inp.value) location.hash = '#/pending' + qs({ h: 'date', to: inp.value, t: tSel }); };
+  mount.querySelectorAll('[data-pdl]').forEach(b => b.onclick = async () => {
+    const msg = $('#pdlMsg', mount), kind = b.dataset.pdl; if (b.disabled) return;
+    mount.querySelectorAll('[data-pdl]').forEach(x => x.disabled = true); b.classList.add('busy'); if (msg) msg.textContent = 'Preparing…';
+    try { const { pendingXlsx, pendingPdf } = await import('./pendingdl.js?v=20261219.1415'); await (kind === 'pdf' ? pendingPdf(P) : pendingXlsx(P)); if (msg) msg.textContent = `Saved — ${all.length} pending.`; }
+    catch (e) { if (msg) msg.textContent = 'Could not create the file: ' + e.message; }
+    mount.querySelectorAll('[data-pdl]').forEach(x => x.disabled = false); b.classList.remove('busy');
+  });
 }
 
 // ------------------------------------------------------------------ results by date

@@ -3,10 +3,11 @@
 // industry-format record (common header, test-specific fields, results table, verdict) and a
 // mandatory signed report file; files go to the test's own folder in the store (xstore.js).
 // Which tests are shown at a substation is decided by the substation master or the admin.
-import { DB, unitName, fmtDate, fmt } from './data.js?v=20261219.1415';
-import { esc, $, $$ } from './ui.js?v=20261219.1415';
-import { isAdmin, isMaster, roleName } from './edit.js?v=20261219.1415';
-import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261219.1415';
+import { DB, unitName, fmtDate, fmt } from './data.js?v=20261219.1549';
+import { esc, $, $$ } from './ui.js?v=20261219.1549';
+import { isAdmin, isMaster, roleName } from './edit.js?v=20261219.1549';
+import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261219.1549';
+import { loadScript } from './vendor.js?v=20261219.1549';
 
 let X = null;
 export async function loadX() { if (!X) X = await fetch(`data/xtests.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => null); return X; }
@@ -147,7 +148,6 @@ function wireForm(t, mount, eqs) {
 }
 
 // ---- blank formats (Excel): one sheet per test
-const loadScript = (src) => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('could not load ' + src)); document.head.appendChild(s); });
 export async function blankXlsx(tests) {
   await loadX(); tests = tests || xShown();
   await loadScript('vendor/xlsx.mini.min.js'); const XL = window.XLSX, wb = XL.utils.book_new(), site = DB.site.substation;

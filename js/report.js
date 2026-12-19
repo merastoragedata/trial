@@ -1,9 +1,10 @@
 // Shareable test results of one phase unit / bay (or one phase of a bay) in the portal's own sheet
 // format, exported as PNG (image) or PDF; on phones the system share sheet is offered.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261219.1415';
-import { findingsFor, SEV } from './rules.js?v=20261219.1415';
-import { model, fullName, cellSev, COLS } from './results.js?v=20261219.1415';
-import { esc } from './ui.js?v=20261219.1415';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261219.1549';
+import { findingsFor, SEV } from './rules.js?v=20261219.1549';
+import { model, fullName, cellSev, COLS } from './results.js?v=20261219.1549';
+import { esc } from './ui.js?v=20261219.1549';
+import { loadScript } from './vendor.js?v=20261219.1549';
 
 const SEVTXT = { ok: 'Healthy', watch: 'Monitor', alert: 'Planned action', critical: 'Priority action', none: 'Healthy' };
 
@@ -48,7 +49,6 @@ export function buildReport(S, withFindings = !!document.querySelector('details.
 }
 
 // ------------------------------------------------------------------ export
-const loadScript = (src) => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
 const resolveVars = (root) => { const cs = getComputedStyle(document.documentElement);
   root.querySelectorAll('svg [fill*="var("], svg [stroke*="var("], svg [style*="var("]').forEach(el => { for (const a of ['fill', 'stroke', 'style']) { const v = el.getAttribute(a); if (v && v.includes('var(')) el.setAttribute(a, v.replace(/var\((--[\w-]+)\)/g, (_, n) => cs.getPropertyValue(n).trim() || '#555')); } }); };
 function stage(S) {
