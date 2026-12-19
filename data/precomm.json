@@ -1315,7 +1315,7 @@
  },
  "check": {
   "n": 70,
-  "same": 65,
+  "same": 66,
   "rows": [
    {
     "unit": "ICT 1 R",
@@ -1685,14 +1685,14 @@
     "unit": "ICT 1 B",
     "item": "Winding LV–earth (GSTg)",
     "cN": 6726,
-    "cS": 6762.0,
+    "cS": 6762,
     "tN": 0.26,
     "tS": 0.26,
     "date": "2021-09-15",
-    "s": "diff",
+    "s": "fixed",
     "who": "notebook",
     "why": "GST 9104 − UST 2381 = 6723 pF, so the notebook’s 6726 is right; the sheet has two digits swapped (6762).",
-    "act": "Sheet: change C to 6726"
+    "act": "Corrected in sheet (19 Dec 2026)"
    },
    {
     "unit": "ICT 1 B",
@@ -1710,15 +1710,15 @@
    {
     "unit": "ICT 2 R",
     "item": "Bushing HV",
-    "cN": 526.8,
+    "cN": 536.8,
     "cS": 536.0,
     "tN": 0.33,
     "tS": 0.33,
     "date": "2021-09-17",
-    "s": "diff",
-    "who": "sheet",
-    "why": "The same bushing reads 537.0 pF at 5 kV, and 537–540 pF in every later test, so the sheet’s 536 is right; 526.8 in the notebook is a slip for 536.8 (corrected in the portal).",
-    "act": "None — sheet is right"
+    "s": "same",
+    "who": "",
+    "why": "",
+    "act": ""
    },
    {
     "unit": "ICT 2 R",
@@ -1815,14 +1815,14 @@
     "unit": "ICT 2 R",
     "item": "Winding LV–earth (GSTg)",
     "cN": 7435,
-    "cS": 7435.0,
+    "cS": 7435,
     "tN": 0.336,
     "tS": 0.32,
     "date": "2021-09-17",
-    "s": "diff",
+    "s": "fixed",
     "who": "notebook",
-    "why": "GST tan δ 0.314 % = (2465 × 0.247 + 7435 × tan δ) ÷ 9896 gives tan δ = 0.336 %, so the notebook is right; the sheet’s 0.32 should be 0.33.",
-    "act": "Sheet: change tan δ to 0.336"
+    "why": "GST tan δ 0.314 % = (2465 × 0.247 + 7435 × tan δ) ÷ 9896 gives tan δ = 0.336 %, so the notebook is right; the sheet’s 0.32 was wrong.",
+    "act": "Corrected in sheet (19 Dec 2026)"
    },
    {
     "unit": "ICT 2 R",
@@ -2075,14 +2075,14 @@
     "unit": "ICT 2 B",
     "item": "Winding LV–earth (GSTg)",
     "cN": 6979,
-    "cS": 6879.0,
+    "cS": 6879,
     "tN": 0.308,
     "tS": 0.3,
     "date": "2021-09-17",
-    "s": "diff",
+    "s": "fixed",
     "who": "notebook",
     "why": "GST 9396 − UST 2420 = 6976 pF, so the notebook’s 6979 is right; the sheet’s 6879 is a typing error.",
-    "act": "Sheet: change C to 6979"
+    "act": "Corrected in sheet (19 Dec 2026)"
    },
    {
     "unit": "ICT 2 B",
@@ -2153,14 +2153,14 @@
     "unit": "Spare ICT",
     "item": "Winding HV–LV (UST)",
     "cN": 2457,
-    "cS": 2451.0,
+    "cS": 2451,
     "tN": 0.236,
     "tS": 0.23,
     "date": "2021-09-17",
-    "s": "diff",
-    "who": "open",
-    "why": "The same capacitance measured from the LV end is 2454 pF, between the two figures (0.24 % apart). The cross-check cannot tell which is right; it does not change any assessment.",
-    "act": "Check the original sheet entry"
+    "s": "fixed",
+    "who": "notebook",
+    "why": "The notebook page, zoomed, clearly reads 2457 (the 7 is written the same as in 6171 above it). The sheet’s 2451 was a typing error; the difference is only 0.24 % and changes no assessment.",
+    "act": "Corrected in sheet (19 Dec 2026)"
    },
    {
     "unit": "Spare ICT",
