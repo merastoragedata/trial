@@ -283,3 +283,25 @@ html:not(.no-anim) :is(.card,details.sec,.el-sec) p.note:not(:hover):not(:focus-
 .sap-chip{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .sap-t td.l,.sap-t th.l{text-align:left}
 .sap-t td{text-align:center;overflow-wrap:anywhere}
+
+/* ---- oil-history reset (filtration) + case history page ---- */
+table.seq tr.reset-row td{background:repeating-linear-gradient(135deg,#fff7e0 0 10px,#fdf0c8 10px 20px);border-top:2px solid #b7791f;border-bottom:2px solid #b7791f;padding:8px 12px;text-align:left}
+.reset-mark{font-weight:700;color:#7a4b06;margin-right:14px}
+.reset-sub{color:#8a6a2e;font-size:.92em}
+.reset-card{border-left:4px solid #b7791f}
+.rs-note{margin:0 0 12px;line-height:1.55;max-width:110ch}
+.rs-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:12px}
+.rs-tbl h4{margin:4px 0 6px;font-family:'Barlow Semi Condensed',sans-serif;font-size:1.05rem}
+.cs-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.cs-k{border:1px dotted var(--line);border-radius:8px;padding:12px 14px;background:var(--panel)}
+.cs-k b{display:block;font-family:'Barlow Semi Condensed',sans-serif;font-size:1.6rem;line-height:1.1}
+.cs-k span{color:var(--ink-2);font-size:.92rem}
+.cs-open{margin:6px 0 0 18px;line-height:1.55}
+.cs-cat{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.85em;background:#eef2f7;color:#334}
+.cs-cat.dga{background:#fde8e8;color:#8b1c1c}.cs-cat.th{background:#fff0df;color:#8a4a00}.cs-cat.co{background:#e8f0fb;color:#1d4f91}
+.cs-cat.op{background:#efe8fb;color:#4b2a8a}.cs-cat.te{background:#e6f5ee;color:#16603e}.cs-cat.sw{background:#f3efe4;color:#5e4b16}.cs-cat.de{background:#e9e9e9;color:#333}
+table.cs-ev tr.cs-new td{background:#fffaf0}
+details.cs-fold>summary{cursor:pointer;list-style:none}
+details.cs-fold>summary::-webkit-details-marker{display:none}
+details.cs-fold>summary h3::before{content:'▸ ';color:var(--ink-3)}
+details.cs-fold[open]>summary h3::before{content:'▾ '}

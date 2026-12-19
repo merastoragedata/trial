@@ -1,10 +1,11 @@
 // DGA analysis report for one tank (an ICT phase unit's main tank, the spare ICT or the reactor):
 // every recognised interpretation method applied to the samples on record, oil quality, paper
 // condition, top/bottom and OLTC cross-checks, and correlation with the same unit's electrical tests.
-import { DB, recs, fmt, fmtDate, toDate, done, unitName } from './data.js?v=20261219.1248';
-import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261219.1248';
-import { duvalSVG, esc, chem } from './ui.js?v=20261219.1248';
-import { svgChart } from './results.js?v=20261219.1248';
+import { DB, recs, fmt, fmtDate, toDate, done, unitName } from './data.js?v=20261219.1415';
+import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261219.1415';
+import { duvalSVG, esc, chem } from './ui.js?v=20261219.1415';
+import { svgChart } from './results.js?v=20261219.1415';
+import { resetOf } from './resets.js?v=20261219.1415';
 
 const GASES = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
 const GC = { H2: '#2f6fd0', CH4: '#0f766e', C2H4: '#c2410c', C2H6: '#7c3aed', C2H2: '#c4161c', CO: '#a16207', CO2: '#64748b', TDCG: '#0b3d6e' };
@@ -17,7 +18,8 @@ const worse = (a, b) => SEVW[a] >= SEVW[b] ? a : b;
 
 /** Samples of one tank merged per date: top & bottom together (worst gas, lowest BDV). */
 function tankSamples(u, ph) {
-  const rs = recs('dga', { unit: u }).filter(r => r.ph === ph && r.pos !== 'OLTC' && done(r) && !r.excluded);
+  const RS = resetOf('dga', u, ph);   // after oil filtration only the new series counts (rates, Duval path)
+  const rs = recs('dga', { unit: u }).filter(r => r.ph === ph && r.pos !== 'OLTC' && done(r) && !r.excluded && (!RS || r.date >= RS.date));
   const by = new Map(); for (const r of rs) { if (!by.has(r.date)) by.set(r.date, []); by.get(r.date).push(r); }
   return [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([d, xs]) => {
     const v = {}, mx = (k) => { const a = xs.map(r => r.v[k]).filter(x => x != null); return a.length ? Math.max(...a) : null; };

@@ -1,0 +1,375 @@
+{
+ "id": "ict2-y-nb",
+ "unit": "ICT2",
+ "ph": "Y",
+ "title": "ICT-2 Y-phase · neutral bushing hotspot and abnormal DGA",
+ "unitText": "400/220/33 kV, 167 MVA single-phase unit · Toshiba Sr. No. 90462 A-05 · commissioned 11 Jan 2022",
+ "folder": "https://drive.google.com/drive/folders/1ZkY1cHSFNmn1fLkpuh4WABrlZFGrNbsm",
+ "events": [
+  {
+   "sr": 1,
+   "date": "04-Feb-2026",
+   "time": "",
+   "cat": "DGA",
+   "text": "DGA sample (Y-ph): top CH4 71, C2H4 48, C2H6 32 ppm; bottom CH4 70, C2H4 45, C2H6 30 ppm – sharp rise from 11.06.2025 (top CH4 13, C2H4 20, C2H6 12).",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 2,
+   "date": "24-Aug-2026",
+   "time": "",
+   "cat": "DGA",
+   "text": "DGA sample (ERDA) Y-ph: top CH4 150, C2H4 178, C2H6 96, C2H2 1; bottom CH4 154, C2H4 179, C2H6 98, C2H2 2 ppm – CH4, C2H4, C2H6 above IEEE limits (120 / 50 / 65 ppm); 2–3 times in six months.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 3,
+   "date": "19-Sep-2026",
+   "time": "",
+   "cat": "Thermography",
+   "text": "Thermography of neutral bushing: hotspot, max 116 °C in one image and 127 °C in the other.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 4,
+   "date": "23-Sep-2026",
+   "time": "16:40",
+   "cat": "Thermography",
+   "text": "Thermo-scan (FLIR E96): neutral bushing max 81.4 °C at ICT load 350 A.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 5,
+   "date": "26-Sep-2026",
+   "time": "10:09",
+   "cat": "Thermography",
+   "text": "Thermo-scan: neutral bushing 100 °C at ICT load 410 A (temperature rise follows load current).",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 6,
+   "date": "28-Sep-2026",
+   "time": "19:38–20:21",
+   "cat": "Outage / Operation",
+   "text": "Emergency outage of ICT-2 (LBT 247 MW) to rule out loose external connection: neutral bushing terminal connector and earthing flats checked; nut-bolts opened – no rust/corrosion, no further tightening needed; heating found localized on the stud itself; temperature still ~80–100 °C afterwards.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 7,
+   "date": "29-Sep-2026",
+   "time": "",
+   "cat": "DGA",
+   "text": "Fresh DGA oil samples of ICT-2 (R, Y, B phases) collected, sent to Power Electronics Nashik.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 8,
+   "date": "Not stated",
+   "time": "",
+   "cat": "Testing",
+   "text": "33 kV PT secondary voltages in closed delta of ICT-1 and ICT-2 tertiary measured (unbalance check): open-delta 8.2 V (ICT-1), 7.2 V (ICT-2).",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 9,
+   "date": "30-Sep-2026",
+   "time": "",
+   "cat": "DGA",
+   "text": "PE-Lab report PEL26090891 issued: gases within IEEE limits, water 16 mg/kg (Fair).",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 10,
+   "date": "04-Oct-2026",
+   "time": "",
+   "cat": "Outage / Operation",
+   "text": "Emergency outage of ICT-2; RRS operation carried out – spare ICT taken into service in place of ICT-2 Y-ph successfully; ICT-2 Y-ph isolated (outage 04.10.2026 to 05.10.2026).",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 11,
+   "date": "05-Oct-2026",
+   "time": "",
+   "cat": "Site Work",
+   "text": "M/s Trafo Care at site: oil drained (5 kL); HV neutral bushing and connecting rod removed for inspection; bushing top/bottom gasket and oil seal replaced; crepe paper taping; side inspection window gasket replaced; oil filtered and filled (5 kL).",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 12,
+   "date": "05-Oct-2026",
+   "time": "",
+   "cat": "Site Work",
+   "text": "Trafo Care examined connecting rod, thimble brazing and winding connection lead. No report received from them as of now.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 13,
+   "date": "05-Oct-2026",
+   "time": "12:54–13:14",
+   "cat": "Testing",
+   "text": "Contact resistance measurement (CRM 100B+, 100 A DC) on neutral bushing lead, brazed joint, thimble, rod and stud: M1 14.3, M2 7.5, M3 6.2, M4 10.0, M5 0.0, M6 4.1, M7 2.5, M8 4.1, M9 6.3 µΩ.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 14,
+   "date": "06-Oct-2026",
+   "time": "17:40–17:47",
+   "cat": "Testing",
+   "text": "Insulation resistance of core-frame-tank (500 V, 1 min): C-F 3.36, F-T 2.62, C-T 3.33 GΩ.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 15,
+   "date": "21-Oct-2026",
+   "time": "",
+   "cat": "DGA",
+   "text": "Post-filtration DGA sample (baseline after oil filtration): Top CH4 0, C2H4 0, C2H6 0, CO 5, CO2 95 ppm; Bottom CH4 0, C2H4 0, C2H6 0, CO 4, CO2 92 ppm. DGA history reset.",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 16,
+   "date": "22-Oct-2026",
+   "time": "",
+   "cat": "Site Work",
+   "text": "HV neutral bushing connecting rod of ICT-2 Y-ph replaced; oil filtered. DGA history of the unit reset from this work (pre-filtration history retained for reference).",
+   "ref": "",
+   "note": ""
+  },
+  {
+   "sr": 17,
+   "date": "18-Dec-2026",
+   "time": "",
+   "cat": "DGA",
+   "text": "PE-Lab DGA (sampled 18.12.2026): Top H2 7, CH4 33, CO 21, C2H4 47, C2H6 25, C2H2 0, TDCG 133; Bottom H2 6, CH4 32, CO 20, C2H4 49, C2H6 24, C2H2 0, TDCG 131 ppm. Oil quality Good (BDV 75 / 74 kV, water 8 / 9 ppm). Gases rising again from ~0 in 58 days.",
+   "ref": "",
+   "note": ""
+  }
+ ],
+ "thermo": [
+  {
+   "date": "19-Sep-2026",
+   "time": "—",
+   "max": "116 / 127",
+   "load": "not stated",
+   "note": "Two images: 116 °C and 127 °C max. Hotspot on stud, not on loose nut-bolts. Please verify and add images."
+  },
+  {
+   "date": "23-Sep-2026",
+   "time": "16:40",
+   "max": 81.4,
+   "load": 350,
+   "note": "Max 81.4 °C; display colour scale 22.5–72.7 °C, distance marker 1 m, 2.8x zoom. Photo of screen taken 16:52."
+  },
+  {
+   "date": "26-Sep-2026",
+   "time": "10:09",
+   "max": 100,
+   "load": 410,
+   "note": "Temperature rises with load current."
+  },
+  {
+   "date": "28-Sep-2026",
+   "time": "19:38–20:21",
+   "max": "—",
+   "load": "LBT 247 MW",
+   "note": "After opening/inspecting terminal nut-bolts (no rust/corrosion, no tightening needed): heating is localized on the stud itself, not on nut-bolts or contact point."
+  }
+ ],
+ "crm": [
+  {
+   "grp": "A. Overall path",
+   "ref": "M1",
+   "span": "Lead, thimble and stud",
+   "uohm": 14.3
+  },
+  {
+   "grp": "A. Overall path",
+   "ref": "M2",
+   "span": "Thimble and stud, including brazing part",
+   "uohm": 7.5
+  },
+  {
+   "grp": "A. Overall path",
+   "ref": "M3",
+   "span": "Thimble and stud, excluding brazing part",
+   "uohm": 6.2
+  },
+  {
+   "grp": "B. Lead end",
+   "ref": "M4",
+   "span": "Lead (25 mm stranded conductor) with brazing part and thimble",
+   "uohm": 10
+  },
+  {
+   "grp": "B. Lead end",
+   "ref": "M5",
+   "span": "Lead only (12 cm lead length, P1–P2)",
+   "uohm": 0
+  },
+  {
+   "grp": "C. Thimble and stud end",
+   "ref": "M6",
+   "span": "Thimble and brazed part",
+   "uohm": 4.1
+  },
+  {
+   "grp": "C. Thimble and stud end",
+   "ref": "M7",
+   "span": "Thimble only",
+   "uohm": 2.5
+  },
+  {
+   "grp": "C. Thimble and stud end",
+   "ref": "M8",
+   "span": "Stud only",
+   "uohm": 4.1
+  },
+  {
+   "grp": "C. Thimble and stud end",
+   "ref": "M9",
+   "span": "Stud only (taken from beneath the nut)",
+   "uohm": 6.3
+  }
+ ],
+ "crmMeta": "05 Oct 2026, 12:54–13:14 · CRM 100B+, 100 A DC · micro-ohm",
+ "ir": [
+  {
+   "pair": "Core – Frame (C-F)",
+   "time": "17:40",
+   "gohm": 3.36,
+   "v": 532,
+   "na": 157
+  },
+  {
+   "pair": "Frame – Tank (F-T)",
+   "time": "17:44",
+   "gohm": 2.62,
+   "v": 509,
+   "na": 193
+  },
+  {
+   "pair": "Core – Tank (C-T)",
+   "time": "17:47",
+   "gohm": 3.33,
+   "v": 512,
+   "na": 153
+  }
+ ],
+ "irMeta": "06 Oct 2026 · Metrel TeraOhm XA · 500 V DC, 1 min · core earthing link removed",
+ "site": [
+  {
+   "sr": 1,
+   "work": "Oil draining",
+   "qty": "5 kL"
+  },
+  {
+   "sr": 2,
+   "work": "HV \"N\" bushing remove, rod remove for inspection",
+   "qty": ""
+  },
+  {
+   "sr": 3,
+   "work": "Bushing top, bottom gasket and oil seal replace",
+   "qty": "01 set"
+  },
+  {
+   "sr": 4,
+   "work": "Crepe paper taping",
+   "qty": ""
+  },
+  {
+   "sr": 5,
+   "work": "Side inspection window gasket replace",
+   "qty": "01 No."
+  },
+  {
+   "sr": 6,
+   "work": "Oil filter and filling",
+   "qty": "5 kL"
+  }
+ ],
+ "siteMeta": "05 Oct 2026 · M/s Trafo Care at site",
+ "delta": [
+  {
+   "pair": "R1a-1n",
+   "ict1": 65.5,
+   "ict2": 64.4
+  },
+  {
+   "pair": "Y1a-1n",
+   "ict1": 64.2,
+   "ict2": 65.09
+  },
+  {
+   "pair": "B1a-1n",
+   "ict1": 60.5,
+   "ict2": 60.7
+  },
+  {
+   "pair": "R2a-2n",
+   "ict1": 65.9,
+   "ict2": 64.4
+  },
+  {
+   "pair": "Y2a-2n",
+   "ict1": 64.2,
+   "ict2": 65.06
+  },
+  {
+   "pair": "B2a-2n",
+   "ict1": 60.5,
+   "ict2": 60.7
+  },
+  {
+   "pair": "VRY",
+   "ict1": 110.8,
+   "ict2": 110.7
+  },
+  {
+   "pair": "VYB",
+   "ict1": 109.8,
+   "ict2": 110
+  },
+  {
+   "pair": "VBR",
+   "ict1": 109.9,
+   "ict2": 109.9
+  },
+  {
+   "pair": "VRN",
+   "ict1": 65.8,
+   "ict2": 64.5
+  },
+  {
+   "pair": "VYN",
+   "ict1": 64.2,
+   "ict2": 65
+  },
+  {
+   "pair": "VBN",
+   "ict1": 60.5,
+   "ict2": 60.7
+  },
+  {
+   "pair": "Open delta voltage",
+   "ict1": 8.2,
+   "ict2": 7.2
+  }
+ ],
+ "deltaMeta": "33 kV PT secondary, closed delta of ICT tertiary · date not on the document"
+}
