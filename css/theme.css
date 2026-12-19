@@ -305,3 +305,27 @@ details.cs-fold>summary{cursor:pointer;list-style:none}
 details.cs-fold>summary::-webkit-details-marker{display:none}
 details.cs-fold>summary h3::before{content:'▸ ';color:var(--ink-3)}
 details.cs-fold[open]>summary h3::before{content:'▾ '}
+/* Downloads: action cards follow the light theme (text was white on white) */
+html:not([data-theme="dark"]) .card.dl-go{color:var(--ink)}
+html:not([data-theme="dark"]) .dl-sum>div{background:var(--panel-2);border:1px dotted var(--line-2)}
+html:not([data-theme="dark"]) .dl-sum span{color:var(--ink-3)}
+html:not([data-theme="dark"]) .dl-sum b{color:var(--brand-ink)}
+html:not([data-theme="dark"]) .dl-go :is(h2,h3,.dl-fsub,.dl-order,.dl-order li,.dl-chk .lb b){color:var(--ink)}
+html:not([data-theme="dark"]) .dl-go .dl-chk small,html:not([data-theme="dark"]) .dl-order li.off{color:var(--ink-3)}
+/* Other test results: cards on the Tests page and their pages */
+.ot-h{font-family:var(--display);font-size:28px;margin:34px 0 4px;color:var(--ink)}
+.ot-sub{font-size:17px;color:var(--ink-3);margin:0 0 14px}
+.ot-g{font-size:18px;font-weight:600;color:var(--brand-ink);margin:18px 0 10px}
+.ot-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ot-big{display:flex;flex-direction:column;min-width:0}
+.ot-big b{font-family:var(--sans);font-size:30px;font-weight:650;color:var(--brand-ink);font-feature-settings:'tnum'}
+.ot-big small{font-size:14px;color:var(--ink-3);line-height:1.35}
+.ot-v{flex:none;padding:5px 12px;border-radius:999px;font-weight:700;font-size:14px;background:var(--panel-2);border:1px solid var(--line)}
+.ot-more{margin:16px 0 6px}
+.ot-sum{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:10px;border-bottom:1px dotted var(--line-2)}
+.ot-sum .ot-big{flex:1}
+.ot-note{font-size:15px;color:var(--ink-3);margin:4px 0 8px}
+.ot-link{margin:12px 0 0}
+.ot-page .ex-t{margin-top:18px}
+.ot-page .ex-t h3{font-size:19px;margin:0 0 4px}
+.card.ot-page{padding:22px 26px}
