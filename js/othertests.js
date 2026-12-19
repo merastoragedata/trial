@@ -3,9 +3,9 @@
 // and the investigation readings of the neutral-bushing case (thermography, contact resistance,
 // core insulation, tertiary closed-delta voltage). Each gets a card on the Tests page and a page
 // with its full readings.
-import { fmtDate } from './data.js?v=20261219.1550';
-import { esc } from './ui.js?v=20261219.1550';
-import { IC } from './icons.js?v=20261219.1550';
+import { fmtDate } from './data.js?v=20261219.1613';
+import { esc } from './ui.js?v=20261219.1613';
+import { IC } from './icons.js?v=20261219.1613';
 
 let EX = null, CS = null;
 export async function loadOther() {
@@ -93,9 +93,15 @@ export function otherCards(artFn) {
 export async function otherPage(id, mount, heroHead, setCrumbs) {
   await loadOther();
   const x = list().find(z => z.id === id);
-  setCrumbs([['Tests', '#/tests'], [x ? x.title : 'Test']]);
+  setCrumbs([['Major works', '#/works'], ['ICT-2 Y-phase neutral bushing', '#/case/ict2-y-nb'], [x ? x.title : 'Test']]);
   if (!x) { mount.innerHTML = heroHead('Tests', 'Test not found', 'This test result is not available.'); return; }
   mount.innerHTML = heroHead(x.group, x.title, `${esc(EQ)}${x.date ? ' · tested ' + fmtDate(x.date) : ''}. ${esc(x.what[0].toUpperCase() + x.what.slice(1))}.`)
     + `<section class="card ot-page"><div class="ot-sum"><div class="ot-big"><b>${esc(x.big)}</b><small>${esc(x.bigK)}</small></div>${verdict(x.v)}<a class="btn sm" href="#/pu/ICT2/Y">${IC.arrow} ICT-2 Y-phase unit page</a></div>
       ${x.body()}</section>`;
+}
+
+/** Links to the post-maintenance test pages, for the case report. */
+export async function postTestLinks() {
+  await loadOther();
+  return list().filter(x => x.group === POST).map(x => `<a class="cs-tl" href="#/other/${x.id}"><b>${esc(x.title)}</b><span>${x.date ? fmtDate(x.date) + ' · ' : ''}${x.n} readings · ${esc(x.big)}</span><em class="ot-v ${VC[x.v][1]}">${VC[x.v][0]}</em></a>`).join('');
 }
