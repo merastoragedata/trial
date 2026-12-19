@@ -1,15 +1,15 @@
 // ICT phase units (R / Y / B single-phase 167 MVA units): big cards on the ICT page and a dedicated
 // phase-unit page bringing bushing, winding and DGA results of one unit together.
-import { DB, fmt, fmtDate, unitName } from './data.js?v=20261219.0346';
-import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261219.0346';
-import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt } from './results.js?v=20261219.0346';
-import { precommSection } from './precomm.js?v=20261219.0346';
-import { extraSection } from './extra.js?v=20261219.0346';
-import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261219.0346';
-import { shareButtons, wireShare } from './report.js?v=20261219.0346';
-import { art } from './art.js?v=20261219.0346';
-import { esc, $, pill } from './ui.js?v=20261219.0346';
-import { IC } from './icons.js?v=20261219.0346';
+import { DB, fmt, fmtDate, unitName } from './data.js?v=20261219.0506';
+import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261219.0506';
+import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt } from './results.js?v=20261219.0506';
+import { precommSection } from './precomm.js?v=20261219.0506';
+import { extraSection } from './extra.js?v=20261219.0506';
+import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261219.0506';
+import { shareButtons, wireShare } from './report.js?v=20261219.0506';
+import { art } from './art.js?v=20261219.0506';
+import { esc, $, pill } from './ui.js?v=20261219.0506';
+import { IC } from './icons.js?v=20261219.0506';
 
 const TESTS3 = [['bushing', 'Bushings', 'tand20', 'Corr. tan δ', '%', 3], ['winding', 'Winding insulation', 'tand20', 'Corr. tan δ', '%', 3], ['dga', 'Main tank & OLTC (DGA)', 'TDCG', 'TDCG', 'ppm', 0]];
 const PHC = { R: '#c4161c', Y: '#b78a00', B: '#1a5fc2' };
@@ -37,7 +37,7 @@ export function puCards(u) {
     const hs = S.map(s => s.health).filter(x => x != null), h = hs.length ? Math.min(...hs) : null;
     const sev = S.reduce((a, s) => worse(s.sev, a), 'none');
     return `<a class="pu-card" href="#/pu/${u}/${ph}" style="--phc:${PHC[ph]}">
-      <div class="puc-h"><span class="puc-ph">${ph}</span><div><div class="puc-t">${ph}-phase unit</div><div class="puc-s">Sr ${esc(sr)} · 167 MVA single-phase</div></div><span class="hchip ${hb(h)} puc-hi" title="Lowest element health of this unit">${h ?? '—'}</span></div>
+      <div class="puc-h"><span class="puc-ph">${ph}</span><div><div class="puc-t">${ph}-phase unit</div><div class="puc-s">Sr ${esc(sr)} · 167 MVA single-phase</div></div><span class="hchip hx ${hb(h)} puc-hi" title="Lowest element health of this unit">${h ?? '—'}</span></div>
       <div class="puc-rows">${S.map(s => `<div class="puc-r"><span class="puc-k">${s.lab}</span><b class="sv-${s.sev}">${s.top ? `${fmt(s.top.v, s.dp)} <i>${s.un}</i>` : '—'}</b><small>${s.top ? `highest ${s.kl} · ${esc(fullName(s.t, u, s.top.e.sub, true).replace(/^[RYB]ph, /, ''))}` : 'no result'}</small><span class="puc-d">${s.due ? dueTxt(s.due.d) : '—'}</span></div>`).join('')}</div>
       <div class="puc-f">${pill(sev === 'none' ? 'ok' : sev, sev === 'ok' || sev === 'none' ? 'All normal' : undefined)}<span class="puc-go">Open ${ph}-phase unit ${IC.arrow}</span></div></a>`;
   }).join('');

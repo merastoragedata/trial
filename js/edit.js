@@ -92,7 +92,7 @@ export function setTarget(k, n) { const t = targets(); if (n === null || n === '
 
 // view settings decided by the admin (graphs on/off, blank bays shown / hidden)
 const KEY_VIEW = 'ehv-view-v1', KEY_COD = 'ehv-cod-v1';
-export const viewPref = (k) => ({ graphs: true, blank: true, history: true, text: 0, show5: false, ...ls.get(KEY_VIEW, {}) })[k];
+export const viewPref = (k) => ({ graphs: false, health: true, blank: true, history: true, text: 0, show5: false, ...ls.get(KEY_VIEW, {}) })[k];
 export function setViewPref(k, v) { const p = ls.get(KEY_VIEW, {}); p[k] = v; ls.set(KEY_VIEW, p); }
 // commissioning date of a bay / unit (admin may correct it; default = unit record or substation)
 export const codOverrides = () => ls.get(KEY_COD, {});
@@ -102,12 +102,20 @@ export function setCod(u, iso) { const c = codOverrides(); if (!iso) delete c[u]
 let ADMIN = false;
 export const isAdmin = () => ADMIN;
 const h = (s) => { let x = 5381; for (const c of s) x = (x * 33) ^ c.charCodeAt(0); return (x >>> 0).toString(36); };
+// substation master: sees and manages the health index; PIN set by the admin
+let MASTER = false; const KEY_MPIN = 'ehv-mpin-v1';
+export const isMaster = () => ADMIN || MASTER;
+export const roleName = () => ADMIN ? 'Admin' : MASTER ? 'Substation master' : '';
+export const hasMasterPin = () => !!ls.get(KEY_MPIN, null);
+export function setMasterPin() { if (!ADMIN) return false; const p = prompt('Set the substation master PIN (min 4 characters, different from the admin PIN):'); if (!p || p.length < 4) return false; if (h(p) === ls.get(KEY_PIN, null)) { alert('Use a PIN different from the admin PIN.'); return false; } ls.set(KEY_MPIN, h(p)); alert('Substation master PIN saved.'); return true; }
 export function toggleAdmin() {
-  if (ADMIN) { ADMIN = false; return false; }
+  if (ADMIN || MASTER) { ADMIN = false; MASTER = false; return false; }
   const saved = ls.get(KEY_PIN, null);
   if (!saved) { const p = prompt('Set an admin PIN for this browser (min 4 characters):'); if (!p || p.length < 4) return false; ls.set(KEY_PIN, h(p)); ADMIN = true; return true; }
-  const p = prompt('Admin PIN:'); if (p && h(p) === saved) { ADMIN = true; return true; }
-  if (p) alert('Wrong PIN'); return false;
+  const p = prompt('Sign in · admin or substation master PIN:'); if (!p) return false;
+  if (h(p) === saved) { ADMIN = true; return true; }
+  if (h(p) === ls.get(KEY_MPIN, null)) { MASTER = true; return true; }
+  alert('Wrong PIN'); return false;
 }
 
 // ------------------------------------------------------------------ apply + recompute

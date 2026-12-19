@@ -159,3 +159,38 @@ html .pc-list li{margin:0 0 10px;line-height:1.55}
 html .pc-sum{border-left:1px solid var(--line)!important;position:relative;overflow:hidden}
 html .pc-sum::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--brand),var(--sig))}
 html .card.pad + .card.pad, html .pc-sum + .card{margin-top:22px}
+
+/* ===== Within-range cells: lighter green, bold ===== */
+.c-ok,table.seq td.c-ok,table.t td.c-ok{background:#f1fbf4!important;background-image:none!important;color:#11643a!important;font-weight:700!important;box-shadow:none!important}
+
+/* ===== Graphs folded by default; in-page toggles ===== */
+.gf-btn{display:none}
+html.no-graphs .gf-btn{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:5px 12px;border-radius:999px;border:1.5px solid #1f5bb8;background:#fff;color:#1f5bb8;font:700 13px Inter,sans-serif;cursor:pointer}
+html.no-graphs .g-fold.g-open .gf-btn{background:#1f5bb8;color:#fff}
+html.no-graphs .g-fold:not(.g-open) .gf-body{display:none}
+html.no-graphs .chart-card:not(.gx):not(.g-open)>:not(.card-h){display:none!important}
+html.no-graphs .chart-card:not(.gx)>.card-h{cursor:pointer}
+html.no-graphs .chart-card:not(.gx)>.card-h::after{content:'📈 Show graph';margin-left:auto;padding:4px 11px;border-radius:999px;border:1.5px solid #1f5bb8;color:#1f5bb8;font:700 13px Inter,sans-serif;white-space:nowrap}
+html.no-graphs .chart-card.g-open:not(.gx)>.card-h::after{content:'📈 Hide graph';background:#1f5bb8;color:#fff}
+
+/* ===== Health index: substation master / admin only ===== */
+html.no-health .hx,html.no-health .hchip,html.no-health .eq-hi,html.no-health .hi-grid{display:none!important}
+html.no-health .grid.g-7-5:has(>.card.hx){grid-template-columns:1fr!important}
+
+/* ===== Section remarks: folded, shown on hover or focus ===== */
+html:not(.no-anim) :is(.sec-h,.card-h):not(:hover):not(:focus-within)>:is(.note,.sub){display:none}
+html:not(.no-anim) :is(.sec-h:has(>.note),.card-h:has(>.sub))>:is(h2,h3)::after{content:'ⓘ';margin-left:8px;font:600 .72em 'Source Sans 3',sans-serif;color:#1f5bb8;opacity:.75;cursor:help}
+html:not(.no-anim) details.sec>summary:not(:hover):not(:focus-visible) .dim{display:none}
+html:not(.no-anim) :is(.card,details.sec,.el-sec) p.note:not(:hover):not(:focus-within){font-size:0!important;line-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:8px 0!important;min-height:0}
+html:not(.no-anim) :is(.card,details.sec,.el-sec) p.note:not(:hover):not(:focus-within) *{display:none!important}
+html:not(.no-anim) :is(.card,details.sec,.el-sec) p.note:not(:hover):not(:focus-within)::before{content:'ⓘ Remarks · point here to read';display:inline-block;font:600 13.5px/1.5 'Source Sans 3',sans-serif;padding:3px 11px;border-radius:999px;background:#eef3f9;color:#1f5bb8;cursor:help}
+@media print{html :is(.sec-h,.card-h)>:is(.note,.sub){display:revert!important}html :is(.card,details.sec,.el-sec) p.note{font-size:revert!important;line-height:revert!important}html p.note::before{content:none!important}html p.note *{display:revert!important}}
+/* complete test report card */
+.dl-full{display:block}
+.dl-full h2{font-family:var(--display);font-size:22px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.dl-full .fi-tag{font:700 12px Inter,sans-serif;background:#b3261e;color:#fff;padding:2px 8px;border-radius:6px}
+.dl-fsub{margin:0 0 8px;font-size:16px;color:#3a4756}
+.dl-order{margin:0 0 12px;padding-left:24px;font-size:16px;line-height:1.7}
+.dl-order li.off{color:#8a96a6}
+.dl-order li.off b{font-weight:600}
+.dl-full .dl-btns{margin-top:12px}
