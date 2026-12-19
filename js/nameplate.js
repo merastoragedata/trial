@@ -1,7 +1,7 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20261219.0801';
-import { esc, $, $$ } from './ui.js?v=20261219.0801';
+import { DB, isTF, unitName } from './data.js?v=20261219.0809';
+import { esc, $, $$ } from './ui.js?v=20261219.0809';
 
 let NP = null;
 export async function loadNameplates() {
@@ -137,7 +137,7 @@ export function nameplateSection(u, ph, { open = false } = {}) {
         <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></details>`;
 }
 export function wireNameplates(root) {
-  $$('.np-sec', root).forEach(sec => {
+  $$('.np-sec[data-np-key]', root).forEach(sec => {
     const key = sec.dataset.npKey;
     $$('[data-np]', sec).forEach(b => b.onclick = () => { $$('[data-np]', sec).forEach(x => x.classList.toggle('on', x === b)); $$('[data-npp]', sec).forEach(p => p.hidden = p.dataset.npp !== b.dataset.np); });
     const draw = async () => { const L = await listUploads(key).catch(() => []); const box = sec.querySelector('[data-up-list]');
@@ -175,3 +175,15 @@ export function wireDetails(root, rerender) {
   });
 }
 export { kindOf as nameplateKind };
+
+/** Generic collapsed nameplate block for the library: any body, fixed photos, per-key uploads (same wiring as nameplateSection). */
+export function plateBlock(key, title, sub, body, photos = [], { open = false } = {}) {
+  return `<details class="sec inner np-sec" data-np-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="sec-t">🏷 ${esc(title)}</span><span class="dim">${esc(sub || '')}</span><span class="caret">▾</span></summary>
+    <div class="sec-b np-b">
+      <div class="np-left">${body || '<div class="empty">No nameplate on record yet. Upload a photograph of the plate on the right.</div>'}</div>
+      <div class="np-right"><div class="np-ph-h">Photographs</div>
+        <div class="np-thumbs">${photos.length ? photos.map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('') : '<span class="dim">none on record</span>'}</div>
+        <div class="np-ph-h">Uploaded</div><div class="np-thumbs" data-up-list></div>
+        <label class="btn np-up">⬆ Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
+        <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></details>`;
+}
