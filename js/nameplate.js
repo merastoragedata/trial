@@ -1,7 +1,7 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20261219.0809';
-import { esc, $, $$ } from './ui.js?v=20261219.0809';
+import { DB, isTF, unitName } from './data.js?v=20261219.0815';
+import { esc, $, $$ } from './ui.js?v=20261219.0815';
 
 let NP = null;
 export async function loadNameplates() {
@@ -187,3 +187,4 @@ export function plateBlock(key, title, sub, body, photos = [], { open = false } 
         <label class="btn np-up">⬆ Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
         <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></details>`;
 }
+export const npStore = { all: () => store('readonly', st => st.getAll()).then(r => r || []), list: listUploads, add: addUpload, del: delUpload, put: (rec) => store('readwrite', st => st.put(rec)) };
