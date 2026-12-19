@@ -18,21 +18,26 @@ for key, u in P['units'].items():
         m = [r for r in S if r['t'] == 'winding' and r['unit'] == un and (r['ph'] == ph or ph == '-') and r['pos'] == cfg[1] and r['mode'] == cfg[2]]
         if m: rows.append([unit, CFGN[(cfg[1], cfg[2])], w[3], m[0]['v']['C'], w[2], m[0]['v']['tand'], m[0]['date']])
 VERD = {
- ('ICT 1 B', 'Winding LV–earth (GSTg)'): ['notebook', 'GST 9104 − UST 2381 = 6723 pF, so the notebook’s 6726 is right; the sheet has two digits swapped (6762).', 'Sheet: change C to 6726'],
+ ('ICT 1 B', 'Winding LV–earth (GSTg)'): ['notebook', 'GST 9104 − UST 2381 = 6723 pF, so the notebook’s 6726 is right; the sheet has two digits swapped (6762).', 'Corrected in sheet (19 Dec 2026)'],
  ('ICT 2 R', 'Bushing HV'): ['sheet', 'The same bushing reads 537.0 pF at 5 kV, and 537–540 pF in every later test, so the sheet’s 536 is right; 526.8 in the notebook is a slip for 536.8 (corrected in the portal).', 'None — sheet is right'],
- ('ICT 2 R', 'Winding LV–earth (GSTg)'): ['notebook', 'GST tan δ 0.314 % = (2465 × 0.247 + 7435 × tan δ) ÷ 9896 gives tan δ = 0.336 %, so the notebook is right; the sheet’s 0.32 should be 0.33.', 'Sheet: change tan δ to 0.336'],
- ('ICT 2 B', 'Winding LV–earth (GSTg)'): ['notebook', 'GST 9396 − UST 2420 = 6976 pF, so the notebook’s 6979 is right; the sheet’s 6879 is a typing error.', 'Sheet: change C to 6979'],
+ ('ICT 2 R', 'Winding LV–earth (GSTg)'): ['notebook', 'GST tan δ 0.314 % = (2465 × 0.247 + 7435 × tan δ) ÷ 9896 gives tan δ = 0.336 %, so the notebook is right; the sheet’s 0.32 was wrong.', 'Corrected in sheet (19 Dec 2026)'],
+ ('ICT 2 B', 'Winding LV–earth (GSTg)'): ['notebook', 'GST 9396 − UST 2420 = 6976 pF, so the notebook’s 6979 is right; the sheet’s 6879 is a typing error.', 'Corrected in sheet (19 Dec 2026)'],
  ('SPARE_ICT', ''): None,
- ('Spare ICT', 'Winding HV–LV (UST)'): ['open', 'The same capacitance measured from the LV end is 2454 pF, between the two figures (0.24 % apart). The cross-check cannot tell which is right; it does not change any assessment.', 'Check the original sheet entry'],
+ ('Spare ICT', 'Winding HV–LV (UST)'): ['notebook', 'The notebook page, zoomed, clearly reads 2457 (the 7 is written the same as in 6171 above it). The sheet’s 2451 was a typing error; the difference is only 0.24 % and changes no assessment.', 'Corrected in sheet (19 Dec 2026)'],
 }
+# Sheet values before the corrections of 19 Dec 2026 (the sheet now holds the notebook values)
+OLD = {('ICT 1 B', 'Winding LV–earth (GSTg)'): (6762, 0.26), ('ICT 2 R', 'Winding LV–earth (GSTg)'): (7435, 0.32),
+       ('ICT 2 B', 'Winding LV–earth (GSTg)'): (6879, 0.30), ('Spare ICT', 'Winding HV–LV (UST)'): (2451, 0.23)}
 out = []; n_same = n_round = 0
 for unit, item, c, sc, t, st, date in rows:
+    fixed = (unit, item) in OLD
+    if fixed: sc, st = OLD[(unit, item)]
     cOK = abs(sc - c) < 0.6 or abs(sc - cut(c, 0)) < 0.01
     tOK = abs(st - t) < 0.0015 or abs(st - cut(t, 2)) < 0.0005
     tR = abs(st - round(t, 2)) < 0.0005
     if cOK and (tOK or tR): st_ = 'same'; n_same += 1
-    else: st_ = 'diff'
-    v = VERD.get((unit, item)) if st_ == 'diff' else None
+    else: st_ = 'fixed' if fixed else 'diff'
+    v = VERD.get((unit, item)) if st_ != 'same' else None
     out.append({'unit': unit, 'item': item, 'cN': c, 'cS': sc, 'tN': t, 'tS': st, 'date': date, 's': st_, 'who': v[0] if v else '', 'why': v[1] if v else '', 'act': v[2] if v else ''})
 P['check'] = {'n': len(out), 'same': n_same, 'rows': out}
 for u in P['units'].values():

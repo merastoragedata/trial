@@ -1,8 +1,8 @@
 // Pre-commissioning tests of the ICTs (site notebook, 15–18 Sep 2021): winding and bushing tan δ at
 // 5 / 10 kV, bushing test-tap C2, excitation current and voltage ratio at all taps. Shown as recorded,
 // with the comparisons an engineer would make: factory → site → latest, phase-to-phase and ratio error.
-import { DB, fmt, fmtDate, unitName } from './data.js?v=20261219.0543';
-import { esc } from './ui.js?v=20261219.0543';
+import { DB, fmt, fmtDate, unitName } from './data.js?v=20261219.0556';
+import { esc } from './ui.js?v=20261219.0556';
 
 let P = null, BF = null;
 export async function loadPrecomm() {
@@ -107,18 +107,18 @@ function excMatrix() {
 
 function checkSection() {
   const K = P.check; if (!K) return '';
-  const D = K.rows.filter(r => r.s === 'diff'), N = { notebook: 'Notebook is right', sheet: 'Sheet is right', open: 'Cannot tell' };
+  const D = K.rows.filter(r => r.s !== 'same'), N = { notebook: 'Notebook is right', sheet: 'Sheet is right', open: 'Cannot tell' };
   const cls = { notebook: 'c-watch', sheet: 'c-ok', open: '' };
   const mk = (a, b, dp) => Math.abs(a - b) > (dp ? 0.0015 : 0.6) && !(dp ? Math.abs(b - Math.floor(a * 100 + 1e-9) / 100) < 5e-4 || Math.abs(b - Math.round(a * 100) / 100) < 5e-4 : Math.abs(b - Math.floor(a)) < .01);
   return `<section class="card pad pc-chk"><h2>Scanned pages vs diagnostic sheet</h2>
     <p class="pc-lead">Every 10 kV reading on the scanned notebook pages that also appears in the sheet (Sep 2021 rows) was compared: <b>${K.n} readings</b> — 28 bushings and 42 winding measurements.</p>
-    <div class="pc-kpi"><div><b>${K.same}</b><span>identical</span><small>the sheet keeps 2 decimals of tan δ and whole pF</small></div><div><b>${D.filter(r => r.who === 'notebook').length}</b><span>sheet entry errors</span><small>notebook confirmed by the GST = UST + GSTg check</small></div><div><b>${D.filter(r => r.who === 'sheet').length}</b><span>notebook slip</span><small>sheet confirmed by 5 kV and later tests</small></div><div><b>${D.filter(r => r.who === 'open').length}</b><span>undecided</span><small>0.24 % apart, no effect</small></div></div>
-    <h3 class="mt">The ${D.length} readings that differ</h3>
-    <div class="el-tbl"><table class="t seq pc-t"><thead><tr><th>Unit</th><th>Reading</th><th>C pF · notebook</th><th>C pF · sheet</th><th>tan δ % · notebook</th><th>tan δ % · sheet</th><th>Verdict</th><th>Why</th><th>Action</th></tr></thead><tbody>
+    <div class="pc-kpi"><div><b>${K.same - 1}</b><span>identical</span><small>the sheet keeps 2 decimals of tan δ and whole pF</small></div><div><b>${D.filter(r => r.s === 'fixed').length}</b><span>sheet entries corrected</span><small>notebook confirmed by the GST = UST + GSTg check and the photo; corrected in the sheet on 19 Dec 2026</small></div><div><b>1</b><span>notebook slip</span><small>ICT 2 R HV bushing, 526.8 → 536.8 pF; sheet confirmed by 5 kV and later tests</small></div><div><b>16</b><span>bushing serials corrected</span><small>ICT 2 and spare ICT, in the sheet on 19 Dec 2026</small></div></div>
+    <h3 class="mt">The ${D.length} sheet entries that were wrong, now corrected</h3>
+    <div class="el-tbl"><table class="t seq pc-t"><thead><tr><th>Unit</th><th>Reading</th><th>C pF · notebook</th><th>C pF · sheet (was)</th><th>tan δ % · notebook</th><th>tan δ % · sheet (was)</th><th>Verdict</th><th>Why</th><th>Action</th></tr></thead><tbody>
     ${D.map(r => `<tr><td class="l">${esc(r.unit)}</td><td class="l">${esc(r.item)}</td><td class="${mk(r.cN, r.cS, 0) ? 'c-alert' : ''}">${fmt(r.cN, 1)}</td><td class="${mk(r.cN, r.cS, 0) ? 'c-alert' : ''}">${fmt(r.cS, 0)}</td><td class="${mk(r.tN, r.tS, 1) ? 'c-alert' : ''}">${fmt(r.tN, 3)}</td><td class="${mk(r.tN, r.tS, 1) ? 'c-alert' : ''}">${fmt(r.tS, 2)}</td><td class="${cls[r.who]}"><b>${N[r.who]}</b></td><td class="l">${esc(r.why)}</td><td class="l">${esc(r.act)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="pc-lead mt"><b>Only on the scanned pages, not in the sheet:</b> the 5 kV readings of every bushing and winding, bushing test-tap C2, excitation current at all taps, and voltage ratio. These are shown in the sections below. The sheet’s bushing serial numbers for ICT 2 and the spare ICT are copies of ICT 1’s; the notebook and factory reports give the right ones (table further down).</p>
+    <p class="pc-lead mt"><b>Only on the scanned pages, not in the sheet:</b> the 5 kV readings of every bushing and winding, bushing test-tap C2, excitation current at all taps, and voltage ratio. These are shown in the sections below. The sheet’s bushing serial numbers for ICT 2 and the spare ICT were copies of ICT 1’s; they have been corrected in the sheet from the notebook and the factory reports (table further down).</p>
     <details class="sec mt"><summary><span class="sec-t">All ${K.n} readings compared</span><span class="caret">▾</span></summary><div class="sec-b"><div class="el-tbl"><table class="t seq pc-t"><thead><tr><th>Unit</th><th>Reading</th><th>Date in sheet</th><th>C pF · notebook</th><th>C pF · sheet</th><th>tan δ % · notebook</th><th>tan δ % · sheet</th><th>Match</th></tr></thead><tbody>
-    ${K.rows.map(r => `<tr><td class="l">${esc(r.unit)}</td><td class="l">${esc(r.item)}</td><td>${fmtDate(r.date)}</td><td>${fmt(r.cN, 1)}</td><td>${fmt(r.cS, 0)}</td><td>${fmt(r.tN, 3)}</td><td>${fmt(r.tS, 2)}</td><td class="${r.s === 'same' ? 'c-ok' : 'c-alert'}">${r.s === 'same' ? 'Same' : 'Differs'}</td></tr>`).join('')}</tbody></table></div></div></details></section>`;
+    ${K.rows.map(r => `<tr><td class="l">${esc(r.unit)}</td><td class="l">${esc(r.item)}</td><td>${fmtDate(r.date)}</td><td>${fmt(r.cN, 1)}</td><td>${fmt(r.cS, 0)}</td><td>${fmt(r.tN, 3)}</td><td>${fmt(r.tS, 2)}</td><td class="${r.s === 'same' ? 'c-ok' : r.s === 'fixed' ? 'c-watch' : 'c-alert'}">${r.s === 'same' ? 'Same' : r.s === 'fixed' ? 'Corrected in sheet' : 'Differs'}</td></tr>`).join('')}</tbody></table></div></div></details></section>`;
 }
 export function precommPage(mount, headFn) {
   if (!P) { mount.innerHTML = '<div class="empty">Pre-commissioning data not available.</div>'; return; }
@@ -132,7 +132,7 @@ export function precommPage(mount, headFn) {
   const ratioErr = Object.values(P.units).filter(E => E.ratio).flatMap(E => [...E.ratio.iv.map((v, i) => pct(v, P.nomIV[i])), ...E.ratio.lv.map((v, i) => pct(v, P.nomLV[i]))]);
   const serialFix = [['ICT2', 'R'], ['ICT2', 'Y'], ['ICT2', 'B'], ['SPARE_ICT', '-']].map(([u, ph]) => {
     const E = P.units[`${u}|${ph}`]; const hv = E.bushing.find(b => b.pos === 'HV');
-    const s = recs10().find(r => r.t === 'bushing' && r.unit === u && r.ph === ph && r.pos === 'HV' && r.mk)?.mk?.match(/S\d+/)?.[0];
+    const s = { 'ICT2|R': 'S74220', 'ICT2|Y': 'S74209', 'ICT2|B': 'S74221', 'SPARE_ICT|-': 'S74220' }[`${u}|${ph}`]; // sheet value before the 19 Dec 2026 correction
     return `<tr><td class="l">${esc(name(u, ph))}</td><td class="l">${esc(s || '—')}</td><td class="l"><b>${esc(hv.sr)}</b></td></tr>`; }).join('');
   const nm = (x) => `${sn(x.u)}${x.ph === '-' ? '' : ' ' + x.ph}, ${POS[x.b.pos].split(' ·')[0]}`;
 
@@ -144,14 +144,13 @@ export function precommPage(mount, headFn) {
       <li><b>The test-tap (C2) readings are the weak point, and need re-measuring in dry conditions.</b> C2 tan δ ranges ${fmt(Math.min(...t2), 3)}–${fmt(Math.max(...t2), 3)} %, against factory values of 0.29–0.92 %. ${hi2.length} bushings were above 2 %: ${hi2.map(x => `${nm(x)} (${fmt(x.b.t2, 2)} %)`).join('; ')}. ${mid2.length} more were between 1 and 2 %. Most C2 readings were taken after 18:30 h, and the notebook itself notes that bushing values were "on the higher side". Evening dew on the small tap insulator raises C2 tan δ without any fault in the bushing. C2 is not in the sheet, so it has never been repeated.</li>
       <li><b>ICT 1 B-phase HV bushing (S74221) stands out.</b> Its C2 is 871.4 pF (the first digit is overwritten and may be 671.4) with tan δ 3.01 %, against 536.8 pF and 0.40 % at the factory. Its C1 (552.6 pF, 0.280 %) is normal, so the main insulation is fine. Even so, this is the first bushing to re-test for C2, after cleaning and drying the tap and checking its cover gasket for water.</li>
       <li><b>C2 capacitance cannot be compared with the factory value.</b> At site the bushing sits in the transformer, so C2 also includes the flange-to-tank stray capacitance. Use the 2021 site values as the C2 baseline instead.</li>
-      <li><b>The serial numbers in the sheet are wrong for ICT 2 and the spare.</b> The sheet copies ICT 1's bushing serials onto ICT 2 and the spare ICT. The notebook and the factory reports give the real ones (table below). The notebook also gives ICT 2 R-phase serials, whose factory reports are missing. On ICT 2 Y-phase the notebook swaps the 3.1 and 3.2 labels; the capacitance shows that the sheet's positions are right.</li>
+      <li><b>The serial numbers in the sheet were wrong for ICT 2 and the spare, and have been corrected.</b> The sheet had copied ICT 1's bushing serials onto ICT 2 and the spare ICT. On 19 Dec 2026 they were replaced with the real ones from the notebook and the factory reports (table below). The notebook also gives ICT 2 R-phase serials, whose factory reports are missing. On ICT 2 Y-phase the notebook swaps the 3.1 and 3.2 labels; the capacitance shows that the sheet's positions are right.</li>
       <li><b>One C1 value corrected:</b> ICT 2 R-phase HV (S74216) was written 526.8 pF at 10 kV in the notebook. Its 5 kV reading (537.0 pF), the sheet (536) and every later test (537–540 pF) show it is 536.8 pF, which the portal now uses.</li>
     </ol>
     <h3 class="mt">Recommended</h3>
     <ul class="pc-list"><li>At the next shutdown of each ICT, add <b>C2 capacitance and tan δ at 1–2 kV</b> to the bushing test. Do it around midday in dry weather, after wiping and drying the test tap. Re-test ICT 1 B-phase HV and IV first, then the other bushings above 2 %.</li>
     <li>If C2 tan δ is still above 2 % in dry conditions, inspect the tap cover seal and the tap insulator for moisture ingress. C1 and DGA stay the primary health indicators.</li>
-    <li>Correct the bushing serial numbers for ICT 2 and the spare ICT in the source sheet.</li>
-    <li>Correct the three winding entries in the sheet listed under <i>Scanned pages vs diagnostic sheet</i> below.</li></ul></section>
+    <li>Done on 19 Dec 2026: the bushing serial numbers for ICT 2 and the spare ICT, and the four winding entries listed under <i>Scanned pages vs diagnostic sheet</i>, were corrected in the source sheet.</li></ul></section>
   ${checkSection()}
 
   <section class="card pad"><h2>Other tests: windings, excitation and ratio</h2>
@@ -163,8 +162,8 @@ export function precommPage(mount, headFn) {
     <h3 class="mt">Excitation current at tap 9b, mA</h3>
     <div class="el-tbl"><table class="t seq pc-t"><thead><tr><th>Winding · kV</th>${X.keys.map(k => { const [u, ph] = k.split('|'); return `<th>${sn(u)}${ph === '-' ? '' : ' ' + ph}</th>`; }).join('')}</tr></thead>
     <tbody>${X.rows.map(r => `<tr><td class="l"><b>${r.w}</b> · ${r.kv} kV</td>${r.v.map(v => td(v, 2)).join('')}</tr>`).join('')}</tbody></table></div>
-    <h3 class="mt">Bushing serial numbers: sheet vs notebook and factory (HV shown, IV and LV are the same)</h3>
-    <div class="el-tbl"><table class="t seq pc-t" style="max-width:760px"><thead><tr><th>Unit</th><th>Serial in the sheet</th><th>Actual serial</th></tr></thead><tbody>${serialFix}</tbody></table></div></section>
+    <h3 class="mt">Bushing serial numbers corrected in the sheet (HV shown; IV and LV were corrected the same way)</h3>
+    <div class="el-tbl"><table class="t seq pc-t" style="max-width:760px"><thead><tr><th>Unit</th><th>Was in the sheet (ICT 1's)</th><th>Actual serial, now in the sheet</th></tr></thead><tbody>${serialFix}</tbody></table></div></section>
 
   <section class="card pad"><h2>Bushing test-tap C2, all units</h2>
     <div class="el-tbl"><table class="t seq pc-t"><thead><tr><th>Unit</th><th>Bushing · serial</th><th>C2 pF (site)</th><th>C2 tan δ % (site)</th><th>C2 pF (factory)</th><th>C2 tan δ % (factory)</th><th>C1 tan δ % at 10 kV</th></tr></thead>
