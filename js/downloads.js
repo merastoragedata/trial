@@ -1,17 +1,17 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261219.1415';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261219.1415';
-import { esc, $, $$ } from './ui.js?v=20261219.1415';
-import { blankXlsx } from './xtests.js?v=20261219.1415';
-import { elemDue, lastRowDate } from './rules.js?v=20261219.1415';
+import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261219.1549';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261219.1549';
+import { esc, $, $$ } from './ui.js?v=20261219.1549';
+import { blankXlsx } from './xtests.js?v=20261219.1549';
+import { elemDue, lastRowDate } from './rules.js?v=20261219.1549';
+import { loadScript, loadPdf, autoTable } from './vendor.js?v=20261219.1549';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-const loadScript = (src) => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
 
 // equipment that has at least one element in any test, grouped for the picker
 function allUnits() {
@@ -89,8 +89,8 @@ async function toExcel(data) {
 // ------------------------------------------------------------------ PDF
 let FONT = null;
 const b64 = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
-async function newPdf() {
-  await loadScript('vendor/jspdf.umd.min.js'); await loadScript('vendor/jspdf.plugin.autotable.min.js');
+export async function newPdf() {
+  await loadPdf();
   if (!FONT) FONT = await Promise.all(['DejaVuSansCondensed', 'DejaVuSansCondensed-Bold'].map(f => fetch(`vendor/fonts/${f}.ttf`).then(r => r.arrayBuffer()).then(b64)));
   const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
   pdf.addFileToVFS('dj.ttf', FONT[0]); pdf.addFont('dj.ttf', 'dj', 'normal'); pdf.addFileToVFS('djb.ttf', FONT[1]); pdf.addFont('djb.ttf', 'dj', 'bold'); pdf.setFont('dj', 'normal');
@@ -107,7 +107,7 @@ function resultsTable(pdf, d, title, sub, foot) {
     for (const { e, rows } of U.es) for (const r of rows) body.push([fullName(d.t, U.u, e.sub, true), r.ses || '', fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c); return c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp); }), r.rem || '']);
   }
   const colStyles = { 0: { cellWidth: 30, halign: 'left' }, 1: { cellWidth: 13 }, 2: { cellWidth: 19 } }; colStyles[n - 1] = { cellWidth: Math.max(32, 277 - 60 - cols.length * 13), halign: 'left' };
-  pdf.autoTable({ head: [H], body, startY: 23, margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
+  autoTable(pdf, { head: [H], body, startY: 23, margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
     styles: { font: 'dj', fontSize: cols.length > 12 ? 6.6 : 7.6, cellPadding: 1.1, halign: 'center', valign: 'middle', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44], overflow: 'linebreak' },
     headStyles: { font: 'dj', fontStyle: 'bold', fillColor: BRAND, textColor: 255, halign: 'center', valign: 'middle' },
     alternateRowStyles: { fillColor: [248, 250, 253] }, columnStyles: colStyles, didDrawPage: foot });
@@ -132,7 +132,7 @@ function progressPage(pdf, t) {
   const tot = (k) => rows.reduce((a, r) => a + (r[k] || 0), 0), T = tot('target'), P = tot('prog');
   const body = rows.map(r => [unitName(r.u), r.pop, r.target, r.prog, r.pct == null ? '—' : `${r.pct} %`, r.last ? fmtDate(r.last) : 'never tested', r.next ? fmtDate(r.next) : '—']);
   body.push([{ content: 'Total (selected bays & equipment)', styles: { fontStyle: 'bold', halign: 'left' } }, ...[tot('pop'), T, P, T ? `${Math.min(100, Math.round(P / T * 100))} %` : '—', '', ''].map(v => ({ content: v, styles: { fontStyle: 'bold' } }))]);
-  pdf.autoTable({ head: [['Bay / equipment', 'Population', 'Target this FY', 'Tested this FY', 'Progress', 'Last tested', 'Next due']], body, startY: 23,
+  autoTable(pdf, { head: [['Bay / equipment', 'Population', 'Target this FY', 'Tested this FY', 'Progress', 'Last tested', 'Next due']], body, startY: 23,
     margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
     styles: { font: 'dj', fontSize: 8.4, cellPadding: 1.3, halign: 'center', valign: 'middle', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44] },
     headStyles: { font: 'dj', fontStyle: 'bold', fillColor: BRAND, textColor: 255 }, alternateRowStyles: { fillColor: [248, 250, 253] },
@@ -295,7 +295,7 @@ async function outagePdf(L) {
       { content: testsTxt(o.xs), styles: { fillColor: [230, 239, 249], halign: 'left' } }]);
     o.xs.forEach(x => body.push([TESTS[x.t].name, fullName(x.t, o.u, x.e.sub, true), fmtDate(dISO(x.due)), stTxt(x.due), x.last ? `last tested ${fmtDate(x.last)}` : 'never tested']));
   });
-  pdf.autoTable({ head: [['Test', 'Element', 'Due', 'Status', 'Remarks']], body, startY: 23, theme: 'grid', margin: { left: 10, right: 10, top: 14, bottom: 12 },
+  autoTable(pdf, { head: [['Test', 'Element', 'Due', 'Status', 'Remarks']], body, startY: 23, theme: 'grid', margin: { left: 10, right: 10, top: 14, bottom: 12 },
     styles: { font: 'dj', fontSize: 8.6, cellPadding: 1.4, valign: 'middle', halign: 'center', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44] },
     headStyles: { font: 'dj', fontStyle: 'bold', fillColor: brand, textColor: 255 },
     columnStyles: { 0: { cellWidth: 52, halign: 'left' }, 1: { cellWidth: 78, halign: 'left' }, 2: { cellWidth: 26 }, 3: { cellWidth: 34 }, 4: { halign: 'left' } },
