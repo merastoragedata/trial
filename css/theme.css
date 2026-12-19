@@ -272,3 +272,14 @@ html:not(.no-anim) :is(.card,details.sec,.el-sec) p.note:not(:hover):not(:focus-
 .reg-row{display:flex;gap:10px;margin:12px 0}
 .reg-nl{display:flex;flex-direction:column;gap:6px;font-weight:600}.reg-nl textarea{font:inherit;font-weight:400;padding:10px;border-radius:10px;border:1px solid #c9d1da;resize:vertical}
 @media print{.reg-bar,.reg-modal{display:none}}
+/* SAP equipment details (collapsed, per phase equipment) */
+.sap-recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.sap-rec{border:1px dotted var(--line,#c9d1da);border-radius:10px;padding:12px 14px;background:var(--card,#fff)}
+.sap-rec h4{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.sap-kv{display:grid;grid-template-columns:max-content 1fr;margin:0;font-size:15px}
+.sap-kv dt,.sap-kv dd{margin:0;padding:5px 10px;border-bottom:1px dotted var(--line,#c9d1da);text-align:left;overflow-wrap:anywhere}
+.sap-kv dt{color:var(--ink-3,#5b6570);padding-left:0}
+.sap-id{font-size:17px;letter-spacing:.02em}
+.sap-chip{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.sap-t td.l,.sap-t th.l{text-align:left}
+.sap-t td{text-align:center;overflow-wrap:anywhere}

@@ -1,15 +1,16 @@
 // ICT phase units (R / Y / B single-phase 167 MVA units): big cards on the ICT page and a dedicated
 // phase-unit page bringing bushing, winding and DGA results of one unit together.
-import { DB, fmt, fmtDate, unitName } from './data.js?v=20261219.0815';
-import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261219.0815';
-import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt } from './results.js?v=20261219.0815';
-import { precommSection } from './precomm.js?v=20261219.0815';
-import { extraSection } from './extra.js?v=20261219.0815';
-import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261219.0815';
-import { shareButtons, wireShare } from './report.js?v=20261219.0815';
-import { art } from './art.js?v=20261219.0815';
-import { esc, $, pill } from './ui.js?v=20261219.0815';
-import { IC } from './icons.js?v=20261219.0815';
+import { DB, fmt, fmtDate, unitName } from './data.js?v=20261219.1154';
+import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261219.1154';
+import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt } from './results.js?v=20261219.1154';
+import { precommSection } from './precomm.js?v=20261219.1154';
+import { extraSection } from './extra.js?v=20261219.1154';
+import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261219.1154';
+import { shareButtons, wireShare } from './report.js?v=20261219.1154';
+import { art } from './art.js?v=20261219.1154';
+import { esc, $, pill } from './ui.js?v=20261219.1154';
+import { sapSection } from './sap.js?v=20261219.1154';
+import { IC } from './icons.js?v=20261219.1154';
 
 const TESTS3 = [['bushing', 'Bushings', 'tand20', 'Corr. tan δ', '%', 3], ['winding', 'Winding insulation', 'tand20', 'Corr. tan δ', '%', 3], ['dga', 'Main tank & OLTC (DGA)', 'TDCG', 'TDCG', 'ppm', 0]];
 const PHC = { R: '#c4161c', Y: '#b78a00', B: '#1a5fc2' };
@@ -66,6 +67,7 @@ export function puPage(u, ph, mount, { setCrumbs, rerender }) {
       <div class="row-flex mt">${shareButtons(u, ph)}</div></div>
       <div class="asset-art">${art('transformer', { photo: `${u}-${ph}`, alt: `${unitName(u)} ${ph}-phase unit` })}</div></section>
     <div class="np-wrap">${nameplateSection(u, ph)}</div>
+    ${sapSection('bushing', u, ph)}
     <div class="pu-blocks">${blocks}</div>
     ${extraSection(u, ph)}
     ${precommSection(u, ph)}
