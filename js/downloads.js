@@ -1,11 +1,11 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261219.1244';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261219.1244';
-import { esc, $, $$ } from './ui.js?v=20261219.1244';
-import { blankXlsx } from './xtests.js?v=20261219.1244';
-import { elemDue, lastRowDate } from './rules.js?v=20261219.1244';
+import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261219.1248';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261219.1248';
+import { esc, $, $$ } from './ui.js?v=20261219.1248';
+import { blankXlsx } from './xtests.js?v=20261219.1248';
+import { elemDue, lastRowDate } from './rules.js?v=20261219.1248';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
