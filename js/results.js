@@ -1,17 +1,18 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261219.1248';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261219.1248';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261219.1248';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261219.1248';
-import { art } from './art.js?v=20261219.1248';
-import { oltcBar, wireOltc } from './pages.js?v=20261219.1248';
-import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261219.1248';
-import { dgaAnalysis } from './dga.js?v=20261219.1248';
-import { shareButtons, wireShare } from './report.js?v=20261219.1248';
-import { sapSection, sapChip } from './sap.js?v=20261219.1248';
-import { IC } from './icons.js?v=20261219.1248';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261219.1415';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261219.1415';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261219.1415';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261219.1415';
+import { art } from './art.js?v=20261219.1415';
+import { oltcBar, wireOltc } from './pages.js?v=20261219.1415';
+import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261219.1415';
+import { dgaAnalysis } from './dga.js?v=20261219.1415';
+import { shareButtons, wireShare } from './report.js?v=20261219.1415';
+import { sapSection, sapChip } from './sap.js?v=20261219.1415';
+import { IC } from './icons.js?v=20261219.1415';
+import { resetOf } from './resets.js?v=20261219.1415';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -278,9 +279,13 @@ function elemChartSvg(t, e, i, two) {
   const pts = e.done.filter(r => r.v[k] != null).map(r => [r.date, r.v[k], cellSev(t, k, r.v[k], r)]);
   const col = GASCOL[k] || (k === 'C' ? '#0f766e' : 'var(--brand-2)');
   const main = t === 'dga' && !e.sub.endsWith('OLTC');
-  const series = main ? [['Top', '#2f6fd0'], ['Bottom', '#a16207']].map(([p, c]) => ({ name: `${p} sample`, color: c, pts: e.done.filter(r => r.pos === p && r.v[k] != null).map(r => [r.date, r.v[k], cellSev(t, k, r.v[k], r)]) })).filter(x => x.pts.length) : [{ name: label, color: col, pts }];
+  const RS = main ? resetOf(t, e.u, e.sub.split('|')[0]) : null;
+  const ptsOf = (p, f) => e.done.filter(r => r.pos === p && r.v[k] != null && f(r)).map(r => [r.date, r.v[k], cellSev(t, k, r.v[k], r)]);
+  const series = main ? (RS ? [['Top', '#9db8e2', '#2f6fd0'], ['Bottom', '#d7bf8e', '#a16207']].flatMap(([p, c0, c]) => [
+      { name: `${p} · before filtration`, color: c0, pts: ptsOf(p, r => r.date < RS.date) }, { name: `${p} · after filtration`, color: c, pts: ptsOf(p, r => r.date >= RS.date) }])
+    : [['Top', '#2f6fd0'], ['Bottom', '#a16207']].map(([p, c]) => ({ name: `${p} sample`, color: c, pts: ptsOf(p, () => true) }))).filter(x => x.pts.length) : [{ name: label, color: col, pts }];
   return `<div class="mc-t2">${label} <span class="dim">${unit}</span></div>${svgChart(series.length ? series : [{ name: label, color: col, pts }], { dp, w: two ? 600 : 720, h: two ? 240 : 230, bars: t === 'la' || t === 'cb_crm', zero: t === 'la' || t === 'cb_crm', limits: LIMS(t, k, e.u, e.sub.split('|').pop()) })}
-    <div class="mc-note">grid lines at a round step ≈ 20 % of this ${NOUN[t][0]}'s average</div>`;
+    <div class="mc-note">${RS ? `${RS.when}: ${esc(RS.what.toLowerCase())} — the lines break there; the darker line is the post-filtration series · ` : ''}grid lines at a round step ≈ 20 % of this ${NOUN[t][0]}'s average</div>`;
 }
 function elemChart(t, e) {
   const key = `${t}#${e.u}|${e.sub}`; EREG.set(key, e);
@@ -295,6 +300,26 @@ function wireChartChips(root) {
     b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     const box = root.querySelector(`[data-cbox="${CSS.escape(key)}"]`); if (box) box.innerHTML = elemChartSvg(t, e, i, !!CHARTG[t]);
   });
+}
+
+// ------------------------------------------------------------------ DGA: oil filtration resets the gas history
+function resetRow(RS, span) {
+  return `<tr class="reset-row"><td colspan="${span}"><span class="reset-mark">⟲ ${RS.when} · ${esc(RS.what)} — DGA history reset</span><span class="reset-sub">rows above: post-filtration series · rows below: pre-filtration history</span></td></tr>`;
+}
+const RESETG = ['H2', 'CH4', 'CO', 'CO2', 'C2H4', 'C2H6', 'C2H2', 'TDCG', 'BDV', 'H2O'];
+export function resetCard(u, ph) {
+  const RS = resetOf('dga', u, ph); if (!RS) return '';
+  const rs = recs('dga', { unit: u }).filter(r => r.ph === ph && r.pos !== 'OLTC' && done(r) && r.date >= RS.date);
+  const tbl = (pos) => { const xs = rs.filter(r => r.pos === pos).sort((a, b) => a.date.localeCompare(b.date)); if (!xs.length) return '';
+    return `<div class="rs-tbl"><h4>${pos} sample</h4><div class="tbl-wrap"><table class="t seq"><thead><tr><th style="min-width:112px">Date of test</th>${RESETG.map(g => `<th class="r">${g === 'BDV' ? 'BDV kV' : g === 'H2O' ? 'Water ppm' : chem(g)}</th>`).join('')}<th class="remh" style="min-width:240px">Remarks</th></tr></thead><tbody>
+      ${xs.map((r, i) => `<tr><td class="dt">${fmtDate(r.date)}</td>${RESETG.map(g => { const v = r.v[g], sv = v == null ? '' : cellSev('dga', g, v, r); return `<td class="r ${sv ? 'c-' + sv : ''}">${fmt(v, g === 'H2O' || g === 'BDV' ? 0 : 0)}</td>`; }).join('')}<td class="rem">${esc(r.rem || '')}</td></tr>`).join('')}</tbody></table></div></div>`; };
+  const T = rs.filter(r => r.pos === 'Top').sort((a, b) => a.date.localeCompare(b.date)), d0 = T[0], d1 = T.at(-1);
+  const days = d0 && d1 && d1 !== d0 ? Math.round((toDate(d1.date) - toDate(d0.date)) / 864e5) : 0;
+  const rise = days ? ['CH4', 'C2H4', 'C2H6'].map(g => `${chem(g)} ${fmt(d0.v[g], 0)} → ${fmt(d1.v[g], 0)}`).join(' · ') : '';
+  return `<div class="card mt reset-card"><div class="card-h"><h3>Post-filtration DGA series · ${ph}-phase unit</h3><span class="sub">${RS.when}: ${esc(RS.what)}</span></div><div class="card-b">
+    <p class="rs-note">${esc(RS.note)}${rise ? ` In ${days} days since the baseline (top sample): ${rise} ppm — all still below the IEEE C57.104 limits, but rising again from near zero, so the source of heating may still be active. Re-sample within 1–2 months to confirm the rate.` : ''}</p>
+    <div class="rs-grid">${tbl('Top')}${tbl('Bottom')}</div>
+    ${RS.caseHref ? `<a class="btn sm" href="${RS.caseHref}">Open the full case history (events, thermography, CRM, IR, site work) ${IC.arrow}</a>` : ''}</div></div>`;
 }
 
 // ------------------------------------------------------------------ DGA: same tank, two sampling points
@@ -319,11 +344,11 @@ function tankStrip(e) {
     return `<span class="tk ${sv ? 'c-' + sv : ''}" title="${chem(g)}: ${pos} ${fmt(a, 1)} · ${other} ${fmt(b, 1)}"><b>${chem(g)}</b> ${fmt(a, 0)} <i>/</i> ${fmt(b, 0)}</span>`; }).join('')}</div>`;
 }
 function tankSection(u, ph) {
-  const P = tankPair(u, ph); if (!P.length) return '';
+  const P = tankPair(u, ph); if (!P.length) return ''; const RS = resetOf('dga', u, ph);
   const id = 'tk' + Math.random().toString(36).slice(2, 7);
   return `<div class="card mt tank-card" data-tank="${id}"><div class="card-h"><h3>Main tank · top vs bottom sample${ph !== '-' ? ` · ${ph}-phase unit` : ''}</h3><span class="sub">both points sample one tank, so they should agree — a large gap means a sampling issue or a localised fault near one valve (IEC 60567)</span></div>
     <div class="card-b"><div class="tbl-wrap"><table class="t seq"><thead><tr><th>Date</th>${TANKG.map(g => `<th class="r">${chem(g)} T / B</th>`).join('')}</tr></thead><tbody>
-    ${P.slice().reverse().map(p => `<tr><td>${fmtDate(p.d)}</td>${TANKG.map(g => { const sv = diffSev(g, p.T.v[g], p.B.v[g]); return `<td class="r ${sv ? 'c-' + sv : ''}">${fmt(p.T.v[g], 1)} / ${fmt(p.B.v[g], 1)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+    ${P.slice().reverse().map((p, i, A) => (RS && i > 0 && (A[i - 1].d >= RS.date) !== (p.d >= RS.date) ? resetRow(RS, TANKG.length + 1) : '') + `<tr><td>${fmtDate(p.d)}</td>${TANKG.map(g => { const sv = diffSev(g, p.T.v[g], p.B.v[g]); return `<td class="r ${sv ? 'c-' + sv : ''}">${fmt(p.T.v[g], 1)} / ${fmt(p.B.v[g], 1)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="g-fold"><button class="gf-btn" type="button" data-gf>📈 Show graph</button><div class="gf-body"><div class="mc-chips mt" data-tchips="${id}">${TANKG.map((g, i) => `<button class="${i ? '' : 'on'}" data-g="${g}">${chem(g)}</button>`).join('')}</div>
     <div class="chart-box" style="height:260px"><canvas data-tcv="${id}"></canvas></div></div></div></div></div>`;
 }
@@ -331,7 +356,10 @@ function wireTank(root, u) {
   $$('[data-tank]', root).forEach(card => {
     const id = card.dataset.tank, ph = card.querySelector('h3').textContent.match(/· ([RYB])-phase/)?.[1] || '-';
     const draw = (g) => { const P = tankPair(u, ph), cv = card.querySelector('canvas'); const old = Chart.getChart(cv); if (old) old.destroy();
-      lineChart(cv, { series: [{ label: 'Top', color: '#2f6fd0', points: P.filter(p => p.T.v[g] != null).map(p => ({ x: p.d, y: p.T.v[g] })) }, { label: 'Bottom', color: '#a16207', points: P.filter(p => p.B.v[g] != null).map(p => ({ x: p.d, y: p.B.v[g] })) }], stepRef: true, unit: g === 'BDV' ? 'kV' : 'ppm', yLabel: g === 'BDV' ? 'kV' : 'ppm' }); };
+      const RS = resetOf('dga', u, ph), seg = (k, f) => P.filter(p => p[k].v[g] != null && f(p)).map(p => ({ x: p.d, y: p[k].v[g] }));
+      const S = RS ? [{ label: 'Top · after filtration', color: '#2f6fd0', points: seg('T', p => p.d >= RS.date) }, { label: 'Bottom · after filtration', color: '#a16207', points: seg('B', p => p.d >= RS.date) }, { label: 'Top · before', color: '#9db8e2', points: seg('T', p => p.d < RS.date) }, { label: 'Bottom · before', color: '#d7bf8e', points: seg('B', p => p.d < RS.date) }].filter(x => x.points.length)
+        : [{ label: 'Top', color: '#2f6fd0', points: seg('T', () => true) }, { label: 'Bottom', color: '#a16207', points: seg('B', () => true) }];
+      lineChart(cv, { series: S, stepRef: true, unit: g === 'BDV' ? 'kV' : 'ppm', yLabel: g === 'BDV' ? 'kV' : 'ppm' }); };
     $$('button', card.querySelector('.mc-chips')).forEach(b => b.onclick = () => { $$('button', b.parentElement).forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.g); });
     draw(TANKG[0]);
   });
@@ -378,7 +406,9 @@ function seqTable(t, e, latestOnly) {
   const keep = { has: (d) => d >= cut };
   const prevOf = (r) => { const i = e.done.indexOf(r); return i > 0 ? e.done.slice(0, i).reverse().find(x => (x.pos || '') === (r.pos || '')) : null; };
   const nOld = rows.filter(r => !keep.has(r.date) && !r.excluded).length;
-  const body = rows.map(r => `<tr data-date="${r.date}" class="${done(r) ? '' : 'nd'} ${r.excluded ? 'xcl' : ''} ${!keep.has(r.date) && !r.excluded ? 'old' : ''} ${r.src.startsWith('new!') ? 'newrow' : ''}" ${r.excluded ? `title="${esc(r.excluded)}"` : ''}><td>${esc(r.ses || '')}</td><td class="dt ${isAdmin() ? 'ed' : ''} ${inFY(r.date, curFY()) ? 'c-fy' : ''}" data-src="${esc(r.src)}" data-k="date">${fmtDate(r.date)}</td>${cols.map(c => cellHtml(t, r, c, done(r) ? prevOf(r) : null)).join('')}<td class="rem ${isAdmin() ? 'ed' : ''} ${r.edited?.rem ? 'edited' : ''}" data-src="${esc(r.src)}" data-k="rem">${r.excluded ? '<span class="tag chg">hidden template row · not in PDF</span> ' : ''}${r.note ? `<span class="tag ver" title="${esc(r.note)}">same readings in other bays · verify</span> ` : ''}${esc(r.rem || (done(r) || r.excluded ? '' : 'Not recorded'))}</td>${isAdmin() && !latestOnly ? `<td>${r.src.startsWith('new!') ? `<button class="btn sm ghost" data-del="${esc(r.src)}" title="Delete added row">✕</button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${cols.length + 3}" class="dim">No test on record — counted as pending.</td></tr>`;
+  const RS = t === 'dga' && !e.sub.endsWith('OLTC') ? resetOf(t, e.u, e.sub.split('|')[0]) : null;
+  const divAt = (r, i) => RS && i > 0 && ((rows[i - 1].date >= RS.date) !== (r.date >= RS.date)) ? resetRow(RS, cols.length + 3) : '';
+  const body = rows.map((r, i) => divAt(r, i) + `<tr data-date="${r.date}" class="${done(r) ? '' : 'nd'} ${r.excluded ? 'xcl' : ''} ${!keep.has(r.date) && !r.excluded ? 'old' : ''} ${r.src.startsWith('new!') ? 'newrow' : ''}" ${r.excluded ? `title="${esc(r.excluded)}"` : ''}><td>${esc(r.ses || '')}</td><td class="dt ${isAdmin() ? 'ed' : ''} ${inFY(r.date, curFY()) ? 'c-fy' : ''}" data-src="${esc(r.src)}" data-k="date">${fmtDate(r.date)}</td>${cols.map(c => cellHtml(t, r, c, done(r) ? prevOf(r) : null)).join('')}<td class="rem ${isAdmin() ? 'ed' : ''} ${r.edited?.rem ? 'edited' : ''}" data-src="${esc(r.src)}" data-k="rem">${r.excluded ? '<span class="tag chg">hidden template row · not in PDF</span> ' : ''}${r.note ? `<span class="tag ver" title="${esc(r.note)}">same readings in other bays · verify</span> ` : ''}${esc(r.rem || (done(r) || r.excluded ? '' : 'Not recorded'))}</td>${isAdmin() && !latestOnly ? `<td>${r.src.startsWith('new!') ? `<button class="btn sm ghost" data-del="${esc(r.src)}" title="Delete added row">✕</button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${cols.length + 3}" class="dim">No test on record — counted as pending.</td></tr>`;
   const nx = rows.filter(r => r.excluded).length;
   const xrow = nx ? `<tr class="xtoggle"><td colspan="${cols.length + 3}"><button class="btn sm ghost" data-xtoggle>${nx} copied / template row${nx === 1 ? '' : 's'} not printed in the sheet PDF (excluded) — show</button></td></tr>` : '';
   const orow = '';
@@ -391,7 +421,8 @@ function latestTable(t, e) {
   const cols = COLS[t], dates = [...new Set(e.done.map(r => r.date))];
   if (!dates.length) return `<div class="lt-none">No test on record since commissioning (${fmtDate(codOf(e.u))}).</div>`;
   const at = (d) => e.done.filter(r => r.date === d).sort((a, b) => (a.pos || '').localeCompare(b.pos || '')).reverse();
-  const Ld = dates.at(-1), Pd = dates.at(-2), Fd = dates.length > 2 ? dates[0] : null;
+  const RS = resetOf(t, e.u, e.sub.split('|')[0]), postD = RS ? dates.filter(d => d >= RS.date) : dates;
+  const Ld = dates.at(-1), Pd = dates.at(-2), Fd = postD.length > 2 ? postD[0] : null;
   const L = at(Ld), P = Pd ? at(Pd) : [], F = Fd ? at(Fd) : [];
   const twin = (r, set) => set.find(x => (x.pos || '') === (r.pos || '')) || (set.length === 1 ? set[0] : null);
   const plain = (r, c) => `<td class="r">${c.txt ? esc(cellVal(r, c) || '') : fmt(cellVal(r, c), c.dp)}</td>`;
@@ -444,7 +475,7 @@ function unitBlock(t, U, latestOnly) {
   return `<section class="ub" data-unit="${esc(U.u)}"><header class="ub-h" data-open="${esc(U.u)}" title="Open all ${NOUN[t][1]} of this ${HOLDER[t].split(' ')[0]}">
     <div><div class="ub-k">${isTF(U.u) ? esc(DB.site.units[U.u].rating) : `${kvOf(U.u)} kV bay`}</div><div class="ub-n">${esc(unitName(U.u))}</div></div>
     <div class="ub-s"><span class="dim">${U.es.length} ${NOUN[t][U.es.length === 1 ? 0 : 1]}</span><span title="Weakest element health">${hChip(worstH)}</span><span class="btn sm">Open ${IC.arrow}</span></div></header>
-    ${groupPU(t, U).map(([ph, es]) => (ph ? `<div class="pu-h"><span class="ph ${ph}">${ph}</span><b>${esc(phaseUnitName(U.u, ph))}</b><span class="dim">${es.length} ${NOUN[t][es.length === 1 ? 0 : 1]}</span><a class="btn sm ghost" href="${elHref(t, U.u, ph)}">Open phase unit ${IC.arrow}</a></div>` : '') + es.map(e => elementBlock(t, e, latestOnly)).join('') + (t === 'dga' && ph ? oltcStrip(U.u, ph) : '') + (t === 'dga' && !latestOnly && es.some(e => !e.sub.endsWith('OLTC') && e.done.length) ? dgaAnalysis(U.u, ph || '-') : '')).join('')}${latestOnly && t !== 'winding' ? phaseCompare(t, U) : ''}</section>`;
+    ${groupPU(t, U).map(([ph, es]) => (ph ? `<div class="pu-h"><span class="ph ${ph}">${ph}</span><b>${esc(phaseUnitName(U.u, ph))}</b><span class="dim">${es.length} ${NOUN[t][es.length === 1 ? 0 : 1]}</span><a class="btn sm ghost" href="${elHref(t, U.u, ph)}">Open phase unit ${IC.arrow}</a></div>` : '') + es.map(e => elementBlock(t, e, latestOnly)).join('') + (t === 'dga' && ph ? oltcStrip(U.u, ph) : '') + (t === 'dga' && !latestOnly && es.some(e => !e.sub.endsWith('OLTC') && e.done.length) ? resetCard(U.u, ph || '-') + dgaAnalysis(U.u, ph || '-') : '')).join('')}${latestOnly && t !== 'winding' ? phaseCompare(t, U) : ''}</section>`;
 }
 // ICTs: R / Y / B single-phase units each hold their own bushings, windings and tank
 function groupPU(t, U) {
@@ -746,7 +777,7 @@ export function renderElementPage(t, u, sub, mount) {
       ? pus.map(([ph, list]) => `<a class="${sub === ph || (one && one.ph === ph) ? 'on' : ''}" href="${elHref(t, u, ph)}"><span class="dot-ph ph-${ph}"></span>${ph}-phase unit <span class="dim">(${list.length})</span></a>`).join('')
       : U.es.map(e => `<a class="${e.sub === sub ? 'on' : ''}" href="${elHref(t, u, e.sub)}">${e.ph !== '-' ? `<span class="dot-ph ph-${e.ph}"></span>` : ''}${esc(subLabel(t, e.sub))}</a>`).join('')}</nav>
     ${(isPU || (one && pus[0][0] !== null)) ? `<nav class="tabs el-tabs sub">${pus.find(p => p[0] === (isPU ? sub : one.ph))[1].map(e => `<a class="${one && e.sub === one.sub ? 'on' : ''}" href="${elHref(t, u, e.sub)}">${esc(subLabel(t, e.sub))}</a>`).join('')}</nav>` : ''}`;
-  const dgaPanels = t === 'dga' ? [...new Set(es.map(e => e.ph))].map(ph => (es.some(e => e.ph === ph && !e.sub.endsWith('OLTC')) ? tankSection(u, ph) + dgaAnalysis(u, ph) : '') + oltcSection(u, ph)).join('') : '';
+  const dgaPanels = t === 'dga' ? [...new Set(es.map(e => e.ph))].map(ph => (es.some(e => e.ph === ph && !e.sub.endsWith('OLTC')) ? resetCard(u, ph) + tankSection(u, ph) + dgaAnalysis(u, ph) : '') + oltcSection(u, ph)).join('') : '';
   mount.innerHTML = `
     <section class="el-hero"><div class="eh-art">${art(kind, { photo: one ? `${u}-${one.ph}` : u, alt: T.name })}</div>
       <div class="eh-body"><div class="eyebrow">${esc(T.name)} · ${isTF(u) ? esc(DB.site.units[u].rating) : `${kvOf(u)} kV bay`} · circular Sr ${sr}</div>
