@@ -1,22 +1,23 @@
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261218.1642';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261218.1642';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261218.1642';
-import { IC, LOGO } from './icons.js?v=20261218.1642';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261218.1642';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261218.1642';
-import { art, skyline } from './art.js?v=20261218.1642';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261218.1642';
-import { testHeader } from './testviz.js?v=20261218.1642';
-import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261218.1642';
-import { loadExtra, extraUnits } from './extra.js?v=20261218.1642';
-import { bayArt } from './bayart.js?v=20261218.1642';
-import { puCards, puPage } from './pu.js?v=20261218.1642';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261218.1642';
-import { downloadsPage } from './downloads.js?v=20261218.1642';
-import { initMotion, pageMotion } from './motion.js?v=20261218.1642';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261218.1642';
-import { isAdmin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261218.1642';
-import { refresh } from './data.js?v=20261218.1642';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261219.0346';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261219.0346';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261219.0346';
+import { IC, LOGO } from './icons.js?v=20261219.0346';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261219.0346';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261219.0346';
+import { art, skyline } from './art.js?v=20261219.0346';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261219.0346';
+import { testHeader } from './testviz.js?v=20261219.0346';
+import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261219.0346';
+import { loadExtra, extraUnits } from './extra.js?v=20261219.0346';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261219.0346';
+import { bayArt } from './bayart.js?v=20261219.0346';
+import { puCards, puPage } from './pu.js?v=20261219.0346';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261219.0346';
+import { downloadsPage } from './downloads.js?v=20261219.0346';
+import { initMotion, pageMotion } from './motion.js?v=20261219.0346';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261219.0346';
+import { isAdmin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261219.0346';
+import { refresh } from './data.js?v=20261219.0346';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -390,7 +391,7 @@ function vUnit(u, q) {
   $$('.finding a.btn[href*="?t="]').forEach(a => a.onclick = (e) => { const t = a.getAttribute('href').split('?t=')[1]; if (a.getAttribute('href').startsWith('#/eq/' + u)) { e.preventDefault(); openElement(t, u, null); } });
   if (q.get('t') && ts.includes(q.get('t'))) { location.replace(`#/el/${q.get('t')}/${encodeURIComponent(u)}`); return; }
   { const h1 = $('.asset h1'); if (h1) { h1.parentElement.insertAdjacentHTML('afterend', `<div class="row-flex mt">${shareButtons(u, null, !['SPARE_ICT', 'BUS_REACTOR'].includes(u))}</div>`); wireShare(view()); } }
-  { const as = $('.asset'); if (as && isTF(u)) { as.insertAdjacentHTML('afterend', `<div class="np-wrap">${nameplateSection(u, null)}</div>` + detailsCard(u) + puCards(u) + extraUnits().filter(e => e.u === u).map(e => `<a class="card ex-card" href="#/pu/${e.u}/${e.ph}"><b>🧾 Other tests on the ${e.ph}-phase unit — ${esc(e.title)}</b><span>${esc(e.work)} · voltage ratio, OC, SC, winding resistance, IR / PI</span><small>Open the ${e.ph}-phase unit page →</small></a>`).join('')); wireDetails(view(), () => route({ keepScroll: true })); wireNameplates(view()); } }
+  { const as = $('.asset'); if (as && isTF(u)) { as.insertAdjacentHTML('afterend', `<div class="np-wrap">${nameplateSection(u, null)}</div>` + detailsCard(u) + puCards(u) + extraUnits().filter(e => e.u === u).map(e => `<a class="card ex-card" href="#/pu/${e.u}/${e.ph}"><b>🧾 Other tests on the ${e.ph}-phase unit — ${esc(e.title)}</b><span>${esc(e.work)} · voltage ratio, OC, SC, winding resistance, IR / PI</span><small>Open the ${e.ph}-phase unit page →</small></a>`).join('') + (/^(ICT1|ICT2|SPARE_ICT)$/.test(u) ? `<a class="card ex-card" href="#/precomm"><b>🗒 Pre-commissioning tests · Sep 2021</b><span>bushing C1 / C2, winding tan δ at 5 and 10 kV, excitation current, voltage ratio at all taps — with what they say about the bushings</span><small>Open the summary →</small></a>` : '') + (u === 'SPARE_ICT' ? precommSection(u, '-') : '')); wireDetails(view(), () => route({ keepScroll: true })); wireNameplates(view()); } }
 }
 
 function vTest(t, q) {
@@ -775,6 +776,7 @@ function route(opt = {}) {
   else if (p[0] === 'targets') vTargets(q);
   else if (p[0] === 'pending') { setCrumbs([['Pending tests']]); pendingPage(view(), q, heroHead); }
   else if (p[0] === 'downloads') { setCrumbs([['Downloads']]); downloadsPage(view(), heroHead); }
+  else if (p[0] === 'precomm') { setCrumbs([['Equipment', '#/equipment'], ['Pre-commissioning tests']]); precommPage(view(), heroHead); }
   else if (p[0] === 'results') { setCrumbs([['Results by date']]); resultsPage(view(), q, heroHead); }
   else if (p[0] === 'test') vTest(p[1], q);
   else (V[p[0] || ''] || vNotFound)(q);
@@ -819,7 +821,7 @@ function afterLoad() {
   $('#site-fy').textContent = `FY ${DB.site.substation.fy} · ${DB.records.length.toLocaleString('en-IN')} records`;
   // command palette index
   const items = [
-    ...[['#/', 'Overview', 'overview'], ['#/findings', 'Findings', 'findings'], ['#/schedule', 'Test schedule', 'schedule'], ['#/downloads', 'Download results (Excel / PDF)', 'download'], ['#/targets', 'FY targets', 'schedule'], ['#/sld', 'Single-line diagram', 'sld'], ['#/equipment', 'Equipment', 'equipment'], ['#/norms', 'MSETCL norms 2024', 'norms'], ['#/norms?tab=errata', 'Corrections to old JSON', 'norms'], ['#/standards', 'Industry standards', 'standards'], ['#/data', 'Data & sources', 'data'], ['#/about', 'Roadmap', 'roadmap']].map(([href, label, ic]) => ({ href, label, kind: 'page', icon: IC[ic] })),
+    ...[['#/', 'Overview', 'overview'], ['#/findings', 'Findings', 'findings'], ['#/schedule', 'Test schedule', 'schedule'], ['#/downloads', 'Download results (Excel / PDF)', 'download'], ['#/precomm', 'Pre-commissioning tests (Sep 2021)', 'data'], ['#/targets', 'FY targets', 'schedule'], ['#/sld', 'Single-line diagram', 'sld'], ['#/equipment', 'Equipment', 'equipment'], ['#/norms', 'MSETCL norms 2024', 'norms'], ['#/norms?tab=errata', 'Corrections to old JSON', 'norms'], ['#/standards', 'Industry standards', 'standards'], ['#/data', 'Data & sources', 'data'], ['#/about', 'Roadmap', 'roadmap']].map(([href, label, ic]) => ({ href, label, kind: 'page', icon: IC[ic] })),
     ...TF_UNITS.map(u => ({ href: '#/eq/' + u, label: unitName(u), sub: DB.site.units[u].rating, kind: 'equipment', icon: IC.equipment })),
     ...Object.keys(DB.site.bays).map(u => ({ href: '#/eq/' + u, label: unitName(u), sub: bayTitle(u), kind: `${kvOf(u)} kV bay`, icon: IC.sld })),
     ...Object.values(TESTS).map(T => ({ href: '#/test/' + T.key, label: T.name, sub: T.eq, kind: 'test', icon: IC[T.key] })),
@@ -856,7 +858,7 @@ function adminBar() {
   shell();
   bindResults(RESULTS_CTX);
   try {
-    await loadAll(); await loadNameplates(); await loadExtra();
+    await loadAll(); await loadNameplates(); await loadExtra(); await loadPrecomm();
     run(); SCHED = schedule();
     bindRise((u) => findings().some(f => f.t === 'bushing' && f.unit === u && /rising/i.test(f.title)));
     afterLoad();
