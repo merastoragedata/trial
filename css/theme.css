@@ -245,3 +245,12 @@ html:not(.no-anim) :is(.card,details.sec,.el-sec) p.note:not(:hover):not(:focus-
 .pc-kpi>div{background:#f6f9fc;border:1px solid #dbe3ec;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .pc-kpi b{font:700 28px var(--display);color:#0f2c4c}.pc-kpi span{font-weight:700;font-size:15.5px}.pc-kpi small{font-size:13.5px;color:#5b6878}
 .pc-chk td:not(.l){text-align:center}
+/* Nameplate library */
+.lib-sec h2{margin:0 0 12px}
+.lib-sec details.np-sec,.lib-sec details.lib-g{margin-top:12px}
+.lib-t td:not(.l){text-align:center}
+.lib-t td small{color:var(--muted,#5b6570)}
+.lib-kpi{margin-bottom:16px}
+.lib-t th:nth-child(5),.lib-t td:nth-child(5){min-width:230px}
+.lib-t th:nth-child(8),.lib-t td:nth-child(8){min-width:120px}
+.lib-t th:nth-child(13),.lib-t td:nth-child(13){min-width:150px}
