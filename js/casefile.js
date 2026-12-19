@@ -1,11 +1,13 @@
 // Case history page — one equipment problem followed from first symptom to the latest result.
 // Raw correspondence and attachments stay in the owner's Google Drive folder (this site is public);
 // the page keeps the engineering record: events, test values and the DGA series before / after filtration.
-import { recs, fmt, fmtDate, done } from './data.js?v=20261219.1550';
-import { esc, chem, lineChart, $$ } from './ui.js?v=20261219.1550';
-import { cellSev, elHref } from './results.js?v=20261219.1550';
-import { resetOf } from './resets.js?v=20261219.1550';
-import { IC } from './icons.js?v=20261219.1550';
+import { recs, fmt, fmtDate, done } from './data.js?v=20261219.1613';
+import { esc, chem, lineChart, $$ } from './ui.js?v=20261219.1613';
+import { cellSev, elHref } from './results.js?v=20261219.1613';
+import { resetOf } from './resets.js?v=20261219.1613';
+import { IC } from './icons.js?v=20261219.1613';
+import { workOf, caseFileBtn } from './works.js?v=20261219.1613';
+import { postTestLinks } from './othertests.js?v=20261219.1613';
 
 let CASE = null;
 const load = async () => CASE || (CASE = await (await fetch('data/case_ict2y.json')).json());
@@ -28,7 +30,8 @@ const fold = (title, sub, inner, open = false) => `<details class="card mt cs-fo
 
 export async function casePage(mount, heroHead, setCrumbs) {
   const C = await load();
-  setCrumbs([['Equipment', '#/equipment'], ['ICT-2', '#/eq/ICT2'], ['Case history · Y-phase neutral bushing']]);
+  setCrumbs([['Major works', '#/works'], ['ICT-2 Y-phase neutral bushing']]);
+  const W = workOf(C.id), PT = await postTestLinks();
   const RS = resetOf('dga', C.unit, C.ph);
   const rows = recs('dga', { unit: C.unit }).filter(r => r.ph === C.ph && r.pos !== 'OLTC' && done(r) && !r.excluded);
   const post = rows.filter(r => RS && r.date >= RS.date), pre = rows.filter(r => !RS || r.date < RS.date);
@@ -37,7 +40,7 @@ export async function casePage(mount, heroHead, setCrumbs) {
   const firstT = post.filter(r => r.pos === 'Top').sort((a, b) => a.date.localeCompare(b.date))[0];
   const ev = C.events.map(e => `<tr class="${e.date.endsWith('2026') && /Oct|Dec/.test(e.date) && e.sr > 8 ? 'cs-new' : ''}"><td class="r">${e.sr}</td><td>${esc(e.date)}</td><td>${esc(e.time)}</td><td><span class="cs-cat ${CAT[e.cat] || ''}">${esc(e.cat)}</span></td><td>${esc(e.text)}</td></tr>`).join('');
   mount.innerHTML = heroHead('Case history', esc(C.title), esc(C.unitText),
-    `<a class="btn pri" href="${C.folder}" target="_blank" rel="noopener">Open documents folder (Google Drive)</a><a class="btn" href="${elHref('dga', C.unit, C.ph)}">ICT-2 Y-phase DGA results</a><a class="btn" href="#/pu/${C.unit}/${C.ph}">Y-phase unit page</a>`) + `
+    `${W ? caseFileBtn(W, 'btn pri') : ''}<a class="btn" href="${C.folder}" target="_blank" rel="noopener">Documents folder (Google Drive)</a><a class="btn" href="${elHref('dga', C.unit, C.ph)}">ICT-2 Y-phase DGA results</a><a class="btn" href="#/pu/${C.unit}/${C.ph}">Y-phase unit page</a>`) + `
   <section class="card mt cs-sum"><div class="card-h"><h2>Where the case stands</h2><span class="sub">latest result ${lastT ? fmtDate(lastT.date) : '—'}</span></div><div class="card-b"><div class="cs-kpis">
     <div class="cs-k"><b>${peak ? fmt(peak.v.C2H4, 0) : '—'} ppm</b><span>C₂H₄ top sample at the peak, ${peak ? fmtDate(peak.date) : ''} (limit 50)</span></div>
     <div class="cs-k"><b>127 °C</b><span>hottest thermography reading on the neutral bushing stud (19 Sep 2026)</span></div>
@@ -47,6 +50,7 @@ export async function casePage(mount, heroHead, setCrumbs) {
   <p class="rs-note">After oil filtration the gases started again from about zero. On 18 Dec 2026 all gases were still below the IEEE C57.104 limits and the lab rates the result normal, but C₂H₄, CH₄ and C₂H₆ have risen in 58 days in the same thermal-fault pattern as before. The source of heating may still be active, so re-sample within 1–2 months. The pre-filtration history is kept below because it matters if the fault comes back.</p>
   <ul class="cs-open"><li>The post-filtration baseline sample is dated 21 Oct 2026, a day before the stated rod replacement (22 Oct). Confirm the sample date.</li><li>The PE-Lab report on file for the 29 Sep 2026 sample (PEL26090891) is for the B-phase unit (Sr 90462A-04). The Y-phase report is not on file.</li><li>Trafo Care's inspection report on the old connecting rod has not been received yet.</li></ul></div></section>
 
+  ${PT ? `<section class="card mt"><div class="card-h"><h2>Tests after the repair</h2><span class="sub">21–22 Oct 2026 · after rod replacement and oil filtration · open a test for all readings</span></div><div class="card-b"><div class="cs-tls">${PT}</div></div></section>` : ''}
   <section class="card mt"><div class="card-h"><h2>Main tank DGA · ICT-2 Y-phase</h2><span class="sub">top and bottom samples · values in ppm · red is above the IEEE C57.104 limit</span></div><div class="card-b">
     ${dgaTable(rows, RS)}
     <div class="g-fold"><button class="gf-btn" type="button" data-gf>📈 Show graph</button><div class="gf-body"><div class="mc-chips mt" data-cschips>${['C2H4', 'CH4', 'C2H6', 'CO', 'H2', 'TDCG'].map((g, i) => `<button class="${i ? '' : 'on'}" data-g="${g}">${chem(g)}</button>`).join('')}</div><div class="chart-box" style="height:300px"><canvas data-cscv></canvas></div><div class="mc-note">The lines break at the oil filtration. The darker lines are the post-filtration series.</div></div></div>
