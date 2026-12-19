@@ -1,10 +1,11 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261219.0506';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261219.0506';
-import { esc, $, $$ } from './ui.js?v=20261219.0506';
-import { elemDue, lastRowDate } from './rules.js?v=20261219.0506';
+import { DB, TESTS, unitName, bayLabel, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261219.0512';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261219.0512';
+import { esc, $, $$ } from './ui.js?v=20261219.0512';
+import { blankXlsx } from './xtests.js?v=20261219.0512';
+import { elemDue, lastRowDate } from './rules.js?v=20261219.0512';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
@@ -186,6 +187,10 @@ export function downloadsPage(mount, headFn) {
       <label class="dl-chk ${SEL.withFY ? 'on' : ''}"><input type="checkbox" data-withfy ${SEL.withFY ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Include test results in this FY (${curFY()})</b><small>adds a third part for each test</small></span></label></div>
       <div class="dl-btns"><button class="btn pri lg alt" data-full><span class="fi">PDF</span>Download complete report</button></div>
       <div class="dl-msg" id="dlMsg2" role="status" aria-live="polite"></div></section>
+    <h2 class="dl-title">Registers &amp; blank formats</h2>
+    <section class="card dl-go dl-full"><div class="dl-fh"><h2>Equipment registers and record formats</h2>
+      <ul class="dl-reg"><li><a class="btn" href="docs/Karjat_Bushing_Details.xlsx" download>⬇ Bushing details (no test results)</a><small>every ICT and reactor bushing: position, serial number (corrected from the factory reports), make, type and ratings</small></li>
+      <li><button class="btn" data-blankx>⬇ Blank formats · additional tests (Excel)</button><small>one sheet per test shown at this substation: CVT / PT tan δ, CB DCRM, battery capacity, earth resistance, OLTC continuity, DFR, excitation current, IR / PI</small></li></ul></div></section>
   </div>`;
   const sum = () => {
     const d = collect(), n = d.reduce((a, x) => a + x.n, 0);
@@ -212,6 +217,7 @@ export function downloadsPage(mount, headFn) {
     else if (b.dataset.none) setAll(b.dataset.none, false);
     else if (b.dataset.grp) { const us = groups.find(([g]) => g === b.dataset.grp)[1]; setAll('u', !us.every(u => SEL.units.has(u)), us); }
     else if (b.dataset.p) { SEL.period = b.dataset.p; $$('[data-p]', mount).forEach(x => x.classList.toggle('on', x === b)); $('.dl-range', mount).classList.toggle('hide', SEL.period !== 'range'); sum(); }
+    else if ('blankx' in b.dataset) { try { await blankXlsx(); } catch (e) { alert('Could not create the file: ' + e.message); } }
     else if ('full' in b.dataset) {
       const msg = $('#dlMsg2', mount); b.disabled = true; b.classList.add('busy'); msg.textContent = 'Preparing the complete report…';
       try { const n = await toFullPdf(); msg.textContent = `Saved — complete report for ${n} test${n === 1 ? '' : 's'}.`; }

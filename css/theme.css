@@ -194,3 +194,49 @@ html:not(.no-anim) :is(.card,details.sec,.el-sec) p.note:not(:hover):not(:focus-
 .dl-order li.off{color:#8a96a6}
 .dl-order li.off b{font-weight:600}
 .dl-full .dl-btns{margin-top:12px}
+
+/* ===== Additional tests ===== */
+.xt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.xt-card{padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.xt-card.xt-off{opacity:.62;background:repeating-linear-gradient(135deg,#fff 0 14px,#f6f8fb 14px 28px)}
+.xt-top{display:flex;align-items:flex-start;gap:12px}
+.xt-top h3{margin:0;flex:1;font-family:var(--display);font-size:21px;line-height:1.25}
+.xt-top h3 a{color:var(--brand,#0f2c4c);text-decoration:none}
+.xt-eq{margin:0;font-size:16px;color:#3a4756}
+.xt-dl{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:0;font-size:15px}
+.xt-dl dt{color:#5b6878;font-weight:600}.xt-dl dd{margin:0}
+.xt-card .btn{align-self:flex-start;margin-top:auto}
+.xt-sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;white-space:nowrap}
+.xt-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.xt-sw span{width:42px;height:24px;border-radius:999px;background:#c5ced9;position:relative;transition:background .2s}
+.xt-sw span::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.xt-sw input:checked+span{background:#0e8a7a}.xt-sw input:checked+span::after{transform:translateX(18px)}
+.xt-sw input:focus-visible+span{outline:3px solid #1f5bb8;outline-offset:2px}
+.xt-hidden{padding:12px 18px;margin-top:14px;background:#fff7e0;border-left:5px solid #a86b00;font-size:16px}
+.xt-fmt h4,.xt-form h4{font-family:var(--display);font-size:18px;margin:18px 0 8px;color:#0f2c4c}
+.xt-fmt ul{margin:0;padding-left:20px;font-size:15.5px;line-height:1.65}
+.xt-fmt li small{display:block;color:#5b6878}
+.xt-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.xt-req{font:700 11.5px Inter,sans-serif;color:#b3261e;background:#fdeceb;padding:1px 7px;border-radius:999px}
+.xt-path{font-size:14px;color:#3a4756}.xt-path code,code.xt-path{background:#eef3f9;padding:2px 7px;border-radius:6px;font-size:13px;word-break:break-all}
+.xt-small{font-size:14px;color:#5b6878}
+.xt-rec{border:1px solid #dbe3ec;border-radius:12px;margin:10px 0;background:#fff}
+.xt-rec>summary{padding:12px 16px;cursor:pointer;display:flex;gap:10px;align-items:center;font-size:16px;flex-wrap:wrap}
+.xt-rec>*:not(summary){margin:0 16px 12px}
+.pill-s{padding:2px 10px;border-radius:999px;font-size:13.5px;font-weight:700}
+.xt-hd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;font-size:15px}
+.xt-hd dt{color:#5b6878;font-size:13px}.xt-hd dd{margin:0;font-weight:600}
+.xt-files{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.xt-rem{font-size:15.5px}
+.xt-fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
+.xt-f{display:flex;flex-direction:column;gap:5px;font-size:15px;font-weight:600;color:#2a3644}
+.xt-f.wide{grid-column:1/-1}.xt-f i{color:#b3261e;font-style:normal}
+.xt-f input,.xt-f select,.xt-f textarea,.xt-in input,.xt-in select{font:400 16px 'Source Sans 3',sans-serif;padding:8px 10px;border:1.5px solid #c5ced9;border-radius:8px;background:#fff;width:100%;box-sizing:border-box;min-width:0}
+.xt-f input:focus,.xt-f select:focus,.xt-f textarea:focus,.xt-in input:focus,.xt-in select:focus{outline:none;border-color:#1f5bb8;box-shadow:0 0 0 3px rgba(31,91,184,.18)}
+.xt-in td{padding:4px!important}.xt-in input{padding:6px 7px;font-size:15px}
+.xt-in output{display:block;text-align:center;font-weight:700;color:#0f2c4c}
+.bad input,.bad select,.bad textarea,.xt-f.bad input{border-color:#b3261e!important;background:#fff5f4}
+.xt-msg{color:#b3261e;font-weight:700;font-size:16px;margin-top:12px}
+.xt-act{display:flex;gap:12px;margin-top:16px}
+.dl-reg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.dl-reg li{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.dl-reg small{font-size:15px;color:#3a4756;flex:1;min-width:300px}
