@@ -1,12 +1,12 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261221.1831';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261221.1831';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261221.1831';
-import { esc, $, $$, pill } from './ui.js?v=20261221.1831';
-import { upcomingFile } from './downloads.js?v=20261221.1831';
-import { extraInRange } from './extra.js?v=20261221.1831';
-import { isAdmin } from './edit.js?v=20261221.1831';
-import { IC } from './icons.js?v=20261221.1831';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261221.1909';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261221.1909';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261221.1909';
+import { esc, $, $$, pill } from './ui.js?v=20261221.1909';
+import { upcomingFile } from './downloads.js?v=20261221.1909';
+import { extraInRange } from './extra.js?v=20261221.1909';
+import { isAdmin } from './edit.js?v=20261221.1909';
+import { IC } from './icons.js?v=20261221.1909';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
@@ -108,7 +108,7 @@ export function resultsPage(mount, q, head) {
     const cols = KEYC[t].map(k => COLS[t].find(c => c.k === k)).filter(Boolean);
     const issues = rs.filter(r => ['alert', 'critical'].includes(sevOf(t, r))).length;
     return `<details class="sec" open><summary><span class="sec-t">${IC[t]} ${esc(TESTS[t].name)}</span><span class="dim">${rs.length} result${rs.length === 1 ? '' : 's'} · ${new Set(rs.map(r => r.unit)).size} bays / units${issues ? ` · ${issues} beyond the circular` : ''}</span><span class="caret">▾</span></summary>
-      <div class="sec-b"><div class="el-tbl"><table class="t seq"><thead><tr><th style="min-width:110px">Date of test</th><th style="min-width:240px">Bay / unit</th><th style="min-width:180px">${esc(NOUN[t][0][0].toUpperCase() + NOUN[t][0].slice(1))}</th>${cols.map(c => `<th class="r" style="min-width:78px">${c.label}</th>`).join('')}<th style="min-width:110px">Status</th><th style="min-width:180px">Remarks</th></tr></thead><tbody>
+      <div class="sec-b"><div class="el-tbl"><table class="t seq"><thead><tr><th style="min-width:110px">Date of test</th><th style="min-width:240px">Bay / unit</th><th style="min-width:180px">${esc(NOUN[t][0][0].toUpperCase() + NOUN[t][0].slice(1))}</th>${cols.map(c => `<th class="r ${c.h ? 'calc' : ''}" style="min-width:78px">${c.h || c.label}</th>`).join('')}<th style="min-width:110px">Status</th><th style="min-width:180px">Remarks</th></tr></thead><tbody>
       ${rs.map(r => { const sub = ELEM[t](r).split('|').slice(1).join('|'), s = sevOf(t, r);
         return `<tr><td class="dt">${fmtDate(r.date)}</td><td><a href="#/eq/${esc(r.unit)}?t=${t}"><b>${esc(unitName(r.unit))}</b></a> <span class="dim">${esc(isTF(r.unit) ? '' : bayTitle(r.unit))}</span></td><td><a href="${elHref(t, r.unit, sub)}">${esc(fullName(t, r.unit, sub, true))}${t === 'dga' && r.pos !== 'OLTC' ? ` <span class="dim">(${esc((r.pos || '').toLowerCase())})</span>` : ''}</a></td>
           ${cols.map(c => { const v = r.v[c.k], sv = cellSev(t, c.k, v, r); return `<td class="r ${sv ? 'c-' + sv : ''} ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''}">${fmt(v, c.dp)}</td>`; }).join('')}

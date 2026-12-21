@@ -1,18 +1,18 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261221.1831';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261221.1831';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261221.1831';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261221.1831';
-import { art } from './art.js?v=20261221.1831';
-import { oltcBar, wireOltc } from './pages.js?v=20261221.1831';
-import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261221.1831';
-import { dgaAnalysis } from './dga.js?v=20261221.1831';
-import { shareButtons, wireShare } from './report.js?v=20261221.1831';
-import { sapSection, sapChip } from './sap.js?v=20261221.1831';
-import { IC } from './icons.js?v=20261221.1831';
-import { resetOf } from './resets.js?v=20261221.1831';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261221.1909';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261221.1909';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261221.1909';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261221.1909';
+import { art } from './art.js?v=20261221.1909';
+import { oltcBar, wireOltc } from './pages.js?v=20261221.1909';
+import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261221.1909';
+import { dgaAnalysis } from './dga.js?v=20261221.1909';
+import { shareButtons, wireShare } from './report.js?v=20261221.1909';
+import { sapSection, sapChip } from './sap.js?v=20261221.1909';
+import { IC } from './icons.js?v=20261221.1909';
+import { resetOf } from './resets.js?v=20261221.1909';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -89,7 +89,7 @@ const chg5 = (t, k, v, p) => (NONORM[t] || []).includes(k) && v != null && p != 
 // ------------------------------------------------------------------ columns per test (as in the sheet)
 const C = (k, label, dp = 2, o = {}) => ({ k, label, dp, ...o });
 const TANCOLS = (iu, pu) => [C('C', 'C (pF)', 1), C('tand', 'Tan δ %', 3), C('U', 'U (kV)', 2), C('I', `I (${iu})`, 2), C('phi', 'Ø°', 2), C('P', `P (${pu})`, 2), C('F', 'F (Hz)', 2), C('temp', 'Temp °C', 0),
-  C('tand20', 'Corr. tan δ % @20 °C', 3, { f: 1 }), C('dTand', 'Tan δ rise (≤ 0.1)', 3, { f: 1 }), C('dC', 'C change % (−5 % to +10 %)', 2, { f: 1 })];
+  C('tand20', 'Corr. tan δ % @20 °C', 3, { f: 1, h: 'Corr. tan δ %<small>at 20 °C</small>' }), C('dTand', 'Tan δ rise (≤ 0.1)', 3, { f: 1, h: 'Tan δ rise<small>limit ≤ 0.1</small>' }), C('dC', 'C change % (−5 % to +10 %)', 2, { f: 1, h: 'C change %<small>−5 to +10</small>' })];
 export const COLS = {
   ct: [C('mode', 'Mode', 0, { txt: 1 }), ...TANCOLS('µA', 'mW')],
   bushing: [C('mode', 'Mode', 0, { txt: 1 }), ...TANCOLS('mA', 'W')],
@@ -393,14 +393,14 @@ function cellHtml(t, r, c, prev) {
 }
 // width of a column = enough for its longest header word and for its numbers, so headers wrap at most once
 function colW(c) {
-  const words = String(c.label).replace(/<[^>]+>/g, '').split(/\s+/);
+  const words = String(c.h || c.label).replace(/<[^>]+>/g, '').split(/\s+/);
   const longest = Math.max(...words.map(w => w.length));
   return Math.round(Math.min(118, Math.max(58, longest * 8.2 + 18, (c.dp ?? 2) * 9 + 46)));
 }
 const remW = (rows) => { const L = Math.max(0, ...rows.map(r => (r.rem || '').length)); return Math.round(Math.min(460, Math.max(180, Math.ceil(L / 3) * 7.6 + 28))); };
 function seqTable(t, e, latestOnly) {
   const cols = COLS[t], rows = latestOnly ? (e.L ? [e.L] : []) : e.rows;
-  const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" style="min-width:112px">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${c.label}</th>`).join('')}<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
+  const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" style="min-width:112px">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
   // the latest two tests stay visible; the admin may fold older history away (accessibility menu)
   const ds = [...new Set(e.done.map(r => r.date))], cut = ds.length > 2 ? ds.at(-2) : '';   // latest two tests + any later attempt stay
   const keep = { has: (d) => d >= cut };
@@ -434,7 +434,7 @@ function latestTable(t, e) {
       const d = pct ? (y ? (x - y) / Math.abs(y) * 100 : null) : x - y;
       const sv = !pct && c.k === 'tand20' ? cellSev(t, 'dTand', d, a) : pct && c.k === 'C' ? cellSev(t, 'dC', d, a) : pct && (NONORM[t] || []).includes(c.k) && d != null && Math.abs(d) > 5 ? 'watch' : '';
       return `<td class="r ${sv ? 'c-' + sv : ''}">${d == null ? '—' : (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d), pct ? 2 : Math.max(c.dp, 1))}${pct && d != null ? ' %' : ''}</td>`; }).join('')}<td></td></tr>`;
-  const head = `<thead><tr><th style="min-width:128px">Row</th><th style="min-width:116px">Date of test</th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''}" style="min-width:${colW(c)}px">${c.label}</th>`).join('')}<th class="remh" style="min-width:${remW([...L, ...P, ...F])}px">Remarks</th></tr></thead>`;
+  const head = `<thead><tr><th style="min-width:128px">Row</th><th style="min-width:116px">Date of test</th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}<th class="remh" style="min-width:${remW([...L, ...P, ...F])}px">Remarks</th></tr></thead>`;
   const body = L.map(r => row('lt-l', 'Latest test', r)).join('')
     + P.map(r => row('lt-p', 'Previous test', r)).join('')
     + L.map(r => diff('Change since previous', r, twin(r, P), false)).join('')
@@ -605,7 +605,7 @@ function windingLatest(M) {
           <td class="r c-${cellSev('winding', 'tand20', x.tand20, r)}"><b>${fmt(x.tand20, 3)}</b></td><td class="r c-${cellSev('winding', 'dTand', x.dTand, r)}">${fmt(x.dTand, 3)}</td><td class="r c-${cellSev('winding', 'dC', x.dC, r)}">${fmt(x.dC, 2)}</td></tr>`; }).join('')).join('');
       const ck = windingChecks(L);
       return `<div class="wl-pu" data-ph="${ph || '-'}"><div class="wl-h">${ph ? `<span class="ph ${ph}">${ph}</span>` : ''}<b>${esc(name)}</b>${ph && DB.site.units[U.u]?.serials?.[ph] ? `<span class="dim">Sr ${esc(DB.site.units[U.u].serials[ph])}</span>` : ''}${dates.size > 1 ? `<span class="lg d-fy">readings from ${dates.size} different dates</span>` : ''}<a class="btn sm ghost" href="${elHref('winding', U.u, ph || null)}">Open ${IC.arrow}</a></div>
-        <div class="el-tbl"><table class="t seq wl"><thead><tr>${REA ? '' : '<th style="min-width:70px">Winding</th>'}<th style="min-width:56px">Mode</th><th style="min-width:128px">C (acting)</th><th style="min-width:68px">Session</th><th style="min-width:100px">Date of test</th><th class="r" style="min-width:90px">C (pF)</th><th class="r" style="min-width:78px">Tan δ %</th><th class="r" style="min-width:62px">U (kV)</th>${IP ? '<th class="r" style="min-width:62px">I (mA)</th><th class="r" style="min-width:62px">P (W)</th>' : ''}<th class="r" style="min-width:62px">F (Hz)</th><th class="r" style="min-width:60px">Temp °C</th><th class="r" style="min-width:100px">Corr. tan δ % @20 °C</th><th class="r" style="min-width:92px">Tan δ ↑ vs previous</th><th class="r" style="min-width:92px">C change % vs previous</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="el-tbl"><table class="t seq wl"><thead><tr>${REA ? '' : '<th style="min-width:70px">Winding</th>'}<th style="min-width:56px">Mode</th><th style="min-width:128px">C (acting)</th><th style="min-width:68px">Session</th><th style="min-width:100px">Date of test</th><th class="r" style="min-width:90px">C (pF)</th><th class="r" style="min-width:78px">Tan δ %</th><th class="r" style="min-width:62px">U (kV)</th>${IP ? '<th class="r" style="min-width:62px">I (mA)</th><th class="r" style="min-width:62px">P (W)</th>' : ''}<th class="r" style="min-width:62px">F (Hz)</th><th class="r" style="min-width:60px">Temp °C</th><th class="r calc">Corr. tan δ %<small>at 20 °C</small></th><th class="r calc">Tan δ rise<small>vs previous</small></th><th class="r calc">C change %<small>vs previous</small></th></tr></thead><tbody>${rows}</tbody></table></div>
         ${ck.length ? `<div class="wl-ck">${ck.map(c => `<div class="ck c-${c.sev}"><div class="ck-k">${esc(c.k)}</div><div class="ck-v"><span>${c.cl} <b>${fmt(c.calc, c.dp)}</b></span><span>${c.ml} <b>${fmt(c.meas, c.dp)}</b></span><span class="ck-d">${c.d > 0 ? '+' : c.d < 0 ? '−' : ''}${fmt(Math.abs(c.d), 2)} %</span></div><div class="ck-f">${esc(c.f)} · <b>${CHK[c.sev]}</b></div></div>`).join('')}</div>` : ''}</div>`;
     });
     // sister phase units side by side

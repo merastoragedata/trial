@@ -2169,3 +2169,12 @@ details.sec>summary::before{transform:none!important}
 .hero.hero-s .lede b,.hero.hero-s .lede strong{color:var(--ink)!important}
 .hero.hero-s code{background:var(--panel-3)!important;color:var(--ink)}
 .pathbar{margin-top:9px!important}
+/* v17 · calculated columns (corrected tan δ, tan δ rise, C change): compact two-line header, normal number size, Remarks takes the spare width */
+.main table.seq th.calc{width:1%;line-height:1.2;white-space:nowrap!important}
+.main table.seq th.calc small{display:block;font-size:12.5px;font-weight:500;color:var(--ink-3);white-space:nowrap;margin-top:2px}
+.main table.seq td.chgc{font-size:18px!important;letter-spacing:0}
+.main table.seq td.fx,.main table.seq td.chgc{width:1%}
+.main table.seq th.remh{width:auto;max-width:none}
+.main table.seq th.calc:last-child{width:1%!important;min-width:0!important}
+.main table.seq td.rem{max-width:none}
+.main table.seq.wl td:nth-last-child(-n+3){width:1%}
