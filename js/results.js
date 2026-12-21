@@ -1,18 +1,18 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261221.1753';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261221.1753';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261221.1753';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261221.1753';
-import { art } from './art.js?v=20261221.1753';
-import { oltcBar, wireOltc } from './pages.js?v=20261221.1753';
-import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261221.1753';
-import { dgaAnalysis } from './dga.js?v=20261221.1753';
-import { shareButtons, wireShare } from './report.js?v=20261221.1753';
-import { sapSection, sapChip } from './sap.js?v=20261221.1753';
-import { IC } from './icons.js?v=20261221.1753';
-import { resetOf } from './resets.js?v=20261221.1753';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261221.1812';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261221.1812';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261221.1812';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261221.1812';
+import { art } from './art.js?v=20261221.1812';
+import { oltcBar, wireOltc } from './pages.js?v=20261221.1812';
+import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261221.1812';
+import { dgaAnalysis } from './dga.js?v=20261221.1812';
+import { shareButtons, wireShare } from './report.js?v=20261221.1812';
+import { sapSection, sapChip } from './sap.js?v=20261221.1812';
+import { IC } from './icons.js?v=20261221.1812';
+import { resetOf } from './resets.js?v=20261221.1812';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -412,7 +412,7 @@ function seqTable(t, e, latestOnly) {
   const nx = rows.filter(r => r.excluded).length;
   const xrow = nx ? `<tr class="xtoggle"><td colspan="${cols.length + 3}"><button class="btn sm ghost" data-xtoggle>${nx} copied / template row${nx === 1 ? '' : 's'} not printed in the sheet PDF (excluded) — show</button></td></tr>` : '';
   const orow = '';
-  return `<table class="t seq">${head}<tbody>${orow}${body}${xrow}</tbody></table>${isAdmin() && !latestOnly ? `<button class="btn sm" data-add="${esc(t + '|' + e.u + '|' + e.sub)}">＋ Add test row</button>` : ''}`;
+  return `<table class="t seq">${head}<tbody>${orow}${body}${xrow}</tbody></table>${!latestOnly ? `<div class="ent-addw"><a class="btn sm ent-add" href="#/add?t=${t}&u=${encodeURIComponent(e.u)}&sub=${encodeURIComponent(e.sub)}" title="Enter new readings; they go straight to the Google Sheet">＋ Add test results</a></div>` : ''}`;
 }
 // Latest results: the latest test with everything needed to verify it — previous and first test of the
 // same element, and the change since each (absolute and %), coloured by the circular's change rules.

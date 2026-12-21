@@ -1,8 +1,8 @@
 // SAP PM equipment master (from the SAP "Dynamic List Display" export) — Equipment ID and key
 // master data shown in a collapsed section on every phase-equipment page.
-import { esc } from './ui.js?v=20261221.1753';
-import { cbInfo } from './nameplate.js?v=20261221.1753';
-import { DB } from './data.js?v=20261221.1753';
+import { esc } from './ui.js?v=20261221.1812';
+import { cbInfo } from './nameplate.js?v=20261221.1812';
+import { DB } from './data.js?v=20261221.1812';
 
 let SAP = null;
 export async function loadSap() {
