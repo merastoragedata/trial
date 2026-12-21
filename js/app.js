@@ -1,31 +1,31 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261221.1812';
-import { startLive, onLive } from './live.js?v=20261221.1812';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261221.1812';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261221.1812';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261221.1812';
-import { IC, LOGO } from './icons.js?v=20261221.1812';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261221.1812';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261221.1812';
-import { art, skyline } from './art.js?v=20261221.1812';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261221.1812';
-import { testHeader } from './testviz.js?v=20261221.1812';
-import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261221.1812';
-import { loadExtra, extraUnits } from './extra.js?v=20261221.1812';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261221.1812';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261221.1812';
-import { loadSap, sapSection } from './sap.js?v=20261221.1812';
-import { loadBushings, libraryPage } from './library.js?v=20261221.1812';
-import { casePage } from './casefile.js?v=20261221.1812';
-import { otherPage } from './othertests.js?v=20261221.1812';
-import { worksPage } from './works.js?v=20261221.1812';
-import { bayArt } from './bayart.js?v=20261221.1812';
-import { puCards, puPage } from './pu.js?v=20261221.1812';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261221.1812';
-import { downloadsPage } from './downloads.js?v=20261221.1812';
-import { initMotion, pageMotion } from './motion.js?v=20261221.1812';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261221.1812';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261221.1812';
-import { refresh } from './data.js?v=20261221.1812';
+import { entryPage, mountLiveChip } from './entry.js?v=20261221.1818';
+import { startLive, onLive } from './live.js?v=20261221.1818';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261221.1818';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261221.1818';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261221.1818';
+import { IC, LOGO } from './icons.js?v=20261221.1818';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261221.1818';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261221.1818';
+import { art, skyline } from './art.js?v=20261221.1818';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261221.1818';
+import { testHeader } from './testviz.js?v=20261221.1818';
+import { cbNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261221.1818';
+import { loadExtra, extraUnits } from './extra.js?v=20261221.1818';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261221.1818';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261221.1818';
+import { loadSap, sapSection } from './sap.js?v=20261221.1818';
+import { loadBushings, libraryPage } from './library.js?v=20261221.1818';
+import { casePage } from './casefile.js?v=20261221.1818';
+import { otherPage } from './othertests.js?v=20261221.1818';
+import { worksPage } from './works.js?v=20261221.1818';
+import { bayArt } from './bayart.js?v=20261221.1818';
+import { puCards, puPage } from './pu.js?v=20261221.1818';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261221.1818';
+import { downloadsPage } from './downloads.js?v=20261221.1818';
+import { initMotion, pageMotion } from './motion.js?v=20261221.1818';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261221.1818';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261221.1818';
+import { refresh } from './data.js?v=20261221.1818';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -829,9 +829,9 @@ function shell() {
   const ab = document.createElement('button'); ab.className = 'icon-btn admin-btn'; ab.id = 'adminBtn'; ab.title = 'Admin: edit results, remarks and targets'; ab.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Admin</span>`;
   $('#themeBtn').before(ab); ab.onclick = () => { toggleAdmin(); rerenderInPlace(); };
   const k = 'ehv-theme'; let t = null; try { t = localStorage.getItem(k); } catch { }
-  if (t) document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';   // light unless the user chose dark (the system dark setting gave half-dark cells on phones)
   $('#themeBtn').onclick = () => {
-    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const cur = document.documentElement.dataset.theme || 'light';
     const nx = cur === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = nx;
     try { localStorage.setItem(k, nx); } catch { }
     route();
