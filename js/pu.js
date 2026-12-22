@@ -1,16 +1,16 @@
 // ICT phase units (R / Y / B single-phase 167 MVA units): big cards on the ICT page and a dedicated
 // phase-unit page bringing bushing, winding and DGA results of one unit together.
-import { DB, fmt, fmtDate, unitName } from './data.js?v=20261222.0749';
-import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261222.0749';
-import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt, resetCard } from './results.js?v=20261222.0749';
-import { precommSection } from './precomm.js?v=20261222.0749';
-import { extraSection } from './extra.js?v=20261222.0749';
-import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261222.0749';
-import { shareButtons, wireShare } from './report.js?v=20261222.0749';
-import { art } from './art.js?v=20261222.0749';
-import { esc, $, pill } from './ui.js?v=20261222.0749';
-import { sapSection } from './sap.js?v=20261222.0749';
-import { IC } from './icons.js?v=20261222.0749';
+import { DB, fmt, fmtDate, unitName } from './data.js?v=20261222.0758';
+import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261222.0758';
+import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt, resetCard } from './results.js?v=20261222.0758';
+import { precommSection } from './precomm.js?v=20261222.0758';
+import { extraSection } from './extra.js?v=20261222.0758';
+import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261222.0758';
+import { shareButtons, wireShare } from './report.js?v=20261222.0758';
+import { art } from './art.js?v=20261222.0758';
+import { esc, $, pill } from './ui.js?v=20261222.0758';
+import { sapSection } from './sap.js?v=20261222.0758';
+import { IC } from './icons.js?v=20261222.0758';
 
 const TESTS3 = [['bushing', 'Bushings', 'tand20', 'Corr. tan δ', '%', 3], ['winding', 'Winding insulation', 'tand20', 'Corr. tan δ', '%', 3], ['dga', 'Main tank & OLTC (DGA)', 'TDCG', 'TDCG', 'ppm', 0]];
 const PHC = { R: '#c4161c', Y: '#b78a00', B: '#1a5fc2' };
