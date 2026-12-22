@@ -5,8 +5,8 @@
 //    appears here within seconds, and a result added here is in the sheet at once
 //  - sign-in with the EPM user ID and password (same accounts as the energy-audit portal)
 //  - results saved while the service cannot be reached wait in an outbox in this browser and are sent later
-import { DB, refresh } from './data.js?v=20261222.0758';
-import { parseSheet, parseK } from './sheetparse.js?v=20261222.0758';
+import { DB, refresh } from './data.js?v=20261222.0957';
+import { parseSheet, parseK } from './sheetparse.js?v=20261222.0957';
 
 const SUPA = { url: 'https://vjakvbaxkspozyplpnan.supabase.co', key: 'sb_publishable_qVSvP7DYEKpgP_YcfKvszQ_42Q_r5jE' };
 const K_URL = 'diag-svc-url', K_TOK = 'diag-token', K_USER = 'diag-user', K_OUT = 'diag-outbox', K_GRID = 'diag-grids-v1';

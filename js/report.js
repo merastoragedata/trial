@@ -1,9 +1,9 @@
 // Shareable test results of one phase unit / bay (or one phase of a bay) in the portal's own sheet
 // format, exported as PNG (image) or PDF; on phones the system share sheet is offered.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261222.0758';
-import { findingsFor, SEV } from './rules.js?v=20261222.0758';
-import { model, fullName, cellSev, COLS } from './results.js?v=20261222.0758';
-import { esc } from './ui.js?v=20261222.0758';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261222.0957';
+import { findingsFor, SEV, elemDue, lastRowDate, worst, statusOf } from './rules.js?v=20261222.0957';
+import { model, fullName, cellSev, COLS } from './results.js?v=20261222.0957';
+import { esc } from './ui.js?v=20261222.0957';
 
 const SEVTXT = { ok: 'Healthy', watch: 'Monitor', alert: 'Planned action', critical: 'Priority action', none: 'Healthy' };
 
@@ -35,6 +35,24 @@ function section(t, S, n) {
   return { t, html: `<section class="rblk"><h2>${n}. ${esc(TESTS[t].name)}</h2>${tables}</section>`, es };
 }
 
+
+// formal test-report blocks: equipment facts, overall verdict with findings, signature lines
+function facts(S, secs, fs) {
+  const es = secs.flatMap(x => x.es.map(e => ({ t: x.t, e })));
+  const dates = [...new Set(es.flatMap(({ e }) => e.done.map(r => r.date)))].sort();
+  const dues = es.map(({ t, e }) => elemDue(t, e.u, lastRowDate(e.rows), e.sub)).filter(Boolean).sort((a, b) => a - b);
+  const st = worst(es.filter(({ e }) => e.L).map(({ e }) => statusOf(e.L)));
+  const kv = [['Equipment', S.title], ['Tests', secs.map(x => TESTS[x.t].name).join(' · ') || '—'], ['Elements', es.length],
+    ['Latest test', dates.length ? fmtDate(dates.at(-1)) : '—'], ['Previous test', dates.length > 1 ? fmtDate(dates.at(-2)) : '—'], ['First test', dates.length ? fmtDate(dates[0]) : '—'],
+    ['Next test due', dues.length ? fmtDate(dues[0]) : '—'], ['Overall status', SEVTXT[st] || 'Healthy']];
+  return `<section class="rblk rfacts">${kv.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</section>`;
+}
+function verdict(fs, n) {
+  const st = fs.length ? fs[0].sev : 'ok';
+  return `<section class="rblk"><h2>${n}. Observation and recommendation</h2><div class="rverdict"><div class="rv o-${st}">${esc(SEVTXT[st] || 'Healthy')}</div><div class="rvt">${fs.length
+    ? fs.map(f => `<p><b>${esc(f.where || '')}:</b> ${esc(f.title)}. ${esc(f.detail || '')}<br><b>Recommended:</b> ${esc(f.action || '—')} <span class="rbasis">(Basis: ${esc(f.basis || '—')})</span></p>`).join('')
+    : '<p>All evaluated values are within the MSETCL circular limits and industry practice. Keep the normal test interval.</p>'}</div></div></section>`;
+}
 export function buildReport(S, withFindings = !!document.querySelector('details.fnd-sec[open]')) {
   const secs = [];
   let n = 1; for (const t of S.tests) { const s = section(t, S, n); if (s) { secs.push(s); n++; } }
@@ -42,8 +60,10 @@ export function buildReport(S, withFindings = !!document.querySelector('details.
   return `<div class="rpt">
     <header class="rblk rhead"><div class="rorg">${esc(DB.site.substation.org)} · ${esc(DB.site.substation.name)}</div><h1>Diagnostic test results</h1><div class="rsub">${esc(S.title)}</div>
       <p class="rnote" style="text-align:center">Colours: green within limit · yellow watch · orange beyond circular · red critical — MSETCL circular 06961 (18 Oct 2024) and industry practice. Generated ${fmtDate(new Date())}.</p></header>
+    ${facts(S, secs, fs)}
     ${secs.map(s => s.html).join('')}
-    ${withFindings && fs.length ? `<section class="rblk"><h2>${n}. Findings</h2><ul class="robs">${fs.map(f => `<li class="o-${f.sev}"><b>${esc(SEVTXT[f.sev] || f.sev)} · ${esc(f.where || '')}</b> — ${esc(f.title)}. ${esc(f.detail || '')} <i>Action: ${esc(f.action || '—')}</i></li>`).join('')}</ul></section>` : ''}
+    ${verdict(fs, n)}
+    <section class="rblk rsign"><div>Tested by</div><div>Checked by</div><div>Approved by</div></section>
   </div>`;
 }
 
