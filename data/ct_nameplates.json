@@ -1,0 +1,38 @@
+{
+ "source": "Nameplate photographed at site (220 kV CT, Mehru, 2020); serial numbers from the SAP equipment register, matching the field notebook and the legible part of the plate",
+ "types": {
+  "MEHRU-245": {
+   "maker": "MEHRU",
+   "maker_full": "MEHRU ELECTRICAL AND MECHANICAL ENGINEERS (P) LTD.",
+   "address": "SP-2/180, RIICO Industrial Area, Kehrani (Ext.), Bhiwadi - 301019, Rajasthan (India)",
+   "title": "CURRENT TRANSFORMER WITH SS BELLOW",
+   "left": [["Standard", "IS 2705 / 1992"], ["Highest system voltage", "245 kV"], ["System voltage", "220 kV"], ["Frequency", "50 Hz"], ["Insulation level", "460 kV / 1050 kV"], ["Drawing no.", "ME-220CT-GA-01"], ["Min. total creepage", "6125 mm"], ["Rated dynamic current", "100 kAp"]],
+   "right": [["CT ratio", "400-800 / 1A, 5C"], ["Rated primary current", "400-800 A"], ["ST current", "40 kA for 1 sec"], ["Serial no.", "@SERIAL"], ["Total weight", "925 kg (approx.)"], ["Weight of oil", "215 litres (approx.)"], ["Rated thermal current", "120 % of rated primary current"]],
+   "conn": {"head": ["For ratio", "Primary connection", "Core 1", "Core 2", "Core 3", "Core 4", "Core 5"], "rows": [["400 / 1A", "P1 - P2", "1S1 - 1S2", "2S1 - 2S2", "3S1 - 3S2", "4S1 - 4S2", "5S1 - 5S2"], ["800 / 1A", "P1 - P2", "1S1 - 1S3", "2S1 - 2S3", "3S1 - 3S3", "4S1 - 4S3", "5S1 - 5S3"]]},
+   "cores": {"head": ["Core no.", "Core 1", "Core 2", "Core 3", "Core 4", "Core 5"], "rows": [
+    ["Ratio", "400-800 / 1A", "400-800 / 1A", "400-800 / 1A", "400-800 / 1A", "400-800 / 1A"],
+    ["Burden", "—", "—", "15 VA", "—", "—"],
+    ["Class", "PS", "PS", "0.2S", "PS", "PS"],
+    ["I.S.F @ 400 / 1A", "—", "—", "≤ 5", "—", "—"],
+    ["Min. knee point voltage (V)", "≥ 400/800 V", "≥ 400/800 V", "—", "≥ 400/800 V", "≥ 400/800 V"],
+    ["Max. exciting current in mA @ Vk/2", "≤ 50/30 mA", "≤ 50/30 mA", "—", "≤ 50/30 mA", "≤ 50/30 mA"],
+    ["Max. sec. winding res. at 75 °C (Ω)", "6/12 Ω", "6/12 Ω", "—", "6/12 Ω", "6/12 Ω"]]},
+   "caution": "Caution: secondary terminals must be short-circuited before the primary is connected.",
+   "customer": "Maharashtra State Electricity Transmission Co. Ltd.",
+   "project": "Establishment of 400 kV Substation at Karjat, Dist Ahmednagar on turnkey basis against Tender No. T-1921 under Nasik Zone"
+  }
+ },
+ "bays": {
+  "205": {
+   "type": "MEHRU-245", "make": "Mehru Electrical and Mechanical Engineers (P) Ltd.", "year": 2020, "kv": 220, "commissioned": "2022-01-11",
+   "serials": {"R": "OC/9708/2/1/20", "Y": "OC/9708/2/2/20", "B": "OC/9708/2/3/20"},
+   "serialNote": "Serial on the photographed plate is partly painted over (OC/9708/2/…/20). R/Y/B serials as in the SAP register (OC9708/02/1/20, /2/20, /3/20). The field notebook writes them as 00/9708/2/1/20, 00/9709/2/2/20 (Y written 9709) and 00/9708/2/3/20.",
+   "photos": [
+    {"src": "assets/nameplates/ct_220_mehru_plate.jpg", "title": "CT nameplate · cleaned and straightened"},
+    {"src": "assets/nameplates/ct_220_mehru_plate_original.jpg", "title": "CT nameplate · original photograph"},
+    {"src": "assets/nameplates/ct_205_serials_notebook.jpg", "title": "Field notebook · bay 205 CT serials and C & tan δ · cleaned"},
+    {"src": "assets/nameplates/ct_205_serials_notebook_original.jpg", "title": "Field notebook · original photograph"}
+   ]
+  }
+ }
+}

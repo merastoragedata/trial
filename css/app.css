@@ -2178,3 +2178,8 @@ details.sec>summary::before{transform:none!important}
 .main table.seq th.calc:last-child{width:1%!important;min-width:0!important}
 .main table.seq td.rem{max-width:none}
 .main table.seq.wl td:nth-last-child(-n+3){width:1%}
+/* CT nameplate */
+.ct-np .plate-maker.ct-mk{font:900 22px/1 'Arial Black',Arial,sans-serif;letter-spacing:.12em;display:inline-block;border:2px solid currentColor;padding:4px 10px;border-radius:4px;opacity:.75}
+.ct-np .np-plate{text-align:left}.ct-np .np-plate .plate-maker{position:absolute;left:34px;top:18px}
+.ct-np .ct-dia{width:100%;max-width:760px;display:block;margin:4px auto 10px}
+.np-foot2{margin-top:10px;font:600 13px/1.45 Arial,sans-serif}

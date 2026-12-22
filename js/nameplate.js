@@ -1,16 +1,21 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20261221.1909';
-import { esc, $, $$ } from './ui.js?v=20261221.1909';
+import { DB, isTF, unitName } from './data.js?v=20261222.0749';
+import { esc, $, $$ } from './ui.js?v=20261222.0749';
 
 let NP = null;
 export async function loadNameplates() {
   if (!NP) NP = await fetch(`data/nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({}));
   if (!CBN) CBN = await fetch(`data/cb_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
+  if (!CTN) CTN = await fetch(`data/ct_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {}, types: {} }));
   if (!BF) BF = await fetch(`data/bushing_factory.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ items: {} }));
   return NP;
 }
-let CBN = null, BF = null;
+let CBN = null, BF = null, CTN = null;
+/** CT nameplate data of a bay, or null. */
+export const ctInfo = (u) => CTN?.bays?.[u] || null;
+export const ctSerial = (u, ph) => CTN?.bays?.[u]?.serials?.[ph] || '';
+export const ctBays = () => Object.keys(CTN?.bays || {});
 /** Factory routine-test data of an ICT bushing: sub is 'R|HV', '-|LV-3.1', … */
 export const bushingFactory = (u, sub) => BF?.items?.[`${u}|${sub}`] || null;
 export const factoryUrl = (f) => `https://drive.google.com/file/d/${f.id}/view`;
@@ -36,6 +41,43 @@ export function cbNameplateSection(u, { open = false } = {}) {
   return `<details class="sec inner np-sec cb-np" ${open ? 'open' : ''}><summary><span class="sec-t">🏷 CB nameplate · ${esc(B.type)} · Sr ${esc(B.serial)}</span><span class="dim">${esc(B.operation)} · ${B.kv} kV · ${esc(B.make)} ${B.year}</span><span class="caret">▾</span></summary>
     <div class="sec-b"><div class="cb-facts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>${plate}
     <p class="note">${esc(CBN.source || '')}. ${esc(CBN.note || '')}${/gang/i.test(B.operation) ? ' This breaker is gang-operated: one mechanism drives all three poles.' : ''}</p></div></details>`;
+}
+/** Collapsed CT nameplate section (bay page, element page, library): recreated plate, site photographs and uploads. */
+export function ctNameplateSection(u, ph = null, { open = false } = {}) {
+  const B = ctInfo(u); if (!B) return '';
+  const P = CTN.types[B.type]; if (!P) return '';
+  const serial = ph ? B.serials[ph] : null;
+  const list = ph ? '' : ['R', 'Y', 'B'].map(p => `<span><b>${p}-phase CT</b> - ${esc(B.serials[p] || '—')}</span>`).join('');
+  const plate = `<div class="np-plate"><div class="plate-screws"></div><div class="plate-maker ct-mk">${esc(P.maker)}</div><div class="plate-title">${esc(P.title)}</div>
+    ${list ? `<div class="np-serials">${list}</div>` : ''}
+    <div class="np-cols">${kv(P.left, serial)}${kv(P.right, serial || 'see R / Y / B above')}</div>
+    <div class="np-sub c">CONNECTION DIAGRAM</div>${ctDiagram()}
+    <div class="np-sub">SECONDARY CONNECTION</div>${grid(P.conn)}
+    ${grid(P.cores)}
+    <div class="np-note">${esc(P.caution)} · YEAR OF MFG: <b>${B.year}</b></div>
+    <div class="np-foot2"><div><b>Customer:</b> ${esc(P.customer)}</div><div><b>Project:</b> ${esc(P.project)}</div></div>
+    <div class="plate-foot"><span>DRG NO : ${esc(P.left.find(r => /drawing/i.test(r[0]))?.[1] || '')}</span><b>Supplier: ${esc(P.maker_full)}</b></div></div>`;
+  const facts = [['Bay', `Bay ${u}`], ['Make', 'Mehru'], ['Rated voltage', `${B.kv} kV (245 kV highest)`], ['CT ratio', '400-800 / 1A, 5 cores'], ...(ph ? [[`Serial no. · ${ph}-phase`, serial]] : ['R', 'Y', 'B'].map(p => [`Serial no. · ${p}-phase`, B.serials[p]])), ['Year of manufacture', B.year], ['Commissioned', '11 Jan 2022']];
+  const key = `CT|${u}|${ph || '*'}`;
+  return `<details class="sec inner np-sec ct-np" data-np-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="sec-t">🏷 CT nameplate · Mehru 245 kV${ph ? ` · ${ph}-phase · Sr ${esc(serial)}` : ' · R / Y / B'}</span><span class="dim">recreated plate · site photographs · upload your own</span><span class="caret">▾</span></summary>
+    <div class="sec-b"><div class="cb-facts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>
+    <div class="np-b"><div class="np-left">${plate}<p class="note">All three phases carry the same plate and differ only in serial number. ${esc(B.serialNote || '')}</p></div>
+      <div class="np-right"><div class="np-ph-h">Photographs</div>
+        <div class="np-thumbs">${(B.photos || []).map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>
+        <div class="np-ph-h">Uploaded for this ${ph ? 'CT' : 'bay'}</div><div class="np-thumbs" data-up-list></div>
+        <label class="btn np-up">⬆ Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
+        <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></div></details>`;
+}
+function ctDiagram() {   // primary bar P1-P2, five cores with S1/S2/S3 taps, tan δ test terminal C and earth E
+  const cores = [0, 1, 2, 3, 4].map(i => { const x = 40 + i * 118;
+    return `<rect x="${x}" y="58" width="56" height="14" fill="#5b636b"/><path d="M${x - 8} 82V65h8M${x + 28} 72v28M${x + 64} 82V65h-8"/>
+      <text x="${x - 8}" y="98" text-anchor="middle">${i + 1}S1</text><text x="${x + 28}" y="114" text-anchor="middle">${i + 1}S2</text><text x="${x + 64}" y="98" text-anchor="middle">${i + 1}S3</text>`; }).join('');
+  return `<svg class="np-vec ct-dia" viewBox="0 0 760 126" aria-label="CT connection diagram"><g fill="none" stroke="#1d232b" stroke-width="1.8">
+    <path d="M30 10v14h20M650 24h20V8"/><rect x="50" y="18" width="600" height="12" fill="#5b636b"/><path d="M20 40h680M20 46h680"/>${cores}
+    <rect x="640" y="56" width="50" height="14" fill="#5b636b"/><path d="M640 63h-12v22M690 63h12v22M694 85h16M697 89h10M700 93h4"/><circle cx="628" cy="88" r="3.5" fill="#1d232b"/></g>
+    <g font-family="Inter,Arial" font-size="12" font-weight="700" fill="#1d232b" stroke="none"><text x="20" y="9">P1</text><text x="672" y="9">P2</text><text x="300" y="14" font-size="11">PRIMARY</text>
+    <text x="622" y="106">C</text><text x="696" y="106">E</text><text x="756" y="122" font-size="10.5" text-anchor="end">Tan δ terminal &amp; link</text></g>
+    <g font-family="Inter,Arial" font-size="12" font-weight="700" fill="#1d232b">${''}</g></svg>`.replace(/<text/g, '<text stroke="none" fill="#1d232b" font-family="Inter,Arial" font-size="12" font-weight="700"');
 }
 export const npReady = () => !!NP;
 const serialOf = (u, ph) => DB.site.units[u]?.serials?.[ph] || null;

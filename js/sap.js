@@ -1,8 +1,8 @@
 // SAP PM equipment master (from the SAP "Dynamic List Display" export) — Equipment ID and key
 // master data shown in a collapsed section on every phase-equipment page.
-import { esc } from './ui.js?v=20261221.1909';
-import { cbInfo } from './nameplate.js?v=20261221.1909';
-import { DB } from './data.js?v=20261221.1909';
+import { esc } from './ui.js?v=20261222.0749';
+import { cbInfo, ctSerial } from './nameplate.js?v=20261222.0749';
+import { DB } from './data.js?v=20261222.0749';
 
 let SAP = null;
 export async function loadSap() {
@@ -31,10 +31,11 @@ export function sapFor(t, u, ph) {
 // nameplate / portal serial to compare against SAP
 function portalSerial(t, u, x) {
   if (x.type === 'BREAKER') return cbInfo(u)?.serial || '';
+  if (x.type === 'XMER_CT' && x.ph) return ctSerial(u, x.ph);
   if (x.type === 'XMER_ICT1P' && x.ph) return (DB.site.units[u]?.serials?.[x.ph] || '').replace(/\s+/g, '');
   return '';
 }
-const norm = (s) => String(s || '').replace(/[\s/-]+/g, '').toUpperCase();
+const norm = (s) => String(s || '').replace(/[\s/-]+0*/g, '').toUpperCase();
 
 function record(t, u, x) {
   const ps = portalSerial(t, u, x), diff = ps && norm(ps) !== norm(x.sr);
