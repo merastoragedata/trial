@@ -1,10 +1,10 @@
 // Explore results: the latest result of every element, browsable by bay / equipment, equipment type,
 // test, status, phase, make, test session or date of test — one flat, filterable list.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261222.1006';
-import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261222.1006';
-import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261222.1006';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261222.1006';
-import { esc, pill, phase } from './ui.js?v=20261222.1006';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261222.1145';
+import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261222.1145';
+import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261222.1145';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261222.1145';
+import { esc, pill, phase } from './ui.js?v=20261222.1145';
 
 export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', la: 'Lightning arresters' };
