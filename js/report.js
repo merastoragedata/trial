@@ -1,9 +1,9 @@
 // Shareable test results of one phase unit / bay (or one phase of a bay) in the portal's own sheet
 // format, exported as PNG (image) or PDF; on phones the system share sheet is offered.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261222.0957';
-import { findingsFor, SEV, elemDue, lastRowDate, worst, statusOf } from './rules.js?v=20261222.0957';
-import { model, fullName, cellSev, COLS } from './results.js?v=20261222.0957';
-import { esc } from './ui.js?v=20261222.0957';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261222.1006';
+import { findingsFor, SEV, elemDue, lastRowDate, worst, statusOf } from './rules.js?v=20261222.1006';
+import { model, fullName, cellSev, COLS, remOn } from './results.js?v=20261222.1006';
+import { esc } from './ui.js?v=20261222.1006';
 
 const SEVTXT = { ok: 'Healthy', watch: 'Monitor', alert: 'Planned action', critical: 'Priority action', none: 'Healthy' };
 
@@ -22,13 +22,13 @@ function section(t, S, n) {
   const es = U.es.filter(e => !S.ph || e.ph === S.ph);
   if (!es.length) return null;
   const cols = COLS[t];
-  const head = `<thead><tr><th>Session</th><th>Date of test</th>${cols.map(c => `<th>${c.label}</th>`).join('')}<th class="l">Remarks</th></tr></thead>`;
+  const head = `<thead><tr><th>Session</th><th>Date of test</th>${cols.map(c => `<th>${c.label}</th>`).join('')}${remOn(t) ? '<th class="l">Remarks</th>' : ''}</tr></thead>`;
   const tables = es.map(e => {
     const rows = e.rows.filter(r => !r.excluded);
     const body = rows.map(r => `<tr><td>${esc(r.ses || '')}</td><td>${fmtDate(r.date)}</td>${cols.map(c => {
       const v = c.k === 'mode' ? (r.mode || 'UST') : c.k === 'season' ? (r.season || '') : c.k === 'pos' ? (r.pos || '') : r.v[c.k];
       const s = c.txt ? '' : cellSev(t, c.k, v, r);
-      return `<td class="${s ? 'c-' + s : ''}">${c.txt ? esc(v || '') : fmt(v, c.dp)}</td>`; }).join('')}<td class="l">${esc(r.rem || '')}</td></tr>`).join('')
+      return `<td class="${s ? 'c-' + s : ''}">${c.txt ? esc(v || '') : fmt(v, c.dp)}</td>`; }).join('')}${remOn(t) ? `<td class="l">${esc(r.rem || '')}</td>` : ''}</tr>`).join('')
       || `<tr><td colspan="${cols.length + 3}"><i>No test on record</i></td></tr>`;
     return `<div class="rel"><h3>${esc(fullName(t, S.u, e.sub))}</h3><table class="rt">${head}<tbody>${body}</tbody></table></div>`;
   }).join('');
@@ -44,12 +44,12 @@ function facts(S, secs, fs) {
   const st = worst(es.filter(({ e }) => e.L).map(({ e }) => statusOf(e.L)));
   const kv = [['Equipment', S.title], ['Tests', secs.map(x => TESTS[x.t].name).join(' · ') || '—'], ['Elements', es.length],
     ['Latest test', dates.length ? fmtDate(dates.at(-1)) : '—'], ['Previous test', dates.length > 1 ? fmtDate(dates.at(-2)) : '—'], ['First test', dates.length ? fmtDate(dates[0]) : '—'],
-    ['Next test due', dues.length ? fmtDate(dues[0]) : '—'], ['Overall status', SEVTXT[st] || 'Healthy']];
+    ['Next test due', dues.length ? fmtDate(dues[0]) : '—'], ['Findings', fs.length ? `${fs.length} observation${fs.length > 1 ? 's' : ''}` : 'None']];
   return `<section class="rblk rfacts">${kv.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</section>`;
 }
 function verdict(fs, n) {
   const st = fs.length ? fs[0].sev : 'ok';
-  return `<section class="rblk"><h2>${n}. Observation and recommendation</h2><div class="rverdict"><div class="rv o-${st}">${esc(SEVTXT[st] || 'Healthy')}</div><div class="rvt">${fs.length
+  return `<section class="rblk"><h2>${n}. Observation and recommendation</h2><div class="rverdict nost"><div class="rvt">${fs.length
     ? fs.map(f => `<p><b>${esc(f.where || '')}:</b> ${esc(f.title)}. ${esc(f.detail || '')}<br><b>Recommended:</b> ${esc(f.action || '—')} <span class="rbasis">(Basis: ${esc(f.basis || '—')})</span></p>`).join('')
     : '<p>All evaluated values are within the MSETCL circular limits and industry practice. Keep the normal test interval.</p>'}</div></div></section>`;
 }
