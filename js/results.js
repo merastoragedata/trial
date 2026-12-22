@@ -1,18 +1,18 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261221.1909';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261221.1909';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261221.1909';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261221.1909';
-import { art } from './art.js?v=20261221.1909';
-import { oltcBar, wireOltc } from './pages.js?v=20261221.1909';
-import { bushingSrChip, bushingFactory, cbInfo, nameplateSection, wireNameplates } from './nameplate.js?v=20261221.1909';
-import { dgaAnalysis } from './dga.js?v=20261221.1909';
-import { shareButtons, wireShare } from './report.js?v=20261221.1909';
-import { sapSection, sapChip } from './sap.js?v=20261221.1909';
-import { IC } from './icons.js?v=20261221.1909';
-import { resetOf } from './resets.js?v=20261221.1909';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261222.0749';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261222.0749';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261222.0749';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261222.0749';
+import { art } from './art.js?v=20261222.0749';
+import { oltcBar, wireOltc } from './pages.js?v=20261222.0749';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261222.0749';
+import { dgaAnalysis } from './dga.js?v=20261222.0749';
+import { shareButtons, wireShare } from './report.js?v=20261222.0749';
+import { sapSection, sapChip } from './sap.js?v=20261222.0749';
+import { IC } from './icons.js?v=20261222.0749';
+import { resetOf } from './resets.js?v=20261222.0749';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -781,7 +781,7 @@ export function renderElementPage(t, u, sub, mount) {
   mount.innerHTML = `
     <section class="el-hero"><div class="eh-art">${art(kind, { photo: one ? `${u}-${one.ph}` : u, alt: T.name })}</div>
       <div class="eh-body"><div class="eyebrow">${esc(T.name)} · ${isTF(u) ? esc(DB.site.units[u].rating) : `${kvOf(u)} kV bay`} · circular Sr ${sr}</div>
-        <h1>${esc(unitName(u, true))}${title ? `<span class="h1-sub">${esc(title)}</span>` : ''}</h1>${['cb_crm', 'cb_timing'].includes(t) && cbInfo(u) ? `<div class="row-flex"><span class="el-sr">CB ${esc(cbInfo(u).type)} · Sr no. ${esc(cbInfo(u).serial)} · ${esc(cbInfo(u).operation)} · mfg ${cbInfo(u).year}</span></div>` : ''}
+        <h1>${esc(unitName(u, true))}${title ? `<span class="h1-sub">${esc(title)}</span>` : ''}</h1>${['cb_crm', 'cb_timing'].includes(t) && cbInfo(u) ? `<div class="row-flex"><span class="el-sr">CB ${esc(cbInfo(u).type)} · Sr no. ${esc(cbInfo(u).serial)} · ${esc(cbInfo(u).operation)} · mfg ${cbInfo(u).year}</span></div>` : ''}${t === 'ct' && ctInfo(u) && one?.ph && ctSerial(u, one.ph) ? `<div class="row-flex"><span class="el-sr">CT Mehru 245 kV · Sr no. ${esc(ctSerial(u, one.ph))} · mfg ${ctInfo(u).year}</span></div>` : ''}
         <p class="lede">${one ? `An independent unit with its own history and health, judged only against the MSETCL circular and industry standards.` : isPU ? `The ${sub}-phase single-phase unit of ${esc(unitName(u))} — ${es.length} ${NOUN[t][1]}, each monitored on its own.` : `${U.es.length} ${NOUN[t][1]} — each monitored on its own. Open a ${pus[0][0] !== null ? 'phase unit' : NOUN[t][0]} to see it alone.`}</p>
         <div class="row-flex mt">${circularBtn(sr, 'Circular scan')}<button class="btn" data-norms>${IC.standards}Norms & standards</button><a class="btn" href="#/test/${t}">${IC.arrow} All ${NOUN[t][1]}</a></div>
         <div class="row-flex mt">${shareButtons(u, isPU ? sub : one && one.ph !== '-' && one.ph !== 'N' ? one.ph : null)}</div></div></section>
@@ -806,7 +806,7 @@ export function renderElementPage(t, u, sub, mount) {
   $$('[data-bk]', mount).forEach(b => b.onclick = () => { const card = b.closest('.chart-card'), cv = card.querySelector('canvas'); $$('[data-bk]', card).forEach(x => x.classList.toggle('on', x === b)); cv.dataset.k = b.dataset.bk; drawBig(cv); });
   applyView(); wireToggles(mount);
   { const npPh = isPU ? sub : (one && PH_UNIT(u, one.ph) ? one.ph : null);   // nameplate of the phase unit / reactor / spare ICT
-    const np = isTF(u) ? (npPh ? nameplateSection(u, npPh) : (!/^(ICT1|ICT2)$/.test(u) ? nameplateSection(u, null) : '')) : '';
+    const np = isTF(u) ? (npPh ? nameplateSection(u, npPh) : (!/^(ICT1|ICT2)$/.test(u) ? nameplateSection(u, null) : '')) : t === 'ct' ? ctNameplateSection(u, one?.ph || null) : '';
     if (np) { const anchor = $('.el-hero', mount) || $('.ph-cards', mount); (anchor || mount.firstElementChild)?.insertAdjacentHTML('afterend', `<div class="np-wrap">${np}</div>`); wireNameplates(mount); } }
   { const sp = sapSection(t, u, isPU ? sub : one ? one.ph : null); if (sp) { const a = $('.np-wrap', mount) || $('.el-hero', mount); a?.insertAdjacentHTML('afterend', sp); } }
   wireTank(mount, u); wireEditing(mount); wireInteractive(mount); wireShare(mount); wireTV(mount);
