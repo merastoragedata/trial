@@ -1,18 +1,18 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261222.0957';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261222.0957';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261222.0957';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261222.0957';
-import { art } from './art.js?v=20261222.0957';
-import { oltcBar, wireOltc } from './pages.js?v=20261222.0957';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261222.0957';
-import { dgaAnalysis } from './dga.js?v=20261222.0957';
-import { shareButtons, wireShare } from './report.js?v=20261222.0957';
-import { sapSection, sapChip } from './sap.js?v=20261222.0957';
-import { IC } from './icons.js?v=20261222.0957';
-import { resetOf } from './resets.js?v=20261222.0957';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261222.1006';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261222.1006';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261222.1006';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261222.1006';
+import { art } from './art.js?v=20261222.1006';
+import { oltcBar, wireOltc } from './pages.js?v=20261222.1006';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261222.1006';
+import { dgaAnalysis } from './dga.js?v=20261222.1006';
+import { shareButtons, wireShare } from './report.js?v=20261222.1006';
+import { sapSection, sapChip } from './sap.js?v=20261222.1006';
+import { IC } from './icons.js?v=20261222.1006';
+import { resetOf } from './resets.js?v=20261222.1006';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -397,10 +397,12 @@ function colW(c) {
   const longest = Math.max(...words.map(w => w.length));
   return Math.round(Math.min(118, Math.max(58, longest * 8.2 + 18, (c.dp ?? 2) * 9 + 46)));
 }
+/** Remarks are shown only for DGA (and SF₆ dew point when added). */
+export const remOn = (t) => ['dga', 'sf6'].includes(t);
 const remW = (rows) => { const L = Math.max(0, ...rows.map(r => (r.rem || '').length)); return Math.round(Math.min(460, Math.max(180, Math.ceil(L / 3) * 7.6 + 28))); };
 function seqTable(t, e, latestOnly) {
   const cols = COLS[t], rows = latestOnly ? (e.L ? [e.L] : []) : e.rows;
-  const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" style="min-width:112px">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
+  const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" style="min-width:112px">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>` : ''}${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
   // the latest two tests stay visible; the admin may fold older history away (accessibility menu)
   const ds = [...new Set(e.done.map(r => r.date))], cut = ds.length > 2 ? ds.at(-2) : '';   // latest two tests + any later attempt stay
   const keep = { has: (d) => d >= cut };
@@ -408,7 +410,7 @@ function seqTable(t, e, latestOnly) {
   const nOld = rows.filter(r => !keep.has(r.date) && !r.excluded).length;
   const RS = t === 'dga' && !e.sub.endsWith('OLTC') ? resetOf(t, e.u, e.sub.split('|')[0]) : null;
   const divAt = (r, i) => RS && i > 0 && ((rows[i - 1].date >= RS.date) !== (r.date >= RS.date)) ? resetRow(RS, cols.length + 3) : '';
-  const body = rows.map((r, i) => divAt(r, i) + `<tr data-date="${r.date}" class="${done(r) ? '' : 'nd'} ${r.excluded ? 'xcl' : ''} ${!keep.has(r.date) && !r.excluded ? 'old' : ''} ${r.src.startsWith('new!') ? 'newrow' : ''}" ${r.excluded ? `title="${esc(r.excluded)}"` : ''}><td>${esc(r.ses || '')}</td><td class="dt ${isAdmin() ? 'ed' : ''} ${inFY(r.date, curFY()) ? 'c-fy' : ''}" data-src="${esc(r.src)}" data-k="date">${fmtDate(r.date)}</td>${cols.map(c => cellHtml(t, r, c, done(r) ? prevOf(r) : null)).join('')}<td class="rem ${isAdmin() ? 'ed' : ''} ${r.edited?.rem ? 'edited' : ''}" data-src="${esc(r.src)}" data-k="rem">${r.excluded ? '<span class="tag chg">hidden template row · not in PDF</span> ' : ''}${r.note ? `<span class="tag ver" title="${esc(r.note)}">same readings in other bays · verify</span> ` : ''}${esc(r.rem || (done(r) || r.excluded ? '' : 'Not recorded'))}</td>${isAdmin() && !latestOnly ? `<td>${r.src.startsWith('new!') ? `<button class="btn sm ghost" data-del="${esc(r.src)}" title="Delete added row">✕</button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${cols.length + 3}" class="dim">No test on record — counted as pending.</td></tr>`;
+  const body = rows.map((r, i) => divAt(r, i) + `<tr data-date="${r.date}" class="${done(r) ? '' : 'nd'} ${r.excluded ? 'xcl' : ''} ${!keep.has(r.date) && !r.excluded ? 'old' : ''} ${r.src.startsWith('new!') ? 'newrow' : ''}" ${r.excluded ? `title="${esc(r.excluded)}"` : ''}><td>${esc(r.ses || '')}</td><td class="dt ${isAdmin() ? 'ed' : ''} ${inFY(r.date, curFY()) ? 'c-fy' : ''}" data-src="${esc(r.src)}" data-k="date">${fmtDate(r.date)}</td>${cols.map(c => cellHtml(t, r, c, done(r) ? prevOf(r) : null)).join('')}${remOn(t) ? `<td class="rem ${isAdmin() ? 'ed' : ''} ${r.edited?.rem ? 'edited' : ''}" data-src="${esc(r.src)}" data-k="rem">${r.excluded ? '<span class="tag chg">hidden template row · not in PDF</span> ' : ''}${r.note ? `<span class="tag ver" title="${esc(r.note)}">same readings in other bays · verify</span> ` : ''}${esc(r.rem || (done(r) || r.excluded ? '' : 'Not recorded'))}</td>` : ''}${isAdmin() && !latestOnly ? `<td>${r.src.startsWith('new!') ? `<button class="btn sm ghost" data-del="${esc(r.src)}" title="Delete added row">✕</button>` : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="${cols.length + 3}" class="dim">No test on record — counted as pending.</td></tr>`;
   const nx = rows.filter(r => r.excluded).length;
   const xrow = nx ? `<tr class="xtoggle"><td colspan="${cols.length + 3}"><button class="btn sm ghost" data-xtoggle>${nx} copied / template row${nx === 1 ? '' : 's'} not printed in the sheet PDF (excluded) — show</button></td></tr>` : '';
   const orow = '';
@@ -426,15 +428,15 @@ function latestTable(t, e) {
   const L = at(Ld), P = Pd ? at(Pd) : [], F = Fd ? at(Fd) : [];
   const twin = (r, set) => set.find(x => (x.pos || '') === (r.pos || '')) || (set.length === 1 ? set[0] : null);
   const plain = (r, c) => `<td class="r">${c.txt ? esc(cellVal(r, c) || '') : fmt(cellVal(r, c), c.dp)}</td>`;
-  const row = (cls, tag, r) => `<tr class="${cls}" data-date="${r.date}"><td class="lt-tag">${tag}</td><td class="dt ${cls === 'lt-l' && inFY(r.date, curFY()) ? 'c-fy' : ''}">${fmtDate(r.date)}</td>${cols.map(c => cls === 'lt-l' ? cellHtml(t, r, c, twin(r, P)) : plain(r, c)).join('')}<td class="rem">${esc(r.rem || '')}</td></tr>`;
+  const row = (cls, tag, r) => `<tr class="${cls}" data-date="${r.date}"><td class="lt-tag">${tag}</td><td class="dt ${cls === 'lt-l' && inFY(r.date, curFY()) ? 'c-fy' : ''}">${fmtDate(r.date)}</td>${cols.map(c => cls === 'lt-l' ? cellHtml(t, r, c, twin(r, P)) : plain(r, c)).join('')}${remOn(t) ? `<td class="rem">${esc(r.rem || '')}</td>` : ''}</tr>`;
   const diff = (tag, a, b, pct) => !b ? '' : `<tr class="lt-d ${pct ? 'pct' : ''}"><td class="lt-tag">${tag}</td><td class="dim rng">${fmtDate(b.date)} →<br>${fmtDate(a.date)}</td>${cols.map(c => {
       if (c.txt) return `<td>${c.k === 'pos' ? esc(a.pos || '') : ''}</td>`;
       if (NODIFF.has(c.k)) return '<td class="r dim">·</td>';
       const x = a.v[c.k], y = b.v[c.k]; if (x == null || y == null) return '<td class="r dim">—</td>';
       const d = pct ? (y ? (x - y) / Math.abs(y) * 100 : null) : x - y;
       const sv = !pct && c.k === 'tand20' ? cellSev(t, 'dTand', d, a) : pct && c.k === 'C' ? cellSev(t, 'dC', d, a) : pct && (NONORM[t] || []).includes(c.k) && d != null && Math.abs(d) > 5 ? 'watch' : '';
-      return `<td class="r ${sv ? 'c-' + sv : ''}">${d == null ? '—' : (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d), pct ? 2 : Math.max(c.dp, 1))}${pct && d != null ? ' %' : ''}</td>`; }).join('')}<td></td></tr>`;
-  const head = `<thead><tr><th style="min-width:128px">Row</th><th style="min-width:116px">Date of test</th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}<th class="remh" style="min-width:${remW([...L, ...P, ...F])}px">Remarks</th></tr></thead>`;
+      return `<td class="r ${sv ? 'c-' + sv : ''}">${d == null ? '—' : (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d), pct ? 2 : Math.max(c.dp, 1))}${pct && d != null ? ' %' : ''}</td>`; }).join('')}${remOn(t) ? '<td></td>' : ''}</tr>`;
+  const head = `<thead><tr><th style="min-width:128px">Row</th><th style="min-width:116px">Date of test</th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW([...L, ...P, ...F])}px">Remarks</th>` : ''}</tr></thead>`;
   const body = L.map(r => row('lt-l', 'Latest test', r)).join('')
     + P.map(r => row('lt-p', 'Previous test', r)).join('')
     + L.map(r => diff('Change since previous', r, twin(r, P), false)).join('')
@@ -465,7 +467,7 @@ function elementBlock(t, e, latestOnly) {
   const st = e.L ? statusOf(e.L) : 'none', od = sch && sch < DB.today;
   return `<div class="el" data-ph="${e.ph}" data-el="${esc(e.u + '|' + e.sub)}">
     <div class="el-h" data-open="${esc(e.u)}" data-sub="${esc(e.sub)}" title="Open this ${NOUN[t][0]} with full history">
-      ${e.ph !== '-' && !(PH_UNIT(e.u, e.ph) && ['bushing', 'winding', 'dga'].includes(t)) ? phase(e.ph) : ''}<b>${esc(fullName(t, e.u, e.sub))}</b>${hChip(e.health)}${pill(st)}
+      ${e.ph !== '-' && !(PH_UNIT(e.u, e.ph) && ['bushing', 'winding', 'dga'].includes(t)) ? phase(e.ph) : ''}<b>${esc(fullName(t, e.u, e.sub))}</b>${hChip(e.health)}
       <span class="el-due">${oltcHeld(t, e.sub) ? heldTxt() : `${e.L ? 'Next due' : 'Never tested · due'} ${dueTxt(sch)}`}</span>
       ${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">📈 Graph</button><span class="el-open">${IC.arrow}</span></div>
     <div class="el-b"><div class="el-tbl">${latestOnly ? latestTable(t, e) : seqTable(t, e, false)}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
@@ -764,7 +766,7 @@ function scoreCard(t, u, e) {
   const rise = v.dTand, dC = v.dC;
   const meas = [['I', v.I, unitOf(t, 'I'), 0], ['Ø', v.phi, '°', 2], ['P', v.P, unitOf(t, 'P'), 2], ['F', v.F, 'Hz', 2]].filter(m => m[1] != null).map(([k, x, un, dp]) => `${k} <b class="num">${fmt(x, dp)}</b> ${un}`).join(' · ');
   const tds = e.done.map(r => r.v.tand20).filter(x => x != null), cs = e.done.map(r => r.v.C).filter(x => x != null);
-  const fs = elFindings(t, u, e), rm = [...e.rows].reverse().find(r => r.rem && !r.excluded);
+  const fs = elFindings(t, u, e), rm = remOn(t) ? [...e.rows].reverse().find(r => r.rem && !r.excluded) : null;
   const arrow = (x) => x == null ? '' : x > 0 ? '▲' : x < 0 ? '▼' : '';
   return `<div class="scard"><div class="sc-grid">
     <div class="sc-m"><div class="sc-l">Corrected tan δ at 20 °C</div><div class="sc-v"><b class="num">${fmt(v.tand20, 3)}</b><small>%</small><span class="sc-d ${rise == null ? 'nt' : rise > 0 ? 'up' : 'dn'}">${rise == null ? 'first test' : `${arrow(rise)} ${sgn(rise, 3)}`}</span></div>${bandStrip('t', v.tand20, P?.v.tand20)}</div>
@@ -772,15 +774,14 @@ function scoreCard(t, u, e) {
     <div class="sc-tr"><span>tan δ trend</span>${spark(tds, 0, Math.max(0.5, ...tds), 't')}<span>C trend</span>${spark(cs, Math.min(...cs) * 0.98, Math.max(...cs) * 1.02, 'c')}</div>
     <div class="sc-info"><span>Tested <b>${fmtDate(L.date)}</b> · ${esc(L.ses || '')}</span><span>${esc(L.mode || 'UST')} · <b class="num">${fmt(v.U, 2)}</b> kV · tan δ <b class="num">${fmt(v.tand, 3)}</b> % at <b class="num">${fmt(v.temp, 0)}</b> °C</span>${meas ? `<span>${meas}</span>` : ''}<span>${e.done.length} test${e.done.length === 1 ? '' : 's'} since ${fmtDate(B.date)}</span></div>
     <div class="sc-due">Next due${dueTxt(sch)}${od ? '<em>overdue</em>' : ''}</div></div>
-    ${fs.length || rm ? `<div class="sc-ft">${fs.slice(0, 2).map(f => `${pill(f.sev)} <b>${esc(f.title)}</b><span class="dim"> · ${esc(f.basis || '')}</span>`).join(' ')}${rm ? `<span class="dim">${fs.length ? ' · ' : ''}Remark (${fmtDate(rm.date)}): ${esc(rm.rem)}</span>` : ''}</div>` : ''}</div>`;
+    ${fs.length || rm ? `<div class="sc-ft">${fs.slice(0, 2).map(f => `<b>${esc(f.title)}</b><span class="dim"> · ${esc(f.basis || '')}</span>`).join(' ')}${rm ? `<span class="dim">${fs.length ? ' · ' : ''}Remark (${fmtDate(rm.date)}): ${esc(rm.rem)}</span>` : ''}</div>` : ''}</div>`;
 }
 function summaryBar(t, u, es) {
   const T = es.filter(e => e.L), bad = T.filter(e => !['ok', 'none'].includes(statusOf(e.L)));
   const dues = es.map(e => elemDue(t, e.u, lastRowDate(e.rows), e.sub)).filter(Boolean).sort((a, b) => a - b), d0 = dues[0];
   const last = T.map(e => e.L.date).sort().pop(), tv = T.map(e => e.L.v.tand20).filter(x => x != null);
   const n = NOUN[t], od = d0 && d0 < DB.today;
-  return `<div class="sumbar"><div><b class="num">${T.length - bad.length} / ${es.length}</b>${n[es.length === 1 ? 0 : 1]} Healthy</div>
-    ${bad.length ? `<div class="sb-bad"><b class="num">${bad.length}</b>${esc(SEV_LABEL[worst(bad.map(e => statusOf(e.L)))])} · ${bad.map(e => esc(subLabel(t, e.sub))).join(', ')}</div>` : ''}
+  return `<div class="sumbar"><div><b class="num">${T.length} / ${es.length}</b>${n[1]} tested</div>
     <div><b class="num">${last ? fmtDate(last) : '—'}</b>Latest test</div><div class="${od ? 'sb-od' : ''}"><b class="num">${d0 ? fmtDate(d0) : '—'}</b>Next due${od ? ' · overdue' : ''}</div>
     ${tv.length ? `<div><b class="num">${fmt(Math.min(...tv), 3)}${tv.length > 1 ? '–' + fmt(Math.max(...tv), 3) : ''}</b>Corrected tan δ %</div>` : ''}</div>`;
 }
@@ -845,8 +846,8 @@ export function renderElementPage(t, u, sub, mount) {
         <div class="row-flex mt">${shareButtons(u, isPU ? sub : one && one.ph !== '-' && one.ph !== 'N' ? one.ph : null)}</div></div></section>
     ${tabs}
     ${SC_T.includes(t) ? summaryBar(t, u, es) : `<div class="ph-cards">${stats}</div>`}
-    ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? pill(statusOf(e.L)) : pill('none', `never tested · due ${fmtDate(codDue(t, u))}`)}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">📈 Graph</button></div>
-      ${SC_T.includes(t) ? scoreCard(t, u, e) + `<details class="el-hist" ${one ? 'open' : ''}><summary><span class="eh-on">▾ History</span><span class="eh-off">▴ Hide history</span><span class="dim">${e.rows.length} rows · all readings, remarks and graphs</span></summary>` : ''}
+    ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? '' : `<span class="el-sr">never tested · due ${fmtDate(codDue(t, u))}</span>`}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">📈 Graph</button></div>
+      ${SC_T.includes(t) ? scoreCard(t, u, e) + `<details class="el-hist" ${one ? 'open' : ''}><summary><span class="eh-on">▾ History</span><span class="eh-off">▴ Hide history</span><span class="dim">${e.rows.length} rows · all readings and graphs</span></summary>` : ''}
       <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${seqTable(t, e, false)}</div></div>
       <div class="grid g2 mt">${charts(e, one ? null : 2)}</div>${SC_T.includes(t) ? '</details>' : ''}</section>`).join('')}
     ${findingsSection([t], u, isPU ? sub : one && /^[RYB]$/.test(one.ph) ? one.ph : null)}

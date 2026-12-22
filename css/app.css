@@ -2231,3 +2231,4 @@ details.el-hist .eh-off,details.el-hist[open] .eh-on{display:none}details.el-his
 .xpl-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xpl-f select,.xpl-f input{font:inherit;font-size:13.5px;padding:5px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card)}
 .xpl-g{margin-top:10px}table.xpl td.l{text-align:left}
 .xpl-n{font-weight:500;color:var(--ink-3);font-size:.85em}
+.rpt .rverdict.nost{grid-template-columns:1fr}.rpt .rverdict.nost .rvt{border-left:0}

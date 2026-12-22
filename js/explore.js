@@ -1,12 +1,12 @@
 // Explore results: the latest result of every element, browsable by bay / equipment, equipment type,
 // test, status, phase, make, test session or date of test — one flat, filterable list.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261222.0957';
-import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261222.0957';
-import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261222.0957';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261222.0957';
-import { esc, pill, phase } from './ui.js?v=20261222.0957';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261222.1006';
+import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261222.1006';
+import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261222.1006';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261222.1006';
+import { esc, pill, phase } from './ui.js?v=20261222.1006';
 
-export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['status', 'Status'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
+export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', la: 'Lightning arresters' };
 
 function rows() {
@@ -39,18 +39,18 @@ export function explorePage(mount, q, heroHead) {
   if (order) groups.sort(order);
   else if (by === 'bay') groups.sort((a, b) => { const kv = (r) => isTF(r.u) ? 1000 : kvOf(r.u); return (kv(b[1][0]) - kv(a[1][0])) || a[0].localeCompare(b[0], 'en', { numeric: true }); });
   else groups.sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }));
-  const tbl = (rs) => `<table class="t seq xpl"><thead><tr><th style="min-width:300px">Element</th><th style="min-width:170px">Test</th><th>Date of test</th><th>Session</th><th style="min-width:190px">Key result</th><th>Make</th><th>Status</th><th>Next due</th></tr></thead><tbody>${rs.map(r => `<tr>
+  const tbl = (rs) => `<table class="t seq xpl"><thead><tr><th style="min-width:300px">Element</th><th style="min-width:170px">Test</th><th>Date of test</th><th>Session</th><th style="min-width:190px">Key result</th><th>Make</th><th>Next due</th></tr></thead><tbody>${rs.map(r => `<tr>
     <td class="l">${r.ph !== '—' ? phase(r.ph) + ' ' : ''}<a href="${elHref(r.t, r.u, r.e.sub)}">${esc(r.name)}</a></td><td class="l">${esc(TESTS[r.t].name)}</td><td>${r.date ? fmtDate(r.date) : '—'}</td><td>${esc(r.ses)}</td>
-    <td><b class="num">${esc(r.key)}</b><div class="dim sm">${esc(r.kname)}</div></td><td class="l">${esc(r.make)}</td><td>${pill(r.st, r.L ? undefined : 'Never tested')}</td><td>${dueTxt(r.due)}</td></tr>`).join('')}</tbody></table>`;
+    <td><b class="num">${esc(r.key)}</b><div class="dim sm">${esc(r.kname)}</div></td><td class="l">${esc(r.make)}</td><td>${dueTxt(r.due)}</td></tr>`).join('')}</tbody></table>`;
   const chips = BY.map(([k, l]) => `<a class="seg-b ${k === by ? 'on' : ''}" href="#/explore?${new URLSearchParams({ ...Object.fromEntries(q), by: k })}">${esc(l)}</a>`).join('');
   mount.innerHTML = `${heroHead('Test results', 'Explore results', 'The latest result of every element, grouped the way you choose. Filter to narrow the list; open any element for its full history.')}
     <div class="card pad xpl-bar"><div class="seg xpl-by"><span class="dim">Group by</span>${chips}</div>
-      <form class="xpl-f" data-xf><select name="test">${opts(Object.values(TESTS).map(x => x.name), f.test, 'All tests')}</select><select name="st">${opts(['Priority action', 'Planned action', 'Monitor', 'Healthy', 'No data'], f.st, 'All statuses')}</select>
+      <form class="xpl-f" data-xf><select name="test">${opts(Object.values(TESTS).map(x => x.name), f.test, 'All tests')}</select>
       <select name="ph">${opts(['R', 'Y', 'B'], f.ph, 'All phases')}</select><select name="bay">${opts(all.map(r => r.bay).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })), f.bay, 'All bays / equipment')}</select>
       <input name="q" placeholder="Search element or make" value="${esc(f.text)}"><button class="btn sm">Apply</button><a class="btn sm ghost" href="#/explore?by=${by}">Clear</a></form>
       <div class="dim sm">${list.length} elements · ${groups.length} groups</div></div>
     ${groups.map(([k, rs]) => { const bad = rs.filter(r => (SEV[r.st] ?? 0) >= SEV.watch).length;
-      return `<details class="sec xpl-g" ${groups.length <= 6 || bad ? 'open' : ''}><summary><span class="sec-t">${esc(k)} <span class="xpl-n">· ${rs.length} element${rs.length === 1 ? '' : 's'}${bad ? ` · ${bad} need attention` : ''}</span></span><span class="caret">▾</span></summary><div class="sec-b"><div class="tbl-wrap">${tbl(rs)}</div></div></details>`; }).join('') || '<div class="empty">No element matches these filters.</div>'}`;
+      return `<details class="sec xpl-g" ${groups.length <= 6 || bad ? 'open' : ''}><summary><span class="sec-t">${esc(k)} <span class="xpl-n">· ${rs.length} element${rs.length === 1 ? '' : 's'}</span></span><span class="caret">▾</span></summary><div class="sec-b"><div class="tbl-wrap">${tbl(rs)}</div></div></details>`; }).join('') || '<div class="empty">No element matches these filters.</div>'}`;
   const form = mount.querySelector('[data-xf]');
   form.onsubmit = (ev) => { ev.preventDefault(); const p = new URLSearchParams({ by }); for (const [k, v] of new FormData(form)) if (v) p.set(k, v); location.hash = '#/explore?' + p; };
   form.querySelectorAll('select').forEach(s => s.onchange = () => form.requestSubmit());

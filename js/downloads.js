@@ -1,14 +1,14 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261222.0957';
-import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261222.0957';
-import { NOUN } from './results.js?v=20261222.0957';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261222.0957';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261222.0957';
-import { esc, $, $$ } from './ui.js?v=20261222.0957';
-import { blankXlsx } from './xtests.js?v=20261222.0957';
-import { elemDue, lastRowDate } from './rules.js?v=20261222.0957';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261222.1006';
+import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261222.1006';
+import { NOUN, remOn } from './results.js?v=20261222.1006';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261222.1006';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261222.1006';
+import { esc, $, $$ } from './ui.js?v=20261222.1006';
+import { blankXlsx } from './xtests.js?v=20261222.1006';
+import { elemDue, lastRowDate } from './rules.js?v=20261222.1006';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
@@ -61,7 +61,7 @@ function collect(rng, latest = SEL.latest) {
   return out;
 }
 const cellV = (r, c) => c.k === 'mode' ? (r.mode || 'UST') : c.k === 'season' ? (r.season || '') : c.k === 'pos' ? (r.pos || '') : r.v[c.k];
-const head = (t) => ['Equipment', 'Element', 'Session', 'Date of test', ...COLS[t].map(c => plain(c.label)), 'Remarks'];
+const head = (t) => ['Equipment', 'Element', 'Session', 'Date of test', ...COLS[t].map(c => plain(c.label)), ...(remOn(t) ? ['Remarks'] : [])];
 
 // ------------------------------------------------------------------ Excel
 async function toExcel(data) {
@@ -75,7 +75,7 @@ async function toExcel(data) {
   for (const d of data) {
     const cols = COLS[d.t], aoa = [head(d.t)];
     for (const U of d.units) for (const { e, rows } of U.es) for (const r of rows)
-      aoa.push([unitName(U.u), fullName(d.t, U.u, e.sub, true), r.ses || '', new Date(r.date + 'T00:00:00'), ...cols.map(c => { const v = cellV(r, c); return v == null || v === '' ? '' : v; }), r.rem || '']);
+      aoa.push([unitName(U.u), fullName(d.t, U.u, e.sub, true), r.ses || '', new Date(r.date + 'T00:00:00'), ...cols.map(c => { const v = cellV(r, c); return v == null || v === '' ? '' : v; }), ...(remOn(d.t) ? [r.rem || ''] : [])]);
     const ws = X.utils.aoa_to_sheet(aoa, { cellDates: true });
     const rg = X.utils.decode_range(ws['!ref']);
     for (let R = 1; R <= rg.e.r; R++) {
@@ -109,9 +109,9 @@ function resultsTable(pdf, d, title, sub, foot) {
   const cols = COLS[d.t], H = head(d.t).slice(1), n = H.length, body = [];
   for (const U of d.units) {
     body.push([{ content: unitName(U.u), colSpan: n, styles: { fillColor: [230, 239, 249], textColor: BRAND, fontStyle: 'bold', fontSize: 8.5, halign: 'left' } }]);
-    for (const { e, rows } of U.es) for (const r of rows) body.push([fullName(d.t, U.u, e.sub, true), r.ses || '', fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c); return c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp); }), r.rem || '']);
+    for (const { e, rows } of U.es) for (const r of rows) body.push([fullName(d.t, U.u, e.sub, true), r.ses || '', fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c); return c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp); }), ...(remOn(d.t) ? [r.rem || ''] : [])]);
   }
-  const colStyles = { 0: { cellWidth: 30, halign: 'left' }, 1: { cellWidth: 13 }, 2: { cellWidth: 19 } }; colStyles[n - 1] = { cellWidth: Math.max(32, 277 - 60 - cols.length * 13), halign: 'left' };
+  const colStyles = { 0: { cellWidth: 30, halign: 'left' }, 1: { cellWidth: 13 }, 2: { cellWidth: 19 } }; if (remOn(d.t)) colStyles[n - 1] = { cellWidth: Math.max(32, 277 - 60 - cols.length * 13), halign: 'left' };
   pdf.autoTable({ head: [H], body, startY: 23, margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
     styles: { font: 'dj', fontSize: cols.length > 12 ? 6.6 : 7.6, cellPadding: 1.1, halign: 'center', valign: 'middle', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44], overflow: 'linebreak' },
     headStyles: { font: 'dj', fontStyle: 'bold', fillColor: BRAND, textColor: 255, halign: 'center', valign: 'middle' },
