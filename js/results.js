@@ -1,18 +1,18 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261222.0758';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261222.0758';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261222.0758';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261222.0758';
-import { art } from './art.js?v=20261222.0758';
-import { oltcBar, wireOltc } from './pages.js?v=20261222.0758';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261222.0758';
-import { dgaAnalysis } from './dga.js?v=20261222.0758';
-import { shareButtons, wireShare } from './report.js?v=20261222.0758';
-import { sapSection, sapChip } from './sap.js?v=20261222.0758';
-import { IC } from './icons.js?v=20261222.0758';
-import { resetOf } from './resets.js?v=20261222.0758';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261222.0957';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261222.0957';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261222.0957';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261222.0957';
+import { art } from './art.js?v=20261222.0957';
+import { oltcBar, wireOltc } from './pages.js?v=20261222.0957';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261222.0957';
+import { dgaAnalysis } from './dga.js?v=20261222.0957';
+import { shareButtons, wireShare } from './report.js?v=20261222.0957';
+import { sapSection, sapChip } from './sap.js?v=20261222.0957';
+import { IC } from './icons.js?v=20261222.0957';
+import { resetOf } from './resets.js?v=20261222.0957';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -738,6 +738,64 @@ function rankChart(t, M, i, mount) {
   $('#rankNote', mount).textContent = `Compared only within one class — same voltage class, rating and position (make where recorded). Latest completed test of each ${NOUN[t][0]}; colours follow the circular / industry rule; click a bar to open it.`;
 }
 
+
+// ------------------------------------------------------------------ scorecards (CT / bushing element pages)
+const SC_T = ['ct', 'bushing'];
+const sgn = (x, dp) => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x), dp);
+/** Range strip: coloured limit bands, the value as a bar and (tan δ) the previous test as a hollow dot. */
+function bandStrip(kind, v, prev) {
+  const [lo, hi, bands, ticks] = kind === 't' ? [0, 1, [[0, .5, 'g'], [.5, .7, 'y'], [.7, 1, 'r']], [0, .5, .7, 1]] : [-10, 15, [[-10, -5, 'r'], [-5, 10, 'g'], [10, 15, 'r']], [-10, -5, 0, 10, 15]];
+  const X = (x) => ((Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * 100).toFixed(2) + '%';
+  return `<div class="bstrip">${bands.map(([a, b, c]) => `<i class="bz ${c}" style="left:${X(a)};width:calc(${X(b)} - ${X(a)})"></i>`).join('')}${kind === 'c' ? `<i class="b0" style="left:${X(0)}"></i>` : ''}${prev != null ? `<i class="bp" style="left:${X(prev)}"></i>` : ''}${v != null ? `<i class="bm" style="left:${X(v)}"></i>` : ''}${ticks.map(x => `<span style="left:${X(x)}">${x > 0 && kind === 'c' ? '+' : ''}${x}</span>`).join('')}</div>`;
+}
+function spark(vals, lo, hi, cls) {
+  const v = vals.filter(x => x != null); if (v.length < 2) return '<svg class="spk"></svg>';
+  if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  const w = 150, h = 26, xs = v.map((_, i) => 5 + i * (w - 10) / (v.length - 1)), ys = v.map(y => h - 4 - (y - lo) / (hi - lo) * (h - 8));
+  return `<svg class="spk ${cls}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${xs.map((x, i) => `${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ')}"/>${xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.5"/>`).join('')}</svg>`;
+}
+const elFindings = (t, u, e) => { const ids = new Set(e.done.map(r => r.id)); return findingsFor({ t, unit: u }).filter(f => (f.recIds || []).some(id => ids.has(id))).sort((a, b) => (SEV[b.sev] ?? 0) - (SEV[a.sev] ?? 0)); };
+const unitOf = (t, k) => COLS[t].find(c => c.k === k)?.label.match(/\(([^)]+)\)/)?.[1] || '';
+function scoreCard(t, u, e) {
+  const L = e.L, sch = elemDue(t, e.u, lastRowDate(e.rows), e.sub), od = sch && sch < DB.today;
+  if (!L) return `<div class="scard none"><div class="sc-empty">Never tested · due ${dueTxt(sch)}</div></div>`;
+  const P = e.done.at(-2), B = e.done[0], v = L.v;
+  const dCb = B && B !== L && B.v.C && v.C != null ? (v.C - B.v.C) / B.v.C * 100 : null, cbad = dCb != null && (dCb < LIM.cLo || dCb > LIM.cHi);
+  const rise = v.dTand, dC = v.dC;
+  const meas = [['I', v.I, unitOf(t, 'I'), 0], ['Ø', v.phi, '°', 2], ['P', v.P, unitOf(t, 'P'), 2], ['F', v.F, 'Hz', 2]].filter(m => m[1] != null).map(([k, x, un, dp]) => `${k} <b class="num">${fmt(x, dp)}</b> ${un}`).join(' · ');
+  const tds = e.done.map(r => r.v.tand20).filter(x => x != null), cs = e.done.map(r => r.v.C).filter(x => x != null);
+  const fs = elFindings(t, u, e), rm = [...e.rows].reverse().find(r => r.rem && !r.excluded);
+  const arrow = (x) => x == null ? '' : x > 0 ? '▲' : x < 0 ? '▼' : '';
+  return `<div class="scard"><div class="sc-grid">
+    <div class="sc-m"><div class="sc-l">Corrected tan δ at 20 °C</div><div class="sc-v"><b class="num">${fmt(v.tand20, 3)}</b><small>%</small><span class="sc-d ${rise == null ? 'nt' : rise > 0 ? 'up' : 'dn'}">${rise == null ? 'first test' : `${arrow(rise)} ${sgn(rise, 3)}`}</span></div>${bandStrip('t', v.tand20, P?.v.tand20)}</div>
+    <div class="sc-m"><div class="sc-l">Capacitance</div><div class="sc-v"><b class="num">${fmt(v.C, 1)}</b><small>pF</small><span class="sc-d ${dC == null ? 'nt' : dC > 0 ? 'up' : 'dn'}">${dC == null ? 'first test' : `${sgn(dC, 2)} %<small> vs prev.</small>`}</span></div>${bandStrip('c', dCb)}<div class="sc-cb ${cbad ? 'bad' : ''}">${dCb == null ? '—' : `${sgn(dCb, 1)} % vs first test (${fmtDate(B.date)})${cbad ? ' · outside −5 to +10 %' : ''}`}</div></div>
+    <div class="sc-tr"><span>tan δ trend</span>${spark(tds, 0, Math.max(0.5, ...tds), 't')}<span>C trend</span>${spark(cs, Math.min(...cs) * 0.98, Math.max(...cs) * 1.02, 'c')}</div>
+    <div class="sc-info"><span>Tested <b>${fmtDate(L.date)}</b> · ${esc(L.ses || '')}</span><span>${esc(L.mode || 'UST')} · <b class="num">${fmt(v.U, 2)}</b> kV · tan δ <b class="num">${fmt(v.tand, 3)}</b> % at <b class="num">${fmt(v.temp, 0)}</b> °C</span>${meas ? `<span>${meas}</span>` : ''}<span>${e.done.length} test${e.done.length === 1 ? '' : 's'} since ${fmtDate(B.date)}</span></div>
+    <div class="sc-due">Next due${dueTxt(sch)}${od ? '<em>overdue</em>' : ''}</div></div>
+    ${fs.length || rm ? `<div class="sc-ft">${fs.slice(0, 2).map(f => `${pill(f.sev)} <b>${esc(f.title)}</b><span class="dim"> · ${esc(f.basis || '')}</span>`).join(' ')}${rm ? `<span class="dim">${fs.length ? ' · ' : ''}Remark (${fmtDate(rm.date)}): ${esc(rm.rem)}</span>` : ''}</div>` : ''}</div>`;
+}
+function summaryBar(t, u, es) {
+  const T = es.filter(e => e.L), bad = T.filter(e => !['ok', 'none'].includes(statusOf(e.L)));
+  const dues = es.map(e => elemDue(t, e.u, lastRowDate(e.rows), e.sub)).filter(Boolean).sort((a, b) => a - b), d0 = dues[0];
+  const last = T.map(e => e.L.date).sort().pop(), tv = T.map(e => e.L.v.tand20).filter(x => x != null);
+  const n = NOUN[t], od = d0 && d0 < DB.today;
+  return `<div class="sumbar"><div><b class="num">${T.length - bad.length} / ${es.length}</b>${n[es.length === 1 ? 0 : 1]} Healthy</div>
+    ${bad.length ? `<div class="sb-bad"><b class="num">${bad.length}</b>${esc(SEV_LABEL[worst(bad.map(e => statusOf(e.L)))])} · ${bad.map(e => esc(subLabel(t, e.sub))).join(', ')}</div>` : ''}
+    <div><b class="num">${last ? fmtDate(last) : '—'}</b>Latest test</div><div class="${od ? 'sb-od' : ''}"><b class="num">${d0 ? fmtDate(d0) : '—'}</b>Next due${od ? ' · overdue' : ''}</div>
+    ${tv.length ? `<div><b class="num">${fmt(Math.min(...tv), 3)}${tv.length > 1 ? '–' + fmt(Math.max(...tv), 3) : ''}</b>Corrected tan δ %</div>` : ''}</div>`;
+}
+/** Small range bars inside the history table: C (change from the first test) and corrected tan δ. */
+function tableBars(root) {
+  root.querySelectorAll('.el-sec[data-sc] table.seq:not(.lt)').forEach(tb => {
+    const ths = [...tb.querySelectorAll('thead th')], iC = ths.findIndex(h => h.dataset.sort === 'C'), iT = ths.findIndex(h => h.dataset.sort === 'tand20');
+    let base = null;
+    [...tb.querySelectorAll('tbody tr[data-date]:not(.xcl)')].forEach(tr => {
+      const td = tr.cells, c = parseFloat((td[iC]?.textContent || '').replace(/,/g, '')), tv = parseFloat(td[iT]?.textContent || '');
+      if (iC > 0 && !isNaN(c)) { if (base == null) base = c; else td[iC].insertAdjacentHTML('beforeend', `<span class="tbar">${bandStrip('c', (c - base) / base * 100)}</span>`); }
+      if (iT > 0 && !isNaN(tv)) td[iT].insertAdjacentHTML('beforeend', `<span class="tbar">${bandStrip('t', tv)}</span>`);
+    });
+  });
+}
 // ------------------------------------------------------------------ pop-up: a bay / unit with its elements
 const BIG = {
   ct: [['tand20', 'Corrected tan δ % @20 °C', [{ y: 0.5, label: 'IEC 0.5 %', sev: 'watch' }, { y: 0.7, label: 'Circular 0.7 %', sev: 'alert' }]], ['dTand', 'Tan δ rise since previous test (%)', [{ y: 0.1, label: '0.1 %', sev: 'alert' }]], ['C', 'Capacitance (pF)', []], ['dC', 'C change since previous test (%)', [{ y: 10, label: '+10 %', sev: 'alert' }, { y: -5, label: '−5 %', sev: 'alert', lo: true }]]],
@@ -786,13 +844,15 @@ export function renderElementPage(t, u, sub, mount) {
         <div class="row-flex mt">${circularBtn(sr, 'Circular scan')}<button class="btn" data-norms>${IC.standards}Norms & standards</button><a class="btn" href="#/test/${t}">${IC.arrow} All ${NOUN[t][1]}</a></div>
         <div class="row-flex mt">${shareButtons(u, isPU ? sub : one && one.ph !== '-' && one.ph !== 'N' ? one.ph : null)}</div></div></section>
     ${tabs}
-    <div class="ph-cards">${stats}</div>
-    ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}"><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? pill(statusOf(e.L)) : pill('none', `never tested · due ${fmtDate(codDue(t, u))}`)}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">📈 Graph</button></div>
+    ${SC_T.includes(t) ? summaryBar(t, u, es) : `<div class="ph-cards">${stats}</div>`}
+    ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? pill(statusOf(e.L)) : pill('none', `never tested · due ${fmtDate(codDue(t, u))}`)}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">📈 Graph</button></div>
+      ${SC_T.includes(t) ? scoreCard(t, u, e) + `<details class="el-hist" ${one ? 'open' : ''}><summary><span class="eh-on">▾ History</span><span class="eh-off">▴ Hide history</span><span class="dim">${e.rows.length} rows · all readings, remarks and graphs</span></summary>` : ''}
       <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${seqTable(t, e, false)}</div></div>
-      <div class="grid g2 mt">${charts(e, one ? null : 2)}</div></section>`).join('')}
+      <div class="grid g2 mt">${charts(e, one ? null : 2)}</div>${SC_T.includes(t) ? '</details>' : ''}</section>`).join('')}
     ${findingsSection([t], u, isPU ? sub : one && /^[RYB]$/.test(one.ph) ? one.ph : null)}
     ${dgaPanels}`;
   $$('[data-norms]', mount).forEach(b => b.onclick = () => openNorms(t));
+  if (SC_T.includes(t)) tableBars(mount);
   const drawBig = (cv) => { Chart.getChart(cv)?.destroy(); const e = es.find(x => x.sub === cv.dataset.e); const def = big.find(b => b[0] === cv.dataset.k); if (!def) return; const lim = typeof def[2] === 'function' ? def[2](u) : def[2];
     const key = cv.dataset.k, mk = (rs) => rs.filter(r => r.v[key] != null).map(r => ({ x: r.date, y: +r.v[key].toFixed(4), meta: r.season || (r.v.temp != null ? `${r.v.temp} °C` : r.pos || '') }));
     const mainTank = t === 'dga' && !e.sub.endsWith('OLTC');

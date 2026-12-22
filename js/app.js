@@ -1,31 +1,32 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261222.0758';
-import { startLive, onLive } from './live.js?v=20261222.0758';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261222.0758';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261222.0758';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261222.0758';
-import { IC, LOGO } from './icons.js?v=20261222.0758';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261222.0758';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261222.0758';
-import { art, skyline } from './art.js?v=20261222.0758';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261222.0758';
-import { testHeader } from './testviz.js?v=20261222.0758';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261222.0758';
-import { loadExtra, extraUnits } from './extra.js?v=20261222.0758';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261222.0758';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261222.0758';
-import { loadSap, sapSection } from './sap.js?v=20261222.0758';
-import { loadBushings, libraryPage } from './library.js?v=20261222.0758';
-import { casePage } from './casefile.js?v=20261222.0758';
-import { otherPage } from './othertests.js?v=20261222.0758';
-import { worksPage } from './works.js?v=20261222.0758';
-import { bayArt } from './bayart.js?v=20261222.0758';
-import { puCards, puPage } from './pu.js?v=20261222.0758';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261222.0758';
-import { downloadsPage } from './downloads.js?v=20261222.0758';
-import { initMotion, pageMotion } from './motion.js?v=20261222.0758';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261222.0758';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261222.0758';
-import { refresh } from './data.js?v=20261222.0758';
+import { entryPage, mountLiveChip } from './entry.js?v=20261222.0957';
+import { startLive, onLive } from './live.js?v=20261222.0957';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261222.0957';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261222.0957';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261222.0957';
+import { IC, LOGO } from './icons.js?v=20261222.0957';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261222.0957';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261222.0957';
+import { art, skyline } from './art.js?v=20261222.0957';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261222.0957';
+import { testHeader } from './testviz.js?v=20261222.0957';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261222.0957';
+import { explorePage } from './explore.js?v=20261222.0957';
+import { loadExtra, extraUnits } from './extra.js?v=20261222.0957';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261222.0957';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261222.0957';
+import { loadSap, sapSection } from './sap.js?v=20261222.0957';
+import { loadBushings, libraryPage } from './library.js?v=20261222.0957';
+import { casePage } from './casefile.js?v=20261222.0957';
+import { otherPage } from './othertests.js?v=20261222.0957';
+import { worksPage } from './works.js?v=20261222.0957';
+import { bayArt } from './bayart.js?v=20261222.0957';
+import { puCards, puPage } from './pu.js?v=20261222.0957';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261222.0957';
+import { downloadsPage } from './downloads.js?v=20261222.0957';
+import { initMotion, pageMotion } from './motion.js?v=20261222.0957';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261222.0957';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261222.0957';
+import { refresh } from './data.js?v=20261222.0957';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -779,7 +780,7 @@ function route(opt = {}) {
   const h = location.hash.replace(/^#/, '') || '/';
   const [path, qs] = h.split('?'); const q = new URLSearchParams(qs || '');
   const p = path.split('/').filter(Boolean);
-  { const sec = ['test', 'el', 'results', 'tests', 'add'].includes(p[0]) ? 'tests' : p[0] === 'pending' ? 'pending' : p[0] === 'downloads' ? 'downloads' : !p[0] ? 'home' : '';
+  { const sec = ['test', 'el', 'results', 'tests', 'add', 'explore'].includes(p[0]) ? 'tests' : p[0] === 'pending' ? 'pending' : p[0] === 'downloads' ? 'downloads' : !p[0] ? 'home' : '';
     $$('.tnav .tn').forEach(x => x.classList.toggle('on', (sec === 'home' && x.getAttribute('href') === '#/') || (sec === 'pending' && x.getAttribute('href') === '#/pending') || (sec === 'downloads' && x.getAttribute('href') === '#/downloads') || (sec === 'tests' && x.id === 'tnTests'))); }
   $$('.nav a').forEach(a => { const href = a.getAttribute('href'); a.classList.toggle('on', href === '#/' + (p[0] || '') || (p[0] === 'test' && href === '#/test/' + p[1]) || (p[0] === 'eq' && href === '#/equipment')); });
   $('#sb').classList.remove('open');
@@ -798,6 +799,7 @@ function route(opt = {}) {
   else if (p[0] === 'other') otherPage(p[1], view(), heroHead, setCrumbs);
   else if (p[0] === 'precomm') { setCrumbs([['Equipment', '#/equipment'], ['Pre-commissioning tests']]); precommPage(view(), heroHead); }
   else if (p[0] === 'add') entryPage(view(), q, heroHead, setCrumbs);
+  else if (p[0] === 'explore') { setCrumbs([['Test results', '#/explore'], ['Explore results']]); explorePage(view(), q, heroHead); }
   else if (p[0] === 'results') { setCrumbs([['Results by date']]); resultsPage(view(), q, heroHead); }
   else if (p[0] === 'test') vTest(p[1], q);
   else (V[p[0] || ''] || vNotFound)(q);
