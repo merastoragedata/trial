@@ -3,9 +3,9 @@
 // and the investigation readings of the neutral-bushing case (thermography, contact resistance,
 // core insulation, tertiary closed-delta voltage). Each gets a card on the Tests page and a page
 // with its full readings.
-import { fmtDate } from './data.js?v=20261222.0749';
-import { esc } from './ui.js?v=20261222.0749';
-import { IC } from './icons.js?v=20261222.0749';
+import { fmtDate } from './data.js?v=20261222.0758';
+import { esc } from './ui.js?v=20261222.0758';
+import { IC } from './icons.js?v=20261222.0758';
 
 let EX = null, CS = null;
 export async function loadOther() {
