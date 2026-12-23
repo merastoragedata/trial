@@ -403,7 +403,10 @@ def series(mode):
     def kit(label, sub, warm=None):
         fill, stroke, c1, c2 = (warm or ('#26323F', 'none', '#FFFFFF', '#9FE2C3'))
         return f'<rect x="{KX0}" y="{KY}" width="{KX1-KX0}" height="64" rx="10" fill="{fill}" stroke="{stroke}"/>' + t((KX0 + KX1) / 2, KY + 27, label, 17, c1, 'middle', 700) + t((KX0 + KX1) / 2, KY + 49, sub, 13.5, c2, 'middle', 500)
-    def meter(x, y, n): return f'<circle cx="{x}" cy="{y}" r="17" fill="#FFFFFF" stroke="#17263A" stroke-width="2"/>' + t(x, y + 5, n, 13, '#17263A', 'middle', 700)
+    def meter(x, y, n):
+        sub = n[1:] if len(n) > 1 else ''
+        return (f'<circle cx="{x}" cy="{y}" r="19" fill="#FFFFFF" stroke="#17263A" stroke-width="2.5"/>' + t(x - (3 if sub else 0), y + 7, 'A', 19, '#17263A', 'middle', 700)
+                + (t(x + 8, y + 11, sub, 10.5, '#17263A', 'middle', 700) if sub else ''))
     def notes(*lines): return ''.join(t(60, 130 + 26 * k, ln, 15.5 if k else 16.5, '#17263A' if k else '#0F4C81', 'start', 700 if k == 0 else 500) for k, ln in enumerate(lines))
     flow = lambda d, col, w=4: f'<path d="{d}" stroke="{col}" stroke-width="{w}" fill="none" stroke-linecap="round" stroke-dasharray="10 12" class="cgs-flow"/>'
     lead = lambda d, col: f'<path d="{d}" stroke="{col}" stroke-width="3" fill="none"/>'
@@ -412,11 +415,13 @@ def series(mode):
     to_c = f'M{KX1} {YC}H{X-10}'
     to_e = f'M{KX0} {YC}H30V{YE+52}H{X}V{YE+38}'
     down = f'M{X} {YP+22}V{Y1-12}M{X} {Y1+12}V{YC-12}'
-    lvlbl = meter(LVX, YC, 'A1') + t(LVX, YC + 38, 'LV lead', 14, BLUE, 'middle', 700)
-    gnlbl = meter(30, 430, 'A2') + t(54, 435, 'ground lead', 13.5, '#17263A', 'start', 700)
+    lvlbl = meter(LVX, YC, 'A1') + t(LVX, YC + 40, 'ammeter A1, LV lead', 14, BLUE, 'middle', 700)
+    gnlbl = meter(30, 430, 'A2') + t(56, 428, 'ammeter A2', 14, '#17263A', 'start', 700) + t(56, 446, 'ground lead', 13.5, '#5B6B7E', 'start', 600)
     top = []
     if mode in ('ust', 'gst'): top.append(lvlbl)
     if mode in ('gstg', 'gst'): top.append(gnlbl)
+    if mode == 'ir': top.append(meter(30, 430, 'A') + t(56, 428, 'ammeter in tester', 14, '#17263A', 'start', 700) + t(56, 446, 'leakage current I', 13.5, '#5B6B7E', 'start', 600))
+    if mode == 'service': top.append(meter(XR, YC + 34, 'A') + t(XR - 28, YC + 39, 'ammeter: about 20 mA', 14, '#7A5A12', 'end', 700))
     if mode == 'ir':
         o.append(kit('Insulation tester, 5 kV DC', 'IR = V / I, read at 1 minute'))
         o.append(lead(to_p, RED) + t(446, YP + 44, 'Line', 14.5, RED, 'middle', 700) + lead(to_e, BLK) + t(40, YE + 40, 'Earth', 14.5, '#17263A', 'start', 700))
@@ -429,7 +434,7 @@ def series(mode):
         o.append(notes('Reads: C1 only', 'C1 current returns by the LV lead (A1).', 'C and E are both near 0 V,', 'so C2 carries no current.'))
     elif mode == 'gstg':
         o.append(kit('C & tan δ kit, GSTg mode', '500 V max on tap C · reads C2'))
-        o.append(lead(to_c, RED) + t(LVX, YC + 38, 'HV, 500 V max', 14, RED, 'middle', 700) + lead(to_p, BLUE) + t(446, YP + 44, 'Guard', 14.5, BLUE, 'middle', 700))
+        o.append(lead(to_c, RED) + t(LVX, YC + 26, 'HV, 500 V max', 14, RED, 'middle', 700) + lead(to_p, BLUE) + t(446, YP + 44, 'Guard', 14.5, BLUE, 'middle', 700))
         o.append(lead(to_e, BLK))
         o.append(flow(f'M{X} {YC+12}V{Y2-12}M{X} {Y2+12}V{YE-12}M{X} {YE+38}V{YE+52}H30V{YC}H{KX0}', COP) + flow(f'M{X} {YC-12}V{Y1+12}M{X} {Y1-12}V{YP+22}', '#9AA5B1', 3))
         o.append(notes('Reads: C2 only', 'C2 current returns through earth', 'and the ground lead (A2).', 'C1 current goes to the guard, unmeasured.'))
