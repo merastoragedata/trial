@@ -1,6 +1,6 @@
 // Small DOM, chart and circular-viewer helpers.
-import { DB, fmtDate, toDate } from './data.js?v=20261222.1145';
-import { SEV_LABEL } from './rules.js?v=20261222.1145';
+import { DB, fmtDate, toDate } from './data.js?v=20261223.0658';
+import { SEV_LABEL } from './rules.js?v=20261223.0658';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Shape-coded status (readable without colour): ◆ critical · ▲ alert · ● watch · ✓ normal · i info · – no data
@@ -40,6 +40,36 @@ const zonePlugin = {
   },
 };
 if (window.Chart) Chart.register(zonePlugin);
+
+// Graph 1: financial-year lines (1 April) with labels, and the first / last value written at its point.
+const fyPlugin = {
+  id: 'fy',
+  beforeDatasetsDraw(chart) {
+    if (!chart.options.plugins.fy?.on) return;
+    const { ctx, chartArea: a, scales: { x } } = chart; if (!a) return;
+    const y0 = new Date(x.min).getFullYear() - 1, y1 = new Date(x.max).getFullYear();
+    ctx.save(); ctx.font = '11px "Fira Sans", sans-serif'; ctx.fillStyle = css('--ink-3'); ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
+    for (let y = y0; y <= y1; y++) {
+      const px = x.getPixelForValue(new Date(y, 3, 1).getTime()); if (px < a.left + 2 || px > a.right - 2) continue;
+      ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+      if (px < a.right - 60) ctx.fillText(`FY ${y}-${String(y + 1).slice(2)}`, px + 4, a.top + 11);
+    }
+    ctx.restore();
+  },
+  afterDatasetsDraw(chart) {
+    const o = chart.options.plugins.fy; if (!o?.label) return;
+    const meta = chart.getDatasetMeta(0), d = chart.data.datasets[0]; if (!meta?.data?.length || meta.hidden) return;
+    const n = meta.data.length, idx = n > 1 ? [0] : [], { ctx, chartArea: a } = chart;   // the latest value is written by the labels plugin
+    ctx.save(); ctx.font = '600 12.5px "Fira Code", monospace'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'center';
+    for (const i of idx) {
+      const p = meta.data[i], v = d.data[i]?.y; if (v == null || !p) continue;
+      const up = p.y - 12 > a.top + 14, tx = Math.min(a.right - 24, Math.max(a.left + 24, p.x));
+      ctx.fillText(o.dp != null ? Number(v).toFixed(o.dp) : String(+Number(v).toPrecision(4)), tx, up ? p.y - 10 : p.y + 20);
+    }
+    ctx.restore();
+  },
+};
+if (window.Chart) Chart.register(fyPlugin);
 const hexA = (hex, a) => { const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 /** Zone bands from limits: upper limits shade above, lower limits ({lo:true}) shade below. */
 export function bandsFrom(limits) {
@@ -99,11 +129,11 @@ const labelPlugin = {
       if (d.isRef) { const p = meta.data[0]; if (!p || p.y < a.top || p.y > a.bottom) return; ctx.save(); ctx.font = (d.refK === 0 ? '600 ' : '500 ') + '9.5px Inter, sans-serif'; ctx.fillStyle = d.refK === 0 ? css('--ink-2') : d.borderColor; ctx.textAlign = 'left'; ctx.fillText(d.label, a.left + 4, p.y - 3); ctx.restore(); return; }
       if (chart.data.datasets.filter(x => !x.isLimit && !x.isRef).length > 3) return;
       const p = meta.data.at(-1), raw = d.data.at(-1); if (!p || !raw) return;
-      const t = String(+(+raw.y).toFixed(3)), w = ctx.measureText(t).width + 4;
+      const t = chart.options.plugins.fy?.dp != null ? (+raw.y).toFixed(chart.options.plugins.fy.dp) : String(+(+raw.y).toFixed(3)), w = ctx.measureText(t).width + 4;
       const align = p.x + w / 2 > a.right ? 'right' : p.x - w / 2 < a.left ? 'left' : 'center', bx = align === 'right' ? p.x - w - 2 : align === 'left' ? p.x + 2 : p.x - w / 2;
       for (const dy of [-10, 20, -24, 34]) { const ty = p.y + dy, b = { x0: bx, x1: bx + w, y0: ty - 12, y1: ty + 2 };
         if (ty - 10 < a.top || ty > a.bottom - 2 || hit(b)) continue;
-        boxes.push(b); ctx.fillStyle = d.borderColor; ctx.textAlign = align; ctx.fillText(t, align === 'right' ? p.x - 4 : align === 'left' ? p.x + 4 : p.x, ty); break; }
+        boxes.push(b); ctx.fillStyle = css('--ink'); ctx.textAlign = align; ctx.fillText(t, align === 'right' ? p.x - 4 : align === 'left' ? p.x + 4 : p.x, ty); break; }
     });
     ctx.restore();
   },
@@ -115,6 +145,7 @@ export function lineChart(canvas, o) {
   const xs = o.series.flatMap(s => s.points.map(p => toDate(p.x).getTime()));
   const xmin = Math.min(...xs), xmax = Math.max(...xs);
   const pad = Math.max((xmax - xmin) * 0.06, 45 * 864e5);
+  const dts = [...new Set(xs)].sort((a, b) => a - b);
   const sc = { watch: css('--watch'), alert: css('--alert'), critical: css('--crit') };
   const ds = o.series.map((s, i) => {
     const col = s.color || EXTRA[i % EXTRA.length];
@@ -126,8 +157,8 @@ export function lineChart(canvas, o) {
         const { chart } = ctx; const a = chart.chartArea; if (!a) return col;
         const g = chart.ctx.createLinearGradient(0, a.top, 0, a.bottom); g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00'); return g;
       },
-      fill: o.fill && i === 0 ? 'start' : false,
-      borderWidth: 2.2, tension: 0.3, cubicInterpolationMode: 'monotone', spanGaps: true, pointHoverRadius: 7, pointBorderWidth: 2,
+      fill: false,
+      borderWidth: 2.2, tension: 0, spanGaps: true, pointHoverRadius: 7, pointBorderWidth: 2,
       pointRadius: s.points.map(p => ['alert', 'critical'].includes(sev(p)) ? 5.5 : 3.8),
       pointBackgroundColor: s.points.map(p => sc[sev(p)] || css('--panel')),
       pointBorderColor: s.points.map(p => sc[sev(p)] || col),
@@ -145,6 +176,10 @@ export function lineChart(canvas, o) {
     ymin = Math.floor(lo / ystep) * ystep - (lo % ystep === 0 ? ystep : 0); ymax = Math.ceil(hi / ystep) * ystep + (hi % ystep === 0 ? ystep : 0);
     if (o.zero && ymin < 0 && Math.min(...ys) >= 0) ymin = 0;
   }
+  if (o.full && o.series.length) {               // graph 1: zero to just above the highest limit, every limit band visible
+    const ys = o.series.flatMap(se => se.points.map(p => p.y)).filter(y => y != null), top = Math.max(...ys, ...(o.limits || []).map(l => l.y));
+    ystep = niceStep(top / 5) || 0.2; if (/^2\.5/.test(String(ystep / 10 ** Math.floor(Math.log10(ystep))))) ystep *= 0.8; ymin = Math.min(0, Math.floor(Math.min(...ys) / ystep) * ystep); ymax = +(Math.ceil(top * 1.05 / ystep) * ystep).toFixed(6);
+  }
   for (const l of o.limits || []) {
     ds.push({ label: l.label, data: [{ x: xmin - pad, y: l.y }, { x: xmax + pad, y: l.y }], borderColor: l.color || css('--crit'),
       borderDash: [5, 4], borderWidth: 1.2, pointRadius: 0, pointHoverRadius: 0, fill: false, isLimit: true, pointStyle: 'line' });
@@ -156,13 +191,14 @@ export function lineChart(canvas, o) {
       layout: { padding: { top: 14, right: 6 } },
       interaction: { mode: 'nearest', intersect: false },
       scales: {
-        x: { type: 'linear', min: xmin - pad, max: xmax + pad, grid: { color: line, drawTicks: false }, border: { display: false }, ticks: { color: ink3, maxTicksLimit: 6, padding: 6, callback: v => new Date(v).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) } },
+        x: { type: 'linear', min: xmin - pad, max: xmax + pad, grid: { color: line, drawTicks: false }, border: { display: false }, ticks: { color: ink3, maxTicksLimit: 6, padding: 6, callback: v => dts.length <= 6 ? fmtDate(new Date(v)) : new Date(v).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) }, afterBuildTicks: (ax) => { if (dts.length <= 6) ax.ticks = dts.map(v => ({ value: v })); } },
         y: ystep ? { min: ymin, max: ymax, grid: { color: line, drawTicks: false }, border: { display: false, dash: [2, 4] }, ticks: { color: ink3, padding: 6, stepSize: ystep }, title: { display: !!o.yLabel, text: o.yLabel, color: ink3, font: { size: 11 } } }
           : { grid: { color: line, drawTicks: false }, border: { display: false }, ticks: { color: ink3, padding: 6 }, title: { display: !!o.yLabel, text: o.yLabel, color: ink3, font: { size: 11 } }, suggestedMin: o.yMin, suggestedMax: o.yMax, beginAtZero: !!o.zero, grace: '8%' },
       },
       plugins: {
         zones: { bands: o.bands || [] },
-        legend: { position: 'bottom', labels: { color: css('--ink-2'), boxWidth: 8, boxHeight: 8, font: { size: 11, family: 'Inter' }, usePointStyle: true, filter: (it, d) => !d.datasets[it.datasetIndex].isLimit && !d.datasets[it.datasetIndex].isRef } },
+        fy: { on: true, label: o.series.length === 1, dp: o.dp },
+        legend: { position: 'bottom', display: o.series.length > 1, labels: { color: css('--ink-2'), boxWidth: 8, boxHeight: 8, font: { size: 11, family: 'Inter' }, usePointStyle: true, filter: (it, d) => !d.datasets[it.datasetIndex].isLimit && !d.datasets[it.datasetIndex].isRef } },
         tooltip: { backgroundColor: 'rgba(11,23,38,.92)', padding: 10, cornerRadius: 8, titleFont: { weight: '600' }, filter: (it) => !it.dataset.isLimit && !it.dataset.isRef, callbacks: {
           title: (it) => it.length ? fmtDate(new Date(it[0].raw.x)) : '',
           label: (it) => `${it.dataset.label}: ${it.raw.y}${o.unit ? ' ' + o.unit : ''}${it.raw.meta ? ' · ' + it.raw.meta : ''}`,
