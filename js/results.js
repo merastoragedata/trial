@@ -1,18 +1,18 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261223.0658';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261223.0658';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261223.0658';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261223.0658';
-import { art } from './art.js?v=20261223.0658';
-import { oltcBar, wireOltc } from './pages.js?v=20261223.0658';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261223.0658';
-import { dgaAnalysis } from './dga.js?v=20261223.0658';
-import { shareButtons, wireShare } from './report.js?v=20261223.0658';
-import { sapSection, sapChip } from './sap.js?v=20261223.0658';
-import { IC } from './icons.js?v=20261223.0658';
-import { resetOf } from './resets.js?v=20261223.0658';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261223.0708';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261223.0708';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261223.0708';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261223.0708';
+import { art } from './art.js?v=20261223.0708';
+import { oltcBar, wireOltc } from './pages.js?v=20261223.0708';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261223.0708';
+import { dgaAnalysis } from './dga.js?v=20261223.0708';
+import { shareButtons, wireShare } from './report.js?v=20261223.0708';
+import { sapSection, sapChip } from './sap.js?v=20261223.0708';
+import { IC } from './icons.js?v=20261223.0708';
+import { resetOf } from './resets.js?v=20261223.0708';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -349,7 +349,7 @@ function tankSection(u, ph) {
   return `<div class="card mt tank-card" data-tank="${id}"><div class="card-h"><h3>Main tank · top vs bottom sample${ph !== '-' ? ` · ${ph}-phase unit` : ''}</h3><span class="sub">both points sample one tank, so they should agree — a large gap means a sampling issue or a localised fault near one valve (IEC 60567)</span></div>
     <div class="card-b"><div class="tbl-wrap"><table class="t seq"><thead><tr><th>Date</th>${TANKG.map(g => `<th class="r">${chem(g)} T / B</th>`).join('')}</tr></thead><tbody>
     ${P.slice().reverse().map((p, i, A) => (RS && i > 0 && (A[i - 1].d >= RS.date) !== (p.d >= RS.date) ? resetRow(RS, TANKG.length + 1) : '') + `<tr><td>${fmtDate(p.d)}</td>${TANKG.map(g => { const sv = diffSev(g, p.T.v[g], p.B.v[g]); return `<td class="r ${sv ? 'c-' + sv : ''}">${fmt(p.T.v[g], 1)} / ${fmt(p.B.v[g], 1)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
-    <div class="g-fold"><button class="gf-btn" type="button" data-gf>📈 Show graph</button><div class="gf-body"><div class="mc-chips mt" data-tchips="${id}">${TANKG.map((g, i) => `<button class="${i ? '' : 'on'}" data-g="${g}">${chem(g)}</button>`).join('')}</div>
+    <div class="g-fold"><button class="gf-btn" type="button" data-gf>${IC.trend} Show graph</button><div class="gf-body"><div class="mc-chips mt" data-tchips="${id}">${TANKG.map((g, i) => `<button class="${i ? '' : 'on'}" data-g="${g}">${chem(g)}</button>`).join('')}</div>
     <div class="chart-box" style="height:260px"><canvas data-tcv="${id}"></canvas></div></div></div></div></div>`;
 }
 function wireTank(root, u) {
@@ -369,7 +369,7 @@ function wireTank(root, u) {
 export function wireInteractive(root) {
   root.addEventListener('click', (ev) => {
     const gl = ev.target.closest('[data-gl]');
-    if (gl) { ev.preventDefault(); ev.stopPropagation(); const el = gl.closest('.el, .el-sec'); const on = !el.classList.contains('gx-local'); el.classList.toggle('gx-local', on); gl.classList.toggle('on', on); gl.textContent = on ? '📈 Hide graph' : '📈 Graph'; return; }
+    if (gl) { ev.preventDefault(); ev.stopPropagation(); const el = gl.closest('.el, .el-sec'); const on = !el.classList.contains('gx-local'); el.classList.toggle('gx-local', on); gl.classList.toggle('on', on); gl.innerHTML = `${IC.trend} ${on ? 'Hide graph' : 'Graph'}`; return; }
     const xt = ev.target.closest('[data-xtoggle]');
     if (xt) { ev.stopPropagation(); const tb = xt.closest('table'); tb.classList.toggle('show-x'); xt.textContent = xt.textContent.replace(/— (show|hide)$/, tb.classList.contains('show-x') ? '— hide' : '— show'); return; }
     const th = ev.target.closest('table.seq th[data-sort]'); if (!th) return; ev.stopPropagation();
@@ -469,7 +469,7 @@ function elementBlock(t, e, latestOnly) {
     <div class="el-h" data-open="${esc(e.u)}" data-sub="${esc(e.sub)}" title="Open this ${NOUN[t][0]} with full history">
       ${e.ph !== '-' && !(PH_UNIT(e.u, e.ph) && ['bushing', 'winding', 'dga'].includes(t)) ? phase(e.ph) : ''}<b>${esc(fullName(t, e.u, e.sub))}</b>${hChip(e.health)}
       <span class="el-due">${oltcHeld(t, e.sub) ? heldTxt() : `${e.L ? 'Next due' : 'Never tested · due'} ${dueTxt(sch)}`}</span>
-      ${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">📈 Graph</button><span class="el-open">${IC.arrow}</span></div>
+      ${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button><span class="el-open">${IC.arrow}</span></div>
     <div class="el-b"><div class="el-tbl">${latestOnly ? latestTable(t, e) : seqTable(t, e, false)}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
 }
 function unitBlock(t, U, latestOnly) {
@@ -754,7 +754,7 @@ function spark(vals, lo, hi, cls) {
   const v = vals.filter(x => x != null); if (v.length < 2) return '<svg class="spk"></svg>';
   if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
   const w = 150, h = 26, xs = v.map((_, i) => 5 + i * (w - 10) / (v.length - 1)), ys = v.map(y => h - 4 - (y - lo) / (hi - lo) * (h - 8));
-  return `<svg class="spk ${cls}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${xs.map((x, i) => `${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ')}"/>${xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.5"/>`).join('')}</svg>`;
+  return `<svg class="spk ${cls}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline pathLength="1" points="${xs.map((x, i) => `${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ')}"/>${xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.5"/>`).join('')}</svg>`;
 }
 const elFindings = (t, u, e) => { const ids = new Set(e.done.map(r => r.id)); return findingsFor({ t, unit: u }).filter(f => (f.recIds || []).some(id => ids.has(id))).sort((a, b) => (SEV[b.sev] ?? 0) - (SEV[a.sev] ?? 0)); };
 const unitOf = (t, k) => COLS[t].find(c => c.k === k)?.label.match(/\(([^)]+)\)/)?.[1] || '';
@@ -846,7 +846,7 @@ export function renderElementPage(t, u, sub, mount) {
         <div class="row-flex mt">${shareButtons(u, isPU ? sub : one && one.ph !== '-' && one.ph !== 'N' ? one.ph : null)}</div></div></section>
     ${tabs}
     ${SC_T.includes(t) ? summaryBar(t, u, es) : `<div class="ph-cards">${stats}</div>`}
-    ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? '' : `<span class="el-sr">never tested · due ${fmtDate(codDue(t, u))}</span>`}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">📈 Graph</button></div>
+    ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? '' : `<span class="el-sr">never tested · due ${fmtDate(codDue(t, u))}</span>`}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button></div>
       ${SC_T.includes(t) ? scoreCard(t, u, e) + `<details class="el-hist" ${one ? 'open' : ''}><summary><span class="eh-on">▾ History</span><span class="eh-off">▴ Hide history</span><span class="dim">${e.rows.length} rows · all readings and graphs</span></summary>` : ''}
       <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${seqTable(t, e, false)}</div></div>
       <div class="grid g2 mt">${charts(e, one ? null : 2)}</div>${SC_T.includes(t) ? '</details>' : ''}</section>`).join('')}

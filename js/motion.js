@@ -25,8 +25,25 @@ function countUp(el) {
   requestAnimationFrame(step);
 }
 
+let tvIO = null;
+/** Animated test diagrams run only while on screen; the button pauses / resumes them. */
+function wireTestViz(view) {
+  const els = view.querySelectorAll('.tv-anim'); if (!els.length) return;
+  if (!tvIO && 'IntersectionObserver' in window) tvIO = new IntersectionObserver((es) => es.forEach(e => e.target.classList.toggle('run', e.isIntersecting)), { threshold: 0.15 });
+  els.forEach(el => { tvIO ? tvIO.observe(el) : el.classList.add('run'); });
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-tvp]'); if (!b) return;
+  const box = b.closest('.tv-anim'), p = !box.classList.contains('paused');
+  box.classList.toggle('paused', p); b.setAttribute('aria-pressed', String(p));
+  b.innerHTML = `${p ? PLAY : PAUSE}<span>${p ? 'Play animation' : 'Pause animation'}</span>`;
+});
+const PAUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>';
+
 export function pageMotion(view) {
   if (!view) return;
+  wireTestViz(view);
   if (RM()) return;
   view.classList.remove('enter'); void view.offsetWidth;
   [...view.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8)));

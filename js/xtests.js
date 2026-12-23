@@ -3,10 +3,11 @@
 // industry-format record (common header, test-specific fields, results table, verdict) and a
 // mandatory signed report file; files go to the test's own folder in the store (xstore.js).
 // Which tests are shown at a substation is decided by the substation master or the admin.
-import { DB, unitName, fmtDate, fmt } from './data.js?v=20261223.0658';
-import { esc, $, $$ } from './ui.js?v=20261223.0658';
-import { isAdmin, isMaster, roleName } from './edit.js?v=20261223.0658';
-import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261223.0658';
+import { DB, unitName, fmtDate, fmt } from './data.js?v=20261223.0708';
+import { esc, $, $$ } from './ui.js?v=20261223.0708';
+import { IC } from './icons.js?v=20261223.0708';
+import { isAdmin, isMaster, roleName } from './edit.js?v=20261223.0708';
+import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261223.0708';
 
 let X = null;
 export async function loadX() { if (!X) X = await fetch(`data/xtests.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => null); return X; }
@@ -65,13 +66,13 @@ export async function xTestPage(id, mount, headFn) {
     ${eqs.map(e => { const L = last(e), n = recs.filter(r => r.eq === e).length; return `<tr><td>${esc(eqName(e))}</td><td class="r">${n || '—'}</td><td class="r">${L ? fmtDate(L.date) : '<span class="dim">not tested</span>'}</td><td class="${L ? vCls[L.tail?.verdict] || '' : ''}">${L ? esc(L.tail?.verdict || '') : ''}</td><td class="r">${L ? L.files.length : ''}</td></tr>`; }).join('')}
   </tbody></table></div></div></section>
   ${M ? `<div class="mt"><button class="btn pri lg" data-add>+ Add test record</button></div><div id="xtForm"></div>` : ''}
-  <details class="sec mt"><summary><span class="sec-t">📋 Record format · ${t.std.map(esc).join(' · ')}</span><span class="caret">▾</span></summary><div class="sec-b xt-fmt">
+  <details class="sec mt"><summary><span class="sec-t">${IC.clip} Record format · ${t.std.map(esc).join(' · ')}</span><span class="caret">▾</span></summary><div class="sec-b xt-fmt">
     <div class="xt-cols"><div><h4>Common to every test</h4><ul>${X.common.map(fmtField).join('')}</ul></div><div><h4>${esc(t.short)} details</h4><ul>${t.head.map(fmtField).join('')}</ul></div></div>
     <h4>Results table</h4><div class="tbl-wrap"><table class="t seq"><thead><tr><th>${esc(t.table.rowLabel)}</th>${t.table.cols.filter(c => c.k !== t.table.cols[0]?.k || !t.table.free).map(c => `<th class="r">${esc(c.label)}${unitTxt(c)}</th>`).join('')}</tr></thead><tbody>${(t.table.free ? ['(one row per pit / point)'] : t.table.rows).map(r => `<tr><td>${esc(r)}</td>${t.table.cols.filter(c => c.k !== t.table.cols[0]?.k || !t.table.free).map(() => '<td></td>').join('')}</tr>`).join('')}</tbody></table></div>
     <div class="xt-cols"><div><h4>Files</h4><ul>${t.files.map(f => `<li><b>${esc(f.label)}</b> ${f.req ? '<span class="xt-req">mandatory</span>' : '<span class="dim">optional</span>'}</li>`).join('')}</ul><p class="xt-path">Stored in <code>${esc(X.folder.replace('{ss}', SS()).replace('{test}', t.id))}</code></p></div>
     <div><h4>Guide values</h4><ul>${t.guide.map(g => `<li>${esc(g)}</li>`).join('')}</ul><p class="xt-small">${esc(X.note)}</p></div></div>
     <h4>Closing</h4><ul>${X.tail.map(fmtField).join('')}</ul></div></details>
-  <details class="sec mt" ${recs.length ? 'open' : ''}><summary><span class="sec-t">🗂 Test records</span><span class="dim">${recs.length} stored</span><span class="caret">▾</span></summary><div class="sec-b">${recs.length ? recs.map(r => recCard(t, r, M)).join('') : '<div class="empty">No records yet.</div>'}</div></details>`;
+  <details class="sec mt" ${recs.length ? 'open' : ''}><summary><span class="sec-t">${IC.folder} Test records</span><span class="dim">${recs.length} stored</span><span class="caret">▾</span></summary><div class="sec-b">${recs.length ? recs.map(r => recCard(t, r, M)).join('') : '<div class="empty">No records yet.</div>'}</div></details>`;
   $('[data-blank]', mount).onclick = () => blankXlsx([t]);
   const add = $('[data-add]', mount); if (add) add.onclick = () => { $('#xtForm', mount).innerHTML = form(t, eqs); add.hidden = true; wireForm(t, mount, eqs); };
   $$('[data-file]', mount).forEach(b => b.onclick = async () => { const bl = await getFile(b.dataset.file); if (!bl) return alert('File not found in the store.'); const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = b.dataset.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });

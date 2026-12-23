@@ -2232,3 +2232,51 @@ details.el-hist .eh-off,details.el-hist[open] .eh-on{display:none}details.el-his
 .xpl-g{margin-top:10px}table.xpl td.l{text-align:left}
 .xpl-n{font-weight:500;color:var(--ink-3);font-size:.85em}
 .rpt .rverdict.nost{grid-template-columns:1fr}.rpt .rverdict.nost .rvt{border-left:0}
+
+/* ---------- Motion: animated test diagrams, scorecards (prefers-reduced-motion stops all of it) ---------- */
+:root{--t-fast:140ms;--t-med:260ms;--t-slow:700ms}
+.tv-anim{position:relative}
+.tv-pp{position:absolute;top:0;right:0;z-index:1;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.tv-pp svg{width:14px;height:14px}
+.tv-flow{stroke-dasharray:7 9}.tv-flow.thin{stroke-width:2}
+.tv-vpulse{stroke-opacity:.18}
+.tv-needle{transform-box:view-box;transform-origin:290px 72px}
+.tv-draw,.tv-lane{stroke-dasharray:1;stroke-dashoffset:0}
+.tv-bar{transform-box:fill-box;transform-origin:50% 100%}
+.tv-anim.run .tv-flow{animation:tvFlow .9s linear infinite}
+.tv-anim.run .tv-ret{animation-duration:1.1s}
+.tv-anim.run .tv-vpulse{animation:tvPulse 1.6s ease-in-out infinite}
+.tv-anim.run .tv-wave{animation:tvWave 1s linear infinite}
+.tv-anim.run .tv-scroll{animation:tvScroll 3s linear infinite}
+.tv-anim.run .tv-needle{animation:tvNeedle 2.4s ease-in-out infinite alternate}
+.tv-anim.run .tv-draw{animation:tvDraw .7s var(--ease-out) both}
+.tv-anim.run .tv-draw.d2{animation-delay:.3s}.tv-anim.run .tv-draw.d3{animation-delay:.6s}.tv-anim.run .tv-draw.d4{animation-delay:.95s}
+.tv-anim.run .tv-lane{animation:tvLane 4.5s cubic-bezier(.4,0,.2,1) infinite}
+.tv-anim.run .tv-lane.l2{animation-delay:.06s}.tv-anim.run .tv-lane.l3{animation-delay:.03s}
+.tv-anim.run .tv-after{animation:tvAfter 4.5s linear infinite}
+.tv-anim.run .tv-sweep{animation:tvSweep 4.5s linear infinite}
+.tv-anim.run .tv-bar{animation:tvGrow .8s var(--ease-out) both}
+.tv-anim.run .tv-bar.b1{animation-delay:.08s}.tv-anim.run .tv-bar.b2{animation-delay:.16s}.tv-anim.run .tv-bar.b3{animation-delay:.24s}.tv-anim.run .tv-bar.b4{animation-delay:.32s}
+.tv-anim.paused *{animation-play-state:paused!important}
+@keyframes tvFlow{to{stroke-dashoffset:-16}}
+@keyframes tvPulse{0%,100%{stroke-opacity:.06}50%{stroke-opacity:.34}}
+@keyframes tvWave{to{transform:translateX(-36px)}}
+@keyframes tvScroll{to{transform:translateX(-150px)}}
+@keyframes tvNeedle{from{transform:rotate(-6deg)}to{transform:rotate(4deg)}}
+@keyframes tvDraw{from{stroke-dashoffset:1}}
+@keyframes tvLane{0%{stroke-dashoffset:1}38%,100%{stroke-dashoffset:0}}
+@keyframes tvAfter{0%,36%{opacity:0}44%,100%{opacity:1}}
+@keyframes tvSweep{0%{transform:translateX(0);opacity:1}46%{transform:translateX(160px);opacity:1}60%,100%{transform:translateX(160px);opacity:0}}
+@keyframes tvGrow{from{transform:scaleY(0)}}
+/* scorecards: the marker slides to its value, trend lines draw in */
+.spk polyline{stroke-dasharray:1;stroke-dashoffset:0}
+.scard .spk polyline{animation:tvDraw .9s var(--ease-out) .15s both}
+.scard .bstrip .bm{animation:scMark .8s var(--ease-out) .1s both}
+@keyframes scMark{from{opacity:0;translate:-18px 0}}
+@media (prefers-reduced-motion:reduce){.tv-pp{display:none}}
+@media print{.tv-pp{display:none}.tv-anim *{animation:none!important}}
+/* line icons replacing emoji */
+.fi svg{width:17px;height:17px;color:#fff}
+.gf-btn svg,.gl-btn svg{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
+.dg-ic svg{width:18px;height:18px;vertical-align:-3px}
+.ex-card b svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}

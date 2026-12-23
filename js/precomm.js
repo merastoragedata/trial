@@ -1,8 +1,9 @@
 // Pre-commissioning tests of the ICTs (site notebook, 15–18 Sep 2021): winding and bushing tan δ at
 // 5 / 10 kV, bushing test-tap C2, excitation current and voltage ratio at all taps. Shown as recorded,
 // with the comparisons an engineer would make: factory → site → latest, phase-to-phase and ratio error.
-import { DB, fmt, fmtDate, unitName } from './data.js?v=20261223.0658';
-import { esc } from './ui.js?v=20261223.0658';
+import { DB, fmt, fmtDate, unitName } from './data.js?v=20261223.0708';
+import { esc } from './ui.js?v=20261223.0708';
+import { IC } from './icons.js?v=20261223.0708';
 
 let P = null, BF = null;
 export async function loadPrecomm() {
@@ -86,7 +87,7 @@ function ratioTable(E) {
 /** Collapsed section for a phase-unit (or spare ICT) page. */
 export function precommSection(u, ph, { open = false } = {}) {
   const E = P?.units?.[`${u}|${ph}`]; if (!E) return '';
-  return `<details class="sec pc-sec" ${open ? 'open' : ''}><summary><span class="sec-t">🗒 Pre-commissioning tests · ${esc(name(u, ph))}</span><span class="dim">Sr ${esc(E.serial)} · ${E.dates.map(fmtDate).join(', ')} · bushings, winding, excitation${E.ratio ? ', ratio' : ''}</span></summary>
+  return `<details class="sec pc-sec" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.doc} Pre-commissioning tests · ${esc(name(u, ph))}</span><span class="dim">Sr ${esc(E.serial)} · ${E.dates.map(fmtDate).join(', ')} · bushings, winding, excitation${E.ratio ? ', ratio' : ''}</span></summary>
     <div class="sec-b"><p class="note">${esc(P.source)} ${esc(P.note)}${E.oti ? ` Oil temperature ${esc(E.oti)}.` : ''} <a href="#/precomm">Summary of all units →</a></p>
     ${bushingTable(u, ph, E)}${windingTable(u, ph, E)}${excTable(E)}${ratioTable(E)}</div></details>`;
 }
