@@ -1,6 +1,6 @@
 // Small DOM, chart and circular-viewer helpers.
-import { DB, fmtDate, toDate } from './data.js?v=20261223.1441';
-import { SEV_LABEL } from './rules.js?v=20261223.1441';
+import { DB, fmtDate, toDate } from './data.js?v=20261223.1444';
+import { SEV_LABEL } from './rules.js?v=20261223.1444';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Shape-coded status (readable without colour): ◆ critical · ▲ alert · ● watch · ✓ normal · i info · – no data
