@@ -1,6 +1,6 @@
 // Small DOM, chart and circular-viewer helpers.
-import { DB, fmtDate, toDate } from './data.js?v=20261223.0733';
-import { SEV_LABEL } from './rules.js?v=20261223.0733';
+import { DB, fmtDate, toDate } from './data.js?v=20261223.0745';
+import { SEV_LABEL } from './rules.js?v=20261223.0745';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Shape-coded status (readable without colour): ◆ critical · ▲ alert · ● watch · ✓ normal · i info · – no data
@@ -147,17 +147,16 @@ const RMQ = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matche
 // ⅓, ⅔, normal, then a third more, ending one third above the highest value (at least ⅓ above normal).
 // A steady reading draws as a steady line near the normal mark; a change shows by how many thirds it moves.
 // A limit is drawn only when it lies within a third of the data. Far outliers (12+ points) are clipped and marked.
-const AXIS_KEY = 'diag.axis3';
-export const axisPref = () => { try { return localStorage.getItem(AXIS_KEY) || 'third'; } catch { return 'third'; } };
+export const axisPref = () => 'third';   // thirds is the only axis
 const qtl = (s, p) => { const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
-export function thirds(vals, extra = [], clip = true) {
+export function thirds(vals, extra = [], clip = true, allLimits = false) {
   const v = vals.filter(x => x != null && Number.isFinite(x)).sort((a, b) => a - b); if (!v.length) return null;
   const abs = v.map(Math.abs).filter(x => x > 0).sort((a, b) => a - b), n = abs.length ? qtl(abs, 0.5) : 1, st = n / 3;
   const cq = clip && v.length >= 12;   // several series together (gases) are never clipped: each is its own reading
   let hi = cq ? qtl(v, 0.95) : v.at(-1), lo = cq ? qtl(v, 0.05) : v[0];
   if (v.at(-1) <= hi + n * 0.5) hi = v.at(-1);
   if (v[0] >= lo - n * 0.5) lo = v[0];
-  for (const e of extra) if (e != null && e <= hi + st && e >= lo - st) { hi = Math.max(hi, e); lo = Math.min(lo, e); }
+  for (const e of extra) if (e != null && (allLimits || (e <= hi + st && e >= lo - st))) { hi = Math.max(hi, allLimits && e > 0 ? e * 1.1 : e); lo = Math.min(lo, e); }   // a little room above the top limit for its label
   const hk = Math.max(4, Math.floor(hi / st + 1e-9) + 1), lk = lo < 0 ? -(Math.floor(-lo / st + 1e-9) + 1) : 0;
   let ticks = []; for (let k = lk; k <= hk; k++) ticks.push(+(k * st).toPrecision(12));
   for (let k = 3; ticks.length > 10; k *= 2) ticks = ticks.filter((t, i, a) => Math.round(t / st) % k === 0 || i === a.length - 1);
@@ -185,20 +184,8 @@ export function thirdsAxis(vals, extra = []) {
   return { min: T.lo, max: T.hi, afterBuildTicks: (ax) => { ax.ticks = T.ticks.map(v => ({ value: v })); },
     ticks: { autoSkip: false, callback: (v) => tickTxt(v), font: (c) => ({ weight: Math.abs(c.tick?.value - T.normal) < T.step / 100 ? '700' : '400' }) } };
 }
-/** Thirds / Zoom (/ Limits) switch above a chart; the choice is kept in this browser and applies to every graph. */
-function axisSwitch(canvas, o, mode) {
-  const box = canvas.parentElement; if (!box) return;
-  let sw = box.previousElementSibling?.classList?.contains('ch-tg') ? box.previousElementSibling : null;
-  const opts = [['third', 'Thirds', 'Axis from zero in thirds of the normal value'], ['fit', 'Zoom', 'Zoom in on the data, so the smallest changes show']];
-  if (o.full) opts.push(['lim', 'Limits', 'Axis from zero up to the highest limit, every limit band in view']);
-  const html = opts.map(([k, l, t]) => `<button type="button" data-ax="${k}" aria-pressed="${mode === k}" title="${t}">${l}</button>`).join('');
-  if (!sw) { box.insertAdjacentHTML('beforebegin', `<div class="ch-tg" role="group" aria-label="Y axis">${html}</div>`); sw = box.previousElementSibling; } else sw.innerHTML = html;
-  sw.onclick = (ev) => { const b = ev.target.closest('[data-ax]'); if (!b) return; try { localStorage.setItem(AXIS_KEY, b.dataset.ax); } catch { }
-    charts.slice().forEach(ch => { const cv = ch.canvas; if (!cv?.__lc || !cv.isConnected) return; ch.destroy(); const c2 = lineChart(cv, cv.__lc.o); if (cv.__chart) cv.__chart = c2; }); };
-}
 export function lineChart(canvas, o) {
-  canvas.__lc = { o }; const i0 = charts.findIndex(c => c.canvas === canvas); if (i0 >= 0) charts.splice(i0, 1);
-  let mode = o.axis || axisPref(); if (mode === 'lim' && !o.full) mode = 'third';
+  const mode = 'third';
   const ink3 = css('--ink-3'), line = css('--line');
   const xs = o.series.flatMap(s => s.points.map(p => toDate(p.x).getTime()));
   const xmin = Math.min(...xs), xmax = Math.max(...xs);
@@ -240,7 +227,7 @@ export function lineChart(canvas, o) {
   }
   let T3 = null;
   if (mode === 'third' && o.series.length) {
-    T3 = thirds(o.series.flatMap(se => se.points.map(p => p.y)), (o.limits || []).map(l => l.y), o.series.length === 1);
+    T3 = thirds(o.series.flatMap(se => se.points.map(p => p.y)), (o.limits || []).map(l => l.y), o.series.length === 1, true);   // every limit band in view, on the thirds grid
     if (T3) { ystep = T3.step; ymin = T3.lo; ymax = T3.hi; }
   }
   for (const l of o.limits || []) {
@@ -271,7 +258,7 @@ export function lineChart(canvas, o) {
       },
     },
   });
-  charts.push(c); if (o.toggle !== false) axisSwitch(canvas, o, mode); return c;
+  charts.push(c); return c;
 }
 
 export function barChart(canvas, o) {

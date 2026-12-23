@@ -1,19 +1,19 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261223.0733';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261223.0733';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261223.0733';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261223.0733';
-import { art } from './art.js?v=20261223.0733';
-import { oltcBar, wireOltc } from './pages.js?v=20261223.0733';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261223.0733';
-import { dgaAnalysis } from './dga.js?v=20261223.0733';
-import { shareButtons, wireShare } from './report.js?v=20261223.0733';
-import { sapSection, sapChip } from './sap.js?v=20261223.0733';
-import { IC } from './icons.js?v=20261223.0733';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261223.0733';
-import { resetOf } from './resets.js?v=20261223.0733';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261223.0745';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261223.0745';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261223.0745';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261223.0745';
+import { art } from './art.js?v=20261223.0745';
+import { oltcBar, wireOltc } from './pages.js?v=20261223.0745';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261223.0745';
+import { dgaAnalysis } from './dga.js?v=20261223.0745';
+import { shareButtons, wireShare } from './report.js?v=20261223.0745';
+import { sapSection, sapChip } from './sap.js?v=20261223.0745';
+import { IC } from './icons.js?v=20261223.0745';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261223.0745';
+import { resetOf } from './resets.js?v=20261223.0745';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -206,7 +206,7 @@ export function svgChart(series, o = {}) {
   while ((hi - lo) / step > 7) step = niceStep(step * 2.2);
   let y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step;
   if (y1 - hi < step * 0.25) y1 += step; if (lo - y0 < step * 0.25 && !(o.zero && y0 === 0)) y0 -= step;
-  const T3 = axisPref() === 'fit' ? null : thirds(ys, lims, series.length === 1); if (T3) { y0 = T3.lo; y1 = T3.hi; step = T3.step; }   // y axis in thirds of the normal value
+  const T3 = axisPref() === 'fit' ? null : thirds(ys, lims, series.length === 1, true); if (T3) { y0 = T3.lo; y1 = T3.hi; step = T3.step; }   // y axis in thirds of the normal value
   const XI = 26, x0 = Math.min(...xs), x1 = Math.max(...xs), X = (x) => L + XI + (x1 === x0 ? (W - L - R - 2 * XI) / 2 : (x - x0) / (x1 - x0) * (W - L - R - 2 * XI)), Y = (y) => Math.max(T - 6, Math.min(H - B, T + (1 - (y - y0) / (y1 - y0)) * (H - T - B)));
   const id = 'g' + Math.random().toString(36).slice(2, 8);
   const dp = Math.max(0, -Math.floor(Math.log10(step)) + (step / 10 ** Math.floor(Math.log10(step)) === 2.5 ? 1 : 0));
@@ -837,7 +837,7 @@ export function renderElementPage(t, u, sub, mount) {
       <div class="d dim">${B && B !== L ? `first ${fmt(bv, k.dp)} (${fmtDate(B.date)}) · ` : ''}${e.done.length} test${e.done.length === 1 ? '' : 's'}</div></a>`; }).join('');
   const GRP = ['ct', 'bushing', 'winding'].includes(t) ? [['tand20', 'dTand'], ['C', 'dC']] : big.map(b => [b[0]]);
   const bl = (k) => big.find(b => b[0] === k)?.[1] || k;
-  const charts = (e, n) => GRP.slice(0, n ?? GRP.length).map((g) => `<div class="chart-card gx"><div class="card-h"><h3>${g.length > 1 ? (g[0] === 'tand20' ? 'Tan δ' : 'Capacitance') : bl(g[0])}</h3><span class="sub">${esc(fullName(t, u, e.sub))}</span>${g.length > 1 ? `<div class="mc-chips sm">${g.map((k, j) => `<button class="${j ? '' : 'on'}" data-bk="${k}">${bl(k)}</button>`).join('')}</div>` : ''}</div><div class="chart-box" style="height:270px"><canvas data-k="${g[0]}" data-e="${esc(e.sub)}"></canvas></div><div class="legend-note">axis from zero in thirds of the normal value (bold) · straight lines join the test dates · 1 April (FY) lines · dashed = circular / industry limit</div></div>`).join('');
+  const charts = (e, n) => GRP.slice(0, n ?? GRP.length).map((g) => `<div class="chart-card gx"><div class="card-h"><h3>${g.length > 1 ? (g[0] === 'tand20' ? 'Tan δ' : 'Capacitance') : bl(g[0])}</h3><span class="sub">${esc(fullName(t, u, e.sub))}</span>${g.length > 1 ? `<div class="mc-chips sm">${g.map((k, j) => `<button class="${j ? '' : 'on'}" data-bk="${k}">${bl(k)}</button>`).join('')}</div>` : ''}</div><div class="chart-box" style="height:270px"><canvas data-k="${g[0]}" data-e="${esc(e.sub)}"></canvas></div><div class="legend-note">axis from zero in thirds of the normal value (bold), up to the highest limit · straight lines join the test dates · 1 April (FY) lines · shaded / dashed = circular / industry limit bands</div></div>`).join('');
   const tabs = `${TANT.includes(t) ? `<div class="row-flex mb">${tvSwitch(t)}${tvBanner(t)}</div>` : ''}<nav class="tabs el-tabs"><a class="${sub ? '' : 'on'}" href="${elHref(t, u, null)}">All ${NOUN[t][1]} (${U.es.length})</a>${pus[0][0] !== null
       ? pus.map(([ph, list]) => `<a class="${sub === ph || (one && one.ph === ph) ? 'on' : ''}" href="${elHref(t, u, ph)}"><span class="dot-ph ph-${ph}"></span>${ph}-phase unit <span class="dim">(${list.length})</span></a>`).join('')
       : U.es.map(e => `<a class="${e.sub === sub ? 'on' : ''}" href="${elHref(t, u, e.sub)}">${e.ph !== '-' ? `<span class="dot-ph ph-${e.ph}"></span>` : ''}${esc(subLabel(t, e.sub))}</a>`).join('')}</nav>
