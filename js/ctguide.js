@@ -77,6 +77,7 @@ let dn = 0;
 const DRAW = /<(line|polyline|path) (?![^>]*stroke-dasharray)(?=[^>]*stroke="#)([^>]*?)(\/?)>/g;
 const draw = (svg) => { dn = 0; return svg.replace(DRAW, (m, t, a, c) => `<${t} class="cg-dr" pathLength="1" style="--d:${Math.min(dn++, 14)}" ${a}${c}>`); };
 let figN = 0;
+let BASE = '';
 const BLK = {
   p: (b) => `<p>${inl(b[1])}</p>`,
   h: (b) => `<h5>${I((HICON.find(([r]) => r.test(b[1])) || [0, 'doc'])[1])}<span>${inl(b[1])}</span></h5>`,
@@ -85,6 +86,9 @@ const BLK = {
   eq: (b) => `<div class="cg-calc">${b[1].map((x, i) => `<div style="--j:${i}">${inl(x)}</div>`).join('')}</div>`,
   warn: (b) => `<div class="cg-safe" role="note">${I('alert')}<div><b class="cg-tagl">Safety</b>${inl(b[1])}</div></div>`,
   tip: (b) => `<div class="cg-tip">${I('check')}<div><b class="cg-tagl">Good to know</b>${inl(b[1])}</div></div>`,
+  facts: (b) => `<div class="cg-kvs">${b[1].map(([k, v]) => `<div class="cg-kv"><b>${inl(k)}</b><span>${inl(v)}</span></div>`).join('')}</div>`,
+  cols: (b, o) => `<div class="cg-cols">${b[1].map((col) => `<div>${col.map((x) => BLK[x[0]]?.(x, o) ?? '').join('')}</div>`).join('')}</div>`,
+  video: (b, o) => o.mode === 'print' ? '' : `<figure class="cg-vid"><video src="${BASE}${b[1]}" poster="${BASE}${b[2]}" autoplay muted loop playsinline controls preload="metadata"></video><figcaption>${inl(b[3])}</figcaption></figure>`,
   table: (b) => `<div class="cg-tw"><table class="cg-t"><thead><tr>${b[1].map((x) => `<th>${inl(x)}</th>`).join('')}</tr></thead><tbody>${b[2].map((r, ri) => `<tr style="--r:${Math.min(ri, 12)}">${r.map((x) => `<td class="${NUM.test(x) ? 'n' : ''}">${inl(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
   fig: (b, o) => { const real = b[1].includes('class="cgx'), conn = real || b[1].includes('fill="#F5F2FB"'); figN++;
     return `<figure class="cg-fig${conn ? ' conn' : ''}${real ? ' real' : ''}">${o.mode === 'print' || real ? b[1] : conn ? live(b[1]) : draw(b[1])}<figcaption><span>${o.mode === 'print' ? `<b>Figure ${figN}.</b> ` : ''}${inl(b[2])}</span>${conn && o.mode !== 'print' ? `<button type="button" class="cg-pp" data-cgp aria-pressed="false">${I('pause')}<span>Pause</span></button>` : ''}</figcaption></figure>`; },
@@ -95,12 +99,12 @@ const card = (t, k, acc) => `<details class="cg-card" style="--k:${Math.min(k, 9
 
 // ---------------------------------------------------------------- whole guide
 const ST = { tab: 'tests', grp: 'primary' };
-export function renderGuide(L, o = {}) {
+export function renderGuide(L, o = {}) { BASE = o?.dl?.base || '';
   figN = 0;
   if (o.mode === 'print') {
     const toc = L.tabs.map((t) => `<div class="cg-toc-t" style="--acc:${ACC[t.id] || '#17263A'}"><b>${esc(t.label)}</b>${t.groups.flatMap((g) => g.items).map((it) => `<div class="cg-toc-i"><span>${esc(it.title)}</span><em>${inl(it.key || '')}</em></div>`).join('')}</div>`).join('');
     const chapters = L.tabs.map((t) => `<section class="cg-ch" style="--acc:${ACC[t.id] || '#17263A'}"><h3 class="cg-ch-h">${esc(t.label)}</h3>${t.groups.map((g) => `${g.label ? `<div class="cg-grp">${esc(g.label)}</div>` : ''}${g.items.map((it) => `<article class="cg-card open"><div class="cg-sum">${head(it)}</div><div class="cg-body">${body(it, o)}</div></article>`).join('')}`).join('')}</section>`).join('');
-    return `<div class="cg print">${hero(L, {})}${limits(L)}<section class="cg-toc"><h3>Inside this guide</h3>${toc}</section>${chapters}<p class="cg-src">${esc(L.note)}</p></div>`;
+    return `<div class="cg print">${hero(L, {})}${limits(L)}<section class="cg-toc"><h3>Inside this guide</h3>${toc}<p class="cg-src">${esc(L.note)}</p></section>${chapters}<p class="cg-src">${esc(L.note)}</p></div>`;
   }
   return `<div class="cg" data-cg>${hero(L, o)}${limits(L)}<nav class="cg-nav" aria-label="Guide chapters"><div class="cg-tabs" role="group">${L.tabs.map((t) => `<button type="button" data-cgt="${t.id}" style="--acc:${ACC[t.id] || '#17263A'}">${esc(t.label)}</button>`).join('')}<i class="cg-ind" aria-hidden="true"></i></div><div class="cg-prog" aria-hidden="true">${L.tabs.map((t) => `<i data-cgs="${t.id}"></i>`).join('')}</div></nav><div class="cg-pane" data-cg-pane></div><p class="cg-src">${esc(L.note)}</p></div>`;
 }
