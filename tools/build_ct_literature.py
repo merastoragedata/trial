@@ -11,6 +11,8 @@ import io, json, os, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import ct_lit_content as C
 import ct_lit_keys as K
+import ct_lit_real as XF
+FX, FX_BUILD = XF.figures(), XF.build_seq()
 from playwright.sync_api import sync_playwright
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -28,6 +30,14 @@ for t in C.TABS:
     for g in t['groups']:
         for it in g['items']:
             it['key'], it['take'], it['icon'] = K.KEYS[it['id']]
+            # realistic animated scenes replace the first figure of each connection topic; the build sequence replaces the head section
+            new = FX.get(it['id']) or (FX_BUILD if it['id'] == 'k-head' else None)
+            if new:
+                i = next(i for i, b in enumerate(it['blocks']) if b[0] == 'fig')
+                cap = it['blocks'][i][2]
+                if it['id'] == 'k-head': cap = 'Step-by-step build of the head, cut along the primary bar (simplified). Core order is indicative.'
+                if it['id'] in XF.NOTES: cap = f"{cap} {XF.NOTES[it['id']]}"
+                it['blocks'][i] = ('fig', new, cap)
 DATA = dict(title=C.TITLE, subtitle=C.SUBTITLE, note=C.NOTE, limits=K.LIMITS, facts=K.FACTS, tabs=C.TABS)
 JSON = json.dumps(DATA, ensure_ascii=False, separators=(',', ':'))
 (root/'data/ct_literature.json').write_text(JSON)

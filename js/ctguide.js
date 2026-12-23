@@ -86,8 +86,8 @@ const BLK = {
   warn: (b) => `<div class="cg-safe" role="note">${I('alert')}<div><b class="cg-tagl">Safety</b>${inl(b[1])}</div></div>`,
   tip: (b) => `<div class="cg-tip">${I('check')}<div><b class="cg-tagl">Good to know</b>${inl(b[1])}</div></div>`,
   table: (b) => `<div class="cg-tw"><table class="cg-t"><thead><tr>${b[1].map((x) => `<th>${inl(x)}</th>`).join('')}</tr></thead><tbody>${b[2].map((r, ri) => `<tr style="--r:${Math.min(ri, 12)}">${r.map((x) => `<td class="${NUM.test(x) ? 'n' : ''}">${inl(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
-  fig: (b, o) => { const conn = b[1].includes('fill="#F5F2FB"'); figN++;
-    return `<figure class="cg-fig${conn ? ' conn' : ''}">${o.mode === 'print' ? b[1] : conn ? live(b[1]) : draw(b[1])}<figcaption><span>${o.mode === 'print' ? `<b>Figure ${figN}.</b> ` : ''}${inl(b[2])}</span>${conn && o.mode !== 'print' ? `<button type="button" class="cg-pp" data-cgp aria-pressed="false">${I('pause')}<span>Pause</span></button>` : ''}</figcaption></figure>`; },
+  fig: (b, o) => { const real = b[1].includes('class="cgx'), conn = real || b[1].includes('fill="#F5F2FB"'); figN++;
+    return `<figure class="cg-fig${conn ? ' conn' : ''}${real ? ' real' : ''}">${o.mode === 'print' || real ? b[1] : conn ? live(b[1]) : draw(b[1])}<figcaption><span>${o.mode === 'print' ? `<b>Figure ${figN}.</b> ` : ''}${inl(b[2])}</span>${conn && o.mode !== 'print' ? `<button type="button" class="cg-pp" data-cgp aria-pressed="false">${I('pause')}<span>Pause</span></button>` : ''}</figcaption></figure>`; },
 };
 const body = (t, o) => `<div class="cg-take">${I('flag')}<div><b class="cg-tagl">Remember</b>${inl(t.take || '')}</div></div>` + t.blocks.map((b, i) => (BLK[b[0]]?.(b, o) ?? '').replace(/^<(\w+)/, `<$1 style="--k:${Math.min(i, 12)}"`)).join('');
 const head = (t) => `<span class="cg-ico">${I(t.icon)}</span><span class="cg-tt"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small><em>${inl(t.key || '')}</em></span>`;
