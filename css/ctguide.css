@@ -129,10 +129,10 @@
 .cg-steps li{counter-increment:s;position:relative;padding:4px 0 10px 46px;max-width:80ch}
 .cg-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:99px;display:grid;place-items:center;font:600 15.5px 'Fira Code',monospace;color:#fff;background:var(--acc,var(--cg-cu))}
 .cg-steps li:not(:last-child)::after{content:"";position:absolute;left:14px;top:32px;bottom:-2px;width:2px;background:color-mix(in srgb,var(--acc) 30%,transparent)}
-.cg-calc{position:relative;margin:8px 0 14px;padding:14px 18px 14px 22px;border-radius:12px;background:linear-gradient(135deg,#132235,#1C3049);color:#E8EEF5;font-family:'Fira Code',monospace;font-size:16.5px;overflow-x:auto}
+.cg-calc{position:relative;margin:8px 0 14px;padding:14px 18px 14px 22px;border-radius:12px;background:#F4F8FC;border:1px solid #D5E0EB;color:#17263A;font-family:'Fira Sans',sans-serif;font-style:italic;font-size:17px;line-height:1.55;overflow-x:auto}
 .cg-calc::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--cg-cu)}
 .cg-calc div{margin:4px 0;min-width:max-content}
-.cg-calc div:last-child{color:#FFD2B8;font-weight:600}
+.cg-calc div:last-child{color:#A3410F;font-weight:600}
 .cg-tw{overflow-x:auto;margin:8px 0 14px}
 .cg-t{border-collapse:separate;border-spacing:0;min-width:min(100%,600px);font-size:16.5px;border:1px solid var(--cg-line);border-radius:10px;overflow:hidden}
 .cg-t th{position:relative;background:var(--cg-soft);text-align:left;padding:11px 16px;font-weight:600;color:var(--cg-ink);border-bottom:1.5px solid var(--cg-line)}
@@ -345,3 +345,49 @@ html:root:root:root .cg.print .cg-kv span{font-size:14px!important}html:root:roo
 .cg.print .cg-body>.cg-fig.real>figcaption{margin:0;max-width:none;text-align:left}
 .cg.print .cg-ch-h,.cg.print .cg-grp{break-after:avoid;page-break-after:avoid}.cg.print .cg-card>.cg-sum+.cg-body>*:first-child{break-before:avoid}
 .cg.print .cg-ch-h{break-inside:avoid;padding-bottom:50mm!important;margin-bottom:-44mm!important;border-radius:0!important;background:linear-gradient(var(--acc),var(--acc)) top/100% calc(100% - 45mm) no-repeat!important}
+/* ---- all-connections simulator */
+.cgsim{display:block;margin:6px 0 4px}
+.cgsim .sim-ctl{display:grid;grid-template-columns:repeat(4,auto);gap:10px 26px;justify-content:start;align-items:start;padding:14px 16px;border:1px solid #D5DCE4;border-radius:12px;background:#fff}
+.cgsim .sim-g>b{display:block;font-size:13.5px;font-weight:600;color:#5B6B7E;margin-bottom:6px}
+.cgsim .sim-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cgsim .sim-chips button{font:600 15px 'Fira Sans',sans-serif;padding:9px 14px;min-height:42px;border-radius:10px;border:1.5px solid #CBD3DC;background:#F8FAFC;color:#17263A;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.cgsim .sim-chips button[aria-pressed="true"]{background:var(--acc,#475569);border-color:var(--acc,#475569);color:#fff}
+.cgsim .sim-chips button:focus-visible,.cgsim .sim-vals summary:focus-visible{outline:3px solid #1F6FB2;outline-offset:2px}
+.cgsim .sim-vals{margin:10px 0 0;border:1px dashed #CBD3DC;border-radius:10px;padding:8px 14px;background:#fff}
+.cgsim .sim-vals summary{cursor:pointer;font-size:14.5px;color:#475569;font-weight:500}
+.cgsim .sim-nums{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px 18px;margin:10px 0 4px;align-items:end}
+.cgsim .sim-nums label{display:grid;grid-template-columns:1fr auto;gap:2px 6px;font-size:13.5px;color:#5B6B7E}
+.cgsim .sim-nums label span{grid-column:1/-1}
+.cgsim .sim-nums input{font:500 15px 'Fira Code',monospace;padding:7px 9px;border:1.5px solid #CBD3DC;border-radius:8px;min-width:0;width:100%}
+.cgsim .sim-nums em{font-style:normal;align-self:center}
+.cgsim [data-sreset]{font:600 14px 'Fira Sans',sans-serif;padding:9px 12px;border-radius:9px;border:1.5px solid #CBD3DC;background:#F1F5F9;cursor:pointer;min-height:40px}
+.cgsim .sim-main{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}.cgsim .sim-fig{max-width:1040px!important;margin:0 auto!important;width:100%}
+.cgsim .sim-an{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4px 22px;align-items:start}.cgsim .sim-an>.sim-v{grid-column:1/-1}.cgsim .sim-an>table{grid-column:1;grid-row:2/span 3}.cgsim .sim-an>.sim-kv,.cgsim .sim-an>.sim-calc,.cgsim .sim-an>.sim-p{grid-column:2}
+.cgsim .sim-fig{margin:0;max-width:none}
+.cgsim .sim-fig svg{width:100%;height:auto;display:block}
+.cgsim .sim-v{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 14px;border-radius:10px;border-left:5px solid;margin-bottom:10px}
+.cgsim .sim-v b{font:700 17px 'Fira Sans',sans-serif}.cgsim .sim-v span{font-size:15.5px}
+.cgsim .sim-v.main{background:#EEF7F1;border-color:#2E8B57;color:#1F5E3B}
+.cgsim .sim-v.check{background:#EEF4FB;border-color:#1F6FB2;color:#0F3F6B}
+.cgsim .sim-v.bad{background:#FFF6E5;border-color:#D97706;color:#7A4304}
+.cgsim .sim-v.stop{background:#FDECEA;border-color:#D33A2C;color:#8A1F15}
+.cgsim .sim-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.cgsim .sim-kv>div{border:1px solid #D5DCE4;border-left:4px solid var(--acc,#475569);border-radius:9px;padding:7px 10px;background:#fff;display:grid}
+.cgsim .sim-kv b{font-size:12.5px;color:#5B6B7E;font-weight:600}
+.cgsim .sim-kv span{font:600 18px 'Fira Code',monospace;color:#17263A}
+.cgsim .sim-kv em{font-style:normal;font-size:13px;color:#5B6B7E}
+.cgsim .sim-calc{margin:8px 0}.cgsim .sim-calc>div{white-space:normal;overflow-wrap:anywhere}
+.cgsim .sim-p{font-size:15px;line-height:1.55;margin:8px 0}
+.cgsim .sim-t{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0;table-layout:auto}
+.cgsim .sim-t th{font-weight:600;text-align:center;padding:7px 8px;border-bottom:2px solid var(--acc,#475569);background:#F8FAFC}
+.cgsim .sim-t td{padding:6px 8px;border-bottom:1px dotted #CBD3DC;text-align:left;vertical-align:top}
+.cgsim .sim-t td.n{text-align:center;font-family:'Fira Code',monospace;white-space:nowrap}
+.cgsim .sim-cases tbody tr{cursor:pointer;transition:background .15s}
+.cgsim .sim-cases tbody tr:hover{background:#F1F5F9}
+.cgsim .sim-cases tr.sk-on{background:#FFF4EC;box-shadow:inset 4px 0 0 #C8501E}
+.cgsim .sim-cases tr.sk-main td:last-child{color:#1F6B44;font-weight:600}
+.cgsim .sim-cases tr.sk-bad td:last-child{color:#9A5A06;font-weight:600}
+.cgsim .sim-cases tr.sk-stop td:last-child{color:#B2261A;font-weight:600}
+.cgsim .sim-h{margin:16px 0 4px;font-size:17px}
+@media (max-width:1100px){.cgsim .sim-an{grid-template-columns:1fr}.cgsim .sim-an>*{grid-column:1!important;grid-row:auto!important}.cgsim .sim-ctl{grid-template-columns:repeat(2,auto)}.cgsim .sim-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgsim .sim-an>.sim-v+.sim-p{grid-column:1/-1!important}

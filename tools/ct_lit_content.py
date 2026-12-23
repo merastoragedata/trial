@@ -216,6 +216,50 @@ FACTORY = topic('f-tests', 'Factory and type tests', 'For reference: not repeate
   tb(['Test', 'Value', 'Proves'], ['Power frequency, primary (1 min, dry)', '460 kV', 'Main insulation'], ['Lightning impulse 1.2/50 µs', '1050 kVp', 'Surge strength'], ['Power frequency, secondaries', '3 kV, 1 min', 'Secondary insulation'], ['Partial discharge', '< 10 pC at U_{m}; < 5 pC at 1.2 U_{m}/√3', 'No voids'], ['Short-time current', '40 kA, 1 s', 'Thermal strength'], ['Dynamic current', '100 kA peak', 'Mechanical strength'], ['Continuous thermal current', '120 % of rated', 'Heating'], ['C and tan δ', 'Baseline', 'Reference for all site tests']),
   p('**Routine tests** are done on every CT, **type tests** on one CT of a design, and **special tests** by agreement.'))
 
+def _cases():
+    C1, t1, C2, t2, Cs, ts = 491.98, 0.66, 1000.0, 0.5, 20.0, 1.0
+    par = lambda *pp: (sum(c for c, t in pp), sum(c * t for c, t in pp) / sum(c for c, t in pp))
+    I = lambda c, v: 2 * 3.14159265 * 50 * c * 1e-12 * v
+    rows = []
+    spec = [('A1', 'P1-P2', 'Tap C', 'Open', 'UST', 'C1', par((C1, t1)), 10000, 'Main test for C1'),
+            ('A2', 'P1-P2', 'Tap C', 'Open', 'GST', 'C1 + Cs', par((C1, t1), (Cs, ts)), 10000, 'Cross-check of C1'),
+            ('A3', 'P1-P2', 'Tap C', 'Open', 'GST guard', 'Cs', par((Cs, ts)), 10000, 'Stray and surface check'),
+            ('A4', 'P1-P2', 'Tap C', 'Closed', 'UST', 'Not valid', None, 0, 'Open the link and repeat'),
+            ('A5', 'P1-P2', 'Tap C', 'Closed', 'GST', 'C1 + Cs', par((C1, t1), (Cs, ts)), 10000, 'Only usable case with the link closed'),
+            ('A6', 'P1-P2', 'Tap C', 'Closed', 'GST guard', 'Not valid', None, 0, 'Open the link and repeat'),
+            ('B1', 'Tap C', 'P1-P2', 'Open', 'UST', 'C1', par((C1, t1)), 500, 'Low-voltage check of C1'),
+            ('B2', 'Tap C', 'P1-P2', 'Open', 'GST', 'C1 + C2', par((C1, t1), (C2, t2)), 500, 'Cross-check of the total'),
+            ('B3', 'Tap C', 'P1-P2', 'Open', 'GST guard', 'C2', par((C2, t2)), 500, 'Main test for C2'),
+            ('B4', 'Tap C', 'P1-P2', 'Closed', 'UST', 'HV shorted', None, 0, 'Do not energise'),
+            ('B5', 'Tap C', 'P1-P2', 'Closed', 'GST', 'HV shorted', None, 0, 'Do not energise'),
+            ('B6', 'Tap C', 'P1-P2', 'Closed', 'GST guard', 'HV shorted', None, 0, 'Do not energise')]
+    for c, hv, lv, ln, md, act, pv, v, note in spec:
+        rows.append([c, hv, lv, ln, md, act, f'{pv[0]:.2f} pF' if pv else '–', f'{pv[1]:.3f} %' if pv else '–', (f'{I(pv[0], v) * 1e3:.3f} mA' if I(pv[0], v) >= 1e-3 else f'{I(pv[0], v) * 1e6:.1f} µA') if pv else '–', note])
+    return rows
+
+COMBO = [
+ topic('x-sim', 'Try any connection', 'Choose where HV and LV go, the link and the kit mode',
+  p('Pick the HV lead position, the LV lead position, link C-E and the kit mode. The diagram, the current in every path, the acting capacitance, tan δ and the loss are worked out for that exact connection. Values start from this CT: C1 = 491.98 pF and tan δ = 0.66 % (Bay 206 R phase, 7 Sep 2025). C2 = 1000 pF and Cs = 20 pF are assumed. Change any value under **Values used**.'),
+  ['sim'],
+  tip('Click any row of the twelve-case table to load that connection into the diagram.')),
+ topic('x-cases', 'All twelve connections at a glance', 'HV on P1-P2 or on the tap, link open or closed, three kit modes',
+  tb(['Case', 'HV on', 'LV on', 'Link C-E', 'Mode', 'Acting C', 'C', 'tan δ', 'Meter current', 'Use'], *_cases()),
+  cols([p('**Use A1 for C1 and B3 for C2, both with the link open.** With the link closed, only A5 gives a usable reading, and it includes the stray capacitance Cs.'), warn('Never energise B4, B5 or B6. The closed link puts the HV lead straight to earth.')],
+       [p('Values: C1 = 491.98 pF, tan δ 0.66 % (site reading); C2 = 1000 pF, tan δ 0.5 % and Cs = 20 pF, tan δ 1.0 % (assumed). 10 kV on P1-P2, 500 V on the tap, 50 Hz.'), p('Cs is the stray capacitance from P1-P2 directly to earth, including the porcelain surface. It appears whenever the ground lead is measured with HV on P1-P2.')])),
+ topic('x-math', 'Formulas and cross-checks', 'How the acting capacitance is worked out',
+  cols([tb(['Quantity', 'Formula'], ['Acting capacitance', 'C = I / (2πf × V)'], ['Tan δ (small values)', 'tan δ = W / (V × I)'], ['Capacitances in parallel', 'C = C_{a} + C_{b}'], ['Tan δ of a parallel pair', 'tan δ = (C_{a} tan δ_{a} + C_{b} tan δ_{b}) / (C_{a} + C_{b})'], ['Capacitances in series', 'C = C_{a} C_{b} / (C_{a} + C_{b})'])],
+       [tb(['Check', 'With site values'], ['A2 = A1 + A3', '511.98 = 491.98 + 20 pF'], ['B2 = B1 + B3', '1491.98 = 491.98 + 1000 pF'], ['B1 = A1', '491.98 = 491.98 pF'], ['A5 = A2', '511.98 = 511.98 pF']),
+        p('Add or subtract capacitance, current at the same voltage, or watts. **Never add or subtract tan δ values.** If a check fails, look for a wrong or loose lead, a link left closed, poor earthing or surface leakage.')]),
+  tb(['Kit mode', 'Where the ammeter is', 'What bypasses it'], ['UST', 'In the LV lead', 'Earth current, returned to the source as guard'], ['GST (LV earthed)', 'LV and earth leads join, then pass the ammeter', 'Nothing'], ['GST with guard', 'In the earth lead', 'LV current, returned to the source as guard'])),
+ topic('x-seq', 'Site sequence for C1, C2 and the cross-checks', 'One connection change, six readings',
+  ol('Isolate, discharge and earth the CT. Disconnect the primary jumpers.', 'Short P1 to P2. Short all secondary cores and earth them. Earth the CT base and the kit at the same point. Clean and dry the porcelain and the tap.',
+     'Open link C-E. Connect HV to P1-P2 and LV to the tap. Remove the temporary primary earths.', 'Do A1 (UST), then A2 (GST) and A3 (GST guard) as cross-checks, up to 10 kV.',
+     'Switch off, discharge and earth the CT before changing leads.', 'Set the voltage to 500 V or below. Connect HV to the tap and LV to P1-P2. Confirm again that link C-E is open.',
+     'Do B3 (GST guard) for C2, then B1 and B2 as cross-checks.', 'Switch off, discharge and remove the leads. Close link C-E and prove tap-to-earth continuity with a multimeter before charging.'),
+  warn('LV lead off the tap with the link open during A1 to A3: the tap floats and becomes live. With site values it rises to 10 kV × 491.98 / (491.98 + 1000) = 3.30 kV.'),
+  tip('Lead names, colours and mode names vary by kit. Follow the kit manual and the CT maker where they differ from this guide.')),
+]
+
 REFERENCE = [
  topic('r-quick', 'All tests on one page', 'Instrument, connection and how each result is judged',
   tb(['Test', 'Instrument and voltage', 'Connection', 'Link C-E', 'Judged by'],
@@ -284,6 +328,7 @@ TABS = [
    cols([tb(['Mode', 'Meter', 'HV on P1-P2, LV on C', 'HV on C, LV on P1-P2'], ['UST', 'A1', 'C1', 'C1'], ['GST', 'A1 + A2', 'C1 + stray', 'C1 + C2'], ['GSTg', 'A2', 'Stray only', 'C2'])],
         [p('**Check on every set:** GST = UST + GSTg, for current and for capacitance. If it does not add up, a lead is misplaced or the porcelain is leaking.'), p('In the C1 test, C2 carries almost no current, because C and earth are both near 0 V.')])),
  ])]),
+ dict(id='combo', label='All connections', groups=[dict(items=COMBO)]),
  dict(id='cores', label='Cores and classes', groups=[dict(items=[
   topic('c-cores', 'The five wound cores and their terminals', 'Core, class and all 15 secondary terminals', fig(f.cores(), 'Wound cores of the 220 kV Mehru CT on the common primary bar. Core order and use are indicative; check the scheme drawing.'),
    cols([p('Each core is a separate ring wound from thin steel strip, with its own secondary spread evenly round it. Saturation of one core does not affect the others. Protection cores normally use grain-oriented silicon steel; metering cores often use nickel-iron or nanocrystalline alloy, which reaches high accuracy at low current and saturates early.'), p('Values are for 400/1 A and 800/1 A in that order. The primary is one turn, so S1-S2 has about 400 turns and S1-S3 about 800.')],
