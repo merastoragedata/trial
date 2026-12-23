@@ -24,7 +24,7 @@ const P = {
 };
 const I = (k, cls = '') => `<svg class="cg-ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k] || P.doc}"/></svg>`;
 const HICON = [[/^what it tells/i, 'eye'], [/connection/i, 'plug'], [/theory/i, 'bolt'], [/worked|example|calculation/i, 'calc'], [/judg|limit/i, 'flag'], [/safety|warning/i, 'alert']];
-const ACC = { tests: '#C8501E', cores: '#6A4FB3', burden: '#1F6FB2', build: '#0F766E', tap: '#A16207' };
+const ACC = { tests: '#C8501E', cores: '#6A4FB3', burden: '#1F6FB2', build: '#0F766E', tap: '#A16207', ref: '#475569' };
 
 // ---------------------------------------------------------------- hero: a live tank CT with current flowing
 const words = (h) => h.split('<br>').map((ln) => ln.split(' ').map((w) => `<span class="cg-w">${w}</span>`).join(' ')).join('<br>');

@@ -3,6 +3,11 @@ Plain language, one idea per line. Used by the portal section, the PDF, the Word
 
 # id: (key point, takeaway for the field, icon)
 KEYS = {
+ 'r-quick': ('Every CT test with its instrument, connection, link position and how the result is judged.', 'Use it as the site checklist.', 'data'),
+ 'r-temp':  ('IR halves for every 10 °C rise: correct to 20 °C before comparing.', 'Use oil temperature, not air.', 'data'),
+ 'r-fail':  ('Each failure mode of an oil-paper CT, its early sign and the test that sees it first.', 'Tan δ trend and DGA see most faults early.', 'norms'),
+ 'r-when':  ('Test at commissioning, on schedule, and after faults, long outages or relay mal-operation.', 'The commissioning values are the baseline.', 'data'),
+ 'r-gloss': ('Short definitions of every term used in this guide.', 'Guard: current that bypasses the meter.', 'data'),
  'g-prep':    ('Permit, isolation, earthing, calibrated instruments and full records, before the first lead goes on.',
                'Discharge after every test and refit every link before returning the permit.', 'norms'),
  'g-order':   ('DC magnetises cores and an open link changes C1, so the order of tests matters.',
