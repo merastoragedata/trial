@@ -67,8 +67,8 @@ def font(st, size, bold=False, color='17263A', before=0, after=4, keep=False):
     for a in ('w:ascii', 'w:hAnsi', 'w:eastAsia', 'w:cs'): rf.set(qn(a), 'Calibri')
     for a in ('w:asciiTheme', 'w:hAnsiTheme', 'w:eastAsiaTheme', 'w:cstheme'): rf.attrib.pop(qn(a), None)
     f = st.paragraph_format; f.space_before, f.space_after, f.keep_with_next = Pt(before), Pt(after), keep
-font(D.styles['Normal'], 11); font(D.styles['Title'], 28, True, after=4); font(D.styles['Heading 1'], 20, True, 'FFFFFF', 0, 8, True); font(D.styles['Heading 2'], 14.5, True, before=16, after=1, keep=True)
-font(D.styles['Heading 3'], 11.5, True, '17263A', 9, 2, True); font(D.styles['Caption'], 9.5, False, '4C5B6E', 2, 8)
+font(D.styles['Normal'], 12); font(D.styles['Title'], 28, True, after=4); font(D.styles['Heading 1'], 20, True, 'FFFFFF', 0, 8, True); font(D.styles['Heading 2'], 16.5, True, before=16, after=1, keep=True)
+font(D.styles['Heading 3'], 13, True, '17263A', 9, 2, True); font(D.styles['Caption'], 10.5, False, '4C5B6E', 2, 8)
 D.styles['List Bullet'].paragraph_format.space_after = D.styles['List Number'].paragraph_format.space_after = Pt(2)
 def shade(el, col):
     x = OxmlElement('w:shd'); x.set(qn('w:val'), 'clear'); x.set(qn('w:color'), 'auto'); x.set(qn('w:fill'), col); el.append(x)
@@ -98,7 +98,7 @@ def callout(label, text, fill, edge, lcol):
 def calc(lines):
     for i, l in enumerate(lines):
         P = runs(D.add_paragraph(), l, bold=i == len(lines) - 1, color='FFFFFF'); shade(P._p.get_or_add_pPr(), '1C3049'); pborder(P, 'left', 'C8501E', '24', '8')
-        for r in P.runs: r.font.name = 'Consolas'; r.font.size = Pt(10)
+        for r in P.runs: r.font.name = 'Consolas'; r.font.size = Pt(11)
         P.paragraph_format.left_indent = Mm(3); P.paragraph_format.space_after = Pt(8 if i == len(lines)-1 else 0); P.paragraph_format.keep_with_next = i < len(lines) - 1
 def edge(k):
     e = OxmlElement('w:'+k); [e.set(qn('w:'+a), v) for a, v in (('val', 'dotted' if k.startswith('inside') else 'single'), ('sz', '4'), ('space', '0'), ('color', 'B9C5D1'))]; return e
@@ -118,7 +118,7 @@ def table(head, rows):
         for ci, x in enumerate(r):
             c = T.cell(ri, ci); c.width = Mm(w[ci]); P = runs(c.paragraphs[0], x, ri == 0); P.paragraph_format.space_before = Pt(2); P.paragraph_format.space_after = Pt(2); P.paragraph_format.keep_with_next = ri < len(rows)
             if ri and NUM.match(x): P.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            for z in P.runs: z.font.size = Pt(10)
+            for z in P.runs: z.font.size = Pt(11)
             if ri == 0: shade(c._tc.get_or_add_tcPr(), 'E6EDF5')
     for ci, x in enumerate(w): T.columns[ci].width = Mm(x)
     D.add_paragraph().paragraph_format.space_after = Pt(2)
@@ -133,7 +133,7 @@ for t in C.TABS:
     pborder(P, 'bottom', ACC[t['id']], '12', '2')
     for g in t['groups']:
         for it in g['items']:
-            P = D.add_paragraph(); P.paragraph_format.space_after = Pt(2); r = P.add_run(it['title'] + '  '); r.bold = True; r.font.size = Pt(10.5); runs(P, it['key'], color='5B6B7E', size=10)
+            P = D.add_paragraph(); P.paragraph_format.space_after = Pt(2); r = P.add_run(it['title'] + '  '); r.bold = True; r.font.size = Pt(11.5); runs(P, it['key'], color='5B6B7E', size=11)
 P = D.add_paragraph(C.NOTE); P.paragraph_format.space_before = Pt(12); P.runs[0].font.size = Pt(9.5); P.runs[0].font.color.rgb = RGBColor(0x5B, 0x6B, 0x7E)
 k = 0
 for t in C.TABS:
@@ -143,7 +143,7 @@ for t in C.TABS:
         for it in g['items']:
             H = D.add_heading(it['title'], 2); pborder(H, 'left', ACC[t['id']], '30', '8')
             P = D.add_paragraph(it['sub']); P.runs[0].font.color.rgb = RGBColor(0x5B, 0x6B, 0x7E); P.paragraph_format.keep_with_next = True; P.paragraph_format.space_after = Pt(2)
-            P = runs(D.add_paragraph(), it['key'], size=11.5); P.paragraph_format.keep_with_next = True
+            P = runs(D.add_paragraph(), it['key'], size=13); P.paragraph_format.keep_with_next = True
             callout('Remember', it['take'], 'FBF1EC' if t['id'] == 'tests' else 'F2F5F9', ACC[t['id']], ACC[t['id']])
             for b in it['blocks']:
                 if b[0] == 'p': runs(D.add_paragraph(), b[1])
