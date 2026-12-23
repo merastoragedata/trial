@@ -3,6 +3,10 @@ Plain language, one idea per line. Used by the portal section, the PDF, the Word
 
 # id: (key point, takeaway for the field, icon)
 KEYS = {
+ 'g-prep':    ('Permit, isolation, earthing, calibrated instruments and full records, before the first lead goes on.',
+               'Discharge after every test and refit every link before returning the permit.', 'norms'),
+ 'g-order':   ('DC magnetises cores and an open link changes C1, so the order of tests matters.',
+               'Insulation tests first, demagnetise, then the magnetic tests.', 'data'),
  'p-ir':      ('A fast health screen for the main insulation: big drops mean moisture or dirt.',
                'Compare with last time and the other two phases. A tenfold fall needs action.', 'bolt'),
  'p-tand':    ('The main condition test. Tan δ tells you how good the insulation is; capacitance tells you the layers are intact.',
