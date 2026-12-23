@@ -1,6 +1,6 @@
 // Small DOM, chart and circular-viewer helpers.
-import { DB, fmtDate, toDate } from './data.js?v=20261223.0708';
-import { SEV_LABEL } from './rules.js?v=20261223.0708';
+import { DB, fmtDate, toDate } from './data.js?v=20261223.0733';
+import { SEV_LABEL } from './rules.js?v=20261223.0733';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Shape-coded status (readable without colour): ◆ critical · ▲ alert · ● watch · ✓ normal · i info · – no data
@@ -52,7 +52,7 @@ const fyPlugin = {
     for (let y = y0; y <= y1; y++) {
       const px = x.getPixelForValue(new Date(y, 3, 1).getTime()); if (px < a.left + 2 || px > a.right - 2) continue;
       ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
-      if (px < a.right - 60) ctx.fillText(`FY ${y}-${String(y + 1).slice(2)}`, px + 4, a.top + 11);
+      if (px < a.right - 54) ctx.fillText(`FY ${y}-${String(y + 1).slice(2)}`, px + 3, a.top - 6);
     }
     ctx.restore();
   },
@@ -141,7 +141,64 @@ const labelPlugin = {
 if (window.Chart) Chart.register(labelPlugin);
 
 const RMQ = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// ------------------------------------------------------------------ y axis in thirds (as the energy audit portal)
+// The axis starts at zero and is cut in thirds of the normal value (the median size of the values shown):
+// ⅓, ⅔, normal, then a third more, ending one third above the highest value (at least ⅓ above normal).
+// A steady reading draws as a steady line near the normal mark; a change shows by how many thirds it moves.
+// A limit is drawn only when it lies within a third of the data. Far outliers (12+ points) are clipped and marked.
+const AXIS_KEY = 'diag.axis3';
+export const axisPref = () => { try { return localStorage.getItem(AXIS_KEY) || 'third'; } catch { return 'third'; } };
+const qtl = (s, p) => { const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
+export function thirds(vals, extra = [], clip = true) {
+  const v = vals.filter(x => x != null && Number.isFinite(x)).sort((a, b) => a - b); if (!v.length) return null;
+  const abs = v.map(Math.abs).filter(x => x > 0).sort((a, b) => a - b), n = abs.length ? qtl(abs, 0.5) : 1, st = n / 3;
+  const cq = clip && v.length >= 12;   // several series together (gases) are never clipped: each is its own reading
+  let hi = cq ? qtl(v, 0.95) : v.at(-1), lo = cq ? qtl(v, 0.05) : v[0];
+  if (v.at(-1) <= hi + n * 0.5) hi = v.at(-1);
+  if (v[0] >= lo - n * 0.5) lo = v[0];
+  for (const e of extra) if (e != null && e <= hi + st && e >= lo - st) { hi = Math.max(hi, e); lo = Math.min(lo, e); }
+  const hk = Math.max(4, Math.floor(hi / st + 1e-9) + 1), lk = lo < 0 ? -(Math.floor(-lo / st + 1e-9) + 1) : 0;
+  let ticks = []; for (let k = lk; k <= hk; k++) ticks.push(+(k * st).toPrecision(12));
+  for (let k = 3; ticks.length > 10; k *= 2) ticks = ticks.filter((t, i, a) => Math.round(t / st) % k === 0 || i === a.length - 1);
+  if (ticks.length > 2 && ticks.at(-1) - ticks.at(-2) < 0.6 * (ticks[1] - ticks[0])) ticks.splice(-2, 1);   // no two labels crowded at the top
+  return { lo: lk * st, hi: hk * st, step: st, ticks, normal: n };
+}
+export const tickTxt = (v) => { if (v === 0) return '0'; const a = Math.abs(v); return String(+v.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3)); };
+// arrow at the edge for a reading off the scale
+const offPlugin = {
+  id: 'offscale',
+  afterDatasetsDraw(chart) {
+    const { ctx, chartArea: a, scales: { y } } = chart; if (!a || !y) return;
+    chart.data.datasets.forEach((d, i) => { if (d.isLimit || d.isRef) return; const m = chart.getDatasetMeta(i); if (m.hidden) return;
+      d.data.forEach((p, k) => { if (p?.y == null) return; const up = p.y > y.max, dn = p.y < y.min; if (!up && !dn) return;
+        const x = m.data[k]?.x; if (x == null) return; ctx.save(); ctx.fillStyle = d.borderColor; ctx.beginPath();
+        if (up) { ctx.moveTo(x - 6, a.top + 10); ctx.lineTo(x, a.top + 1); ctx.lineTo(x + 6, a.top + 10); } else { ctx.moveTo(x - 6, a.bottom - 10); ctx.lineTo(x, a.bottom - 1); ctx.lineTo(x + 6, a.bottom - 10); }
+        ctx.fill(); ctx.restore(); }); });
+  },
+};
+if (window.Chart) Chart.register(offPlugin);
+/** Chart.js value-axis options for the thirds axis (bar charts); {} when the user picked Zoom. */
+export function thirdsAxis(vals, extra = []) {
+  if (axisPref() === 'fit') return {};
+  const T = thirds(vals, extra); if (!T) return {};
+  return { min: T.lo, max: T.hi, afterBuildTicks: (ax) => { ax.ticks = T.ticks.map(v => ({ value: v })); },
+    ticks: { autoSkip: false, callback: (v) => tickTxt(v), font: (c) => ({ weight: Math.abs(c.tick?.value - T.normal) < T.step / 100 ? '700' : '400' }) } };
+}
+/** Thirds / Zoom (/ Limits) switch above a chart; the choice is kept in this browser and applies to every graph. */
+function axisSwitch(canvas, o, mode) {
+  const box = canvas.parentElement; if (!box) return;
+  let sw = box.previousElementSibling?.classList?.contains('ch-tg') ? box.previousElementSibling : null;
+  const opts = [['third', 'Thirds', 'Axis from zero in thirds of the normal value'], ['fit', 'Zoom', 'Zoom in on the data, so the smallest changes show']];
+  if (o.full) opts.push(['lim', 'Limits', 'Axis from zero up to the highest limit, every limit band in view']);
+  const html = opts.map(([k, l, t]) => `<button type="button" data-ax="${k}" aria-pressed="${mode === k}" title="${t}">${l}</button>`).join('');
+  if (!sw) { box.insertAdjacentHTML('beforebegin', `<div class="ch-tg" role="group" aria-label="Y axis">${html}</div>`); sw = box.previousElementSibling; } else sw.innerHTML = html;
+  sw.onclick = (ev) => { const b = ev.target.closest('[data-ax]'); if (!b) return; try { localStorage.setItem(AXIS_KEY, b.dataset.ax); } catch { }
+    charts.slice().forEach(ch => { const cv = ch.canvas; if (!cv?.__lc || !cv.isConnected) return; ch.destroy(); const c2 = lineChart(cv, cv.__lc.o); if (cv.__chart) cv.__chart = c2; }); };
+}
 export function lineChart(canvas, o) {
+  canvas.__lc = { o }; const i0 = charts.findIndex(c => c.canvas === canvas); if (i0 >= 0) charts.splice(i0, 1);
+  let mode = o.axis || axisPref(); if (mode === 'lim' && !o.full) mode = 'third';
   const ink3 = css('--ink-3'), line = css('--line');
   const xs = o.series.flatMap(s => s.points.map(p => toDate(p.x).getTime()));
   const xmin = Math.min(...xs), xmax = Math.max(...xs);
@@ -167,7 +224,7 @@ export function lineChart(canvas, o) {
   });
   // round grid step near 20 % of the element's own average
   let ystep = null, ymin, ymax;
-  if (o.stepRef && o.series.length >= 1) {
+  if (o.stepRef && mode === 'fit' && o.series.length >= 1) {
     const ys0 = o.series[0].points.map(p => p.y).filter(y => y != null), ys = o.series.flatMap(se => se.points.map(p => p.y)).filter(y => y != null);
     const avg = ys0.reduce((a, b) => a + b, 0) / ys0.length;
     ystep = niceStep(Math.abs(avg) * 0.2) || niceStep((Math.max(...ys) - Math.min(...ys)) / 5 || 1);
@@ -177,9 +234,14 @@ export function lineChart(canvas, o) {
     ymin = Math.floor(lo / ystep) * ystep - (lo % ystep === 0 ? ystep : 0); ymax = Math.ceil(hi / ystep) * ystep + (hi % ystep === 0 ? ystep : 0);
     if (o.zero && ymin < 0 && Math.min(...ys) >= 0) ymin = 0;
   }
-  if (o.full && o.series.length) {               // graph 1: zero to just above the highest limit, every limit band visible
+  if (o.full && mode === 'lim' && o.series.length) {               // graph 1: zero to just above the highest limit, every limit band visible
     const ys = o.series.flatMap(se => se.points.map(p => p.y)).filter(y => y != null), top = Math.max(...ys, ...(o.limits || []).map(l => l.y));
     ystep = niceStep(top / 5) || 0.2; if (/^2\.5/.test(String(ystep / 10 ** Math.floor(Math.log10(ystep))))) ystep *= 0.8; ymin = Math.min(0, Math.floor(Math.min(...ys) / ystep) * ystep); ymax = +(Math.ceil(top * 1.05 / ystep) * ystep).toFixed(6);
+  }
+  let T3 = null;
+  if (mode === 'third' && o.series.length) {
+    T3 = thirds(o.series.flatMap(se => se.points.map(p => p.y)), (o.limits || []).map(l => l.y), o.series.length === 1);
+    if (T3) { ystep = T3.step; ymin = T3.lo; ymax = T3.hi; }
   }
   for (const l of o.limits || []) {
     ds.push({ label: l.label, data: [{ x: xmin - pad, y: l.y }, { x: xmax + pad, y: l.y }], borderColor: l.color || css('--crit'),
@@ -191,11 +253,11 @@ export function lineChart(canvas, o) {
       responsive: true, maintainAspectRatio: false, parsing: false,
       animation: RMQ() ? false : { duration: 700, easing: 'easeOutQuart', delay: (ctx) => ctx.type === 'data' && ctx.mode === 'default' && !ctx.chart.data.datasets[ctx.datasetIndex]?.isLimit ? ctx.dataIndex * 110 + ctx.datasetIndex * 60 : 0 },
       animations: RMQ() ? {} : { y: { from: (ctx) => ctx.type === 'data' && ctx.mode === 'default' && !ctx.chart.data.datasets[ctx.datasetIndex]?.isLimit ? ctx.chart.chartArea?.bottom : undefined } },
-      layout: { padding: { top: 14, right: 6 } },
+      layout: { padding: { top: 24, right: 6 } },
       interaction: { mode: 'nearest', intersect: false },
       scales: {
-        x: { type: 'linear', min: xmin - pad, max: xmax + pad, grid: { color: line, drawTicks: false }, border: { display: false }, ticks: { color: ink3, maxTicksLimit: 6, padding: 6, callback: v => dts.length <= 6 ? fmtDate(new Date(v)) : new Date(v).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) }, afterBuildTicks: (ax) => { if (dts.length <= 6) ax.ticks = dts.map(v => ({ value: v })); } },
-        y: ystep ? { min: ymin, max: ymax, grid: { color: line, drawTicks: false }, border: { display: false, dash: [2, 4] }, ticks: { color: ink3, padding: 6, stepSize: ystep }, title: { display: !!o.yLabel, text: o.yLabel, color: ink3, font: { size: 11 } } }
+        x: { type: 'linear', min: xmin - pad, max: xmax + pad, grid: { display: false, drawTicks: false }, border: { display: false }, ticks: { color: ink3, maxTicksLimit: 6, padding: 6, callback: v => dts.length <= 6 ? fmtDate(new Date(v)) : new Date(v).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) }, afterBuildTicks: (ax) => { if (dts.length <= 6) ax.ticks = dts.map(v => ({ value: v })); } },
+        y: ystep ? { min: ymin, max: ymax, grid: { color: line, drawTicks: false }, border: { display: false, dash: [2, 4] }, ticks: T3 ? { color: ink3, padding: 6, autoSkip: false, callback: (v) => tickTxt(v), font: (c) => ({ weight: T3 && Math.abs(c.tick?.value - T3.normal) < T3.step / 100 ? '700' : '400' }) } : { color: ink3, padding: 6, stepSize: ystep }, afterBuildTicks: (ax) => { if (T3) ax.ticks = T3.ticks.map(v => ({ value: v })); }, title: { display: !!o.yLabel, text: o.yLabel, color: ink3, font: { size: 11 } } }
           : { grid: { color: line, drawTicks: false }, border: { display: false }, ticks: { color: ink3, padding: 6 }, title: { display: !!o.yLabel, text: o.yLabel, color: ink3, font: { size: 11 } }, suggestedMin: o.yMin, suggestedMax: o.yMax, beginAtZero: !!o.zero, grace: '8%' },
       },
       plugins: {
@@ -209,7 +271,7 @@ export function lineChart(canvas, o) {
       },
     },
   });
-  charts.push(c); return c;
+  charts.push(c); if (o.toggle !== false) axisSwitch(canvas, o, mode); return c;
 }
 
 export function barChart(canvas, o) {
@@ -218,7 +280,7 @@ export function barChart(canvas, o) {
   for (const l of o.limits || []) ds.push({ type: 'line', label: l.label, data: o.labels.map(() => l.y), borderColor: l.color || css('--crit'), borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, isLimit: true });
   const c = new Chart(canvas, { data: { labels: o.labels, datasets: ds }, options: {
     responsive: true, maintainAspectRatio: false, animation: false,
-    scales: { x: { grid: { display: false }, ticks: { color: ink3, font: { size: 11 } } }, y: { beginAtZero: true, grid: { color: line }, ticks: { color: ink3 }, title: { display: !!o.yLabel, text: o.yLabel, color: ink3 } } },
+    scales: { x: { grid: { display: false }, ticks: { color: ink3, font: { size: 11 } } }, y: (() => { const ta = thirdsAxis(o.series.flatMap(s => s.data), (o.limits || []).map(l => l.y)); return { beginAtZero: true, grid: { color: line }, ...ta, ticks: { color: ink3, ...(ta.ticks || {}) }, title: { display: !!o.yLabel, text: o.yLabel, color: ink3 } }; })() },
     plugins: { legend: { position: 'bottom', labels: { color: css('--ink-2'), boxWidth: 10, font: { size: 11 } } }, tooltip: { filter: it => !it.dataset.isLimit } },
   } });
   charts.push(c); return c;
