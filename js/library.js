@@ -1,8 +1,8 @@
 // Nameplate library: every nameplate in one place — ICTs, reactor, bushings, circuit breakers, and upload slots for the rest.
-import { DB, unitName, bayTitle } from './data.js?v=20261223.0745';
-import { esc, $, $$ } from './ui.js?v=20261223.0745';
-import { IC } from './icons.js?v=20261223.0745';
-import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20261223.0745';
+import { DB, unitName, bayTitle } from './data.js?v=20261223.1005';
+import { esc, $, $$ } from './ui.js?v=20261223.1005';
+import { IC } from './icons.js?v=20261223.1005';
+import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20261223.1005';
 
 let BU = null;
 export async function loadBushings() {
