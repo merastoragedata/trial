@@ -27,6 +27,7 @@ const HICON = [[/^what it tells/i, 'eye'], [/connection/i, 'plug'], [/theory/i, 
 const ACC = { tests: '#C8501E', cores: '#6A4FB3', burden: '#1F6FB2', build: '#0F766E', tap: '#A16207' };
 
 // ---------------------------------------------------------------- hero: a live tank CT with current flowing
+const words = (h) => h.split('<br>').map((ln) => ln.split(' ').map((w) => `<span class="cg-w">${w}</span>`).join(' ')).join('<br>');
 const sheds = () => Array.from({ length: 10 }, (_, i) => `<ellipse cx="180" cy="${170 + i * 18}" rx="44" ry="7" class="cg-shed"/>`).join('');
 const rings = () => [118, 149, 180, 211, 242].map((x, i) => `<ellipse cx="${x}" cy="96" rx="9" ry="31" class="cg-ring" style="--i:${i}"/>`).join('');
 const HERO_ART = `<svg class="cg-art" viewBox="0 0 360 430" role="img" aria-label="Live tank current transformer with primary current flowing through the head and secondary current flowing down to the terminal box">
@@ -53,7 +54,7 @@ const WAVE = `<svg class="cg-wave" viewBox="0 0 600 40" preserveAspectRatio="non
 function hero(L, o) {
   const dl = o.dl ? `<div class="cg-dl">${o.dl.pdf ? `<a class="cg-btn pri" href="${o.dl.pdf}" download="CT_Literature.pdf">${I('download')} PDF</a>` : ''}${o.dl.docx ? `<a class="cg-btn" href="${o.dl.docx}" download="CT_Literature.docx">${I('download')} Word</a>` : ''}${o.dl.html ? `<a class="cg-btn" href="${o.dl.html}" download="CT_Literature.html">${I('download')} Interactive guide</a>` : ''}</div>` : '';
   const facts = (L.facts || []).map(([v, u]) => `<div class="cg-fact"><b data-count="${/^\d+$/.test(v) ? v : ''}">${esc(v)}</b><span>${esc(u)}</span></div>`).join('');
-  return `<header class="cg-hero"><div class="cg-hero-t"><div class="cg-kick">${I('book')} Field guide · 400 kV RS Karjat</div><h2>Current transformers,<br>tested right.</h2>
+  return `<header class="cg-hero"><div class="cg-hero-t"><div class="cg-kick">${I('book')} Field guide · 400 kV RS Karjat</div><h2>${words('Current transformers,<br>tested right.')}</h2>
     <p class="cg-lead">${esc(L.subtitle)}. What each test tells you, how to connect it, how to judge it, and what to watch for.</p><div class="cg-facts">${facts}</div>${dl}</div>
     <div class="cg-hero-a">${HERO_ART}</div>${WAVE}</header>`;
 }
@@ -70,6 +71,11 @@ const limits = (L) => (L.limits || []).length ? `<section class="cg-lims"><div c
 const NUM = /^[\s−\-+≥≤<>~]*[\d.,]+\s*(%|V|A|mA|µA|Ω|mΩ|µΩ|MΩ|GΩ|pF|kV|VA|°C|mm²|m|s|Hz)?\s*$/;
 const LEAD = /<polyline points="([^"]+)" fill="none" stroke="(#C8501E|#1F6FB2|#17263A)" stroke-width="(1\.[6-9]|2(\.\d)?|2\.5)"([^>]*)\/>/g;
 const leads = (svg) => svg.replace(LEAD, (m, pts, c, w, _d, rest) => `<polyline class="cg-lead" pathLength="1" points="${pts}" fill="none" stroke="${c}" stroke-width="${w}"${rest}/><polyline class="cg-flow" points="${pts}" fill="none" stroke="#fff" stroke-width="${Math.max(1, w - 0.6)}" stroke-linecap="round"${rest}/>`);
+const NODE = /<circle ([^>]*?)r="(4|4\.5|5|5\.5)" fill="#fff"/g;
+const live = (svg) => leads(svg).replace(NODE, (m, a, r) => `<circle class="cg-node" ${a}r="${r}" fill="#fff"`);
+let dn = 0;
+const DRAW = /<(line|polyline|path) (?![^>]*stroke-dasharray)(?=[^>]*stroke="#)([^>]*?)(\/?)>/g;
+const draw = (svg) => { dn = 0; return svg.replace(DRAW, (m, t, a, c) => `<${t} class="cg-dr" pathLength="1" style="--d:${Math.min(dn++, 14)}" ${a}${c}>`); };
 let figN = 0;
 const BLK = {
   p: (b) => `<p>${inl(b[1])}</p>`,
@@ -79,9 +85,9 @@ const BLK = {
   eq: (b) => `<div class="cg-calc">${b[1].map((x, i) => `<div style="--j:${i}">${inl(x)}</div>`).join('')}</div>`,
   warn: (b) => `<div class="cg-safe" role="note">${I('alert')}<div><b class="cg-tagl">Safety</b>${inl(b[1])}</div></div>`,
   tip: (b) => `<div class="cg-tip">${I('check')}<div><b class="cg-tagl">Good to know</b>${inl(b[1])}</div></div>`,
-  table: (b) => `<div class="cg-tw"><table class="cg-t"><thead><tr>${b[1].map((x) => `<th>${inl(x)}</th>`).join('')}</tr></thead><tbody>${b[2].map((r) => `<tr>${r.map((x) => `<td class="${NUM.test(x) ? 'n' : ''}">${inl(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+  table: (b) => `<div class="cg-tw"><table class="cg-t"><thead><tr>${b[1].map((x) => `<th>${inl(x)}</th>`).join('')}</tr></thead><tbody>${b[2].map((r, ri) => `<tr style="--r:${Math.min(ri, 12)}">${r.map((x) => `<td class="${NUM.test(x) ? 'n' : ''}">${inl(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
   fig: (b, o) => { const conn = b[1].includes('fill="#F5F2FB"'); figN++;
-    return `<figure class="cg-fig${conn ? ' conn' : ''}">${conn && o.mode !== 'print' ? leads(b[1]) : b[1]}<figcaption><span>${o.mode === 'print' ? `<b>Figure ${figN}.</b> ` : ''}${inl(b[2])}</span>${conn && o.mode !== 'print' ? `<button type="button" class="cg-pp" data-cgp aria-pressed="false">${I('pause')}<span>Pause</span></button>` : ''}</figcaption></figure>`; },
+    return `<figure class="cg-fig${conn ? ' conn' : ''}">${o.mode === 'print' ? b[1] : conn ? live(b[1]) : draw(b[1])}<figcaption><span>${o.mode === 'print' ? `<b>Figure ${figN}.</b> ` : ''}${inl(b[2])}</span>${conn && o.mode !== 'print' ? `<button type="button" class="cg-pp" data-cgp aria-pressed="false">${I('pause')}<span>Pause</span></button>` : ''}</figcaption></figure>`; },
 };
 const body = (t, o) => `<div class="cg-take">${I('flag')}<div><b class="cg-tagl">Remember</b>${inl(t.take || '')}</div></div>` + t.blocks.map((b, i) => (BLK[b[0]]?.(b, o) ?? '').replace(/^<(\w+)/, `<$1 style="--k:${Math.min(i, 12)}"`)).join('');
 const head = (t) => `<span class="cg-ico">${I(t.icon)}</span><span class="cg-tt"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small><em>${inl(t.key || '')}</em></span>`;
@@ -96,14 +102,19 @@ export function renderGuide(L, o = {}) {
     const chapters = L.tabs.map((t) => `<section class="cg-ch" style="--acc:${ACC[t.id] || '#17263A'}"><h3 class="cg-ch-h">${esc(t.label)}</h3>${t.groups.map((g) => `${g.label ? `<div class="cg-grp">${esc(g.label)}</div>` : ''}${g.items.map((it) => `<article class="cg-card open"><div class="cg-sum">${head(it)}</div><div class="cg-body">${body(it, o)}</div></article>`).join('')}`).join('')}</section>`).join('');
     return `<div class="cg print">${hero(L, {})}${limits(L)}<section class="cg-toc"><h3>Inside this guide</h3>${toc}</section>${chapters}<p class="cg-src">${esc(L.note)}</p></div>`;
   }
-  return `<div class="cg" data-cg>${hero(L, o)}${limits(L)}<nav class="cg-nav" aria-label="Guide chapters"><div class="cg-tabs" role="group">${L.tabs.map((t) => `<button type="button" data-cgt="${t.id}" style="--acc:${ACC[t.id] || '#17263A'}">${esc(t.label)}</button>`).join('')}<i class="cg-ind" aria-hidden="true"></i></div></nav><div class="cg-pane" data-cg-pane></div><p class="cg-src">${esc(L.note)}</p></div>`;
+  return `<div class="cg" data-cg>${hero(L, o)}${limits(L)}<nav class="cg-nav" aria-label="Guide chapters"><div class="cg-tabs" role="group">${L.tabs.map((t) => `<button type="button" data-cgt="${t.id}" style="--acc:${ACC[t.id] || '#17263A'}">${esc(t.label)}</button>`).join('')}<i class="cg-ind" aria-hidden="true"></i></div><div class="cg-prog" aria-hidden="true">${L.tabs.map((t) => `<i data-cgs="${t.id}"></i>`).join('')}</div></nav><div class="cg-pane" data-cg-pane></div><p class="cg-src">${esc(L.note)}</p></div>`;
 }
 function pane(root, L) {
   const T = L.tabs.find((t) => t.id === ST.tab) || L.tabs[0], many = T.groups.length > 1, acc = ACC[T.id] || '#17263A';
   const G = many ? T.groups.find((g) => g.id === ST.grp) || T.groups[0] : T.groups[0];
-  const el = root.querySelector('[data-cg-pane]');
-  el.innerHTML = `<div class="cg-sub">${many ? `<div class="cg-chips" role="group" aria-label="Side of the CT">${T.groups.map((g) => `<button type="button" data-cgg="${g.id}" aria-pressed="${g === G}">${esc(g.label)} <span>${g.items.length}</span></button>`).join('')}</div>` : `<span class="cg-cnt">${G.items.length} topic${G.items.length > 1 ? 's' : ''}</span>`}<button type="button" class="cg-btn sm" data-cgall>Open all</button></div>
-    <div class="cg-list">${G.items.map((t, k) => card(t, k, acc)).join('')}</div>`;
+  const el = root.querySelector('[data-cg-pane]'), ix = L.tabs.indexOf(T), prv = L.tabs[ix - 1], nxt = L.tabs[ix + 1];
+  root.style.setProperty('--acc', acc);
+  root.querySelectorAll('[data-cgs]').forEach((s, i) => s.classList.toggle('on', i <= ix));
+  const step = (t, d) => t ? `<button type="button" class="cg-step ${d}" data-cggo="${t.id}" style="--acc:${ACC[t.id]}">${d === 'next' ? `<span><small>Next chapter</small><b>${esc(t.label)}</b></span>${I('chev', 'r')}` : `${I('chev', 'l')}<span><small>Previous chapter</small><b>${esc(t.label)}</b></span>`}</button>` : '<span></span>';
+  el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
+  el.innerHTML = `<div class="cg-chap"><b>Chapter ${ix + 1} of ${L.tabs.length}</b><span>${esc(T.label)}</span></div><div class="cg-sub">${many ? `<div class="cg-chips" role="group" aria-label="Side of the CT">${T.groups.map((g) => `<button type="button" data-cgg="${g.id}" aria-pressed="${g === G}">${esc(g.label)} <span>${g.items.length}</span></button>`).join('')}</div>` : `<span class="cg-cnt">${G.items.length} topic${G.items.length > 1 ? 's' : ''}</span>`}<button type="button" class="cg-btn sm" data-cgall>Open all</button></div>
+    <div class="cg-list">${G.items.map((t, k) => card(t, k, acc)).join('')}</div><div class="cg-steps2">${step(prv, 'prev')}${step(nxt, 'next')}</div>`;
+  el.querySelectorAll('[data-cggo]').forEach((b) => b.onclick = () => { ST.tab = b.dataset.cggo; ST.grp = L.tabs.find((t) => t.id === ST.tab).groups[0].id || ''; pane(root, L); root.querySelector('.cg-nav').scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); });
   root.querySelectorAll('[data-cgt]').forEach((b) => { const on = b.dataset.cgt === T.id; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
   const on = root.querySelector('[data-cgt].on'), ind = root.querySelector('.cg-ind');
   if (on && ind) { ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.background = acc; }
