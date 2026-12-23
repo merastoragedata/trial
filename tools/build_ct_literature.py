@@ -21,7 +21,7 @@ from docx.shared import Mm, Pt, RGBColor
 
 root = pathlib.Path(__file__).resolve().parent.parent; out = root/'docs/literature'; out.mkdir(parents=True, exist_ok=True)
 SITE = 'https://merastoragedata.github.io/trial/docs/literature/'
-ACC = {'tests': 'C8501E', 'cores': '6A4FB3', 'burden': '1F6FB2', 'build': '0F766E', 'tap': 'A16207'}
+ACC = {'tests': 'C8501E', 'cores': '6A4FB3', 'burden': '1F6FB2', 'build': '0F766E', 'tap': 'A16207', 'ref': '475569'}
 
 # ---------- data: content + key point, takeaway and icon of every topic
 for t in C.TABS:

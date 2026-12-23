@@ -376,83 +376,98 @@ NOTES = {
 }
 
 
-# ---------------------------------------------------------------- C1 and C2 in series, vertical: kit on the left, link C-E on the right
+# ---------------------------------------------------------------- C1 and C2 in series, vertical; the kit (with its ammeters) on the left
 def series(mode):
     """mode: ir, ust, gstg, gst, service, open."""
-    X, YP, Y1, YC, Y2, YE, XR = 600, 62, 205, 300, 395, 492, 930
-    o = ['<rect x="0" y="0" width="1000" height="560" rx="14" fill="#F8FAFC"/>']
+    X, YP, Y1, YC, Y2, YE, XR = 640, 62, 205, 300, 395, 492, 940
+    T1, T2, T3, KX0, KX1, BUS = 210, 300, 420, 30, 400, 62
+    o = ['<rect x="0" y="0" width="1000" height="640" rx="14" fill="#F8FAFC"/>']
+    flow = lambda d, col=COP, w=4: f'<path d="{d}" stroke="{col}" stroke-width="{w}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 12" class="cgs-flow"/>'
+    wire = lambda d, col='#17263A', w=3: f'<path d="{d}" stroke="{col}" stroke-width="{w}" fill="none" stroke-linejoin="round"/>'
     def cap(y, name, val, hot):
         g = '<g class="cgs-hot">' if hot else '<g>'
         g += f'<rect x="{X-62}" y="{y-46}" width="124" height="92" rx="12" fill="{"#FFF4EC" if hot else "#FFFFFF"}" stroke="{"#E8A47E" if hot else "#D5DCE4"}" stroke-width="1.5"/>'
         g += f'<path d="M{X-36} {y-9}H{X+36}M{X-36} {y+9}H{X+36}" stroke="#17263A" stroke-width="6" stroke-linecap="round"/>'
-        g += t(X + 80, y - 4, name, 24, '#17263A', 'start', 700) + t(X + 80, y + 20, val, 14.5, '#5B6B7E', 'start', 500) + '</g>'
-        return g
-    o.append(f'<path d="M{X} {YP+22}V{Y1-9}M{X} {Y1+9}V{Y2-9}M{X} {Y2+9}V{YE}" stroke="#17263A" stroke-width="3.5"/>')
+        return g + t(X + 80, y - 4, name, 24, '#17263A', 'start', 700) + t(X + 80, y + 20, val, 14.5, '#5B6B7E', 'start', 500) + '</g>'
+    # ---- CT: primary, C1, tap C, C2, earth, link C-E on the right
+    o.append(wire(f'M{X} {YP+22}V{Y1-9}M{X} {Y1+9}V{Y2-9}M{X} {Y2+9}V{YE}', w=3.5))
     o.append(f'<rect x="{X-110}" y="{YP-22}" width="220" height="44" rx="8" fill="{COP}"/>' + t(X, YP + 7, 'P1 – P2  primary', 18, '#FFFFFF', 'middle', 700))
     o.append(cap(Y1, 'C1', 'main insulation, 491.98 pF', mode in ('ir', 'ust', 'gst', 'service', 'open')))
-    o.append(cap(Y2, 'C2', 'tap insulation', mode in ('gstg', 'open')))
-    o.append(f'<circle cx="{X}" cy="{YC}" r="10" fill="{BLUE}" stroke="#fff" stroke-width="2.5"/>' + t(X + 32, YC - 10, 'Tap C', 17, BLUE, 'start', 700) + t(X + 32, YC + 24, 'tap screen', 13.5, BLUE, 'start', 500))
+    o.append(cap(Y2, 'C2', 'tap insulation', mode in ('gstg', 'gst', 'open')))
     o.append(f'<circle cx="{X}" cy="{YE}" r="9" fill="#17263A"/><path d="M{X} {YE}V{YE+22}M{X-22} {YE+22}h44M{X-14} {YE+30}h28M{X-6} {YE+38}h12" stroke="#17263A" stroke-width="2.5"/>')
-    o.append(t(X - 30, YE - 6, 'E, tank base, earth', 15, '#17263A', 'end', 700) + t(X - 30, YE + 14, 'all secondaries shorted to E', 13.5, '#1F6B44', 'end', 600))
+    o.append(t(X + 30, YE + 26, 'E, tank base, earth', 15, '#17263A', 'start', 700) + t(X + 30, YE + 45, 'all secondaries shorted to E', 13.5, '#1F6B44', 'start', 600))
     closed = mode in ('ir', 'service')
     SY1, SY2 = Y2 - 30, Y2 + 30
-    o.append(f'<path d="M{X+10} {YC}H{XR}V{SY1}M{XR} {SY2}V{YE}H{X+9}" stroke="#7A5A12" stroke-width="3" fill="none"/><circle cx="{XR}" cy="{SY1}" r="5" fill="#7A5A12"/><circle cx="{XR}" cy="{SY2}" r="5" fill="#7A5A12"/>')
-    if closed: o.append(f'<path d="M{XR} {SY1}V{SY2}" stroke="#7A5A12" stroke-width="5" stroke-linecap="round"/>' + t(XR - 14, SY2 + 30, 'link C-E closed', 14.5, '#7A5A12', 'end', 700))
-    else: o.append(f'<path d="M{XR} {SY1}L{XR+30} {SY2-8}" stroke="#7A5A12" stroke-width="5" stroke-linecap="round"/>' + t(XR - 14, SY2 + 30, 'link C-E open', 14.5, RED if mode == 'open' else '#7A5A12', 'end', 700))
-    KX0, KX1, KY = 60, 380, YC - 32
-    def kit(label, sub, warm=None):
-        fill, stroke, c1, c2 = (warm or ('#26323F', 'none', '#FFFFFF', '#9FE2C3'))
-        return f'<rect x="{KX0}" y="{KY}" width="{KX1-KX0}" height="64" rx="10" fill="{fill}" stroke="{stroke}"/>' + t((KX0 + KX1) / 2, KY + 27, label, 17, c1, 'middle', 700) + t((KX0 + KX1) / 2, KY + 49, sub, 13.5, c2, 'middle', 500)
-    def meter(x, y, n):
-        sub = n[1:] if len(n) > 1 else ''
-        return (f'<circle cx="{x}" cy="{y}" r="19" fill="#FFFFFF" stroke="#17263A" stroke-width="2.5"/>' + t(x - (3 if sub else 0), y + 7, 'A', 19, '#17263A', 'middle', 700)
-                + (t(x + 8, y + 11, sub, 10.5, '#17263A', 'middle', 700) if sub else ''))
-    def notes(*lines): return ''.join(t(60, 130 + 26 * k, ln, 15.5 if k else 16.5, '#17263A' if k else '#0F4C81', 'start', 700 if k == 0 else 500) for k, ln in enumerate(lines))
-    flow = lambda d, col, w=4: f'<path d="{d}" stroke="{col}" stroke-width="{w}" fill="none" stroke-linecap="round" stroke-dasharray="10 12" class="cgs-flow"/>'
-    lead = lambda d, col: f'<path d="{d}" stroke="{col}" stroke-width="3" fill="none"/>'
-    LVX = 470
-    to_p = f'M{KX1} {KY+14}H420V{YP}H{X-110}'
-    to_c = f'M{KX1} {YC}H{X-10}'
-    to_e = f'M{KX0} {YC}H30V{YE+52}H{X}V{YE+38}'
-    down = f'M{X} {YP+22}V{Y1-12}M{X} {Y1+12}V{YC-12}'
-    lvlbl = meter(LVX, YC, 'A1') + t(LVX, YC + 40, 'ammeter A1, LV lead', 14, BLUE, 'middle', 700)
-    gnlbl = meter(30, 430, 'A2') + t(56, 428, 'ammeter A2', 14, '#17263A', 'start', 700) + t(56, 446, 'ground lead', 13.5, '#5B6B7E', 'start', 600)
+    o.append(wire(f'M{X+10} {YC}H{XR}V{SY1}M{XR} {SY2}V{YE}H{X+9}', '#7A5A12') + f'<circle cx="{XR}" cy="{SY1}" r="5" fill="#7A5A12"/><circle cx="{XR}" cy="{SY2}" r="5" fill="#7A5A12"/>')
+    lc = RED if mode == 'open' else '#7A5A12'
+    o.append((f'<path d="M{XR} {SY1}V{SY2}" stroke="#7A5A12" stroke-width="5" stroke-linecap="round"/>' if closed else f'<path d="M{XR} {SY1}L{XR+30} {SY2-8}" stroke="#7A5A12" stroke-width="5" stroke-linecap="round"/>')
+             + t(XR - 14, SY2 + 30, 'link C-E ' + ('closed' if closed else 'open'), 14.5, lc, 'end', 700))
     top = []
-    if mode in ('ust', 'gst'): top.append(lvlbl)
-    if mode in ('gstg', 'gst'): top.append(gnlbl)
-    if mode == 'ir': top.append(meter(30, 430, 'A') + t(56, 428, 'ammeter in tester', 14, '#17263A', 'start', 700) + t(56, 446, 'leakage current I', 13.5, '#5B6B7E', 'start', 600))
-    if mode == 'service': top.append(meter(XR, YC + 34, 'A') + t(XR - 28, YC + 39, 'ammeter: about 20 mA', 14, '#7A5A12', 'end', 700))
+    # tap C drawn last so it sits on top of the leads and flows
+    top.append(f'<circle cx="{X}" cy="{YC}" r="10" fill="{BLUE}" stroke="#fff" stroke-width="2.5"/>' + t(X + 32, YC - 10, 'Tap C', 17, BLUE, 'start', 700) + t(X + 32, YC + 24, 'tap screen', 13.5, BLUE, 'start', 500))
+    # ---- external leads from the kit's terminals
+    L1 = f'M{KX1} {T1}H450V{YP}H{X-110}'      # top terminal to P1-P2
+    L2 = f'M{KX1} {T2}H{X-10}'                 # middle terminal to tap C
+    L3 = f'M{KX1} {T3}H440V{YE+52}H{X}V{YE+38}'  # bottom terminal to earth
+    down1 = f'M{X} {YP+22}V{Y1-12}M{X} {Y1+12}V{YC-12}'
+    up1 = f'M{X} {YC-12}V{Y1+12}M{X} {Y1-12}V{YP+22}'
+    down2 = f'M{X} {YC+12}V{Y2-12}M{X} {Y2+12}V{YE-12}'
+    def kit(title, sub, terms, src):
+        """terms: {y: (name, role)}; role hv | m (measured ammeter) | g (guarded ammeter) | n (not used)."""
+        k = [f'<rect x="{KX0}" y="120" width="{KX1-KX0}" height="370" rx="14" fill="#EEF2F6" stroke="#26323F" stroke-width="2.5"/>',
+             f'<rect x="{KX0}" y="120" width="{KX1-KX0}" height="56" rx="14" fill="#26323F"/><rect x="{KX0}" y="160" width="{KX1-KX0}" height="16" fill="#26323F"/>',
+             t((KX0 + KX1) / 2, 144, title, 17, '#FFFFFF', 'middle', 700), t((KX0 + KX1) / 2, 166, sub, 13.5, '#9FE2C3', 'middle', 500)]
+        hv = next(y for y, (n, r) in terms.items() if r == 'hv')
+        sy = hv + 58
+        meters = [y for y, (n, r) in terms.items() if r in ('m', 'g')]
+        k.append(wire(f'M{BUS} {min(meters + [sy])}V{max(meters + [sy])}', '#5B6B7E', 2.5))
+        k.append(wire(f'M150 {sy-24}V{hv}H{KX1}', RED) + wire(f'M126 {sy}H{BUS}', '#5B6B7E', 2.5))
+        k.append(f'<circle cx="150" cy="{sy}" r="24" fill="#FFFFFF" stroke="{RED}" stroke-width="2.5"/><path d="M136 {sy}q7 -12 14 0t14 0" stroke="{RED}" stroke-width="2.5" fill="none"/>' + t(184, sy + 5, src, 14, RED, 'start', 700))
+        for y, (n, r) in terms.items():
+            k.append(f'<circle cx="{KX1}" cy="{y}" r="6" fill="#FFFFFF" stroke="#26323F" stroke-width="2.5"/>' + t(KX1 - 12, y - 10, n, 13.5, '#26323F', 'end', 700))
+            if r in ('m', 'g'):
+                dim = r == 'g'
+                k.append(wire(f'M{KX1-6} {y}H{309}M{271} {y}H{BUS}', '#9AA5B1' if dim else '#5B6B7E', 2.5))
+                sub = n.split()[-1] if n.split()[-1] in ('A1', 'A2') else ''
+                k.append(f'<g opacity="{0.35 if dim else 1}"><circle cx="290" cy="{y}" r="19" fill="#FFFFFF" stroke="#17263A" stroke-width="2.5"/>' + t(287 if sub else 290, y + 7, 'A', 19, '#17263A', 'middle', 700) + (t(298, y + 11, sub[1:], 10.5, '#17263A', 'middle', 700) if sub else '') + '</g>')
+                if dim:
+                    k.append(wire(f'M{KX1-40} {y}V{y+30}H{BUS+30}V{y}', BLUE, 3) + t(220, y + 46, 'guard: bypasses the meter', 13, BLUE, 'middle', 700))
+                else:
+                    k.append(t(220, y + 38, 'measured', 13, '#1F6B44', 'middle', 700))
+            elif r == 'n':
+                k.append(t(KX1 - 12, y + 18, 'not used', 12.5, '#8A96A3', 'end', 500))
+        return ''.join(k)
+    def notes(head, body): return t(40, 588, head, 17, '#0F4C81', 'start', 700) + t(40, 616, body, 15.5, '#17263A', 'start', 500)
     if mode == 'ir':
-        o.append(kit('Insulation tester, 5 kV DC', 'IR = V / I, read at 1 minute'))
-        o.append(lead(to_p, RED) + t(446, YP + 44, 'Line', 14.5, RED, 'middle', 700) + lead(to_e, BLK) + t(40, YE + 40, 'Earth', 14.5, '#17263A', 'start', 700))
-        o.append(flow(down + f'M{X+12} {YC}H{XR}V{YE}H{X+12}', COP))
-        o.append(notes('Reads: C1 alone', 'Link C-E closed shorts C2.', 'Current: primary → C1 → tap C', '→ link → earth.'))
+        o.append(wire(L1, RED) + wire(L3))
+        o.append(kit('Insulation tester', 'IR = V / I at 1 minute', {T1: ('Line', 'hv'), T2: ('Guard', 'n'), T3: ('Earth', 'm')}, '5 kV DC'))
+        o.append(flow(down1 + f'M{X+12} {YC}H{XR}V{YE}H{X}V{YE+52}H440V{T3}H{KX1}'))
+        o.append(notes('Reads C1 alone', 'Link C-E closed shorts C2. Current: primary → C1 → tap C → link → earth → ammeter in the tester.'))
     elif mode == 'ust':
-        o.append(kit('C & tan δ kit, UST mode', '10 kV on P1-P2 · reads C1'))
-        o.append(lead(to_p, RED) + t(446, YP + 44, 'HV', 14.5, RED, 'middle', 700) + lead(to_c, BLUE) )
-        o.append(flow(down + f'M{X-12} {YC}H{KX1}', COP))
-        o.append(notes('Reads: C1 only', 'C1 current returns by the LV lead (A1).', 'C and E are both near 0 V,', 'so C2 carries no current.'))
+        o.append(wire(L1, RED) + wire(L2, BLUE) + wire(L3))
+        o.append(kit('C & tan δ kit, UST mode', 'reads the LV lead only', {T1: ('HV', 'hv'), T2: ('LV, A1', 'm'), T3: ('Ground, A2', 'g')}, '10 kV'))
+        o.append(flow(down1 + f'M{X-12} {YC}H{KX1}'))
+        o.append(notes('Reads C1 only (ammeter A1)', 'C and E are both near 0 V, so C2 carries no current. Any ground current is guarded: it bypasses A2.'))
     elif mode == 'gstg':
-        o.append(kit('C & tan δ kit, GSTg mode', '500 V max on tap C · reads C2'))
-        o.append(lead(to_c, RED) + t(LVX, YC + 26, 'HV, 500 V max', 14, RED, 'middle', 700) + lead(to_p, BLUE) + t(446, YP + 44, 'Guard', 14.5, BLUE, 'middle', 700))
-        o.append(lead(to_e, BLK))
-        o.append(flow(f'M{X} {YC+12}V{Y2-12}M{X} {Y2+12}V{YE-12}M{X} {YE+38}V{YE+52}H30V{YC}H{KX0}', COP) + flow(f'M{X} {YC-12}V{Y1+12}M{X} {Y1-12}V{YP+22}', '#9AA5B1', 3))
-        o.append(notes('Reads: C2 only', 'C2 current returns through earth', 'and the ground lead (A2).', 'C1 current goes to the guard, unmeasured.'))
+        o.append(wire(L1, BLUE) + wire(L2, RED) + wire(L3))
+        o.append(kit('C & tan δ kit, GSTg mode', 'reads the ground lead only', {T1: ('LV, A1', 'g'), T2: ('HV', 'hv'), T3: ('Ground, A2', 'm')}, '500 V max'))
+        o.append(flow(down2 + f'M{X} {YE+38}V{YE+52}H440V{T3}H{KX1}') + flow(up1 + f'M{X-110} {YP}H450V{T1}H{KX1}', '#9AA5B1', 3))
+        o.append(notes('Reads C2 only (ammeter A2)', 'C1 current returns by the LV lead, which the kit guards: it goes back to the source without passing a meter.'))
     elif mode == 'gst':
-        o.append(kit('Two meters inside the kit', 'A1 in LV lead · A2 in ground lead'))
-        o.append(lead(to_p, RED) + t(446, YP + 44, 'HV', 14.5, RED, 'middle', 700) + lead(to_c, BLUE)  + lead(to_e, BLK) )
-        o.append(flow(down + f'M{X-12} {YC}H{KX1}', COP))
-        o.append(notes('UST reads A1', 'GSTg reads A2', 'GST reads A1 + A2', 'Check: GST = UST + GSTg'))
+        o.append(wire(L1, BLUE) + wire(L2, RED) + wire(L3))
+        o.append(kit('C & tan δ kit, GST mode', 'reads A1 + A2 together', {T1: ('LV, A1', 'm'), T2: ('HV', 'hv'), T3: ('Ground, A2', 'm')}, '500 V max'))
+        o.append(flow(down2 + f'M{X} {YE+38}V{YE+52}H440V{T3}H{KX1}') + flow(up1 + f'M{X-110} {YP}H450V{T1}H{KX1}'))
+        o.append(notes('Reads C1 + C2 in parallel', 'From tap C, C1 goes up to the primary and C2 down to earth. Both currents are measured: GST = UST + GSTg.'))
     elif mode == 'service':
-        o.append(kit('In service, 220 kV system', '127 kV to earth · link closed', ('#FFF4EC', '#E8A47E', '#8A3A10', '#8A3A10')))
-        o.append(lead(to_p, COP) + t(446, YP + 44, 'line', 14.5, COP, 'middle', 700))
-        o.append(flow(down + f'M{X+12} {YC}H{XR}V{YE}H{X+12}', COP))
-        o.append(notes('All 127 kV stands across C1', 'Tap C is held at earth by the link.', 'About 20 mA of charging current', 'flows through C1 and the link.'))
+        o.append(wire(L1, COP))
+        o.append(f'<rect x="{KX0}" y="{T1-34}" width="{KX1-KX0}" height="68" rx="12" fill="#FFF4EC" stroke="#E8A47E"/>' + t((KX0 + KX1) / 2, T1 - 6, 'In service, 220 kV system', 17, '#8A3A10', 'middle', 700) + t((KX0 + KX1) / 2, T1 + 18, '127 kV to earth · link closed', 13.5, '#8A3A10', 'middle', 500))
+        o.append(flow(down1 + f'M{X+12} {YC}H{XR}V{YE}H{X+12}'))
+        o.append(notes('All 127 kV stands across C1', 'Tap C is held at earth by the link. About 20 mA of charging current flows through C1 and the link.'))
     else:
-        o.append(kit('Link left open in service', 'C1 and C2 become a voltage divider', ('#FDECEA', RED, RED, RED)))
-        o.append(lead(to_p, RED) + t(446, YP + 44, 'line', 14.5, RED, 'middle', 700))
-        o.append(f'<g class="cgs-alarm"><circle cx="{X}" cy="{YC}" r="24" fill="none" stroke="{RED}" stroke-width="3"/>' + t(X + 96, YC - 10, 'about 42 kV on C', 17, RED, 'start', 700) + '</g>')
-        o.append(flow(down + f'M{X} {YC+12}V{Y2-12}M{X} {Y2+12}V{YE-12}', RED))
-        o.append(notes('Voltage on C =', '127 kV × C1 / (C1 + C2)', 'With C2 = 1000 pF (assumed):', 'about 42 kV on a 1.1 kV terminal.'))
+        o.append(wire(L1, RED))
+        o.append(f'<rect x="{KX0}" y="{T1-34}" width="{KX1-KX0}" height="68" rx="12" fill="#FDECEA" stroke="{RED}"/>' + t((KX0 + KX1) / 2, T1 - 6, 'Link left open in service', 17, RED, 'middle', 700) + t((KX0 + KX1) / 2, T1 + 18, 'C1 and C2 become a voltage divider', 13.5, RED, 'middle', 500))
+        top.append(f'<g class="cgs-alarm"><circle cx="{X}" cy="{YC}" r="24" fill="none" stroke="{RED}" stroke-width="3"/>' + t(X + 96, YC - 10, 'about 42 kV on C', 17, RED, 'start', 700) + '</g>')
+        o.append(flow(down1 + down2, RED))
+        o.append(notes('Voltage on C = 127 kV × C1 / (C1 + C2)', 'With C2 = 1000 pF (assumed): about 42 kV on a terminal insulated for 1.1 kV.'))
     o += top
-    return f'<svg class="cgx cgs" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="C1 and C2 in series, {mode}" {F}>{"".join(o)}</svg>'
+    return f'<svg class="cgx cgs" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="C1 and C2 in series, {mode}" {F}>{"".join(o)}</svg>'

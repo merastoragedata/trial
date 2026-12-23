@@ -4,13 +4,13 @@
 // plausible range, jump from the last test), and the calculated columns are worked out live exactly as the
 // sheet does: corrected tan δ (temperature factor from the sheet's own table), tan δ rise, change in C,
 // CRM millivolts, DGA TDCG; with the circular's colour and the next due date.
-import { DB, TESTS, KEY, fmt, fmtDate, unitName, isTF } from './data.js?v=20261223.1449';
-import { COLS, cellSev, fullName, model } from './results.js?v=20261223.1449';
-import { dueFrom } from './rules.js?v=20261223.1449';
-import { makeK } from './edit.js?v=20261223.1449';
-import { esc, $, $$, modal } from './ui.js?v=20261223.1449';
-import { LIVE, onLive, signIn, signOut, canEnter, saveResults, outbox, syncNow, setOwnServiceUrl } from './live.js?v=20261223.1449';
-import { sessionOf } from './sheetparse.js?v=20261223.1449';
+import { DB, TESTS, KEY, fmt, fmtDate, unitName, isTF } from './data.js?v=20261223.1516';
+import { COLS, cellSev, fullName, model } from './results.js?v=20261223.1516';
+import { dueFrom } from './rules.js?v=20261223.1516';
+import { makeK } from './edit.js?v=20261223.1516';
+import { esc, $, $$, modal } from './ui.js?v=20261223.1516';
+import { LIVE, onLive, signIn, signOut, canEnter, saveResults, outbox, syncNow, setOwnServiceUrl } from './live.js?v=20261223.1516';
+import { sessionOf } from './sheetparse.js?v=20261223.1516';
 
 const RANGE = {   // [hard min, hard max, usual min, usual max]
   C: [1, 200000, 50, 60000], tand: [0, 10, 0.05, 1.5], U: [0.5, 12, 2, 10.5], I: [0, 1e7, 0, 1e6], phi: [45, 90.5, 85, 90.2], P: [0, 1e7, 0, 1e6], F: [40, 60, 49, 51], temp: [0, 80, 10, 60],

@@ -328,3 +328,20 @@ html:root:root:root .cg.print .cg-kv span{font-size:14px!important}html:root:roo
 .cg-body>.cg-fig.real:has(svg.cgs){max-width:900px}
 .cg.print .cg-body>.cg-fig.real:has(svg.cgs){max-width:none}
 .cg.print .cg-hero{height:calc(297mm / 0.78)}
+/* print round 4: let long blocks flow across pages, keep only small units whole */
+.cg.print .cg-body>*{break-inside:auto}
+.cg.print .cg-fig,.cg.print .cg-calc,.cg.print .cg-kvs,.cg.print .cg-tip,.cg.print .cg-safe,.cg.print .cg-take,.cg.print .cg-al,.cg.print .cg-ok,.cg.print .cg-body h5+p{break-inside:avoid}
+.cg.print .cg-t tr,.cg.print .cg-body li,.cg.print .cg-body p{break-inside:avoid}
+.cg.print .cg-t thead{display:table-header-group}
+.cg.print .cg-body h5{break-after:avoid}
+.cg.print .cg-cols>div{break-inside:auto}
+.cg.print .cg-body>.cg-fig.real{max-width:125mm}
+.cg.print .cg-cols .cg-fig.real{max-width:none}
+.cg.print .cg-body>.cg-fig.real:has(svg.cgs){max-width:118mm}
+.cg.print .cg-card{margin:0 0 4mm}
+.cg.print .cg-ch{break-before:auto;margin-top:7mm}.cg.print .cg-ch+*{break-before:avoid}
+.cg.print .cg-body>.cg-fig.real,.cg.print .cg-body>.cg-fig.real:has(svg.cgs){max-width:none;margin:2mm 0 3mm;display:grid;grid-template-columns:66% 1fr;gap:0 5mm;align-items:center}
+.cg.print .cg-body>.cg-fig.real>svg{width:100%;height:auto}
+.cg.print .cg-body>.cg-fig.real>figcaption{margin:0;max-width:none;text-align:left}
+.cg.print .cg-ch-h,.cg.print .cg-grp{break-after:avoid;page-break-after:avoid}.cg.print .cg-card>.cg-sum+.cg-body>*:first-child{break-before:avoid}
+.cg.print .cg-ch-h{break-inside:avoid;padding-bottom:50mm!important;margin-bottom:-44mm!important;border-radius:0!important;background:linear-gradient(var(--acc),var(--acc)) top/100% calc(100% - 45mm) no-repeat!important}
