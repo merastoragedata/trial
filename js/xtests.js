@@ -3,11 +3,11 @@
 // industry-format record (common header, test-specific fields, results table, verdict) and a
 // mandatory signed report file; files go to the test's own folder in the store (xstore.js).
 // Which tests are shown at a substation is decided by the substation master or the admin.
-import { DB, unitName, fmtDate, fmt } from './data.js?v=20261223.1434';
-import { esc, $, $$ } from './ui.js?v=20261223.1434';
-import { IC } from './icons.js?v=20261223.1434';
-import { isAdmin, isMaster, roleName } from './edit.js?v=20261223.1434';
-import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261223.1434';
+import { DB, unitName, fmtDate, fmt } from './data.js?v=20261223.1441';
+import { esc, $, $$ } from './ui.js?v=20261223.1441';
+import { IC } from './icons.js?v=20261223.1441';
+import { isAdmin, isMaster, roleName } from './edit.js?v=20261223.1441';
+import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261223.1441';
 
 let X = null;
 export async function loadX() { if (!X) X = await fetch(`data/xtests.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => null); return X; }

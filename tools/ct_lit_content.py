@@ -12,6 +12,29 @@ SAFE = 'Work only under a permit, with the CT isolated, discharged and earthed o
 SC = r.figures()
 def topic(id, title, sub, *blocks): return dict(id=id, title=title, sub=sub, blocks=list(blocks))
 
+GENERAL = [
+ topic('g-prep', 'Preparation and safety', 'Permit, isolation, instruments and records',
+  cols([h('Before going to the CT'), ol('Take the permit for the bay. Confirm the CT is isolated on both sides: breaker and isolators open, locked and tagged.', 'Apply working earths on both sides of the CT. Prove dead with an approved detector first.', 'Check the last test results for this CT and the other two phases, so you know what to expect.', 'Carry calibrated instruments: IR tester, C and tan δ kit, micro-ohmmeter, CT analyser or AC source, and a multimeter.')],
+       [h('At the CT'), ol('Inspect the CT before connecting anything: bellow level, oil traces, porcelain, terminal box and link C-E.', 'Note the weather, ambient and oil temperature and humidity. Readings are judged against them.', 'Barricade the area. Tests use up to 10 kV AC and 5 kV DC.', 'Discharge and earth after every test. Refit every link and earth you removed, and prove them before returning the permit.')]),
+  h('Records to keep for every test'),
+  tb(['Item', 'Why it matters'], ['Date, bay, phase, CT serial as on the plate', 'Ties the result to one unit and its history'], ['Oil and ambient temperature, humidity', 'Needed for temperature correction and judging surface effects'], ['Instrument make and calibration date', 'Proves the reading is valid'], ['Mode, voltage, frequency and connections', 'Lets the next team repeat the same test'], ['Readings at every step, not only the final value', 'Shows trends such as tip-up or a falling IR'], ['Remarks: weather, interference, anything unusual', 'Explains odd values later']),
+  warn(SAFE)),
+ topic('g-order', 'The right order of tests', 'Why the sequence matters',
+  p('Some tests disturb the next. DC magnetises cores, high voltage leaves charge, and an open link changes C1. Follow this order on a full test of one CT:'),
+  tb(['Order', 'Test', 'Reason for this position'],
+     ['1', 'Visual checks', 'Finds damage before any voltage is applied'],
+     ['2', 'Primary IR, 5 kV DC', 'Screens for gross faults before AC high voltage'],
+     ['3', 'C1 tan δ (UST), then C2 (GSTg)', 'Main condition test; link C-E open for these only'],
+     ['4', 'Refit and prove link C-E', 'Never leave it for the end of the day'],
+     ['5', 'Primary contact resistance', 'DC on the primary: do it before the secondary magnetic tests'],
+     ['6', 'Secondary IR, winding resistance', 'DC tests on the secondaries'],
+     ['7', 'Demagnetise every core', 'Removes flux left by all the DC tests'],
+     ['8', 'Ratio, polarity, excitation and knee point', 'Need a demagnetised core for true values'],
+     ['9', 'Burden, loop and earthing checks', 'Last, with the secondary wiring restored'],
+     ['10', 'Final check: links, earths, shorts removed from used cores', 'The CT is left as it must run in service']),
+  tip('If only tan δ is due, the sequence is short: visual, IR, C1 and C2, refit and prove link C-E.')),
+]
+
 PRIMARY = [
  topic('p-ir', 'Insulation resistance of the primary', '5 kV DC, primary to tap screen, secondaries and earth',
   facts(('Test voltage', '5 kV DC'), ('Instrument', 'Motorised IR tester'), ('Reading', 'IR at 1 min, PI = 10 min / 1 min'), ('Link C-E', 'Closed'), ('Measures', 'C1 path, as a resistance')),
@@ -36,6 +59,8 @@ PRIMARY = [
        ['PI below 1.5, reading flat with time', 'Leakage dominates: wet or contaminated', 'Retest in dry weather with guard; then tan δ'],
        ['One phase far below the other two', 'Local defect on that unit', 'Tan δ and DGA advice from the maker']),
   p('The MSETCL circular gives no IR limit for CTs. PI bands above are general guidance, not a limit. The judgement of the CT rests on tan δ and capacitance.'),
+  h('Factors that change the reading'),
+  tb(['Factor', 'Effect on IR', 'How to handle it'], ['Temperature', 'IR roughly halves for every 10 °C rise', 'Record oil temperature; correct to 20 °C before comparing'], ['Surface moisture, dew', 'Leakage over the porcelain lowers IR', 'Test in dry weather; clean the porcelain; use the guard'], ['Residual charge', 'A recent DC test or service charge distorts the first readings', 'Earth the CT for at least as long as the last test'], ['Test lead routing', 'A lead touching the porcelain or ground adds leakage', 'Keep leads in air, supported clear of the CT']),
   warn(SAFE)),
 
  topic('p-tand', 'Capacitance and tan δ of main insulation (C1)', '10 kV, UST mode, through test tap C',
@@ -61,6 +86,9 @@ PRIMARY = [
        ['High tan δ, capacitance normal', 'Moisture, contamination, dirty surface', 'Clean, dry, retest; check humidity; trend'],
        ['Capacitance up in a step', 'Condenser layers shorted', 'Urgent: remove from service and refer to maker'],
        ['Negative or very low tan δ', 'Surface leakage or interference', 'Clean porcelain, use guard, repeat']),
+  h('Factors that change the reading'),
+  cols([tb(['Factor', 'Effect', 'How to handle it'], ['Oil temperature', 'Tan δ rises with temperature', 'Record it; correct to 20 °C'], ['Humidity, dew', 'Surface leakage gives low or negative tan δ', 'Test dry; clean porcelain; guard'], ['Induced interference', 'Unstable or wrong readings near live bays', 'Use the kit\'s interference suppression; shield leads'])],
+       [tb(['Common mistake', 'Result'], ['Link C-E not opened', 'C1 reads as C1 in parallel with nothing: zero or error'], ['Secondaries left open', 'Extra capacitance and risk to the secondary'], ['LV lead lying on the ground', 'Leakage adds to the C1 current'], ['Link not refitted', 'Tap C floats in service: CT failure'])]),
   warn('**Refit link C-E and prove its continuity before energising.** The nameplate requires the tan δ point earthed in service. Left open, tap C rises to tens of kilovolts and the CT can fail. ' + SAFE)),
 
  topic('p-c2', 'Capacitance and tan δ of the tap insulation (C2)', '500 V or below, GSTg mode, HV on tap C',
@@ -189,7 +217,7 @@ FACTORY = topic('f-tests', 'Factory and type tests', 'For reference: not repeate
   p('**Routine tests** are done on every CT, **type tests** on one CT of a design, and **special tests** by agreement.'))
 
 TABS = [
- dict(id='tests', label='Tests', groups=[dict(id='primary', label='Primary side tests', items=PRIMARY), dict(id='secondary', label='Secondary side tests', items=SECONDARY), dict(id='factory', label='Factory tests', items=[FACTORY])]),
+ dict(id='tests', label='Tests', groups=[dict(id='general', label='Before you start', items=GENERAL), dict(id='primary', label='Primary side tests', items=PRIMARY), dict(id='secondary', label='Secondary side tests', items=SECONDARY), dict(id='factory', label='Factory tests', items=[FACTORY])]),
  dict(id='tap', label='C1, C2 and test tap', groups=[dict(items=[
   topic('t-series', 'C1 and C2: one line, two capacitors', 'The model behind every primary insulation test',
    p('Electrically, the CT\'s insulation is two capacitors in series on one line. **C1** is the main insulation, from the primary conductor to the tap screen. **C2** is the small insulation from the tap screen to the earthed tank. The tap screen is brought out as terminal **C**, and link **C-E** joins it to earth in service.'),
