@@ -1,8 +1,8 @@
 // Other tests recorded on a unit outside the diagnostic sheet (ratio, OC, SC, winding resistance, IR/PI),
 // shown as recorded with the portal's recalculation checks.
-import { fmtDate, unitName } from './data.js?v=20261223.1348';
-import { esc } from './ui.js?v=20261223.1348';
-import { IC } from './icons.js?v=20261223.1348';
+import { fmtDate, unitName } from './data.js?v=20261223.1400';
+import { esc } from './ui.js?v=20261223.1400';
+import { IC } from './icons.js?v=20261223.1400';
 
 let X = null;
 export async function loadExtra() { if (!X) X = await fetch(`data/extra_tests.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({})); return X; }

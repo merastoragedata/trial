@@ -341,7 +341,7 @@ def build_seq():
     R.append(at(8, f'<path d="M748 202H912" stroke="{COP}" stroke-width="7" stroke-linecap="round"/>', 'slide'))
     R.append(at(10, '<rect x="816" y="142" width="28" height="18" rx="3" fill="url(#gxSteel)" stroke="#5C6875"/>', 'grow'))
     R.append('<rect x="744" y="136" width="172" height="110" rx="10" fill="none" stroke="#1F6FB2" stroke-width="2.5" stroke-dasharray="7 4"/><path d="M744 150L640 170M744 236L640 340" stroke="#1F6FB2" stroke-width="1.4" stroke-dasharray="5 4"/>')
-    R.append(t(830, 512, 'Whole CT', 14, '#5B6B7E', 'middle', 600) + t(830, 262, 'cut-away view above', 13.5, '#1F6FB2', 'middle', 600))
+    R.append(t(830, 508, 'Whole CT', 14, '#5B6B7E', 'middle', 600) + t(830, 527, 'blue frame = cut-away', 13, '#1F6FB2', 'middle', 600))
     # step captions (screen) and the full step list (static picture)
     for i, (h, d) in enumerate(STEPS):
         words, lines, cur = d.split(), [], ''
