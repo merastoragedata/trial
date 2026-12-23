@@ -1,9 +1,9 @@
 // Pre-commissioning tests of the ICTs (site notebook, 15–18 Sep 2021): winding and bushing tan δ at
 // 5 / 10 kV, bushing test-tap C2, excitation current and voltage ratio at all taps. Shown as recorded,
 // with the comparisons an engineer would make: factory → site → latest, phase-to-phase and ratio error.
-import { DB, fmt, fmtDate, unitName } from './data.js?v=20261223.1615';
-import { esc } from './ui.js?v=20261223.1615';
-import { IC } from './icons.js?v=20261223.1615';
+import { DB, fmt, fmtDate, unitName } from './data.js?v=20261223.1622';
+import { esc } from './ui.js?v=20261223.1622';
+import { IC } from './icons.js?v=20261223.1622';
 
 let P = null, BF = null;
 export async function loadPrecomm() {

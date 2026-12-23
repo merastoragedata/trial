@@ -216,6 +216,75 @@ FACTORY = topic('f-tests', 'Factory and type tests', 'For reference: not repeate
   tb(['Test', 'Value', 'Proves'], ['Power frequency, primary (1 min, dry)', '460 kV', 'Main insulation'], ['Lightning impulse 1.2/50 µs', '1050 kVp', 'Surge strength'], ['Power frequency, secondaries', '3 kV, 1 min', 'Secondary insulation'], ['Partial discharge', '< 10 pC at U_{m}; < 5 pC at 1.2 U_{m}/√3', 'No voids'], ['Short-time current', '40 kA, 1 s', 'Thermal strength'], ['Dynamic current', '100 kA peak', 'Mechanical strength'], ['Continuous thermal current', '120 % of rated', 'Heating'], ['C and tan δ', 'Baseline', 'Reference for all site tests']),
   p('**Routine tests** are done on every CT, **type tests** on one CT of a design, and **special tests** by agreement.'))
 
+def _freq():
+    import math
+    C, t, V = 491.98, 0.66, 10000
+    rows = []
+    for f in (45, 50, 51.07, 55, 60):
+        w = 2 * math.pi * f; Ic = V * w * C * 1e-12; Ir = Ic * t / 100
+        rows.append([f'{f:g}' + (' (site)' if f == 51.07 else ''), f'{w:.2f}', f'{Ic * 1e3:.3f}', f'{Ir * 1e6:.2f}', f'{V * Ir * 1e3:.1f}', f'{Ic / (w * V) * 1e12:.2f}', f'{t:.2f}'])
+    return rows
+
+FREQ = topic('x-freq', 'How frequency affects the results', 'Why C does not change, and what does',
+  p('Test kits do not always run at exactly 50 Hz. The site reading on Bay 206 R phase was taken at **51.07 Hz**, and interference-free kits deliberately test at, for example, 45 Hz and 55 Hz and average the two to reject 50 Hz pickup from live bays. This section shows which results move with frequency and which must not.'),
+  h('Derivation: why ω does not affect C'),
+  cols([eq('Capacitor current: I_{C} = V × ω × C,  with ω = 2πf', 'The kit measures V and I_{C}, and knows f', 'So it computes C = I_{C} / (ω × V)', 'Raise f by k: ω becomes kω and I_{C} becomes kI_{C}', 'C = kI_{C} / (kω × V) = I_{C} / (ω × V): unchanged'),
+        p('The k cancels. A capacitance is a property of the insulation alone: C = ε_{0} ε_{r} A / d, set by the area of the condenser foils, the paper thickness and its permittivity. There is no ω in it, so a correct kit gives the same C at 45, 50 or 60 Hz.')],
+       [eq('Loss current: I_{R} = I_{C} × tan δ', 'Loss: W = V × I_{R} = V² × ω × C × tan δ', 'tan δ = I_{R} / I_{C} = W / (V × I_{C})'),
+        p('Current and watts both rise in step with frequency. Tan δ is a ratio of two currents that both scale with ω, so for oil-paper insulation it stays almost flat across 45 to 65 Hz.'),
+        p('**Two simple models show the limits.** A series resistance gives tan δ = ω R_{s} C, rising with f; a parallel leakage resistance gives tan δ = 1 / (ω R_{p} C), falling with f. Healthy paper sits between the two and hardly moves. A tan δ that changes clearly between 45 and 55 Hz points to moisture or contamination, or to interference.')]),
+  h('Variable frequency example: C1 of this CT at 10 kV'),
+  tb(['f (Hz)', 'ω (rad/s)', 'I_{C} (mA)', 'I_{R} (µA)', 'Loss (mW)', 'C computed (pF)', 'tan δ (%)'], *_freq()),
+  p('C1 = 491.98 pF and tan δ = 0.66 % held constant. The current and loss columns move by about ±10 %; the computed C and tan δ do not. If your kit shows C changing with frequency, the frequency setting or the reading is wrong.'),
+  h('Effect on every CT test'),
+  tb(['Test', 'Does frequency matter?', 'What to do'],
+     ['C1, C2 capacitance', 'No: C = I / (ωV) cancels ω', 'Record f anyway; compare C directly'],
+     ['Tan δ', 'Very little for healthy paper', 'Compare at the same f; a big change between 45 and 55 Hz is a warning'],
+     ['Charging current and loss (mA, mW)', 'Yes: both ∝ f', 'Scale by 50 / f before comparing with an old reading'],
+     ['Insulation resistance, PI', 'No: DC test', '–'],
+     ['Winding and contact resistance', 'No: DC test', '–'],
+     ['Excitation and knee point', 'Yes: flux ∝ V / f, so V_{k} ∝ f', 'Test at rated frequency, or scale: V_{k,50} = V_{k,f} × 50 / f'],
+     ['Ratio and polarity', 'Negligible at power frequency', '–'],
+     ['Burden', 'Only the inductive part: X = ωL', 'Measure at 50 Hz; most modern relays are resistive'],
+     ['Thermography, DGA, visual', 'No', '–']),
+  cols([eq('Knee point, S1-S3 minimum V_{k} = 800 V at 50 Hz:', 'At 45 Hz: 800 × 45 / 50 = 720 V', 'At 55 Hz: 800 × 55 / 50 = 880 V', 'At 60 Hz: 800 × 60 / 50 = 960 V')],
+       [p('**Why the knee moves.** The core saturates at a fixed peak flux. Since V = 4.44 f N B A, the same flux needs less voltage at lower frequency. An excitation test run on a 45 Hz generator set therefore shows a knee about 10 % lower; it is not a fault.'), tip('Always write the test frequency on the record sheet, next to temperature and humidity.')]))
+
+def _pcalc():
+    import math
+    w = 2 * math.pi * 50; C = 491.98e-12; t = 0.0066; V = 1e4
+    Ic = w * C * V; Ir = Ic * t; I = math.hypot(Ic, Ir); d = math.atan(t)
+    return [['Capacitive reactance', 'X_{C} = 1 / (ωC)', f'{1 / (w * C) / 1e6:.4f} MΩ'],
+            ['Capacitive current', 'I_{C} = ωCV', f'{Ic * 1e3:.4f} mA'],
+            ['Loss current', 'I_{R} = I_{C} tan δ', f'{Ir * 1e6:.3f} µA'],
+            ['Total current', 'I = √(I_{C}² + I_{R}²)', f'{I * 1e3:.4f} mA'],
+            ['Impedance', 'Z = V / I', f'{V / I / 1e6:.4f} MΩ'],
+            ['Loss angle', 'δ = arctan(tan δ)', f'{math.degrees(d):.4f}°'],
+            ['Phase angle', 'φ = 90° − δ', f'{90 - math.degrees(d):.4f}°'],
+            ['Power factor', 'cos φ = tan δ / √(1 + tan² δ)', f'{math.sin(d) * 100:.4f} %'],
+            ['Dielectric loss', 'W = V² ωC tan δ', f'{V * Ir * 1e3:.2f} mW'],
+            ['Reactive power', 'Q = V² ωC', f'{V * Ic:.3f} VAr'],
+            ['Apparent power', 'S = V I', f'{V * I:.3f} VA'],
+            ['Equivalent parallel R', 'R_{p} = 1 / (ωC tan δ)', f'{1 / (w * C * t) / 1e9:.3f} GΩ'],
+            ['Equivalent series R', 'R_{s} = tan δ / (ωC(1 + tan² δ))', f'{t / (w * C * (1 + t * t)) / 1e3:.2f} kΩ'],
+            ['Equivalent series C', 'C_{s} = C(1 + tan² δ)', f'{C * (1 + t * t) * 1e12:.3f} pF']]
+
+PCALC = topic('x-calc', 'Parameter calculator: C and tan δ to everything, and back', 'Pick what you know; the rest is worked out',
+  p('A capacitance and its tan δ fix every other quantity at a given voltage and frequency. Choose a tab: **From C and tan δ** works out all parameters; each other tab starts from what a kit or meter reports and works back to C and tan δ. Default values reproduce this CT: C1 = 491.98 pF, tan δ = 0.66 %, 10 kV, 50 Hz.'),
+  ['pcalc'],
+  h('From C and tan δ: all parameters (C1 at 10 kV, 50 Hz)'),
+  tb(['Parameter', 'Formula', 'Value'], *_pcalc()),
+  h('Back to C and tan δ from other readings'),
+  tb(['You know', 'tan δ', 'C'],
+     ['V, I and W', 'I_{R} / I_{C}, with I_{R} = W / V and I_{C} = √(I² − I_{R}²)', 'I_{C} / (ωV)'],
+     ['V, I and power factor', 'cos φ / √(1 − cos² φ)', 'I √(1 − cos² φ) / (ωV)'],
+     ['I_{C} and I_{R}', 'I_{R} / I_{C}', 'I_{C} / (ωV)'],
+     ['Z and phase angle φ', 'cot φ = 1 / tan φ', 'sin φ / (ωZ)'],
+     ['Q and W', 'W / Q', 'Q / (ωV²)'],
+     ['Series R_{s} and C_{s}', 'ωR_{s}C_{s}', 'C_{s} / (1 + tan² δ)']),
+  cols([p('**Power factor and tan δ.** Below about 10 % they are equal within 0.5 % of their value: 0.66 % tan δ is 0.65999 % power factor. Some older kits report power factor; it can be compared with tan δ directly at these levels.')],
+       [p('**Parallel and series pictures.** Kits report the parallel model (C_{p}, tan δ). The series values differ only by the factor (1 + tan² δ), here 1.0000436, so the choice never matters for healthy insulation.')]))
+
 def _cases():
     C1, t1, C2, t2, Cs, ts = 491.98, 0.66, 1000.0, 0.5, 20.0, 1.0
     par = lambda *pp: (sum(c for c, t in pp), sum(c * t for c, t in pp) / sum(c for c, t in pp))
@@ -251,6 +320,8 @@ COMBO = [
        [tb(['Check', 'With site values'], ['A2 = A1 + A3', '511.98 = 491.98 + 20 pF'], ['B2 = B1 + B3', '1491.98 = 491.98 + 1000 pF'], ['B1 = A1', '491.98 = 491.98 pF'], ['A5 = A2', '511.98 = 511.98 pF']),
         p('Add or subtract capacitance, current at the same voltage, or watts. **Never add or subtract tan δ values.** If a check fails, look for a wrong or loose lead, a link left closed, poor earthing or surface leakage.')]),
   tb(['Kit mode', 'Where the ammeter is', 'What bypasses it'], ['UST', 'In the LV lead', 'Earth current, returned to the source as guard'], ['GST (LV earthed)', 'LV and earth leads join, then pass the ammeter', 'Nothing'], ['GST with guard', 'In the earth lead', 'LV current, returned to the source as guard'])),
+ FREQ,
+ PCALC,
  topic('x-seq', 'Site sequence for C1, C2 and the cross-checks', 'One connection change, six readings',
   ol('Isolate, discharge and earth the CT. Disconnect the primary jumpers.', 'Short P1 to P2. Short all secondary cores and earth them. Earth the CT base and the kit at the same point. Clean and dry the porcelain and the tap.',
      'Open link C-E. Connect HV to P1-P2 and LV to the tap. Remove the temporary primary earths.', 'Do A1 (UST), then A2 (GST) and A3 (GST guard) as cross-checks, up to 10 kV.',
