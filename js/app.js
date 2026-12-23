@@ -1,32 +1,32 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261223.0708';
-import { startLive, onLive } from './live.js?v=20261223.0708';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261223.0708';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261223.0708';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261223.0708';
-import { IC, LOGO } from './icons.js?v=20261223.0708';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261223.0708';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261223.0708';
-import { art, skyline } from './art.js?v=20261223.0708';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261223.0708';
-import { testHeader } from './testviz.js?v=20261223.0708';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261223.0708';
-import { explorePage } from './explore.js?v=20261223.0708';
-import { loadExtra, extraUnits } from './extra.js?v=20261223.0708';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261223.0708';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261223.0708';
-import { loadSap, sapSection } from './sap.js?v=20261223.0708';
-import { loadBushings, libraryPage } from './library.js?v=20261223.0708';
-import { casePage } from './casefile.js?v=20261223.0708';
-import { otherPage } from './othertests.js?v=20261223.0708';
-import { worksPage } from './works.js?v=20261223.0708';
-import { bayArt } from './bayart.js?v=20261223.0708';
-import { puCards, puPage } from './pu.js?v=20261223.0708';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261223.0708';
-import { downloadsPage } from './downloads.js?v=20261223.0708';
-import { initMotion, pageMotion } from './motion.js?v=20261223.0708';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261223.0708';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261223.0708';
-import { refresh } from './data.js?v=20261223.0708';
+import { entryPage, mountLiveChip } from './entry.js?v=20261223.0733';
+import { startLive, onLive } from './live.js?v=20261223.0733';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261223.0733';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261223.0733';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261223.0733';
+import { IC, LOGO } from './icons.js?v=20261223.0733';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261223.0733';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261223.0733';
+import { art, skyline } from './art.js?v=20261223.0733';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261223.0733';
+import { testHeader } from './testviz.js?v=20261223.0733';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261223.0733';
+import { explorePage } from './explore.js?v=20261223.0733';
+import { loadExtra, extraUnits } from './extra.js?v=20261223.0733';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261223.0733';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261223.0733';
+import { loadSap, sapSection } from './sap.js?v=20261223.0733';
+import { loadBushings, libraryPage } from './library.js?v=20261223.0733';
+import { casePage } from './casefile.js?v=20261223.0733';
+import { otherPage } from './othertests.js?v=20261223.0733';
+import { worksPage } from './works.js?v=20261223.0733';
+import { bayArt } from './bayart.js?v=20261223.0733';
+import { puCards, puPage } from './pu.js?v=20261223.0733';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261223.0733';
+import { downloadsPage } from './downloads.js?v=20261223.0733';
+import { initMotion, pageMotion } from './motion.js?v=20261223.0733';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261223.0733';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261223.0733';
+import { refresh } from './data.js?v=20261223.0733';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -692,7 +692,7 @@ function rankChart(cv, t, rank) {
   const ch = new Chart(cv, { type: 'bar', data: { labels: top.map(r => r.label), datasets: [{ data: top.map(r => r.v), backgroundColor: top.map(r => col[r.sev]), borderRadius: 3, barThickness: 12 }] },
     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (it) => `${fmt(it.raw, KM[t].dp)} ${KM[t].unit} · ${SEV_LABEL[top[it.dataIndex].sev]}` } } },
       onClick: (_e, els) => { if (els[0]) location.hash = `#/eq/${top[els[0].index].unit}?t=${t}`; },
-      scales: { x: { grid: { color: c('--line') }, ticks: { color: c('--ink-3') }, title: { display: true, text: KM[t].unit, color: c('--ink-3') } }, y: { grid: { display: false }, ticks: { color: c('--ink-2'), font: { size: 11 } } } } } });
+      scales: { x: (() => { const ta = thirdsAxis(top.map(r => r.v)); return { grid: { color: c('--line') }, ...ta, ticks: { color: c('--ink-3'), ...(ta.ticks || {}) }, title: { display: true, text: KM[t].unit, color: c('--ink-3') } }; })(), y: { grid: { display: false }, ticks: { color: c('--ink-2'), font: { size: 11 } } } } } });
   return ch;
 }
 function moversTable(m, t) {

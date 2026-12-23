@@ -42,6 +42,7 @@ logged under **Data & sources** and kept out of the analysis.
 | `js/art.js` | Equipment illustrations with nameplates; site photos in `assets/photos/` replace them |
 | `js/sld.js` | Single-line diagrams: 400 kV one-and-a-half breaker, 220 kV double main + transfer |
 | `js/results.js` | Test-page sections: FY cards, ranking, yearly progress, sequence-wise results, pop-ups, norms drawer |
+| `js/ctlit.js` | CT literature section. Edit `tools/ct_lit_content.py` (text) and `tools/ct_lit_figs.py` (figures), then run `python3 tools/build_ct_literature.py` to rebuild the JSON, PDF and Word files together |
 | `js/edit.js` | Admin editing: overrides, spreadsheet formula engine, targets |
 | `tools/make_background.py` | Generates the substation-in-forest backdrop (`assets/bg/substation.svg`) |
 | `js/icons.js` | SVG icon set (IEC 60617-style equipment symbols) |

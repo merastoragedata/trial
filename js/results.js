@@ -1,18 +1,19 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261223.0708';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261223.0708';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261223.0708';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261223.0708';
-import { art } from './art.js?v=20261223.0708';
-import { oltcBar, wireOltc } from './pages.js?v=20261223.0708';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261223.0708';
-import { dgaAnalysis } from './dga.js?v=20261223.0708';
-import { shareButtons, wireShare } from './report.js?v=20261223.0708';
-import { sapSection, sapChip } from './sap.js?v=20261223.0708';
-import { IC } from './icons.js?v=20261223.0708';
-import { resetOf } from './resets.js?v=20261223.0708';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261223.0733';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261223.0733';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261223.0733';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261223.0733';
+import { art } from './art.js?v=20261223.0733';
+import { oltcBar, wireOltc } from './pages.js?v=20261223.0733';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261223.0733';
+import { dgaAnalysis } from './dga.js?v=20261223.0733';
+import { shareButtons, wireShare } from './report.js?v=20261223.0733';
+import { sapSection, sapChip } from './sap.js?v=20261223.0733';
+import { IC } from './icons.js?v=20261223.0733';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261223.0733';
+import { resetOf } from './resets.js?v=20261223.0733';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -194,7 +195,7 @@ export function progress(t, M, fy) {
 // ------------------------------------------------------------------ SVG historic chart
 const SC = { ok: 'var(--brand-2)', watch: 'var(--watch)', alert: 'var(--alert)', critical: 'var(--crit)', '': 'var(--brand-2)' };
 export function svgChart(series, o = {}) {
-  const W = o.w || 360, H = o.h || 150, L = 40, R = 30, T = 16, B = 24;
+  const W = o.w || 360, H = o.h || 150, L = 44, R = 30, T = 16, B = 28;
   const pts = series.flatMap(s => s.pts);
   if (!pts.length) return `<div class="mc-empty">No readings yet</div>`;
   const xs = pts.map(p => +toDate(p[0])), ys = pts.map(p => p[1]), lims = (o.limits || []).map(l => l.y);
@@ -205,13 +206,16 @@ export function svgChart(series, o = {}) {
   while ((hi - lo) / step > 7) step = niceStep(step * 2.2);
   let y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step;
   if (y1 - hi < step * 0.25) y1 += step; if (lo - y0 < step * 0.25 && !(o.zero && y0 === 0)) y0 -= step;
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), X = (x) => L + (x1 === x0 ? (W - L - R) / 2 : (x - x0) / (x1 - x0) * (W - L - R)), Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
+  const T3 = axisPref() === 'fit' ? null : thirds(ys, lims, series.length === 1); if (T3) { y0 = T3.lo; y1 = T3.hi; step = T3.step; }   // y axis in thirds of the normal value
+  const XI = 26, x0 = Math.min(...xs), x1 = Math.max(...xs), X = (x) => L + XI + (x1 === x0 ? (W - L - R - 2 * XI) / 2 : (x - x0) / (x1 - x0) * (W - L - R - 2 * XI)), Y = (y) => Math.max(T - 6, Math.min(H - B, T + (1 - (y - y0) / (y1 - y0)) * (H - T - B)));
   const id = 'g' + Math.random().toString(36).slice(2, 8);
   const dp = Math.max(0, -Math.floor(Math.log10(step)) + (step / 10 ** Math.floor(Math.log10(step)) === 2.5 ? 1 : 0));
   let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${series[0].color || 'var(--brand-2)'}" stop-opacity=".25"/><stop offset="1" stop-color="${series[0].color || 'var(--brand-2)'}" stop-opacity="0"/></linearGradient></defs>`;
-  for (let v = y0, k = 0; v <= y1 + step / 1e6 && k < 12; v += step, k++) {       // dotted grid at round steps
-    const yy = Y(v);
-    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="mc-grid"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end" class="mc-t">${(+v.toFixed(6)).toFixed(dp)}</text>`;
+  const thin = (a) => { while (a.length > 3 && (H - T - B) / (a.length - 1) < 22) a = a.filter((v, i, x) => i % 2 === 0 || i === x.length - 1); if (a.length > 2 && a.at(-1) - a.at(-2) < 0.6 * (a[1] - a[0])) a.splice(-2, 1); return a; };   // at least 22 units between axis numbers
+  const GT = T3 ? thin(T3.ticks) : (() => { const a = []; for (let v = y0, k = 0; v <= y1 + step / 1e6 && k < 12; v += step, k++) a.push(v); return a; })();
+  for (const v of GT) {       // dotted grid: thirds of the normal value (normal in bold), or round steps when zoomed
+    const yy = Y(v), nm = T3 && Math.abs(v - T3.normal) < T3.step / 100;
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="mc-grid"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end" class="mc-t"${nm ? ' font-weight="700"' : ''}>${T3 ? tickTxt(v) : (+v.toFixed(6)).toFixed(dp)}</text>`;
   }
   for (const l of o.limits || []) if (l.y >= y0 && l.y <= y1) {
     const yy = Y(l.y), band = l.lo ? [yy, H - B] : [T, yy];
@@ -242,7 +246,7 @@ export function svgChart(series, o = {}) {
   const boxes = (o.limits || []).filter(l => l.y >= y0 && l.y <= y1).map(l => ({ x0: W - R - 46, x1: W - R, y0: Y(l.y) - 14, y1: Y(l.y) }));
   const hit = (b) => boxes.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
   for (const lb of LBL.sort((a, b) => b.last - a.last)) {
-    const w = lb.t.length * 7.2 + 4, anchor = lb.x - w / 2 < L + 2 ? 'start' : lb.x + w / 2 > W - R + 26 ? 'end' : 'middle';
+    const w = lb.t.length * 8.4 + 6, anchor = lb.x - w / 2 < L + 6 ? 'start' : lb.x + w / 2 > W - R + 26 ? 'end' : 'middle';
     const bx = anchor === 'start' ? lb.x + 2 : anchor === 'end' ? lb.x - w - 2 : lb.x - w / 2;
     for (const dy of [-9, 17, -22]) {
       const ty = lb.y + dy, b = { x0: bx, x1: bx + w, y0: ty - 10, y1: ty + 2 };
@@ -663,8 +667,10 @@ export function renderSections(t, mount) {
   <details class="sec" open id="secAll"><summary><span class="sec-t">${IC.norms} Detailed test results · sequence-wise</span><span class="dim">every test of every ${N[0]}, as in the sheet — click a ${HOLDER[t].split(' ')[0]} or ${N[0]} to open it</span><span class="caret">▾</span></summary>
     <div class="sec-b"><div class="toolbar">${filterUI(t, M)}${tvSwitch(t)}<span class="legend">${legend(t)}</span></div>${tvBanner(t)}<div id="seqAll"></div></div></details>
 
+  ${t === 'ct' ? ctLiterature() : ''}
 `;
   mount.innerHTML = html;
+  wireCtLiterature(mount);
   const drawSeq = () => {
     const sel = FILTER[t], us = M.units.filter(U => (!sel || sel.has(U.u)) && (viewPref('blank') || U.es.some(e => e.done.length)));
     $('#seqAll', mount).innerHTML = us.map(U => unitBlock(t, U, false)).join('') || '<div class="empty">Nothing selected — use the filter.</div>';
@@ -736,7 +742,7 @@ function rankChart(t, M, i, mount) {
   new Chart(cv, { type: 'bar', data: { labels: rows.map(r => fullName(t, r.e.u, r.e.sub)), datasets: [{ data: rows.map(r => r.v), backgroundColor: rows.map(r => col[r.sev] + (r.sev === 'ok' ? '99' : '')), borderRadius: 4, barThickness: 13 }] },
     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (it) => `${fmt(it.raw, p.dp)} ${p.unit} · ${fmtDate(rows[it.dataIndex].e.L.date)}` } } },
       onClick: (_e, els) => { if (els[0]) { const r = rows[els[0].index]; openElement(t, r.e.u, r.e.sub); } },
-      scales: { x: { grid: { color: c('--line') }, ticks: { color: c('--ink-3') }, title: { display: true, text: `${p.label} (${p.unit})`, color: c('--ink-3') } }, y: { grid: { display: false }, ticks: { color: c('--ink-2'), font: { size: 11 } } } } } });
+      scales: { x: (() => { const ta = thirdsAxis(rows.map(r => r.v)); return { grid: { color: c('--line') }, ...ta, ticks: { color: c('--ink-3'), ...(ta.ticks || {}) }, title: { display: true, text: `${p.label} (${p.unit})`, color: c('--ink-3') } }; })(), y: { grid: { display: false }, ticks: { color: c('--ink-2'), font: { size: 11 } } } } } });
   $('#rankNote', mount).textContent = `Compared only within one class — same voltage class, rating and position (make where recorded). Latest completed test of each ${NOUN[t][0]}; colours follow the circular / industry rule; click a bar to open it.`;
 }
 
@@ -771,7 +777,7 @@ function scoreCard(t, u, e) {
   return `<div class="scard"><div class="sc-grid">
     <div class="sc-m"><div class="sc-l">Corrected tan δ at 20 °C</div><div class="sc-v"><b class="num">${fmt(v.tand20, 3)}</b><small>%</small><span class="sc-d ${rise == null ? 'nt' : rise > 0 ? 'up' : 'dn'}">${rise == null ? 'first test' : `${arrow(rise)} ${sgn(rise, 3)}`}</span></div>${bandStrip('t', v.tand20, P?.v.tand20)}</div>
     <div class="sc-m"><div class="sc-l">Capacitance</div><div class="sc-v"><b class="num">${fmt(v.C, 1)}</b><small>pF</small><span class="sc-d ${dC == null ? 'nt' : dC > 0 ? 'up' : 'dn'}">${dC == null ? 'first test' : `${sgn(dC, 2)} %<small> vs prev.</small>`}</span></div>${bandStrip('c', dCb)}<div class="sc-cb ${cbad ? 'bad' : ''}">${dCb == null ? '—' : `${sgn(dCb, 1)} % vs first test (${fmtDate(B.date)})${cbad ? ' · outside −5 to +10 %' : ''}`}</div></div>
-    <div class="sc-tr"><span>tan δ trend</span>${spark(tds, 0, Math.max(0.5, ...tds), 't')}<span>C trend</span>${spark(cs, Math.min(...cs) * 0.98, Math.max(...cs) * 1.02, 'c')}</div>
+    <div class="sc-tr"><span>tan δ trend</span>${spark(tds, 0, (thirds(tds)?.hi) || 1, 't')}<span>C trend</span>${spark(cs, Math.min(0, (thirds(cs)?.lo) ?? 0), (thirds(cs)?.hi) || 1, 'c')}</div>
     <div class="sc-info"><span>Tested <b>${fmtDate(L.date)}</b> · ${esc(L.ses || '')}</span><span>${esc(L.mode || 'UST')} · <b class="num">${fmt(v.U, 2)}</b> kV · tan δ <b class="num">${fmt(v.tand, 3)}</b> % at <b class="num">${fmt(v.temp, 0)}</b> °C</span>${meas ? `<span>${meas}</span>` : ''}<span>${e.done.length} test${e.done.length === 1 ? '' : 's'} since ${fmtDate(B.date)}</span></div>
     <div class="sc-due">Next due${dueTxt(sch)}${od ? '<em>overdue</em>' : ''}</div></div>
     ${fs.length || rm ? `<div class="sc-ft">${fs.slice(0, 2).map(f => `<b>${esc(f.title)}</b><span class="dim"> · ${esc(f.basis || '')}</span>`).join(' ')}${rm ? `<span class="dim">${fs.length ? ' · ' : ''}Remark (${fmtDate(rm.date)}): ${esc(rm.rem)}</span>` : ''}</div>` : ''}</div>`;
@@ -831,7 +837,7 @@ export function renderElementPage(t, u, sub, mount) {
       <div class="d dim">${B && B !== L ? `first ${fmt(bv, k.dp)} (${fmtDate(B.date)}) · ` : ''}${e.done.length} test${e.done.length === 1 ? '' : 's'}</div></a>`; }).join('');
   const GRP = ['ct', 'bushing', 'winding'].includes(t) ? [['tand20', 'dTand'], ['C', 'dC']] : big.map(b => [b[0]]);
   const bl = (k) => big.find(b => b[0] === k)?.[1] || k;
-  const charts = (e, n) => GRP.slice(0, n ?? GRP.length).map((g) => `<div class="chart-card gx"><div class="card-h"><h3>${g.length > 1 ? (g[0] === 'tand20' ? 'Tan δ' : 'Capacitance') : bl(g[0])}</h3><span class="sub">${esc(fullName(t, u, e.sub))}</span>${g.length > 1 ? `<div class="mc-chips sm">${g.map((k, j) => `<button class="${j ? '' : 'on'}" data-bk="${k}">${bl(k)}</button>`).join('')}</div>` : ''}</div><div class="chart-box" style="height:270px"><canvas data-k="${g[0]}" data-e="${esc(e.sub)}"></canvas></div><div class="legend-note">straight lines join the test dates · vertical lines mark 1 April (FY) · shaded = limit bands · dashed = circular / industry limit</div></div>`).join('');
+  const charts = (e, n) => GRP.slice(0, n ?? GRP.length).map((g) => `<div class="chart-card gx"><div class="card-h"><h3>${g.length > 1 ? (g[0] === 'tand20' ? 'Tan δ' : 'Capacitance') : bl(g[0])}</h3><span class="sub">${esc(fullName(t, u, e.sub))}</span>${g.length > 1 ? `<div class="mc-chips sm">${g.map((k, j) => `<button class="${j ? '' : 'on'}" data-bk="${k}">${bl(k)}</button>`).join('')}</div>` : ''}</div><div class="chart-box" style="height:270px"><canvas data-k="${g[0]}" data-e="${esc(e.sub)}"></canvas></div><div class="legend-note">axis from zero in thirds of the normal value (bold) · straight lines join the test dates · 1 April (FY) lines · dashed = circular / industry limit</div></div>`).join('');
   const tabs = `${TANT.includes(t) ? `<div class="row-flex mb">${tvSwitch(t)}${tvBanner(t)}</div>` : ''}<nav class="tabs el-tabs"><a class="${sub ? '' : 'on'}" href="${elHref(t, u, null)}">All ${NOUN[t][1]} (${U.es.length})</a>${pus[0][0] !== null
       ? pus.map(([ph, list]) => `<a class="${sub === ph || (one && one.ph === ph) ? 'on' : ''}" href="${elHref(t, u, ph)}"><span class="dot-ph ph-${ph}"></span>${ph}-phase unit <span class="dim">(${list.length})</span></a>`).join('')
       : U.es.map(e => `<a class="${e.sub === sub ? 'on' : ''}" href="${elHref(t, u, e.sub)}">${e.ph !== '-' ? `<span class="dot-ph ph-${e.ph}"></span>` : ''}${esc(subLabel(t, e.sub))}</a>`).join('')}</nav>
@@ -870,6 +876,7 @@ export function renderElementPage(t, u, sub, mount) {
     const np = isTF(u) ? (npPh ? nameplateSection(u, npPh) : (!/^(ICT1|ICT2)$/.test(u) ? nameplateSection(u, null) : '')) : t === 'ct' ? ctNameplateSection(u, one?.ph || null) : '';
     if (np) { const anchor = $('.el-hero', mount) || $('.ph-cards', mount); (anchor || mount.firstElementChild)?.insertAdjacentHTML('afterend', `<div class="np-wrap">${np}</div>`); wireNameplates(mount); } }
   { const sp = sapSection(t, u, isPU ? sub : one ? one.ph : null); if (sp) { const a = $('.np-wrap', mount) || $('.el-hero', mount); a?.insertAdjacentHTML('afterend', sp); } }
+  if (t === 'ct') { mount.insertAdjacentHTML('beforeend', ctLiterature()); wireCtLiterature(mount); }
   wireTank(mount, u); wireEditing(mount); wireInteractive(mount); wireShare(mount); wireTV(mount);
 }
 
