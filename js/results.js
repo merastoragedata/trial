@@ -1,18 +1,19 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261222.1145';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261222.1145';
-import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261222.1145';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261222.1145';
-import { art } from './art.js?v=20261222.1145';
-import { oltcBar, wireOltc } from './pages.js?v=20261222.1145';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261222.1145';
-import { dgaAnalysis } from './dga.js?v=20261222.1145';
-import { shareButtons, wireShare } from './report.js?v=20261222.1145';
-import { sapSection, sapChip } from './sap.js?v=20261222.1145';
-import { IC } from './icons.js?v=20261222.1145';
-import { resetOf } from './resets.js?v=20261222.1145';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261223.0651';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261223.0651';
+import { esc, chem, pill, phase, $, $$, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261223.0651';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261223.0651';
+import { art } from './art.js?v=20261223.0651';
+import { oltcBar, wireOltc } from './pages.js?v=20261223.0651';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261223.0651';
+import { dgaAnalysis } from './dga.js?v=20261223.0651';
+import { shareButtons, wireShare } from './report.js?v=20261223.0651';
+import { sapSection, sapChip } from './sap.js?v=20261223.0651';
+import { IC } from './icons.js?v=20261223.0651';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261223.0651';
+import { resetOf } from './resets.js?v=20261223.0651';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -663,8 +664,10 @@ export function renderSections(t, mount) {
   <details class="sec" open id="secAll"><summary><span class="sec-t">${IC.norms} Detailed test results · sequence-wise</span><span class="dim">every test of every ${N[0]}, as in the sheet — click a ${HOLDER[t].split(' ')[0]} or ${N[0]} to open it</span><span class="caret">▾</span></summary>
     <div class="sec-b"><div class="toolbar">${filterUI(t, M)}${tvSwitch(t)}<span class="legend">${legend(t)}</span></div>${tvBanner(t)}<div id="seqAll"></div></div></details>
 
+  ${t === 'ct' ? ctLiterature() : ''}
 `;
   mount.innerHTML = html;
+  wireCtLiterature(mount);
   const drawSeq = () => {
     const sel = FILTER[t], us = M.units.filter(U => (!sel || sel.has(U.u)) && (viewPref('blank') || U.es.some(e => e.done.length)));
     $('#seqAll', mount).innerHTML = us.map(U => unitBlock(t, U, false)).join('') || '<div class="empty">Nothing selected — use the filter.</div>';
@@ -870,6 +873,7 @@ export function renderElementPage(t, u, sub, mount) {
     const np = isTF(u) ? (npPh ? nameplateSection(u, npPh) : (!/^(ICT1|ICT2)$/.test(u) ? nameplateSection(u, null) : '')) : t === 'ct' ? ctNameplateSection(u, one?.ph || null) : '';
     if (np) { const anchor = $('.el-hero', mount) || $('.ph-cards', mount); (anchor || mount.firstElementChild)?.insertAdjacentHTML('afterend', `<div class="np-wrap">${np}</div>`); wireNameplates(mount); } }
   { const sp = sapSection(t, u, isPU ? sub : one ? one.ph : null); if (sp) { const a = $('.np-wrap', mount) || $('.el-hero', mount); a?.insertAdjacentHTML('afterend', sp); } }
+  if (t === 'ct') { mount.insertAdjacentHTML('beforeend', ctLiterature()); wireCtLiterature(mount); }
   wireTank(mount, u); wireEditing(mount); wireInteractive(mount); wireShare(mount); wireTV(mount);
 }
 
