@@ -139,7 +139,7 @@ html .view.enter .th2-mid h1::after{animation:grow .7s var(--ease) .25s both!imp
 @keyframes draw{from{transform:scaleY(0);transform-origin:top}to{transform:scaleY(1);transform-origin:top}}
 @keyframes grow{from{width:0}}
 @keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
-@media (prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html *:not(.cg-fig *){animation:none!important;transition:none!important}}
 .no-anim *{animation:none!important;transition:none!important}
 @media print{html .topnav{backdrop-filter:none!important}html :is(.tile,.test-card,.card){box-shadow:none!important;transform:none!important}}
 

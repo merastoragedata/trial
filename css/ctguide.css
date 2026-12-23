@@ -174,7 +174,7 @@
 @keyframes cgDraw{from{stroke-dashoffset:1}}
 @keyframes cgGrowY{from{transform:scaleY(0)}}
 @keyframes cgDash{to{stroke-dashoffset:-30}}
-@media screen and (prefers-reduced-motion:no-preference){
+@media screen{
   .cg.in .cg-hero-t>*{animation:cgUp .8s var(--cg-ease) both}
   .cg.in .cg-w{display:inline-block;animation:cgWord .8s cubic-bezier(.2,1.4,.4,1) both}
   .cg.in .cg-w:nth-child(2){animation-delay:.12s}.cg.in .cg-w:nth-child(3){animation-delay:.24s}.cg.in br+.cg-w,.cg.in h2 br~.cg-w{animation-delay:.36s}.cg.in h2 br~.cg-w+.cg-w{animation-delay:.48s}
@@ -208,7 +208,7 @@
   .cg-fig.paused *{animation-play-state:paused!important}
   .cg-step:hover .cg-ic.r{transform:rotate(-90deg) translateY(4px)}
 }
-@media (prefers-reduced-motion:reduce){.cg-pp{display:none}.cg-flow{display:none}.cg-ind{transition:none}}
+
 
 /* ---------------- print / PDF */
 /* @page rules live in the PDF build only (tools/build_ct_literature.py), so portal printing is unchanged */
@@ -271,7 +271,7 @@ html:root:root:root .cg .cg-t td.n{font-family:'Fira Code',monospace!important}
 @keyframes cgxField{0%,100%{opacity:.12}50%{opacity:.75}}
 @keyframes cgxCoil{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px rgba(255,150,70,.95))}}
 @keyframes cgxKick{0%{transform:rotate(0)}6%{transform:rotate(44deg)}12%{transform:rotate(26deg)}18%,60%{transform:rotate(34deg)}72%,100%{transform:rotate(0)}}
-@media screen and (prefers-reduced-motion:no-preference){
+@media screen{
   .cg-card[open] .cgx .cgx-cab{stroke-dasharray:1;animation:cgDraw 1.1s var(--cg-ease) both;animation-delay:calc(.2s + var(--d,0) * .3s)}
   .cg-card[open] .cgx .cgx-flow{stroke-opacity:1;animation:cgxFlow .9s linear infinite;animation-delay:calc(1.3s + var(--d,0) * .3s)}
   .cg-card[open] .cgx .cgx-flow.rev{animation-direction:reverse}
@@ -286,3 +286,45 @@ html:root:root:root .cg .cg-t td.n{font-family:'Fira Code',monospace!important}
   .cg-card[open] .cgx .cgx-coil{animation:cgxCoil 1.6s ease-in-out infinite}
   .cg-card[open] .cgx .cgx-needle{animation:cgxKick 3s ease-out infinite}
 }
+
+/* round 3: denser, wider layout; C1-C2 series line; video */
+.cg-body{padding:8px 30px 28px 30px;max-width:none}
+.cg-body>p,.cg-ul li,.cg-steps li{max-width:none}
+.cg-body>.cg-fig.real{margin:14px 0 20px 0}
+.cg-fig,.cg-fig.real{max-width:none}
+.cg-tw{margin:8px 0 16px}.cg-t{width:100%;min-width:0}
+.cg-kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:6px 0 18px}
+.cg-kv{border:1px solid var(--cg-line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;background:#fff}
+.cg-kv b{display:block;font-size:13.5px;font-weight:600;color:var(--cg-mut);letter-spacing:.01em}
+.cg-kv span{display:block;font-size:17px;font-weight:600;color:var(--cg-ink);margin-top:3px;line-height:1.35}
+.cg-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 34px;align-items:start;margin:4px 0 8px}
+.cg-cols>div>*:first-child{margin-top:4px}
+.cg-cols .cg-tw{margin-top:6px}
+.cg-vid{margin:12px 0 18px}.cg-vid video{width:100%;border-radius:14px;display:block;box-shadow:0 2px 12px rgba(16,40,60,.14);background:#F4F6F8}
+.cg-vid figcaption{font-size:15.5px;color:var(--cg-mut);margin-top:8px}
+html:root:root:root .cg .cg-kv b{font-size:13.5px!important}html:root:root:root .cg .cg-kv span{font-size:17px!important}
+.cg.print .cg-kvs{grid-template-columns:repeat(4,1fr);gap:2.5mm}.cg.print .cg-kv{padding:2mm 3mm}
+.cg.print .cg-cols{gap:2mm 7mm}.cg.print .cg-vid{display:none}
+html:root:root:root .cg.print .cg-kv span{font-size:14px!important}html:root:root:root .cg.print .cg-kv b{font-size:11.5px!important}
+@media screen and (max-width:900px){.cg-cols{grid-template-columns:1fr}.cg-body{padding:6px 16px 22px}}
+@keyframes cgsFlow{to{stroke-dashoffset:-44}}
+@keyframes cgsHot{0%,100%{filter:none}50%{filter:drop-shadow(0 0 8px rgba(232,120,60,.75))}}
+@keyframes cgsAlarm{0%,49%{opacity:1}50%,100%{opacity:.25}}
+@media screen{
+  .cg-card[open] .cgs .cgs-flow{animation:cgsFlow .9s linear infinite}
+  .cg-card[open] .cgs .cgs-flow.rev{animation-direction:reverse}
+  .cg-card[open] .cgs .cgs-hot{animation:cgsHot 2s ease-in-out infinite}
+  .cg-card[open] .cgs .cgs-alarm{animation:cgsAlarm .9s steps(1) infinite}
+}
+/* print density: smaller scene figures, tables full width, note on the contents page */
+.cg.print .cg-body>.cg-fig.real{max-width:148mm;margin:2mm auto 3mm}
+.cg.print .cg-cols:has(.cg-tw){grid-template-columns:1fr}
+.cg.print .cg-cols:has(.cg-fig){grid-template-columns:1fr 1fr}
+.cg.print>.cg-src{display:none}
+.cg.print .cg-toc .cg-src{display:block;margin-top:5mm;font-size:12px}
+.cg.print .cg-body h5{margin-top:3mm}
+.cg-cols .cg-calc{min-width:0;overflow:hidden}.cg-cols .cg-calc>div{white-space:normal;overflow-wrap:anywhere}
+.cg-cols>div{min-width:0}
+.cg-body>.cg-fig.real:has(svg.cgs){max-width:900px}
+.cg.print .cg-body>.cg-fig.real:has(svg.cgs){max-width:none}
+.cg.print .cg-hero{height:calc(297mm / 0.78)}

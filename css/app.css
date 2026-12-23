@@ -1766,7 +1766,7 @@ details.sec[open]>:not(summary){animation:drop .45s var(--ease-out) backwards}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 
 .no-anim *,.no-anim *::before,.no-anim *::after{animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){:not(.cg-fig *,.cg-fig){animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{*,*::before,*::after{animation:none!important;transition:none!important}.scroll-prog{display:none}}
 
 /* ------------------------------------------------------------------ downloads page */

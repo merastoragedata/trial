@@ -11,8 +11,6 @@ import io, json, os, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import ct_lit_content as C
 import ct_lit_keys as K
-import ct_lit_real as XF
-FX, FX_BUILD = XF.figures(), XF.build_seq()
 from playwright.sync_api import sync_playwright
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -30,14 +28,6 @@ for t in C.TABS:
     for g in t['groups']:
         for it in g['items']:
             it['key'], it['take'], it['icon'] = K.KEYS[it['id']]
-            # realistic animated scenes replace the first figure of each connection topic; the build sequence replaces the head section
-            new = FX.get(it['id']) or (FX_BUILD if it['id'] == 'k-head' else None)
-            if new:
-                i = next(i for i, b in enumerate(it['blocks']) if b[0] == 'fig')
-                cap = it['blocks'][i][2]
-                if it['id'] == 'k-head': cap = 'Step-by-step build of the head, cut along the primary bar (simplified). Core order is indicative.'
-                if it['id'] in XF.NOTES: cap = f"{cap} {XF.NOTES[it['id']]}"
-                it['blocks'][i] = ('fig', new, cap)
 DATA = dict(title=C.TITLE, subtitle=C.SUBTITLE, note=C.NOTE, limits=K.LIMITS, facts=K.FACTS, tabs=C.TABS)
 JSON = json.dumps(DATA, ensure_ascii=False, separators=(',', ':'))
 (root/'data/ct_literature.json').write_text(JSON)
@@ -49,19 +39,20 @@ FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="p
 PAGE = '''body{margin:0;background:#EEF2F6}.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}'''
 def page(mode):
     safe = JSON.replace('</', '<\\/')
-    opts = "{ mode: 'print' }" if mode == 'print' else "{ mode: 'screen', dl: { pdf: '" + SITE + "CT_Literature.pdf', docx: '" + SITE + "CT_Literature.docx' } }"
+    opts = "{ mode: 'print' }" if mode == 'print' else "{ mode: 'screen', dl: { base: '" + SITE + "', pdf: '" + SITE + "CT_Literature.pdf', docx: '" + SITE + "CT_Literature.docx' } }"
     extra = '@page{size:A4;margin:15mm 16mm 16mm}@page:first{margin:0}body{background:#fff}.wrap{max-width:none;padding:0}' if mode == 'print' else ''
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{C.TITLE} · 400 kV RS Karjat</title>{FONTS}'
             f'<style>{PAGE}{CSS}{extra}</style></head><body><main class="wrap" id="app"></main><script>{JS}\nconst L = {safe};\n'
             f'const app = document.getElementById("app"); app.innerHTML = renderGuide(L, {opts}); {"" if mode == "print" else "wireGuide(app, L);"}</script></body></html>')
 (out/'CT_Literature.html').write_text(page('screen'))
 
-figs = [b for t in C.TABS for g in t['groups'] for it in g['items'] for b in it['blocks'] if b[0] == 'fig']; png = []
+def flat(bl): return [y for b in bl for y in (flat([x for col in b[1] for x in col]) if b[0] == 'cols' else [b])]
+figs = [b for t in C.TABS for g in t['groups'] for it in g['items'] for b in flat(it['blocks']) if b[0] == 'fig']; png = []
 exe = os.environ.get('CHROMIUM') or next((str(p) for p in pathlib.Path('/opt/pw-browsers').glob('chromium-*/chrome-linux*/chrome')), None)
 with sync_playwright() as p:
     br = p.chromium.launch(**({'executable_path': exe} if exe else {}))
     q = br.new_page(); q.emulate_media(media='print'); q.set_content(page('print'), wait_until='networkidle'); q.evaluate('document.fonts.ready'); q.wait_for_timeout(400)
-    q.pdf(path=str(out/'CT_Literature.pdf'), prefer_css_page_size=True, print_background=True, display_header_footer=True, header_template='<span></span>',
+    q.pdf(path=str(out/'CT_Literature.pdf'), prefer_css_page_size=True, scale=0.78, print_background=True, display_header_footer=True, header_template='<span></span>',
           footer_template='<div style="font:8.5px Fira Sans,Arial,sans-serif;color:#5B6B7E;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>Current transformer field guide · 400 kV RS Karjat</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
     q = br.new_page(device_scale_factor=2, viewport=dict(width=1100, height=900), reduced_motion='reduce')       # cover art and figures for Word
     q.set_content(page('screen').replace('</style>', '.cg-dl{display:none}.cg-pri-f,.cg-sec-f{opacity:1}</style>', 1), wait_until='networkidle'); q.evaluate('document.fonts.ready'); q.wait_for_timeout(300)
@@ -155,7 +146,7 @@ for t in C.TABS:
             P = D.add_paragraph(it['sub']); P.runs[0].font.color.rgb = RGBColor(0x5B, 0x6B, 0x7E); P.paragraph_format.keep_with_next = True; P.paragraph_format.space_after = Pt(2)
             P = runs(D.add_paragraph(), it['key'], size=13); P.paragraph_format.keep_with_next = True
             callout('Remember', it['take'], 'FBF1EC' if t['id'] == 'tests' else 'F2F5F9', ACC[t['id']], ACC[t['id']])
-            for b in it['blocks']:
+            for b in flat(it['blocks']):
                 if b[0] == 'p': runs(D.add_paragraph(), b[1])
                 elif b[0] == 'h': H = D.add_heading(b[1], 3); [setattr(z.font.color, 'rgb', RGBColor.from_string(ACC[t['id']])) for z in H.runs]
                 elif b[0] == 'ul': [runs(D.add_paragraph(style='List Bullet'), x) for x in b[1]]
@@ -168,8 +159,9 @@ for t in C.TABS:
                 elif b[0] == 'tip': callout('Good to know', b[1], 'EEF7F1', '2E8B57', '2E7A4E')
                 elif b[0] == 'fig':
                     k += 1; P = D.add_paragraph(); P.alignment = WD_ALIGN_PARAGRAPH.CENTER; P.paragraph_format.keep_with_next = True
-                    P.add_run().add_picture(io.BytesIO(png[k-1]), width=Mm(FW if '0 0 1024' in b[1] else 146))
+                    P.add_run().add_picture(io.BytesIO(png[k-1]), width=Mm(FW if ('0 0 1024' in b[1] or 'class="cgx' in b[1]) else 146))
                     runs(D.add_paragraph(style='Caption'), f'Figure {k}. {b[2]}').alignment = WD_ALIGN_PARAGRAPH.CENTER
                 elif b[0] == 'table': table(b[1], b[2])
+                elif b[0] == 'facts': table(['Item', 'Value'], [list(x) for x in b[1]])
 P = S.footer.paragraphs[0]; r = P.add_run('Current transformer field guide · 400 kV RS Karjat    Page '); r.font.size = Pt(9); field(P, 'PAGE')
 D.save(out/'CT_Literature.docx'); print('built', sorted((x.name, x.stat().st_size) for x in out.iterdir()), (root/'data/ct_literature.json').stat().st_size)
