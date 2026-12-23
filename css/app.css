@@ -2280,12 +2280,6 @@ details.el-hist .eh-off,details.el-hist[open] .eh-on{display:none}details.el-his
 .gf-btn svg,.gl-btn svg{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 .dg-ic svg{width:18px;height:18px;vertical-align:-3px}
 .ex-card b svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
-/* y-axis switch above each graph: Thirds (default) / Zoom / Limits */
-.ch-tg{display:flex;justify-content:flex-end;gap:2px;margin:0 0 4px auto;width:max-content;padding:2px;border-radius:9px;background:var(--panel-2,#f1f4f8);border:1px solid var(--line)}
-.ch-tg button{all:unset;cursor:pointer;font-size:13px;padding:4px 10px;border-radius:7px;color:var(--ink-3);min-height:20px}
-.ch-tg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:600}
-.ch-tg button:focus-visible{outline:2px solid var(--brand-2)}
-@media print{.ch-tg{display:none}}
 /* findings with a severity label: the label gets its own column so it never sits on the title */
 .finding:has(>.pill:first-child){grid-template-columns:max-content 1fr}
 .finding>.pill:first-child{white-space:nowrap;margin-top:1px}

@@ -1,8 +1,8 @@
 // CT literature: collapsed section on the CT pages. Content is data/ct_literature.json,
 // generated with the PDF and Word files by tools/build_ct_literature.py. Loaded only when first opened.
-import { BUILD } from './data.js?v=20261223.0733';
-import { esc, $, $$ } from './ui.js?v=20261223.0733';
-import { IC } from './icons.js?v=20261223.0733';
+import { BUILD } from './data.js?v=20261223.0745';
+import { esc, $, $$ } from './ui.js?v=20261223.0745';
+import { IC } from './icons.js?v=20261223.0745';
 
 let LIT = null, TAB = 'tests', GRP = 'primary';
 const load = () => LIT ||= fetch(`data/ct_literature.json?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { LIT = null; throw e; });
