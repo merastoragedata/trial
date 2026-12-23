@@ -198,3 +198,99 @@ export function wireSim(root) {
     el.addEventListener('change', (ev) => { const i = ev.target.closest('[data-sn]'); if (!i) return; const v = parseFloat(i.value); if (!(v >= 0)) return; s[i.dataset.sn] = v; render(el, s); el.querySelector('.sim-vals').open = true; });
   });
 }
+
+/* ---- parameter calculator: everything from C and tan δ, and back */
+const PI2 = 2 * Math.PI;
+const PFX = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
+function eng(v, u, d = 5) {
+  if (!isFinite(v)) return '–';
+  if (v === 0) return `0 ${u}`;
+  const a = Math.abs(v); const [m, p] = PFX.find(([m]) => a >= m * 0.9995) || PFX[PFX.length - 1];
+  return `${(v / m).toPrecision(d)} ${p}${u}`;
+}
+const PCT = [
+  { id: 'fwd', label: 'From C and tan δ', inp: [['C', 'C', 'pF', 491.98], ['t', 'tan δ', '%', 0.66]] },
+  { id: 'iw', label: 'From I and W', inp: [['I', 'Total current I', 'mA', 1.54563], ['W', 'Loss W', 'mW', 102.01]] },
+  { id: 'pf', label: 'From I and power factor', inp: [['I', 'Total current I', 'mA', 1.54563], ['pf', 'Power factor cos φ', '%', 0.65999]] },
+  { id: 'ir', label: 'From I_C and I_R', inp: [['Ic', 'Capacitive current I_C', 'mA', 1.54563], ['Ir', 'Loss current I_R', 'µA', 10.201]] },
+  { id: 'zp', label: 'From Z and phase angle', inp: [['Z', 'Impedance Z', 'MΩ', 6.46984], ['ph', 'Phase angle φ', '°', 89.62185]] },
+  { id: 'qw', label: 'From Q and W', inp: [['Q', 'Reactive power Q', 'VAr', 15.456], ['W', 'Loss W', 'mW', 102.01]] },
+  { id: 'rs', label: 'From series R_s and C_s', inp: [['Cs', 'Series C_s', 'pF', 492.0014], ['Rs', 'Series R_s', 'kΩ', 42.700]] },
+];
+const SC = { pF: 1e-12, '%': 0.01, mA: 1e-3, mW: 1e-3, 'µA': 1e-6, 'MΩ': 1e6, 'kΩ': 1e3, VAr: 1, '°': Math.PI / 180 };
+function pcSolve(id, x, V, f) {
+  const w = PI2 * f; const L = [];
+  let C, t;
+  const s = (k) => x[k];
+  if (id === 'fwd') { C = s('C'); t = s('t'); }
+  else if (id === 'iw') { const Ir = s('W') / V, Ic = Math.sqrt(Math.max(s('I') ** 2 - Ir ** 2, 0)); C = Ic / (w * V); t = Ir / Ic;
+    L.push(`I_{R} = W / V = ${eng(s('W'), 'W')} / ${eng(V, 'V')} = ${eng(Ir, 'A')}`, `I_{C} = √(I² − I_{R}²) = ${eng(Ic, 'A')}`); }
+  else if (id === 'pf') { const Ir = s('I') * s('pf'), Ic = s('I') * Math.sqrt(1 - s('pf') ** 2); C = Ic / (w * V); t = Ir / Ic;
+    L.push(`I_{R} = I × cos φ = ${eng(Ir, 'A')}`, `I_{C} = I × sin φ = I × √(1 − cos² φ) = ${eng(Ic, 'A')}`); }
+  else if (id === 'ir') { C = s('Ic') / (w * V); t = s('Ir') / s('Ic'); }
+  else if (id === 'zp') { C = Math.sin(s('ph')) / (w * s('Z')); t = 1 / Math.tan(s('ph'));
+    L.push(`C = sin φ / (ω × Z): V cancels, Z and φ alone fix C`, `tan δ = cot φ = 1 / tan φ, since δ = 90° − φ`); }
+  else if (id === 'qw') { C = s('Q') / (w * V * V); t = s('W') / s('Q'); L.push(`Q = V² ω C, so C = Q / (ω V²)`, `tan δ = W / Q`); }
+  else if (id === 'rs') { t = w * s('Rs') * s('Cs'); C = s('Cs') / (1 + t * t); L.push(`tan δ = ω R_{s} C_{s} = ${(t * 100).toFixed(4)} %`, `C_{p} = C_{s} / (1 + tan² δ)`); }
+  const Ic = w * C * V, Ir = Ic * t, I = Math.hypot(Ic, Ir), d = Math.atan(t), ph = Math.PI / 2 - d;
+  const r = { w, C, t, Ic, Ir, I, W: V * Ir, Q: V * Ic, S: V * I, pf: Math.cos(ph), ph, d, Xc: 1 / (w * C), Z: V / I, Rp: 1 / (w * C * t), Rs: t / (w * C * (1 + t * t)), Cs: C * (1 + t * t), L };
+  return r;
+}
+function pcRows(r, V, f) {
+  const D = (x) => (x * 180 / Math.PI);
+  return [
+    ['Angular frequency', 'ω', '2πf', `${r.w.toFixed(2)} rad/s`],
+    ['Capacitance', 'C', id0 => 'given or solved', eng(r.C, 'F')],
+    ['Dissipation factor', 'tan δ', 'I_{R} / I_{C}', `${(r.t * 100).toFixed(4)} %`],
+    ['Capacitive reactance', 'X_{C}', '1 / (ωC)', eng(r.Xc, 'Ω')],
+    ['Capacitive current', 'I_{C}', 'V / X_{C} = ωCV', eng(r.Ic, 'A')],
+    ['Loss (resistive) current', 'I_{R}', 'I_{C} × tan δ', eng(r.Ir, 'A')],
+    ['Total current', 'I', '√(I_{C}² + I_{R}²)', eng(r.I, 'A')],
+    ['Impedance', 'Z', 'V / I', eng(r.Z, 'Ω')],
+    ['Loss angle', 'δ', 'arctan(tan δ)', `${D(r.d).toFixed(4)}°`],
+    ['Phase angle', 'φ', '90° − δ', `${D(r.ph).toFixed(4)}°`],
+    ['Power factor', 'cos φ', 'sin δ = tan δ / √(1 + tan² δ)', `${(r.pf * 100).toFixed(4)} %`],
+    ['Dielectric loss', 'W', 'V × I_{R} = V² ωC tan δ', eng(r.W, 'W')],
+    ['Reactive power', 'Q', 'V × I_{C} = V² ωC', eng(r.Q, 'VAr')],
+    ['Apparent power', 'S', 'V × I', eng(r.S, 'VA')],
+    ['Equivalent parallel R', 'R_{p}', '1 / (ωC tan δ)', eng(r.Rp, 'Ω')],
+    ['Equivalent series R', 'R_{s}', 'tan δ / (ωC(1 + tan² δ))', eng(r.Rs, 'Ω')],
+    ['Equivalent series C', 'C_{s}', 'C (1 + tan² δ)', eng(r.Cs, 'F')],
+  ];
+}
+const sub = (x) => String(x).replace(/_\{([^}]*)\}/g, '<sub>$1</sub>');
+function pcRender(el) {
+  const st = el._pc; const T = PCT.find((q) => q.id === st.tab);
+  const x = {}; T.inp.forEach(([k, , u]) => { x[k] = st.v[st.tab][k] * SC[u]; });
+  const r = pcSolve(st.tab, x, st.V, st.f);
+  const ok = isFinite(r.C) && r.C > 0 && isFinite(r.t) && r.t >= 0;
+  const lines = [`ω = 2π × ${st.f} = ${r.w.toFixed(2)} rad/s`, ...r.L];
+  if (st.tab !== 'fwd') lines.push(`C = ${eng(r.C, 'F')},  tan δ = ${(r.t * 100).toFixed(4)} %`);
+  else lines.push(`I_{C} = ωCV = ${r.w.toFixed(2)} × ${eng(r.C, 'F')} × ${eng(st.V, 'V')} = ${eng(r.Ic, 'A')}`, `W = V × I_{C} × tan δ = ${eng(r.W, 'W')}`);
+  el.querySelector('.pc-body').innerHTML = `
+   <div class="pc-in">${T.inp.map(([k, lab, u]) => `<label><span>${sub(lab)}</span><input type="number" step="any" data-pk="${k}" value="${st.v[st.tab][k]}"><em>${u}</em></label>`).join('')}
+    <label><span>Test voltage V</span><input type="number" step="any" data-pg="V" value="${st.V / 1000}"><em>kV</em></label>
+    <label><span>Frequency f</span><input type="number" step="any" data-pg="f" value="${st.f}"><em>Hz</em></label></div>
+   ${ok ? `<div class="sim-kv"><div><b>Capacitance C</b><span>${eng(r.C, 'F')}</span></div><div><b>tan δ</b><span>${(r.t * 100).toFixed(4)} %</span></div></div>
+   <div class="cg-calc">${lines.map((l) => `<div>${sub(l)}</div>`).join('')}</div>
+   <table class="sim-t pc-t"><thead><tr><th>Parameter</th><th>Symbol</th><th>Formula</th><th>Value</th></tr></thead><tbody>${pcRows(r, st.V, st.f).map(([a, b, c, d]) => `<tr><td>${a}</td><td class="n">${sub(b)}</td><td>${sub(typeof c === 'function' ? (st.tab === 'fwd' ? 'given' : 'solved above') : c)}</td><td class="n">${d}</td></tr>`).join('')}</tbody></table>`
+   : `<div class="sim-v bad"><b>Check the inputs</b><span>These values do not give a real capacitance. The loss part cannot be larger than the total.</span></div>`}`;
+  el.querySelectorAll('[data-pct]').forEach((b) => b.setAttribute('aria-selected', b.dataset.pct === st.tab));
+}
+export function pcalcHTML() {
+  return `<div class="cgsim cgpc" data-cgpc><div class="sim-chips pc-tabs" role="tablist">${PCT.map((q) => `<button type="button" role="tab" data-pct="${q.id}">${sub(q.label)}</button>`).join('')}</div><div class="pc-body"></div></div>`;
+}
+export function wirePcalc(root) {
+  root.querySelectorAll('[data-cgpc]').forEach((el) => {
+    if (el.dataset.on) return; el.dataset.on = '1';
+    el._pc = { tab: 'fwd', V: 10000, f: 50, v: Object.fromEntries(PCT.map((q) => [q.id, Object.fromEntries(q.inp.map(([k, , , d]) => [k, d]))])) };
+    pcRender(el);
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-pct]'); if (b) { el._pc.tab = b.dataset.pct; pcRender(el); } });
+    el.addEventListener('change', (e) => {
+      const i = e.target; const v = parseFloat(i.value); if (!isFinite(v)) return;
+      if (i.dataset.pk) el._pc.v[el._pc.tab][i.dataset.pk] = v;
+      if (i.dataset.pg === 'V') el._pc.V = v * 1000; if (i.dataset.pg === 'f') el._pc.f = v;
+      pcRender(el);
+    });
+  });
+}

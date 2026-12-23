@@ -3,6 +3,8 @@ Plain language, one idea per line. Used by the portal section, the PDF, the Word
 
 # id: (key point, takeaway for the field, icon)
 KEYS = {
+ 'x-calc':  ('C and tan δ fix I_{C}, I_{R}, I, Z, φ, power factor, W, Q, S and the equivalent R; each tab works back from kit readings.', 'Interactive in the portal.', 'data'),
+ 'x-freq':  ('C = I / (ωV): frequency cancels, so C must not change; current, loss and knee point do scale with f.', 'Record the test frequency every time.', 'data'),
  'x-sim':   ('Set HV, LV, link C-E and kit mode: see the diagram, every current path, acting C, tan δ and loss.', 'Interactive in the portal.', 'sld'),
  'x-cases': ('Twelve connections: which read C1, C2, C1 + C2 or Cs, which are not valid, which short the HV.', 'A1 for C1, B3 for C2, link open.', 'data'),
  'x-math':  ('Acting C = I / (2πf V); parallel tan δ is capacitance-weighted; cross-checks A2 = A1 + A3, B2 = B1 + B3.', 'Never add tan δ values.', 'data'),

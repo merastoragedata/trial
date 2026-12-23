@@ -391,3 +391,12 @@ html:root:root:root .cg.print .cg-kv span{font-size:14px!important}html:root:roo
 .cgsim .sim-h{margin:16px 0 4px;font-size:17px}
 @media (max-width:1100px){.cgsim .sim-an{grid-template-columns:1fr}.cgsim .sim-an>*{grid-column:1!important;grid-row:auto!important}.cgsim .sim-ctl{grid-template-columns:repeat(2,auto)}.cgsim .sim-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cgsim .sim-an>.sim-v+.sim-p{grid-column:1/-1!important}
+.cgpc .pc-tabs{margin-bottom:12px}
+.cgpc .pc-tabs button[aria-selected="true"]{background:var(--acc,#0E7490);border-color:var(--acc,#0E7490);color:#fff}
+.cgpc .pc-in{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px 18px;align-items:end;padding:12px 14px;border:1px solid #D5DCE4;border-radius:12px;background:#fff}
+.cgpc .pc-in label{display:grid;grid-template-columns:1fr auto;gap:3px 6px;font-size:13.5px;color:#5B6B7E}
+.cgpc .pc-in label span{grid-column:1/-1}.cgpc .pc-in em{font-style:normal;align-self:center}
+.cgpc .pc-in input{font:500 15px 'Fira Code',monospace;padding:7px 9px;border:1.5px solid #CBD3DC;border-radius:8px;min-width:0;width:100%}
+.cgpc .pc-in input:focus-visible{outline:3px solid #1F6FB2;outline-offset:1px}
+.cgpc .pc-t td:nth-child(3){color:#475569;font-style:italic}
+@media (max-width:1100px){.cgpc .pc-in{grid-template-columns:repeat(2,minmax(0,1fr))}}

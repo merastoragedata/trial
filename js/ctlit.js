@@ -1,9 +1,9 @@
 // CT literature: collapsed section on the CT pages, drawn by the field-guide renderer (js/ctguide.js).
 // Content is data/ct_literature.json, built with the PDF, Word and offline HTML guide by tools/build_ct_literature.py.
-import { BUILD } from './data.js?v=20261223.1615';
-import { $, $$ } from './ui.js?v=20261223.1615';
-import { IC } from './icons.js?v=20261223.1615';
-import { renderGuide, wireGuide } from './ctguide.js?v=20261223.1615';
+import { BUILD } from './data.js?v=20261223.1622';
+import { $, $$ } from './ui.js?v=20261223.1622';
+import { IC } from './icons.js?v=20261223.1622';
+import { renderGuide, wireGuide } from './ctguide.js?v=20261223.1622';
 
 let LIT = null;
 const load = () => LIT ||= fetch(`data/ct_literature.json?v=${BUILD}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { LIT = null; throw e; });
