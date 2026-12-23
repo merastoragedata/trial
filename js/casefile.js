@@ -1,13 +1,13 @@
 // Case history page — one equipment problem followed from first symptom to the latest result.
 // Raw correspondence and attachments stay in the owner's Google Drive folder (this site is public);
 // the page keeps the engineering record: events, test values and the DGA series before / after filtration.
-import { recs, fmt, fmtDate, done } from './data.js?v=20261222.1145';
-import { esc, chem, lineChart, $$ } from './ui.js?v=20261222.1145';
-import { cellSev, elHref } from './results.js?v=20261222.1145';
-import { resetOf } from './resets.js?v=20261222.1145';
-import { IC } from './icons.js?v=20261222.1145';
-import { workOf, caseFileBtn } from './works.js?v=20261222.1145';
-import { postTestLinks } from './othertests.js?v=20261222.1145';
+import { recs, fmt, fmtDate, done } from './data.js?v=20261223.0658';
+import { esc, chem, lineChart, $$ } from './ui.js?v=20261223.0658';
+import { cellSev, elHref } from './results.js?v=20261223.0658';
+import { resetOf } from './resets.js?v=20261223.0658';
+import { IC } from './icons.js?v=20261223.0658';
+import { workOf, caseFileBtn } from './works.js?v=20261223.0658';
+import { postTestLinks } from './othertests.js?v=20261223.0658';
 
 let CASE = null;
 const load = async () => CASE || (CASE = await (await fetch('data/case_ict2y.json')).json());
