@@ -1,6 +1,6 @@
 // Small DOM, chart and circular-viewer helpers.
-import { DB, fmtDate, toDate } from './data.js?v=20261223.0658';
-import { SEV_LABEL } from './rules.js?v=20261223.0658';
+import { DB, fmtDate, toDate } from './data.js?v=20261223.0708';
+import { SEV_LABEL } from './rules.js?v=20261223.0708';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Shape-coded status (readable without colour): ◆ critical · ▲ alert · ● watch · ✓ normal · i info · – no data
@@ -140,6 +140,7 @@ const labelPlugin = {
 };
 if (window.Chart) Chart.register(labelPlugin);
 
+const RMQ = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export function lineChart(canvas, o) {
   const ink3 = css('--ink-3'), line = css('--line');
   const xs = o.series.flatMap(s => s.points.map(p => toDate(p.x).getTime()));
@@ -182,12 +183,14 @@ export function lineChart(canvas, o) {
   }
   for (const l of o.limits || []) {
     ds.push({ label: l.label, data: [{ x: xmin - pad, y: l.y }, { x: xmax + pad, y: l.y }], borderColor: l.color || css('--crit'),
-      borderDash: [5, 4], borderWidth: 1.2, pointRadius: 0, pointHoverRadius: 0, fill: false, isLimit: true, pointStyle: 'line' });
+      borderDash: [5, 4], borderWidth: 1.2, pointRadius: 0, pointHoverRadius: 0, fill: false, isLimit: true, pointStyle: 'line', animation: false });
   }
   const c = new Chart(canvas, {
     type: 'line', data: { datasets: ds },
     options: {
-      responsive: true, maintainAspectRatio: false, animation: { duration: 350 }, parsing: false,
+      responsive: true, maintainAspectRatio: false, parsing: false,
+      animation: RMQ() ? false : { duration: 700, easing: 'easeOutQuart', delay: (ctx) => ctx.type === 'data' && ctx.mode === 'default' && !ctx.chart.data.datasets[ctx.datasetIndex]?.isLimit ? ctx.dataIndex * 110 + ctx.datasetIndex * 60 : 0 },
+      animations: RMQ() ? {} : { y: { from: (ctx) => ctx.type === 'data' && ctx.mode === 'default' && !ctx.chart.data.datasets[ctx.datasetIndex]?.isLimit ? ctx.chart.chartArea?.bottom : undefined } },
       layout: { padding: { top: 14, right: 6 } },
       interaction: { mode: 'nearest', intersect: false },
       scales: {

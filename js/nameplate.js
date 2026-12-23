@@ -1,7 +1,8 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20261223.0658';
-import { esc, $, $$ } from './ui.js?v=20261223.0658';
+import { DB, isTF, unitName } from './data.js?v=20261223.0708';
+import { esc, $, $$ } from './ui.js?v=20261223.0708';
+import { IC } from './icons.js?v=20261223.0708';
 
 let NP = null;
 export async function loadNameplates() {
@@ -25,7 +26,7 @@ export function bushingSrChip(u, sub, sheetMk) {
   const sheetSr = (sheetMk || '').split('-').pop().trim();
   if (!f) return sheetMk ? `<span class="el-sr">Bushing ${esc(sheetMk.replace(/\n/g, ' ').replace(/^MAKE\s*:\s*/i, 'make ').replace(/SNO\.\s*-\s*/i, '· Sr no. '))}</span>` : '';
   const wrong = sheetSr && sheetSr !== f.sr;
-  return `<span class="el-sr">CGL bushing · Sr no. ${esc(f.sr)}</span>${wrong ? `<span class="fr-flag" title="The diagnostic sheet lists ${esc(sheetSr)} (an ICT 1 serial); the factory report gives ${esc(f.sr)}">sheet shows ${esc(sheetSr)}</span>` : ''}<a class="btn sm fr-btn" href="${factoryUrl(f)}" target="_blank" rel="noopener" data-fr title="Factory routine test report (CG Power, ${esc(f.date)}) · C1 ${f.C} pF · tan δ ${f.tand} %">📄 Factory test report</a>`;
+  return `<span class="el-sr">CGL bushing · Sr no. ${esc(f.sr)}</span>${wrong ? `<span class="fr-flag" title="The diagnostic sheet lists ${esc(sheetSr)} (an ICT 1 serial); the factory report gives ${esc(f.sr)}">sheet shows ${esc(sheetSr)}</span>` : ''}<a class="btn sm fr-btn" href="${factoryUrl(f)}" target="_blank" rel="noopener" data-fr title="Factory routine test report (CG Power, ${esc(f.date)}) · C1 ${f.C} pF · tan δ ${f.tand} %">${IC.doc} Factory test report</a>`;
 }
 /** Circuit-breaker nameplate data of a bay (type, serial, year, operation), or null. */
 export const cbInfo = (u) => CBN?.bays?.[u] || null;
@@ -38,7 +39,7 @@ export function cbNameplateSection(u, { open = false } = {}) {
     <div class="np-cols">${kv(spec.slice(0, half))}${kv(spec.slice(half))}</div>
     <div class="plate-foot"><span>Customer: Maharashtra State Electricity Transmission Company Ltd.</span><b>GE T&amp;D India Limited</b></div></div>`;
   const facts = [['Bay', `Bay ${u}`], ['Type', B.type], ['Serial no.', B.serial], ['Year of manufacture', B.year], ['Rated voltage', `${B.kv} kV`], ['Operation', B.operation], ['Commissioned', '11 Jan 2022'], ['Same type in service', S ? `${S.qty} · bays ${S.bays}` : '—']];
-  return `<details class="sec inner np-sec cb-np" ${open ? 'open' : ''}><summary><span class="sec-t">🏷 CB nameplate · ${esc(B.type)} · Sr ${esc(B.serial)}</span><span class="dim">${esc(B.operation)} · ${B.kv} kV · ${esc(B.make)} ${B.year}</span><span class="caret">▾</span></summary>
+  return `<details class="sec inner np-sec cb-np" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.tag} CB nameplate · ${esc(B.type)} · Sr ${esc(B.serial)}</span><span class="dim">${esc(B.operation)} · ${B.kv} kV · ${esc(B.make)} ${B.year}</span><span class="caret">▾</span></summary>
     <div class="sec-b"><div class="cb-facts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>${plate}
     <p class="note">${esc(CBN.source || '')}. ${esc(CBN.note || '')}${/gang/i.test(B.operation) ? ' This breaker is gang-operated: one mechanism drives all three poles.' : ''}</p></div></details>`;
 }
@@ -59,13 +60,13 @@ export function ctNameplateSection(u, ph = null, { open = false } = {}) {
     <div class="plate-foot"><span>DRG NO : ${esc(P.left.find(r => /drawing/i.test(r[0]))?.[1] || '')}</span><b>Supplier: ${esc(P.maker_full)}</b></div></div>`;
   const facts = [['Bay', `Bay ${u}`], ['Make', 'Mehru'], ['Rated voltage', `${B.kv} kV (245 kV highest)`], ['CT ratio', '400-800 / 1A, 5 cores'], ...(ph ? [[`Serial no. · ${ph}-phase`, serial]] : ['R', 'Y', 'B'].map(p => [`Serial no. · ${p}-phase`, B.serials[p]])), ['Year of manufacture', B.year], ['Commissioned', '11 Jan 2022']];
   const key = `CT|${u}|${ph || '*'}`;
-  return `<details class="sec inner np-sec ct-np" data-np-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="sec-t">🏷 CT nameplate · Mehru 245 kV${ph ? ` · ${ph}-phase · Sr ${esc(serial)}` : ' · R / Y / B'}</span><span class="dim">recreated plate · site photographs · upload your own</span><span class="caret">▾</span></summary>
+  return `<details class="sec inner np-sec ct-np" data-np-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.tag} CT nameplate · Mehru 245 kV${ph ? ` · ${ph}-phase · Sr ${esc(serial)}` : ' · R / Y / B'}</span><span class="dim">recreated plate · site photographs · upload your own</span><span class="caret">▾</span></summary>
     <div class="sec-b"><div class="cb-facts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>
     <div class="np-b"><div class="np-left">${plate}<p class="note">All three phases carry the same plate and differ only in serial number. ${esc(B.serialNote || '')}</p></div>
       <div class="np-right"><div class="np-ph-h">Photographs</div>
         <div class="np-thumbs">${(B.photos || []).map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>
         <div class="np-ph-h">Uploaded for this ${ph ? 'CT' : 'bay'}</div><div class="np-thumbs" data-up-list></div>
-        <label class="btn np-up">⬆ Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
+        <label class="btn np-up">${IC.upload} Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
         <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></div></details>`;
 }
 function ctDiagram() {   // primary bar P1-P2, five cores with S1/S2/S3 taps, tan δ test terminal C and earth E
@@ -169,13 +170,13 @@ export function nameplateSection(u, ph, { open = false } = {}) {
       <div data-npp="rating">${P.rating}</div><div data-npp="over" hidden>${P.over}</div><div data-npp="valves" hidden>${P.valves}</div>`;
     photos = NP.ict.photos;
   }
-  return `<details class="sec inner np-sec" data-np-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="sec-t">🏷 ${esc(title)}</span><span class="dim">recreated plate · site photographs · upload your own</span><span class="caret">▾</span></summary>
+  return `<details class="sec inner np-sec" data-np-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.tag} ${esc(title)}</span><span class="dim">recreated plate · site photographs · upload your own</span><span class="caret">▾</span></summary>
     <div class="sec-b np-b">
       <div class="np-left">${body}</div>
       <div class="np-right"><div class="np-ph-h">Photographs</div>
         <div class="np-thumbs">${photos.map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>
         <div class="np-ph-h">Uploaded for this ${ph ? 'unit' : 'equipment'}</div><div class="np-thumbs" data-up-list></div>
-        <label class="btn np-up">⬆ Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
+        <label class="btn np-up">${IC.upload} Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
         <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></details>`;
 }
 export function wireNameplates(root) {
@@ -204,7 +205,7 @@ export function detailsCard(u) {
   const serials = k === 'ict' && DB.site.units[u]?.serials ? ['R', 'Y', 'B'].map(p => [`Sr No · ${p}-phase unit`, serialOf(u, p)]) : [];
   const all = [...serials, ...rows.filter(r => r[1] !== '@SERIAL')].map(([a, b]) => [a, b]);
   const shown = all.filter(([a]) => !H.includes(a));
-  return `<details class="sec inner eqd" data-eqd="${k}"><summary><span class="sec-t">📋 Equipment details · as per nameplate</span><span class="dim">${shown.length} of ${all.length} fields shown · ✕ removes a field (kept in this browser)</span>${H.length ? `<button class="btn sm" data-eqd-reset>Restore all ${H.length} removed</button>` : ''}<span class="caret">▾</span></summary>
+  return `<details class="sec inner eqd" data-eqd="${k}"><summary><span class="sec-t">${IC.clip} Equipment details · as per nameplate</span><span class="dim">${shown.length} of ${all.length} fields shown · ✕ removes a field (kept in this browser)</span>${H.length ? `<button class="btn sm" data-eqd-reset>Restore all ${H.length} removed</button>` : ''}<span class="caret">▾</span></summary>
     <div class="eqd-g">${shown.map(([a, b]) => `<div class="eqd-i"><span>${esc(a)}</span><b class="${/verify|illegible|cut on photo|hidden/.test(b) ? 'np-ver' : ''}">${esc(b)}</b><button class="eqd-x" data-eqd-x="${esc(a)}" title="Remove this field">✕</button></div>`).join('')}</div></details>`;
 }
 let EQD_OPEN = false;
@@ -220,13 +221,13 @@ export { kindOf as nameplateKind };
 
 /** Generic collapsed nameplate block for the library: any body, fixed photos, per-key uploads (same wiring as nameplateSection). */
 export function plateBlock(key, title, sub, body, photos = [], { open = false } = {}) {
-  return `<details class="sec inner np-sec" data-np-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="sec-t">🏷 ${esc(title)}</span><span class="dim">${esc(sub || '')}</span><span class="caret">▾</span></summary>
+  return `<details class="sec inner np-sec" data-np-key="${esc(key)}" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.tag} ${esc(title)}</span><span class="dim">${esc(sub || '')}</span><span class="caret">▾</span></summary>
     <div class="sec-b np-b">
       <div class="np-left">${body || '<div class="empty">No nameplate on record yet. Upload a photograph of the plate on the right.</div>'}</div>
       <div class="np-right"><div class="np-ph-h">Photographs</div>
         <div class="np-thumbs">${photos.length ? photos.map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('') : '<span class="dim">none on record</span>'}</div>
         <div class="np-ph-h">Uploaded</div><div class="np-thumbs" data-up-list></div>
-        <label class="btn np-up">⬆ Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
+        <label class="btn np-up">${IC.upload} Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
         <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></details>`;
 }
 export const npStore = { all: () => store('readonly', st => st.getAll()).then(r => r || []), list: listUploads, add: addUpload, del: delUpload, put: (rec) => store('readwrite', st => st.put(rec)) };

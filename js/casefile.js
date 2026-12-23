@@ -1,13 +1,13 @@
 // Case history page — one equipment problem followed from first symptom to the latest result.
 // Raw correspondence and attachments stay in the owner's Google Drive folder (this site is public);
 // the page keeps the engineering record: events, test values and the DGA series before / after filtration.
-import { recs, fmt, fmtDate, done } from './data.js?v=20261223.0658';
-import { esc, chem, lineChart, $$ } from './ui.js?v=20261223.0658';
-import { cellSev, elHref } from './results.js?v=20261223.0658';
-import { resetOf } from './resets.js?v=20261223.0658';
-import { IC } from './icons.js?v=20261223.0658';
-import { workOf, caseFileBtn } from './works.js?v=20261223.0658';
-import { postTestLinks } from './othertests.js?v=20261223.0658';
+import { recs, fmt, fmtDate, done } from './data.js?v=20261223.0708';
+import { esc, chem, lineChart, $$ } from './ui.js?v=20261223.0708';
+import { cellSev, elHref } from './results.js?v=20261223.0708';
+import { resetOf } from './resets.js?v=20261223.0708';
+import { IC } from './icons.js?v=20261223.0708';
+import { workOf, caseFileBtn } from './works.js?v=20261223.0708';
+import { postTestLinks } from './othertests.js?v=20261223.0708';
 
 let CASE = null;
 const load = async () => CASE || (CASE = await (await fetch('data/case_ict2y.json')).json());
@@ -53,7 +53,7 @@ export async function casePage(mount, heroHead, setCrumbs) {
   ${PT ? `<section class="card mt"><div class="card-h"><h2>Tests after the repair</h2><span class="sub">21–22 Oct 2026 · after rod replacement and oil filtration · open a test for all readings</span></div><div class="card-b"><div class="cs-tls">${PT}</div></div></section>` : ''}
   <section class="card mt"><div class="card-h"><h2>Main tank DGA · ICT-2 Y-phase</h2><span class="sub">top and bottom samples · values in ppm · red is above the IEEE C57.104 limit</span></div><div class="card-b">
     ${dgaTable(rows, RS)}
-    <div class="g-fold"><button class="gf-btn" type="button" data-gf>📈 Show graph</button><div class="gf-body"><div class="mc-chips mt" data-cschips>${['C2H4', 'CH4', 'C2H6', 'CO', 'H2', 'TDCG'].map((g, i) => `<button class="${i ? '' : 'on'}" data-g="${g}">${chem(g)}</button>`).join('')}</div><div class="chart-box" style="height:300px"><canvas data-cscv></canvas></div><div class="mc-note">The lines break at the oil filtration. The darker lines are the post-filtration series.</div></div></div>
+    <div class="g-fold"><button class="gf-btn" type="button" data-gf>${IC.trend} Show graph</button><div class="gf-body"><div class="mc-chips mt" data-cschips>${['C2H4', 'CH4', 'C2H6', 'CO', 'H2', 'TDCG'].map((g, i) => `<button class="${i ? '' : 'on'}" data-g="${g}">${chem(g)}</button>`).join('')}</div><div class="chart-box" style="height:300px"><canvas data-cscv></canvas></div><div class="mc-note">The lines break at the oil filtration. The darker lines are the post-filtration series.</div></div></div>
   </div></section>
 
   <section class="card mt"><div class="card-h"><h2>Sequence of events</h2><span class="sub">${C.events.length} entries · outages, tests, DGA and site work · correspondence is kept in the Drive folder</span></div><div class="card-b"><div class="tbl-wrap"><table class="t seq cs-ev"><thead><tr><th class="r" style="min-width:46px">Sr.</th><th style="min-width:104px">Date</th><th style="min-width:80px">Time</th><th style="min-width:120px">Category</th><th style="min-width:420px">Event / action</th></tr></thead><tbody>${ev}</tbody></table></div></div></section>

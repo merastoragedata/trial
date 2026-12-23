@@ -1,7 +1,8 @@
 // Nameplate library: every nameplate in one place — ICTs, reactor, bushings, circuit breakers, and upload slots for the rest.
-import { DB, unitName, bayTitle } from './data.js?v=20261223.0658';
-import { esc, $, $$ } from './ui.js?v=20261223.0658';
-import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20261223.0658';
+import { DB, unitName, bayTitle } from './data.js?v=20261223.0708';
+import { esc, $, $$ } from './ui.js?v=20261223.0708';
+import { IC } from './icons.js?v=20261223.0708';
+import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20261223.0708';
 
 let BU = null;
 export async function loadBushings() {
@@ -15,7 +16,7 @@ const n = (x, d) => x == null ? '—' : Number(x).toFixed(d);
 function bushingTable(items) {
   return `<div class="el-tbl"><table class="t seq lib-t"><thead><tr><th>Equipment</th><th>Phase</th><th>Position</th><th>Serial no.</th><th>Make · type</th><th>Rated kV</th><th>Rated A</th><th>BIL / PF withstand</th><th>Factory C1 pF</th><th>Factory tan δ %</th><th>Factory C2 pF</th><th>C2 tan δ %</th><th>Source</th></tr></thead><tbody>
   ${items.map(b => { const f = b.factory || {};
-    const src = f.id ? `<a href="${factoryUrl(f)}" target="_blank" rel="noopener">📄 Factory report ${esc(f.date || '')}</a>` : b.photo ? `<button class="btn sm" data-view="${esc(b.photo)}" data-title="${esc(`${UN[b.u]} ${b.pos} bushing · Sr ${b.sr}`)}">🖼 Nameplate photo</button>` : `<span class="dim">${esc(b.note || '—')}</span>`;
+    const src = f.id ? `<a href="${factoryUrl(f)}" target="_blank" rel="noopener">${IC.doc} Factory report ${esc(f.date || '')}</a>` : b.photo ? `<button class="btn sm" data-view="${esc(b.photo)}" data-title="${esc(`${UN[b.u]} ${b.pos} bushing · Sr ${b.sr}`)}">${IC.image} Nameplate photo</button>` : `<span class="dim">${esc(b.note || '—')}</span>`;
     return `<tr><td class="l">${esc(UN[b.u])}</td><td>${b.ph === '-' ? '—' : esc(b.ph)}</td><td class="l">${esc(b.pos)}</td><td class="l"><b>${esc(b.sr)}</b></td><td class="l">${esc(String(b.make || '').replace(' & Industrial Solutions', ''))}<br><small>${v(b.type)}</small></td><td>${v(b.kv)}</td><td>${v(b.amp)}</td><td class="l">${v(b.li)}<br><small>${v(b.pf)}</small></td><td>${n(f.C, 2)}</td><td>${n(f.tand, 3)}</td><td>${n(f.C2, 1)}</td><td>${n(f.tand2, 3)}</td><td class="l">${src}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 
@@ -52,7 +53,7 @@ export function libraryPage(mount, headFn) {
     <p class="pc-lead">One slot for each piece of equipment, phase by phase. Click a slot to add nameplate photographs and note the serial number and key ratings. A green slot already has a photo. Photos stay in this browser until the database is connected; use <b>Export backup</b> regularly and send the file, or import it on another computer.</p>
     <div class="reg-bar"><div class="reg-kpi" data-reg-kpi>Counting…</div><span class="sp"></span>
       <select data-reg-f aria-label="Show"><option value="all">All equipment</option><option value="todo">Slots without a photo</option><option value="done">Slots with a photo</option></select>
-      <button class="btn" data-reg-exp>⬇ Export backup</button><label class="btn">⬆ Import backup<input type="file" accept=".json,application/json" hidden data-reg-imp></label></div>
+      <button class="btn" data-reg-exp>${IC.download} Export backup</button><label class="btn">${IC.upload} Import backup<input type="file" accept=".json,application/json" hidden data-reg-imp></label></div>
     ${regHTML()}</section>`;
   wireNameplates(mount); wireRegister(mount);
   mount.addEventListener('click', (e) => { const b = e.target.closest('.lib-t [data-view]'); if (b) openViewer(b.dataset.view, b.dataset.title); });
@@ -115,7 +116,7 @@ function slotDialog(root, key, title) {
   const bg = document.createElement('div'); bg.className = 'reg-modal';
   bg.innerHTML = `<div class="reg-card" role="dialog" aria-label="${esc(title)}"><div class="reg-h"><b>${esc(title)}</b><button class="btn sm" data-x aria-label="Close">✕ Close</button></div>
     <div class="np-thumbs" data-list></div>
-    <div class="reg-row"><label class="btn np-up">⬆ Upload photo<input type="file" accept="image/*" multiple hidden data-up></label><label class="btn np-up">📷 Take photo<input type="file" accept="image/*" capture="environment" hidden data-up></label></div>
+    <div class="reg-row"><label class="btn np-up">${IC.upload} Upload photo<input type="file" accept="image/*" multiple hidden data-up></label><label class="btn np-up">${IC.camera} Take photo<input type="file" accept="image/*" capture="environment" hidden data-up></label></div>
     <label class="reg-nl">Nameplate details (serial no., make, type, ratings)<textarea rows="4" data-note placeholder="e.g. Make BHEL · Sr 12345 · 420 kV · 2000 A · 2020"></textarea></label>
     <p class="note">Saved in this browser. Use Export backup to keep a copy.</p></div>`;
   document.body.appendChild(bg);

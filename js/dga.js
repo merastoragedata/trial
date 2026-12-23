@@ -1,11 +1,12 @@
 // DGA analysis report for one tank (an ICT phase unit's main tank, the spare ICT or the reactor):
 // every recognised interpretation method applied to the samples on record, oil quality, paper
 // condition, top/bottom and OLTC cross-checks, and correlation with the same unit's electrical tests.
-import { DB, recs, fmt, fmtDate, toDate, done, unitName } from './data.js?v=20261223.0658';
-import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261223.0658';
-import { duvalSVG, esc, chem } from './ui.js?v=20261223.0658';
-import { svgChart } from './results.js?v=20261223.0658';
-import { resetOf } from './resets.js?v=20261223.0658';
+import { DB, recs, fmt, fmtDate, toDate, done, unitName } from './data.js?v=20261223.0708';
+import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261223.0708';
+import { duvalSVG, esc, chem } from './ui.js?v=20261223.0708';
+import { IC } from './icons.js?v=20261223.0708';
+import { svgChart } from './results.js?v=20261223.0708';
+import { resetOf } from './resets.js?v=20261223.0708';
 
 const GASES = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
 const GC = { H2: '#2f6fd0', CH4: '#0f766e', C2H4: '#c2410c', C2H6: '#7c3aed', C2H2: '#c4161c', CO: '#a16207', CO2: '#64748b', TDCG: '#0b3d6e' };
@@ -109,7 +110,7 @@ export function dgaAnalysis(u, ph = '-') {
   const bars = `<svg viewBox="0 0 420 ${share.length * 30 + 10}" class="dg-bars">${share.map(([g, p], i) => `<text x="0" y="${i * 30 + 21}" class="bl">${chem(g)}</text><rect x="60" y="${i * 30 + 6}" width="${Math.max(1, p * 3.2).toFixed(1)}" height="20" rx="4" fill="${GC[g]}" fill-opacity="${i === 0 ? 1 : .55}"/><text x="${66 + p * 3.2}" y="${i * 30 + 21}" class="bv">${fmt(p, 1)} %</text>`).join('')}</svg>`;
 
   const r2 = (x) => x == null ? '—' : fmt(x, 2);
-  return `<details class="sec inner dga-an"><summary><span class="sec-t"><span class="dg-ic">⚗</span> DGA analysis report · ${esc(name)}</span><span class="dim">IEEE C57.104 · key gas · Duval · IEC 60599 ratios · paper & oil condition · OLTC · electrical tests — ${VERD[sev]}</span><span class="caret">▾</span></summary>
+  return `<details class="sec inner dga-an"><summary><span class="sec-t"><span class="dg-ic">${IC.dga}</span> DGA analysis report · ${esc(name)}</span><span class="dim">IEEE C57.104 · key gas · Duval · IEC 60599 ratios · paper & oil condition · OLTC · electrical tests — ${VERD[sev]}</span><span class="caret">▾</span></summary>
   <div class="sec-b dg">
     <div class="dg-verdict dg-v-${sev}"><div class="dg-vh"><span>Overall assessment</span><b>${VERD[sev]}</b></div><ul>${facts.map(f => `<li>${f}</li>`).join('')}</ul><div class="dg-reco"><b>Recommendation.</b> ${reco}</div></div>
 
