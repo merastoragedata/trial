@@ -21,7 +21,7 @@ from docx.shared import Mm, Pt, RGBColor
 
 root = pathlib.Path(__file__).resolve().parent.parent; out = root/'docs/literature'; out.mkdir(parents=True, exist_ok=True)
 SITE = 'https://merastoragedata.github.io/trial/docs/literature/'
-ACC = {'tests': 'C8501E', 'cores': '6A4FB3', 'burden': '1F6FB2', 'build': '0F766E', 'tap': 'A16207', 'ref': '475569'}
+ACC = {'tests': 'C8501E', 'cores': '6A4FB3', 'burden': '1F6FB2', 'build': '0F766E', 'tap': 'A16207', 'ref': '475569', 'combo': '0E7490'}
 
 # ---------- data: content + key point, takeaway and icon of every topic
 for t in C.TABS:
@@ -34,7 +34,7 @@ JSON = json.dumps(DATA, ensure_ascii=False, separators=(',', ':'))
 
 # ---------- one HTML design for the offline guide and the PDF
 CSS = (root/'css/ctguide.css').read_text()
-JS = re.sub(r'^export ', '', (root/'js/ctguide.js').read_text(), flags=re.M)
+JS = re.sub(r'^export ', '', (root/'js/ctsim.js').read_text() + '\n' + re.sub(r'^import .*$', '', (root/'js/ctguide.js').read_text(), flags=re.M), flags=re.M)
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">'
 PAGE = '''body{margin:0;background:#EEF2F6}.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 48px}'''
 def page(mode):
@@ -98,8 +98,8 @@ def callout(label, text, fill, edge, lcol):
     r = P.add_run(label + '   '); r.bold = True; r.font.color.rgb = RGBColor.from_string(lcol); runs(P, text); return P
 def calc(lines):
     for i, l in enumerate(lines):
-        P = runs(D.add_paragraph(), l, bold=i == len(lines) - 1, color='FFFFFF'); shade(P._p.get_or_add_pPr(), '1C3049'); pborder(P, 'left', 'C8501E', '24', '8')
-        for r in P.runs: r.font.name = 'Consolas'; r.font.size = Pt(11)
+        P = runs(D.add_paragraph(), l, bold=i == len(lines) - 1, color='A3410F' if i == len(lines) - 1 else '17263A'); shade(P._p.get_or_add_pPr(), 'F4F8FC'); pborder(P, 'left', 'C8501E', '24', '8')
+        for r in P.runs: r.font.name = 'Calibri'; r.font.italic = True; r.font.size = Pt(11.5)
         P.paragraph_format.left_indent = Mm(3); P.paragraph_format.space_after = Pt(8 if i == len(lines)-1 else 0); P.paragraph_format.keep_with_next = i < len(lines) - 1
 def edge(k):
     e = OxmlElement('w:'+k); [e.set(qn('w:'+a), v) for a, v in (('val', 'dotted' if k.startswith('inside') else 'single'), ('sz', '4'), ('space', '0'), ('color', 'B9C5D1'))]; return e

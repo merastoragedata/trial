@@ -3,6 +3,7 @@
 // renderGuide(L, { mode: 'screen' | 'print', dl: { pdf, docx, html } })  →  HTML string
 // wireGuide(root, L, opts)  →  tabs, open / close, count-up, meters, figure animation, pause buttons.
 
+import { simHTML, wireSim } from './ctsim.js?v=20261223.1615';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inl = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
 const RM = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,7 +25,7 @@ const P = {
 };
 const I = (k, cls = '') => `<svg class="cg-ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k] || P.doc}"/></svg>`;
 const HICON = [[/^what it tells/i, 'eye'], [/connection/i, 'plug'], [/theory/i, 'bolt'], [/worked|example|calculation/i, 'calc'], [/judg|limit/i, 'flag'], [/safety|warning/i, 'alert']];
-const ACC = { tests: '#C8501E', cores: '#6A4FB3', burden: '#1F6FB2', build: '#0F766E', tap: '#A16207', ref: '#475569' };
+const ACC = { tests: '#C8501E', cores: '#6A4FB3', burden: '#1F6FB2', build: '#0F766E', tap: '#A16207', ref: '#475569', combo: '#0E7490' };
 
 // ---------------------------------------------------------------- hero: a live tank CT with current flowing
 const words = (h) => h.split('<br>').map((ln) => ln.split(' ').map((w) => `<span class="cg-w">${w}</span>`).join(' ')).join('<br>');
@@ -79,6 +80,7 @@ const draw = (svg) => { dn = 0; return svg.replace(DRAW, (m, t, a, c) => `<${t} 
 let figN = 0;
 let BASE = '';
 const BLK = {
+  sim: (b, o) => o.mode === 'print' ? '' : simHTML(),
   p: (b) => `<p>${inl(b[1])}</p>`,
   h: (b) => `<h5>${I((HICON.find(([r]) => r.test(b[1])) || [0, 'doc'])[1])}<span>${inl(b[1])}</span></h5>`,
   ul: (b) => `<ul class="cg-ul">${b[1].map((x) => `<li>${inl(x)}</li>`).join('')}</ul>`,
@@ -118,6 +120,7 @@ function pane(root, L) {
   el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
   el.innerHTML = `<div class="cg-chap"><b>Chapter ${ix + 1} of ${L.tabs.length}</b><span>${esc(T.label)}</span></div><div class="cg-sub">${many ? `<div class="cg-chips" role="group" aria-label="Side of the CT">${T.groups.map((g) => `<button type="button" data-cgg="${g.id}" aria-pressed="${g === G}">${esc(g.label)} <span>${g.items.length}</span></button>`).join('')}</div>` : `<span class="cg-cnt">${G.items.length} topic${G.items.length > 1 ? 's' : ''}</span>`}<button type="button" class="cg-btn sm" data-cgall>Open all</button></div>
     <div class="cg-list">${G.items.map((t, k) => card(t, k, acc)).join('')}</div><div class="cg-steps2">${step(prv, 'prev')}${step(nxt, 'next')}</div>`;
+  wireSim(el);
   el.querySelectorAll('[data-cggo]').forEach((b) => b.onclick = () => { ST.tab = b.dataset.cggo; ST.grp = L.tabs.find((t) => t.id === ST.tab).groups[0].id || ''; pane(root, L); root.querySelector('.cg-nav').scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); });
   root.querySelectorAll('[data-cgt]').forEach((b) => { const on = b.dataset.cgt === T.id; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
   const on = root.querySelector('[data-cgt].on'), ind = root.querySelector('.cg-ind');

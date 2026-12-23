@@ -3,6 +3,10 @@ Plain language, one idea per line. Used by the portal section, the PDF, the Word
 
 # id: (key point, takeaway for the field, icon)
 KEYS = {
+ 'x-sim':   ('Set HV, LV, link C-E and kit mode: see the diagram, every current path, acting C, tan δ and loss.', 'Interactive in the portal.', 'sld'),
+ 'x-cases': ('Twelve connections: which read C1, C2, C1 + C2 or Cs, which are not valid, which short the HV.', 'A1 for C1, B3 for C2, link open.', 'data'),
+ 'x-math':  ('Acting C = I / (2πf V); parallel tan δ is capacitance-weighted; cross-checks A2 = A1 + A3, B2 = B1 + B3.', 'Never add tan δ values.', 'data'),
+ 'x-seq':   ('One lead change gives C1, C2 and four cross-checks, in a safe order.', 'Prove link C-E before charging.', 'norms'),
  'r-quick': ('Every CT test with its instrument, connection, link position and how the result is judged.', 'Use it as the site checklist.', 'data'),
  'r-temp':  ('IR halves for every 10 °C rise: correct to 20 °C before comparing.', 'Use oil temperature, not air.', 'data'),
  'r-fail':  ('Each failure mode of an oil-paper CT, its early sign and the test that sees it first.', 'Tan δ trend and DGA see most faults early.', 'norms'),
