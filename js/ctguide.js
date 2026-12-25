@@ -3,7 +3,7 @@
 // renderGuide(L, { mode: 'screen' | 'print', dl: { pdf, docx, html } })  →  HTML string
 // wireGuide(root, L, opts)  →  tabs, open / close, count-up, meters, figure animation, pause buttons.
 
-import { simHTML, wireSim, pcalcHTML, wirePcalc } from './ctsim.js?v=20261223.1622';
+import { simHTML, wireSim, pcalcHTML, wirePcalc } from './ctsim.js?v=20261225.1720';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inl = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
 const RM = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
