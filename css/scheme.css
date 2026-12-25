@@ -1,0 +1,143 @@
+/* ==========================================================================
+   v23 · "Control room" scheme (loads last).
+   A deep switchyard-navy shell with the IS phase colours (R, Y, B) drawn as
+   a busbar under the top bar; porcelain-white sheets on a faint drawing grid;
+   one signal blue for actions. Tables keep their layout: only colour,
+   header case and borders change. Fira Sans / Fira Code throughout.
+   ========================================================================== */
+html:root:root:root:not(#_){
+  --cr-shell:#0F172A; --cr-shell-2:#1E293B; --cr-shell-3:#334155; --cr-shell-ink:#E9F0F8; --cr-shell-mute:#9FB2C8;
+  --cr-R:#D63A3A; --cr-Y:#E5A800; --cr-B:#2E6FD6;
+  --cr-bus:linear-gradient(90deg,var(--cr-R) 0 33.33%,var(--cr-Y) 33.33% 66.66%,var(--cr-B) 66.66% 100%);
+  --sans:'Fira Sans',system-ui,-apple-system,'Segoe UI',sans-serif!important;
+  --display:'Fira Sans',system-ui,sans-serif!important;
+  --mono:'Fira Code',ui-monospace,monospace!important;
+}
+html:not([data-theme="dark"]):root:root:root:not(#_){
+  --bg:#EEF1F5; --panel:#FFFFFF; --panel-2:#F6F8FB; --panel-3:#EEF2F7;
+  --line:rgba(15,23,42,.09); --line-2:rgba(15,23,42,.16);
+  --ink:#0C1B2E; --ink-2:#2A3B50; --ink-3:#4E5E72; --ink-4:#7A889A;
+  --brand:#0F172A; --brand-2:#0067D1; --brand-soft:#E8F1FC; --brand-ink:#0F172A;
+  --sig:#0067D1; --r-s:6px; --r-m:12px; --r-l:28px; --sig-2:#0E8A7A;
+  --sh-1:0 1px 2px rgba(0,0,0,.04);
+  --sh-2:0 2px 4px rgba(0,0,0,.04),0 4px 8px rgba(0,0,0,.06);
+  --sh-3:0 4px 6px rgba(0,0,0,.08),0 12px 24px rgba(0,0,0,.12);
+}
+html[data-theme="dark"]:root:root:root:not(#_){
+  --bg:#0B1120; --panel:#111A2E; --panel-2:#16213A; --panel-3:#1E293B; --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --sh-2:0 2px 4px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);
+  --brand:#8DB6F5; --brand-2:#7FAEF7; --sig:#7FAEF7;
+}
+
+/* ---------- canvas: porcelain sheet with a faint drawing grid ---------- */
+html:not([data-theme="dark"]):not(#_) body{
+  background-color:var(--bg)!important;
+  background-image:
+    linear-gradient(rgba(11,37,69,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(11,37,69,.035) 1px,transparent 1px),
+    radial-gradient(1400px 520px at 50% -260px,rgba(30,91,216,.10),transparent 70%)!important;
+  background-size:28px 28px,28px 28px,100% 100%!important;
+  background-attachment:fixed!important;
+}
+html[data-theme="dark"] body{
+  background-image:linear-gradient(rgba(127,174,247,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(127,174,247,.04) 1px,transparent 1px)!important;
+  background-size:28px 28px!important;background-attachment:fixed!important;
+}
+html body{font-family:var(--sans)!important}
+html h1,html h2,html h3,html .sec-t,html .card-h h2,html .card-h h3,html .hero h1{font-family:'Fira Sans',sans-serif!important;letter-spacing:-.01em!important}
+
+/* ---------- shell: navy top bar with the R-Y-B busbar ---------- */
+html:not(#_) body .top.topnav{
+  background:linear-gradient(180deg,var(--cr-shell) 0%,#0D1C30 100%)!important;
+  backdrop-filter:none!important;border-bottom:0!important;
+  box-shadow:0 10px 30px -18px rgba(5,12,22,.8)!important;color:var(--cr-shell-ink)!important;
+}
+html:not(#_) body .top.topnav::after{content:""!important;position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:-3px!important;height:3px!important;background:var(--cr-bus)!important;opacity:1!important;pointer-events:none}
+html:not(#_) body .topnav .brand,html:not(#_) body .topnav .brand *{color:var(--cr-shell-ink)!important}
+html:not(#_) body .topnav .brand .k,html:not(#_) body .topnav .brand small{color:var(--cr-shell-mute)!important}
+html:not(#_) body .topnav .logo{background:linear-gradient(145deg,#0067D1,#0B2545)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important}
+html:not(#_) body .tnav .tn{color:var(--cr-shell-mute)!important;background:transparent!important;border-radius:10px!important;position:relative}
+html:not(#_) body .tnav .tn:hover{color:#fff!important;background:var(--cr-shell-2)!important}
+html:not(#_) body .tnav .tn.on{color:#fff!important;background:var(--cr-shell-3)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+html:not(#_) body .tnav .tn.on::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--cr-Y)}
+html:not(#_) body .tnav .tn .ct{background:var(--cr-R)!important;color:#fff!important}
+html:not(#_) body .topnav :is(.icon-btn,.search-btn,.admin-btn,.menu-btn,.live-chip){background:var(--cr-shell-2)!important;border:1px solid var(--cr-shell-3)!important;color:var(--cr-shell-ink)!important;box-shadow:none!important}
+html:not(#_) body .topnav :is(.icon-btn,.search-btn,.admin-btn,.menu-btn,.live-chip):hover{background:var(--cr-shell-3)!important}
+html:not(#_) body .topnav :is(.icon-btn,.search-btn,.admin-btn,.menu-btn,.live-chip) *{color:inherit!important}
+html:not(#_) body .topnav svg{stroke:currentColor}
+html:not(#_) body .tn-menu{background:#fff!important;border:1px solid var(--line)!important;box-shadow:var(--sh-3)!important}
+html:not(#_) body .tn-menu a,html:not(#_) body .tn-menu .tn-menu-h{color:var(--ink)!important}
+
+/* ---------- path bar ---------- */
+html:not(#_) body .pathbar{padding-top:14px!important}
+html:not(#_) body .pathbar .pb-back{background:var(--panel)!important;border:1px solid var(--line-2)!important;color:var(--brand)!important;border-radius:10px!important}
+html:not(#_) body .pathbar a{color:var(--brand-2)!important}
+html:not(#_) body .pathbar b{color:var(--ink)!important}
+
+/* ---------- hero: instrument panel ---------- */
+html:not(#_) body .hero{border-radius:20px!important;border:0!important;position:relative;overflow:hidden;box-shadow:0 30px 60px -36px rgba(5,14,28,.65)!important}
+html:not(#_) body .hero::before{content:""!important;position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;height:4px!important;background:var(--cr-bus)!important;z-index:3!important}
+html:not(#_) body .hero::after{display:none!important}
+html:not(#_) body .hero-home{background-color:var(--cr-shell)!important}
+html:not(#_) body .hero-home .hero-in{position:relative;z-index:2}
+html:not(#_) body .hero .eyebrow{text-transform:none!important;letter-spacing:.02em!important;font-size:15px!important}
+html:not(#_) body .hero-home .eyebrow{color:#9FC1F7!important}
+html:not(#_) body .hero-home h1{font-size:46px!important;font-weight:700!important;line-height:1.08!important;color:#fff!important}
+html:not(#_) body .hero-home .lede{color:#D4DFEC!important;max-width:68ch}
+html:not(#_) body .hero-stats>*{background:rgba(9,22,38,.55)!important;border:1px solid rgba(159,193,247,.28)!important;border-radius:14px!important;backdrop-filter:blur(6px)}
+html:not(#_) body .hero-stats b,html:not(#_) body .hero-stats .num{font-family:'Fira Code',monospace!important;color:#fff!important}
+html:not(#_) body .hero .actions .btn{border-radius:10px!important}
+html:not(#_) body .hero .actions .btn.pri{background:#0067D1!important;border-color:#0067D1!important;color:#fff!important}
+
+/* ---------- sheets ---------- */
+html:not([data-theme="dark"]):not(#_) :is(.card,.chart-card,details.sec,.tile,.test-card,.pcard,.filt,.gl,section.el-sec,.el-hero,.test-hero,.asset,.ob,.ph-card,.hl,.kpi,.sld-card){
+  background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:var(--sh-2)!important}
+html:not(#_) body :is(.card,.chart-card,details.sec,section.el-sec,.el-hero,.test-hero,.sld-card){border-radius:18px!important}
+html:not(#_) body :is(.tile,.test-card,.pcard,.ph-card,.hl,.kpi){border-radius:14px!important}
+html:not(#_) body .card-h{border-bottom:1px solid var(--line)!important;background:linear-gradient(180deg,var(--panel-2),var(--panel))!important}
+html:not(#_) body :is(.card-h h2,.card-h h3,.sec-t){color:var(--brand)!important;font-weight:650!important}
+html:not(#_) body :is(.card-h,.sec-h)>:is(h2,h3)::before{content:"";display:inline-block;width:4px;height:.9em;border-radius:2px;background:var(--cr-B);margin-right:10px;vertical-align:-1px}
+html:not(#_) body :is(.card-h,.sec-h)>:is(h2,h3)::after{color:var(--brand-2)!important}
+
+/* headline tiles: big Fira Code figure on a navy rule */
+html:not(#_) body .hl{border-left:1px solid var(--line)!important;padding-top:20px!important}
+html:not(#_) body .hl::before{left:0!important;right:0!important;top:0!important;bottom:auto!important;width:auto!important;height:4px!important;background:var(--cr-bus)!important}
+html:not(#_) body .hl b{font-family:'Fira Code',monospace!important;font-weight:600!important;color:var(--brand)!important;font-size:38px!important;letter-spacing:-.02em}
+html[data-theme="dark"]:not(#_) body .hl b{color:#fff!important}
+html:not(#_) body :is(.ub-n,.pnum,.el-due b){font-family:'Fira Code',monospace!important}
+
+/* ---------- tables: same grid, cleaner headers ---------- */
+html:not(#_) body table.t thead th,html:not(#_) body .el-tbl thead th{
+  text-transform:none!important;letter-spacing:0!important;font-family:'Fira Sans',sans-serif!important;font-weight:600!important;font-size:15px!important;
+  color:var(--brand)!important;background:#EFF3F9!important;border-bottom:2px solid var(--brand)!important}
+html[data-theme="dark"]:not(#_) body table.t thead th,html[data-theme="dark"]:not(#_) body .el-tbl thead th{background:var(--panel-2)!important;color:var(--ink)!important;border-bottom-color:var(--brand-2)!important}
+html:not(#_) body table.t tbody tr:hover>td{background:color-mix(in srgb,var(--brand-2) 6%,transparent)!important}
+html:not(#_) body table.t td.r,html:not(#_) body table.t td.n{font-variant-numeric:tabular-nums}
+
+/* ---------- controls ---------- */
+html:not(#_) body .btn{border-radius:10px!important;border:1.5px solid var(--line-2)!important;background:var(--panel)!important;color:var(--brand)!important;font-weight:600!important;transition:background .125s,border-color .125s,color .125s!important}
+html:not(#_) body .btn:hover{border-color:var(--brand-2)!important;color:var(--brand-2)!important;background:var(--brand-soft)!important}
+html:not(#_) body .btn.pri{background:var(--brand-2)!important;border-color:var(--brand-2)!important;color:#fff!important}
+html:not(#_) body .btn.pri:hover{background:#0052A8!important;color:#fff!important}
+html:not(#_) body :is(.pill,.hchip,.tag,.lt-tag){border-radius:999px!important}
+html:not(#_) body :focus-visible{outline:3px solid #0067D1!important;outline-offset:2px!important}
+
+/* tabs on element pages */
+html:not(#_) body .ph-tabs a.on,html:not(#_) body .tabs .on{color:var(--brand)!important;box-shadow:inset 0 -3px 0 var(--cr-B)!important}
+
+/* floating accessibility button joins the shell */
+html:not(#_) body .a11y-fab,html:not(#_) body #a11yFab{background:var(--cr-shell)!important;color:#fff!important;border:1px solid var(--cr-shell-3)!important}
+
+/* ---------- print and exports stay plain ---------- */
+@media print{
+  html:not(#_) body .top.topnav::after,html:not(#_) body .hero::before{display:none!important}
+  html body{background:#fff!important;background-image:none!important}
+  html:not(#_) body :is(.card-h,.sec-h)>:is(h2,h3)::before{display:none!important}
+}
+html.no-anim body .top.topnav::after{display:none}
+/* dark sheets */
+html[data-theme="dark"]:not(#_) body :is(.card,.chart-card,details.sec,.tile,.test-card,.pcard,.filt,.gl,section.el-sec,.el-hero,.test-hero,.asset,.ob,.ph-card,.hl,.kpi,.sld-card){
+  background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:var(--sh-2)!important;color:var(--ink)!important}
+html[data-theme="dark"]:not(#_) body .card-h{background:linear-gradient(180deg,var(--panel-2),var(--panel))!important}
+html[data-theme="dark"]:not(#_) body .btn{background:var(--panel-2)!important;color:var(--ink)!important}
+@media (prefers-reduced-motion:reduce){html:not(#_) body .btn{transition:none!important}}

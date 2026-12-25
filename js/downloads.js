@@ -1,14 +1,14 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261225.1720';
-import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261225.1720';
-import { NOUN, remOn } from './results.js?v=20261225.1720';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261225.1720';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261225.1720';
-import { esc, $, $$ } from './ui.js?v=20261225.1720';
-import { blankXlsx } from './xtests.js?v=20261225.1720';
-import { elemDue, lastRowDate } from './rules.js?v=20261225.1720';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261225.1727';
+import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261225.1727';
+import { NOUN, remOn } from './results.js?v=20261225.1727';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261225.1727';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261225.1727';
+import { esc, $, $$ } from './ui.js?v=20261225.1727';
+import { blankXlsx } from './xtests.js?v=20261225.1727';
+import { elemDue, lastRowDate } from './rules.js?v=20261225.1727';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
