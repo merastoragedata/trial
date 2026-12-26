@@ -1,8 +1,8 @@
 // Nameplate library: every nameplate in one place — ICTs, reactor, bushings, circuit breakers, and upload slots for the rest.
-import { DB, unitName, bayTitle } from './data.js?v=20261226.1716';
-import { esc, $, $$ } from './ui.js?v=20261226.1716';
-import { IC } from './icons.js?v=20261226.1716';
-import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20261226.1716';
+import { DB, unitName, bayTitle } from './data.js?v=20261226.1843';
+import { esc, $, $$ } from './ui.js?v=20261226.1843';
+import { IC } from './icons.js?v=20261226.1843';
+import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20261226.1843';
 
 let BU = null;
 export async function loadBushings() {
@@ -32,7 +32,7 @@ export function libraryPage(mount, headFn) {
   const nb = (u) => B.filter(b => b.u === u);
   const bays = Object.keys(DB.site.bays || {}).filter(cbInfo).sort((a, b) => (b[0] === '4') - (a[0] === '4') || a.localeCompare(b));
   const withPhoto = B.filter(b => b.photo).map(b => ({ src: b.photo, title: `${UN[b.u]} ${b.pos} bushing · Sr ${b.sr}` }));
-  mount.innerHTML = headFn('Equipment', 'Nameplate library', 'Every nameplate on record for the substation in one place: transformers, reactor, bushings and circuit breakers. Each block can be opened to see the recreated plate and the site photographs, and a photo can be uploaded to any block, including equipment whose plate is not on record yet.', '<a class="btn" href="docs/Karjat_Bushing_Details.xlsx" download>⬇ Bushing details (Excel)</a><button class="btn" onclick="window.print()">Print / PDF</button>')
+  mount.innerHTML = headFn('Equipment', 'Nameplate library', 'Every nameplate on record for the substation in one place: transformers, reactor, bushings and circuit breakers. Each block can be opened to see the recreated plate and the site photographs, and a photo can be uploaded to any block, including equipment whose plate is not on record yet.', '<a class="btn" href="docs/Karjat_Bushing_Details.xlsx" download>Bushing details (Excel)</a><button class="btn" onclick="window.print()">Print / PDF</button>')
   + `<section class="card pad lib-kpi"><div class="pc-kpi">
       <div><b>4</b><span>transformer / reactor plates</span><small>ICT 1, ICT 2, spare ICT and bus reactor</small></div>
       <div><b>${B.length}</b><span>bushings</span><small>${B.filter(b => b.factory).length} with factory C1 / tan δ</small></div>

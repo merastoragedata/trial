@@ -5,8 +5,8 @@
 //    appears here within seconds, and a result added here is in the sheet at once
 //  - sign-in with the EPM user ID and password (same accounts as the energy-audit portal)
 //  - results saved while the service cannot be reached wait in an outbox in this browser and are sent later
-import { DB, refresh } from './data.js?v=20261226.1716';
-import { parseSheet, parseK } from './sheetparse.js?v=20261226.1716';
+import { DB, refresh } from './data.js?v=20261226.1843';
+import { parseSheet, parseK } from './sheetparse.js?v=20261226.1843';
 
 const SUPA = { url: 'https://vjakvbaxkspozyplpnan.supabase.co', key: 'sb_publishable_qVSvP7DYEKpgP_YcfKvszQ_42Q_r5jE' };
 const K_URL = 'diag-svc-url', K_TOK = 'diag-token', K_USER = 'diag-user', K_OUT = 'diag-outbox', K_GRID = 'diag-grids-v1';
@@ -73,7 +73,8 @@ async function pull(force) {
     const g = await call('grids', { since: LIVE.stamps });
     if (!g.ok) throw new Error(g.error || 'read failed');
     LIVE.version = g.version || '';
-    const changed = Object.keys(g.tabs || {});
+    // a tab counts as changed only when its content really differs (avoids needless re-renders)
+    const changed = Object.keys(g.tabs || {}).filter(k => JSON.stringify(g.tabs[k]) !== JSON.stringify(LIVE.grids[k]));
     Object.assign(LIVE.grids, g.tabs || {}); LIVE.stamps = g.stamps || LIVE.stamps;
     LS.set(K_GRID, { grids: LIVE.grids, stamps: LIVE.stamps });
     LIVE.state = 'live'; LIVE.at = new Date(); LIVE.err = '';

@@ -1,36 +1,36 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.1716';
-import { startLive, onLive } from './live.js?v=20261226.1716';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1716';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1716';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1716';
-import { IC, LOGO } from './icons.js?v=20261226.1716';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1716';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1716';
-import { art, skyline } from './art.js?v=20261226.1716';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1716';
-import { testHeader } from './testviz.js?v=20261226.1716';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261226.1716';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1716';
-import { explorePage } from './explore.js?v=20261226.1716';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.1716';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1716';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1716';
-import { loadSap, sapSection } from './sap.js?v=20261226.1716';
-import { loadBushings, libraryPage } from './library.js?v=20261226.1716';
-import { casePage } from './casefile.js?v=20261226.1716';
-import { otherPage } from './othertests.js?v=20261226.1716';
-import { worksPage } from './works.js?v=20261226.1716';
-import { bayArt } from './bayart.js?v=20261226.1716';
-import { puCards, puPage } from './pu.js?v=20261226.1716';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1716';
-import { downloadsPage } from './downloads.js?v=20261226.1716';
-import { initMotion, pageMotion } from './motion.js?v=20261226.1716';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261226.1716';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1716';
-import { refresh } from './data.js?v=20261226.1716';
-import { initScenes } from './scenes.js?v=20261226.1716';
-import { initDock } from './dock.js?v=20261226.1716';
-import { initPickers } from './picker.js?v=20261226.1716';
+import { entryPage, mountLiveChip } from './entry.js?v=20261226.1843';
+import { startLive, onLive } from './live.js?v=20261226.1843';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261226.1843';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1843';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1843';
+import { IC, LOGO } from './icons.js?v=20261226.1843';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1843';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1843';
+import { art, skyline } from './art.js?v=20261226.1843';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1843';
+import { testHeader } from './testviz.js?v=20261226.1843';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261226.1843';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1843';
+import { explorePage } from './explore.js?v=20261226.1843';
+import { loadExtra, extraUnits } from './extra.js?v=20261226.1843';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1843';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1843';
+import { loadSap, sapSection } from './sap.js?v=20261226.1843';
+import { loadBushings, libraryPage } from './library.js?v=20261226.1843';
+import { casePage } from './casefile.js?v=20261226.1843';
+import { otherPage } from './othertests.js?v=20261226.1843';
+import { worksPage } from './works.js?v=20261226.1843';
+import { bayArt } from './bayart.js?v=20261226.1843';
+import { puCards, puPage } from './pu.js?v=20261226.1843';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1843';
+import { downloadsPage } from './downloads.js?v=20261226.1843';
+import { initMotion, pageMotion } from './motion.js?v=20261226.1843';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261226.1843';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1843';
+import { refresh } from './data.js?v=20261226.1843';
+import { initScenes } from './scenes.js?v=20261226.1843';
+import { initDock } from './dock.js?v=20261226.1843';
+import { initPickers } from './picker.js?v=20261226.1843';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -363,24 +363,6 @@ function vSld() {
     <p class="note mt">Schematic built from the bay register in the sheet. Isolators, earth switches and CVTs are omitted for clarity. ICT 1 links bay 403 (400 kV) to bay 204 (220 kV), and ICT 2 links bay 406 to bay 203.</p>`;
 }
 
-function vEquipment() {
-  setCrumbs([['Equipment']]);
-  const allBays = Object.keys(DB.site.bays).sort(sortUnits);
-  const tile = (u) => {
-    const ts = testsForUnit(u), st = ts.length ? unitStatus(u) : 'none', last = DB.records.filter(r => r.unit === u && done(r)).map(r => r.date).sort().pop();
-    const h = assetHealth(u);
-    return `<a class="tile media sev-${st} ${ts.length ? '' : 'off'}" href="#/eq/${u}">${art(artKind(u), { photo: u, alt: unitName(u) })}
-      <div class="tile-b"><div class="row"><span class="n">${esc(unitName(u))}</span><span style="flex:1"></span>${h?.hi != null ? `<span class="tag hx band-${h.band[1]}" title="Health index">HI ${h.hi}</span>` : ''}${pill(st)}</div>
-      <div class="m">${esc(isTF(u) ? DB.site.units[u].rating + (DB.site.units[u].make ? ' · ' + DB.site.units[u].make : '') : bayTitle(u))}</div>
-      <div class="row">${ts.map(t => `<span class="tag">${esc(TESTS[t].short)}</span>`).join('') || '<span class="note">no tests recorded</span>'}</div>
-      ${last ? `<div class="m">Last completed test ${fmtDate(last)}</div>` : ''}</div></a>`;
-  };
-  view().innerHTML = heroHead('Equipment register', 'Equipment', 'Transformers and the reactor are listed by unit; switchyard equipment (CT, CB, LA) by bay. The left edge carries the worst open finding, and the HI tag shows the health index. Drop a site photo in <code>assets/photos/</code> named after the equipment (e.g. <code>ICT1.jpg</code>, <code>403.jpg</code>) and it replaces the illustration.', `<a class="btn" href="#/sld">${IC.sld}View on SLD</a>`)
-    + `<div class="sec-h" style="margin-top:0"><h2>Transformers & reactor</h2></div><div class="tiles media-tiles">${TF_UNITS.map(tile).join('')}</div>
-    <div class="sec-h"><h2>400 kV bays</h2><span class="note">one-and-a-half breaker</span></div><div class="tiles media-tiles">${allBays.filter(b => kvOf(b) === 400).map(tile).join('')}</div>
-    <div class="sec-h"><h2>220 kV bays</h2><span class="note">double main + transfer</span></div><div class="tiles media-tiles">${allBays.filter(b => kvOf(b) === 220).map(tile).join('')}</div>`;
-}
-
 function bayPosition(u) {
   const i = DIAS.findIndex(d => d.includes(u));
   if (i < 0) return kvOf(u) === 220 ? (u === '207' ? 'Bus coupler (Main I ↔ Main II)' : u === '208' ? 'Transfer bus coupler' : 'Double main + transfer bus') : 'Spare unit bay';
@@ -390,7 +372,7 @@ function bayPosition(u) {
 
 function vUnit(u, q) {
   const ts = testsForUnit(u);
-  setCrumbs([['Equipment', '#/equipment'], [unitName(u)]]);
+  setCrumbs([[isTF(u) ? 'Equipment' : 'Bays', isTF(u) ? '#/equipment' : '#/bays'], [unitName(u)]]);
   const info = isTF(u) ? DB.site.units[u] : null;
   const fs = findings().filter(f => f.unit === u || (f.unit === '*' && f.recIds.some(id => DB.byId.get(id)?.unit === u)));
   const sch = SCHED.filter(s => s.unit === u);
@@ -446,31 +428,54 @@ function vTest(t, q) {
 
 }
 
+// One compact card for a test, a unit or a bay: picture, name, one line of context, the split of the
+// latest results and what falls due next. The three overview pages share it.
+const ring = (p) => { const r = 17, c = 2 * Math.PI * r; return `<svg viewBox="0 0 44 44" class="xc-rg" aria-hidden="true"><circle cx="22" cy="22" r="${r}" class="bg"/><circle cx="22" cy="22" r="${r}" class="fg" stroke-dasharray="${c * Math.min(1, p / 100)} ${c}" transform="rotate(-90 22 22)"/></svg>`; };
+function xcard({ href, pic, eye, title, meta, sv, od, next, prog }) {
+  const nA = sv.filter(s => SEV[s] >= 3).length, nW = sv.filter(s => s === 'watch').length, nOk = sv.length - nA - nW;
+  return `<a class="xc" href="${href}"><div class="xc-art">${pic}</div><div class="xc-b">
+    <div class="xc-eq">${eye}</div><h2>${esc(title)}</h2>${prog ? `<div class="xc-p">${ring(prog.pct)}<b>${prog.pct}%</b><small>${prog.txt}</small></div>` : ''}
+    ${meta ? `<p class="xc-m">${meta}</p>` : ''}
+    ${sv.length ? `<div class="hbar" role="img" aria-label="${nOk} healthy, ${nW} monitor, ${nA} planned action"><i class="ok" style="flex:${nOk}"></i><i class="w" style="flex:${nW}"></i><i class="a" style="flex:${nA}"></i></div>
+    <div class="xc-k"><span><b class="ok">${nOk}</b> healthy</span><span><b class="w">${nW}</b> monitor</span><span><b class="a">${nA}</b> action</span></div>` : '<p class="xc-m dim">No results recorded yet.</p>'}
+    <div class="xc-f"><span class="${od ? 'od' : ''}">${od ? `${od} overdue` : 'Nothing overdue'}</span><span>Next due <b>${next ? fmtDate(next) : '—'}</b></span></div></div></a>`;
+}
+const XC_NAV = (on) => `<nav class="xp-seg xc-nav" aria-label="Browse">${[['tests', 'All tests'], ['equipment', 'Equipment'], ['bays', 'Bays']].map(([k, l]) => `<a href="#/${k}" aria-pressed="${on === k}">${l}</a>`).join('')}</nav>`;
+const xHead = (on, title, lede) => `<header class="pg2-hd"><div><div class="eyebrow">Test results</div><h1>${title}</h1><p class="pg2-lede">${lede}</p></div>${XC_NAV(on)}</header>`;
+function unitCard(u) {
+  const ts = testsForUnit(u), sv = ts.flatMap(t => tModel(t).elements.filter(e => e.u === u && e.L).map(e => statusOf(e.L)));
+  const sch = SCHED.filter(s => s.unit === u), od = sch.filter(s => s.status === 'overdue').length, nx = sch.filter(s => s.due >= DB.today).sort((a, b) => a.due - b.due)[0];
+  const info = isTF(u) ? DB.site.units[u] : null;
+  return xcard({ href: `#/eq/${u}`, pic: art(artKind(u), { photo: u, alt: unitName(u) }), eye: esc(isTF(u) ? info.rating : bayTitle(u)), title: isTF(u) ? unitName(u) : abbr(u),
+    meta: ts.map(t => `<span class="tag">${esc(TESTS[t].short)}</span>`).join(' '), sv, od, next: nx?.due });
+}
 function vTests() {
-  setCrumbs([['Tests']]);
+  setCrumbs([['Test results', '#/tests'], ['All tests']]);
   const fy = curFY();
   const KIND = { bushing: 'transformer', winding: 'transformer', dga: 'transformer', ct: 'ct', cb_crm: 'breaker2', cb_timing: 'breaker2', sf6: 'breaker2', la: 'la' };
-  const WHAT = { bushing: 'HV, IV, LV and neutral bushings of every ICT phase unit, the spare ICT and the bus reactor', winding: 'insulation between windings and to earth of every transformer and reactor unit', dga: 'gases dissolved in the oil of the main tank and the OLTC, with oil quality', ct: 'insulation of every 400 kV and 220 kV current transformer', cb_crm: 'main-contact resistance of every breaker pole', cb_timing: 'trip and close times of every breaker pole', sf6: 'moisture (dew point) of the SF6 gas in every breaker pole', la: 'third-harmonic resistive leakage current of every lightning arrester' };
-  const ring = (p) => { const r = 34, c = 2 * Math.PI * r; return `<svg viewBox="0 0 84 84" class="tc-rg"><circle cx="42" cy="42" r="${r}" class="bg"/><circle cx="42" cy="42" r="${r}" class="fg" stroke-dasharray="${c * Math.min(1, p / 100)} ${c}" transform="rotate(-90 42 42)"/><text x="42" y="48" text-anchor="middle">${p}%</text></svg>`; };
   const cards = Object.values(TESTS).map(T => {
     const t = T.key, M = tModel(t), pr = progress(t, M, fy);
-    const sv = M.elements.filter(e => e.L).map(e => statusOf(e.L));
-    const nA = sv.filter(s => SEV[s] >= 3).length, nW = sv.filter(s => s === 'watch').length, nOk = sv.length - nA - nW, tot = Math.max(1, sv.length);
     const sch = SCHED.filter(s => s.t === t), od = sch.filter(s => s.status === 'overdue').length, nx = sch.filter(s => s.due >= DB.today).sort((a, b) => a.due - b.due)[0];
-    return `<a class="tcard" href="#/test/${t}"><div class="tc-art">${art(KIND[t], { alt: T.name })}</div>
-      <div class="tc-b"><div class="tc-eq">${esc(T.eq)} · circular Sr ${T.sr}</div><h2>${esc(T.name)}</h2><p class="tc-what">${esc(WHAT[t])}</p>
-        <div class="tc-row"><div class="tc-prog">${ring(pr.T.pct ?? 0)}<div><span>FY ${fy} progress</span><b>${pr.T.prog} of ${pr.T.target}</b><small>${esc(NOUN[t][1])} tested / targeted</small></div></div>
-          <div class="tc-hl"><span>Latest results</span><div class="hbar"><i class="ok" style="flex:${nOk}"></i><i class="w" style="flex:${nW}"></i><i class="a" style="flex:${nA}"></i></div>
-            <div class="hk"><b class="ok">${nOk}</b> healthy <b class="w">${nW}</b> monitor <b class="a">${nA}</b> planned action</div></div></div>
-        <div class="tc-f"><span><b>${M.elements.length}</b> ${esc(NOUN[t][1])}</span><span class="${od ? 'od' : 'okk'}">${od ? `${od} overdue` : 'none overdue'}</span><span>next due <b>${nx ? fmtDate(nx.due) : '—'}</b></span><span class="go">Open ${IC.arrow}</span></div></div></a>`;
+    return xcard({ href: `#/test/${t}`, pic: art(KIND[t], { alt: T.name }), eye: `${esc(T.eq)} · ${M.elements.length} ${esc(NOUN[t][1])}`, title: T.name,
+      prog: { pct: pr.T.pct ?? 0, txt: `${pr.T.prog} of ${pr.T.target} in FY ${fy}` }, sv: M.elements.filter(e => e.L).map(e => statusOf(e.L)), od, next: nx?.due });
   }).join('');
-  view().innerHTML = heroHead('Diagnostics', 'Diagnostic tests', 'Seven condition tests cover every transformer, bushing, current transformer, breaker and lightning arrester at Karjat. Each card shows this year\'s progress, the split of the latest results and what falls due next — open a card for the full results, graphs and history.')
-    + `<div class="tcards">${cards}</div>`;
+  view().innerHTML = xHead('tests', 'All tests', 'Progress this year, the split of the latest results and what falls due next, test by test.') + `<div class="xcs">${cards}</div>`;
+}
+function vEquipment() {
+  setCrumbs([['Test results', '#/tests'], ['Equipment']]);
+  view().innerHTML = xHead('equipment', 'Equipment', 'Transformers and the bus reactor, unit by unit.') + `<div class="xcs">${TF_UNITS.map(unitCard).join('')}</div>`;
+}
+function vBays() {
+  setCrumbs([['Test results', '#/tests'], ['Bays']]);
+  const allBays = Object.keys(DB.site.bays).sort(sortUnits);
+  view().innerHTML = xHead('bays', 'Bays', 'Switchyard bays: current transformers, circuit breakers and lightning arresters together.')
+    + `<h2 class="xc-h">400 kV bays</h2><div class="xcs">${allBays.filter(b => kvOf(b) === 400).map(unitCard).join('')}</div>
+    <h2 class="xc-h">220 kV bays</h2><div class="xcs">${allBays.filter(b => kvOf(b) === 220).map(unitCard).join('')}</div>`;
 }
 
 function vFindings(q) {
   setCrumbs([['Needs attention']]);
-  if (!findingsOn()) { view().innerHTML = pageHead('Engineering review', 'Needs attention', 'Findings are switched off by the admin.') + `<div class="card"><div class="card-b"><p>The admin has not enabled findings for this portal. ${isAdmin() ? 'Switch them on from the Accessibility & view menu → <b>Findings</b>.' : 'Test results, limits and due dates remain available on every test page.'}</p></div></div>`; return; }
+  if (!findingsOn()) { location.replace('#/'); return; }   // not allowed by the admin: the page does not exist
   const sev = q.get('sev') || 'all', tt = q.get('t') || 'all', s = (q.get('q') || '').toLowerCase();
   const inT = findings().filter(f => (tt === 'all' || f.t === tt) && (!s || [f.title, f.where, f.detail, unitName(f.unit || '')].join(' ').toLowerCase().includes(s)));
   const fs = inT.filter(f => sev === 'all' || f.sev === sev);
@@ -814,14 +819,15 @@ function route(opt = {}) {
   destroyCharts();
   if (!opt.keepModal) $$('.modal-bg, .drawer').forEach(m => m.remove());
   A11Y_T = null;
+  document.documentElement.classList.toggle('no-findings', !findingsOn());   // features the admin has not allowed are simply absent
   const h = location.hash.replace(/^#/, '') || '/';
   const [path, qs] = h.split('?'); const q = new URLSearchParams(qs || '');
   const p = path.split('/').filter(Boolean);
-  { const sec = ['test', 'el', 'results', 'tests', 'add', 'explore'].includes(p[0]) ? 'tests' : p[0] === 'pending' ? 'pending' : p[0] === 'downloads' ? 'downloads' : !p[0] ? 'home' : '';
+  { const sec = ['test', 'el', 'results', 'tests', 'add', 'explore', 'equipment', 'bays', 'eq', 'pu'].includes(p[0]) ? 'tests' : p[0] === 'pending' ? 'pending' : p[0] === 'downloads' ? 'downloads' : !p[0] ? 'home' : '';
     $$('.tnav .tn').forEach(x => x.classList.toggle('on', (sec === 'home' && x.getAttribute('href') === '#/') || (sec === 'pending' && x.getAttribute('href') === '#/pending') || (sec === 'downloads' && x.getAttribute('href') === '#/downloads') || (sec === 'tests' && x.id === 'tnTests'))); }
   $$('.nav a').forEach(a => { const href = a.getAttribute('href'); a.classList.toggle('on', href === '#/' + (p[0] || '') || (p[0] === 'test' && href === '#/test/' + p[1]) || (p[0] === 'eq' && href === '#/equipment')); });
   $('#sb').classList.remove('open');
-  const V = { '': vOverview, equipment: vEquipment, sld: vSld, tests: vTests, findings: vFindings, schedule: vSchedule, norms: vNorms, standards: vStandards, data: vData, about: vAbout };
+  const V = { '': vOverview, equipment: vEquipment, bays: vBays, sld: vSld, tests: vTests, findings: vFindings, schedule: vSchedule, norms: vNorms, standards: vStandards, data: vData, about: vAbout };
   if (p[0] === 'eq') vUnit(decodeURIComponent(p[1]), q);
   else if (p[0] === 'pu') puPage(decodeURIComponent(p[1]), p[2], view(), { setCrumbs, rerender: () => route({ keepScroll: true }) });
   else if (p[0] === 'el') vElement(p[1], decodeURIComponent(p[2] || ''), p[3] ? decodeURIComponent(p[3]) : null);
@@ -890,7 +896,7 @@ function afterLoad() {
   $('#site-fy').textContent = `FY ${DB.site.substation.fy} · ${DB.records.length.toLocaleString('en-IN')} records`;
   // command palette index
   const items = [
-    ...[['#/', 'Overview', 'overview'], ['#/findings', 'Findings', 'findings'], ['#/schedule', 'Test schedule', 'schedule'], ['#/downloads', 'Download results (Excel / PDF)', 'download'], ['#/xtests', 'Additional tests (CVT, DCRM, battery, earth, OLTC, DFR, excitation, IR/PI)', 'data'], ['#/nameplates', 'Nameplate library (ICT, reactor, bushings, CB)', 'equipment'], ['#/works', 'Major works (equipment problems and work done)', 'data'], ['#/case/ict2-y-nb', 'ICT-2 Y-phase neutral bushing hotspot · case report', 'data'], ['#/precomm', 'Pre-commissioning tests (Sep 2021)', 'data'], ['#/targets', 'FY targets', 'schedule'], ['#/sld', 'Single-line diagram', 'sld'], ['#/equipment', 'Equipment', 'equipment'], ['#/norms', 'MSETCL norms 2024', 'norms'], ['#/norms?tab=errata', 'Corrections to old JSON', 'norms'], ['#/standards', 'Industry standards', 'standards'], ['#/data', 'Data & sources', 'data'], ['#/about', 'Roadmap', 'roadmap']].map(([href, label, ic]) => ({ href, label, kind: 'page', icon: IC[ic] })),
+    ...[['#/', 'Overview', 'overview'], ...(findingsOn() ? [['#/findings', 'Needs attention', 'findings']] : []), ['#/schedule', 'Test schedule', 'schedule'], ['#/downloads', 'Download results (Excel / PDF)', 'download'], ['#/xtests', 'Additional tests (CVT, DCRM, battery, earth, OLTC, DFR, excitation, IR/PI)', 'data'], ['#/nameplates', 'Nameplate library (ICT, reactor, bushings, CB)', 'equipment'], ['#/works', 'Major works (equipment problems and work done)', 'data'], ['#/case/ict2-y-nb', 'ICT-2 Y-phase neutral bushing hotspot · case report', 'data'], ['#/precomm', 'Pre-commissioning tests (Sep 2021)', 'data'], ['#/targets', 'FY targets', 'schedule'], ['#/sld', 'Single-line diagram', 'sld'], ['#/equipment', 'Equipment', 'equipment'], ['#/norms', 'MSETCL norms 2024', 'norms'], ['#/norms?tab=errata', 'Corrections to old JSON', 'norms'], ['#/standards', 'Industry standards', 'standards'], ['#/data', 'Data & sources', 'data'], ['#/about', 'Roadmap', 'roadmap']].map(([href, label, ic]) => ({ href, label, kind: 'page', icon: IC[ic] })),
     ...TF_UNITS.map(u => ({ href: '#/eq/' + u, label: unitName(u), sub: DB.site.units[u].rating, kind: 'equipment', icon: IC.equipment })),
     ...Object.keys(DB.site.bays).map(u => ({ href: '#/eq/' + u, label: unitName(u), sub: bayTitle(u), kind: `${kvOf(u)} kV bay`, icon: IC.sld })),
     ...Object.values(TESTS).map(T => ({ href: '#/test/' + T.key, label: T.name, sub: T.eq, kind: 'test', icon: IC[T.key] })),
@@ -902,6 +908,17 @@ function afterLoad() {
 
 // ============================================================ admin
 function rerun() { run(); SCHED = schedule(); afterLoad(); }
+// New sheet data never repaints the page under the reader's finger: while zoomed in, scrolling or
+// touching, the repaint waits until the page is still (or happens with the next navigation).
+let SOFT = 0, LAST_MOVE = 0;
+['scroll', 'touchstart', 'touchmove', 'wheel', 'pointerdown'].forEach(ev => addEventListener(ev, () => { LAST_MOVE = Date.now(); }, { passive: true }));
+addEventListener('hashchange', () => { clearTimeout(SOFT); SOFT = 0; });
+function softRerender() {
+  clearTimeout(SOFT);
+  const busy = () => (window.visualViewport && visualViewport.scale > 1.02) || Date.now() - LAST_MOVE < 4000 || $('.modal-bg') || document.activeElement?.matches?.('input,select,textarea');
+  const tryIt = () => { if (busy()) { SOFT = setTimeout(tryIt, 3000); return; } SOFT = 0; rerenderInPlace(); };
+  SOFT = setTimeout(tryIt, 600);
+}
 function rerenderInPlace() {
   const y = window.scrollY, openSecs = $$('details.sec').map(d => d.open);
   route({ keepModal: true, keepScroll: true });
@@ -935,7 +952,7 @@ function adminBar() {
     route();
     // live link to the Google Sheet: results typed in the sheet, or added here, show at once
     mountLiveChip();
-    onLive((w) => { mountLiveChip(); if (w === 'data') { rerun(); if (!location.hash.startsWith('#/add')) rerenderInPlace(); } });
+    onLive((w) => { mountLiveChip(); if (w === 'data') { rerun(); if (!location.hash.startsWith('#/add')) softRerender(); } });
     startLive().then(() => mountLiveChip());
   } catch (e) {
     view().innerHTML = `<div class="callout warn"><b>Could not load data.</b> ${esc(e.message)}<br>Open the portal through a web server (GitHub Pages, or <code>python3 -m http.server</code> in this folder), not directly as a file.</div>`;
