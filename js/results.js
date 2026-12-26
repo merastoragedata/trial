@@ -1,21 +1,22 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1611';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1611';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1611';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1611';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1611';
-import { art } from './art.js?v=20261226.1611';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1611';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1611';
-import { dgaAnalysis } from './dga.js?v=20261226.1611';
-import { shareButtons, wireShare } from './report.js?v=20261226.1611';
-import { sapSection, sapChip } from './sap.js?v=20261226.1611';
-import { IC } from './icons.js?v=20261226.1611';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1611';
-import { literature, wireLiterature } from './litbook.js?v=20261226.1611';
-import { resetOf } from './resets.js?v=20261226.1611';
+import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1620';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1620';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1620';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1620';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1620';
+import { art } from './art.js?v=20261226.1620';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1620';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1620';
+import { dgaAnalysis } from './dga.js?v=20261226.1620';
+import { shareButtons, wireShare } from './report.js?v=20261226.1620';
+import { sapSection, sapChip } from './sap.js?v=20261226.1620';
+import { IC } from './icons.js?v=20261226.1620';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1620';
+import { literature, wireLiterature } from './litbook.js?v=20261226.1620';
+import { WORKS } from './works.js?v=20261226.1620';
+import { resetOf } from './resets.js?v=20261226.1620';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -633,6 +634,25 @@ function elInfo(t, e, sch) {
     ${hx}</div>`;
   return `<template class="el-info" data-title="${esc(fullName(t, e.u, e.sub, false, true))}">${body}</template>`;
 }
+/** Element page: the record around this result: service age, trend since the first test, works, resets and the other tests of the same unit / phase. */
+function historyCard(t, e) {
+  const u = e.u, L = [], cod = codOf(u), ph0 = /^[RYB]$/.test(e.ph) ? e.ph : '-', RS0 = resetOf(t, u, ph0);
+  const D = e.done.filter(r => r.pos !== 'Bottom' && (!RS0 || r.date >= RS0.date)), d0 = D[0], dl = D.at(-1);
+  if (cod) L.push(`Commissioned ${fmtDate(cod)} — about ${fmt((Date.parse(DB.today) - Date.parse(cod)) / 3.156e10, 1)} years in service.`);
+  if (e.done.length) L.push(`${new Set(e.done.map(r => r.date)).size} test date(s) on record, ${fmtDate(e.done[0].date)} to ${fmtDate(e.done.at(-1).date)}${RS0 || D.length < e.done.length ? ` · trend below uses ${RS0 ? 'post-' + esc(RS0.when) + ' ' : ''}${t === 'dga' ? 'top-sample ' : ''}results` : ''}.`);
+  else L.push('Never tested since commissioning.');
+  const ks = (PCP[t] || []).filter(k => COLS[t].some(c => c.k === k)).slice(0, 3);
+  if (D.length > 1) ks.forEach(k => { const c = COLS[t].find(x => x.k === k), a = d0.v[k], b = dl.v[k]; if (a == null || b == null) return;
+    const ch = a ? (b - a) / Math.abs(a) * 100 : null;
+    L.push(`${c.label || k}: ${fmt(a, c.dp)} at the first test → ${fmt(b, c.dp)} now${ch != null ? ` (<span class="${dCls(ch, 1)}">${sgn2(ch, 1)} %</span>)` : ''}.`); });
+  const ph = /^[RYB]$/.test(e.ph) ? e.ph : null, RS = resetOf(t, u, ph || '-');
+  if (RS) L.push(`${esc(RS.when)}: ${esc(RS.what)} — results before this are kept for reference only.`);
+  WORKS.filter(w => w.eqHref && (w.eqHref.endsWith(`/${u}`) || (ph && w.eqHref.endsWith(`/${u}/${ph}`)))).forEach(w => L.push(`Major work: ${esc(w.title)} (${esc(w.period)}) · status: ${esc(w.status || '')}.`));
+  const oth = Object.keys(TESTS).filter(x => x !== t).map(x => { const rs = recs(x, { unit: u }).filter(r => done(r) && (!ph || r.ph === ph || r.ph === '-')); if (!rs.length) return null;
+    const r = rs.sort((a, b) => a.date.localeCompare(b.date)).at(-1), st = statusOf(r); return `<a href="#/eq/${encodeURIComponent(u)}?t=${x}">${esc(TESTS[x].short || TESTS[x].name)}</a> ${fmtDate(r.date)}${st && st !== 'ok' && st !== 'none' ? ` · <b>${esc(SEV_LABEL[st])}</b>` : ''}`; }).filter(Boolean);
+  if (oth.length) L.push(`Other tests of this ${isTF(u) ? (ph ? 'phase unit' : 'unit') : 'bay'}: ${oth.join(' · ')}.`);
+  return `<details class="card mt hx-card"><summary class="card-h"><h3>History and related results</h3><span class="sub">read this result with the equipment's past and its other tests</span></summary><div class="card-b"><ul class="dg-ul">${L.map(x => `<li>${x}</li>`).join('')}</ul></div></details>`;
+}
 // phones: the table buttons sit in the element header beside # and Graph
 function hdrBtns(t, e, latestOnly) {
   if (!(MINI[t] || t === 'cb_timing' || t === 'dga') || !e.done.length) return '';
@@ -1060,7 +1080,7 @@ export function renderElementPage(t, u, sub, mount) {
     ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? '' : `<span class="el-sr">never tested · due ${fmtDate(codDue(t, u))}</span>`}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button></div>
       ${SC_T.includes(t) ? scoreCard(t, u, e) + `<details class="el-hist" ${one ? 'open' : ''}><summary><span class="eh-on">▾ History</span><span class="eh-off">▴ Hide history</span><span class="dim">${e.rows.length} rows · all readings and graphs</span></summary>` : ''}
       <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${dgaSplit(t, e, false) || seqTable(t, e, false)}</div></div>
-      <div class="grid g2 mt">${charts(e, one ? null : 2)}</div>${SC_T.includes(t) ? '</details>' : ''}</section>`).join('')}
+      <div class="grid g2 mt">${charts(e, one ? null : 2)}</div>${SC_T.includes(t) ? '</details>' : ''}${historyCard(t, e)}</section>`).join('')}
     ${findingsSection([t], u, isPU ? sub : one && /^[RYB]$/.test(one.ph) ? one.ph : null)}
     ${dgaPanels}`;
   $$('[data-norms]', mount).forEach(b => b.onclick = () => openNorms(t));

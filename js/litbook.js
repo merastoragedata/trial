@@ -1,9 +1,9 @@
 // Literature: one section per test, merging "how the test works". Each test has an animated drawing of the
 // actual site set-up (test set, leads, the equipment, live readings) and five short chapters.
 // Drawings are original and simplified, not to scale; limits are those applied on this portal.
-import { esc } from './ui.js?v=20261226.1611';
-import { IC } from './icons.js?v=20261226.1611';
-import { LIM } from './rules.js?v=20261226.1611';
+import { esc } from './ui.js?v=20261226.1620';
+import { IC } from './icons.js?v=20261226.1620';
+import { LIM } from './rules.js?v=20261226.1620';
 
 // ---------------------------------------------------------------- drawing kit
 const D = `<defs>
