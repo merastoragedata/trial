@@ -1,10 +1,10 @@
 // Test page header: engineering facts as compact cards, a test-principle diagram (SVG) per test and
 // an at-a-glance strip computed from the data.
-import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20261226.1412';
-import { LIM, schedule, statusOf } from './rules.js?v=20261226.1412';
-import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName } from './results.js?v=20261226.1412';
-import { esc } from './ui.js?v=20261226.1412';
-import { IC } from './icons.js?v=20261226.1412';
+import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20261226.1422';
+import { LIM, schedule, statusOf } from './rules.js?v=20261226.1422';
+import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName } from './results.js?v=20261226.1422';
+import { esc } from './ui.js?v=20261226.1422';
+import { IC } from './icons.js?v=20261226.1422';
 
 const SR = '@SR';   // replaced by the test's circular serial number
 const FI = { '⚡': IC.bolt, '🌡': IC.thermo, '⚑': IC.flag, '🧪': IC.dga, '🛢': IC.drop, '📈': IC.trend, '🔧': IC.wrench, '⏱': IC.timer, '⚠': IC.alert, '☂': IC.umbrella };
@@ -140,6 +140,5 @@ export function testHeader(t, artHtml, actions) {
     <div class="th2-mid"><div class="eyebrow">${esc(Tt.eq)} · circular Sr ${Tt.sr}</div><h1>${esc(Tt.name)}</h1>
       <div class="facts">${FACTS[t].filter(f => /limit|interval/i.test(f.k)).map(f => `<div class="fact"><span class="fi">${FI[f.ic] || f.ic}</span><div><span class="fk">${f.k}</span><b>${f.v}</b>${f.s ? `<small>${f.s === SR ? `circular Sr ${t === 'ct' ? '18 / 19' : Tt.sr}` : f.s}</small>` : ''}</div></div>`).join('')}</div>
       <div class="th2-act">${actions}</div></div>
-  </section>${glance(t)}
-  <details class="sec th2-prd"><summary><span class="sec-t">How the test works</span><span class="dim">measuring circuit, what is judged and the limits</span><span class="caret">▾</span></summary><div class="sec-b"><div class="th2-pr tv-anim"><button type="button" class="btn sm tv-pp" data-tvp aria-pressed="false">${IC.pause}<span>Pause animation</span></button><svg viewBox="0 0 420 252" role="img" aria-label="${esc(TESTS[t].name)}: measuring circuit, test current and applied voltage">${principle(t)}</svg></div></div></details>`;
+  </section>${glance(t)}`;
 }
