@@ -280,3 +280,47 @@ html[data-th-hover="glow"]:not(#_) body :is(.tcard,.test-card,.tile,.pcard,.hl,a
 .th-panel .th-sw button.on{outline:3px solid var(--brand-2);outline-offset:1px}
 .th-panel .th-sw i:nth-child(1){background:var(--a)}.th-panel .th-sw i:nth-child(2){background:var(--b)}.th-panel .th-sw i:nth-child(3){background:var(--c)}
 .th-panel{width:min(640px,calc(100vw - 32px))!important}
+
+/* ==========================================================================
+   Toggles and tabs: the moving marker (js/toggles.js)
+   ========================================================================== */
+html:not(#_) body .tg-on{position:relative!important;isolation:isolate}
+html:not(#_) body .tg-on>:is(button,a,[role="tab"]),html:not(#_) body .tg-on>.tn-dd>.tn{position:relative;z-index:1;transition:color .25s ease,transform .35s cubic-bezier(.34,1.4,.64,1)!important}
+html:not(#_) body .tg-on>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]),html:not(#_) body .tg-on>.tn-dd>.tn.on{background:transparent!important;box-shadow:none!important}
+html:not(#_) body .tg-on .tn.on::after{display:none!important}
+html:not(#_) body .tg-ind{position:absolute!important;z-index:0!important;pointer-events:none!important;border-radius:var(--th-r-s,10px)!important;transform-origin:50% 50%!important;will-change:left,width,transform!important;--tg-c:var(--brand-2);--tg-glass:color-mix(in srgb,var(--panel) 62%,transparent)}
+html:not(#_) body .topnav .tg-ind{--tg-c:var(--th-active,#E5A800);--tg-glass:rgba(255,255,255,.16)}
+html:is([data-th-shell="white"],[data-th-shell="glass"]):not(#_) body .topnav .tg-ind{--tg-glass:color-mix(in srgb,var(--brand-2) 12%,transparent);--tg-c:var(--brand-2)}
+
+/* 1 · liquid glass: a translucent drop with a bright rim and a moving sheen */
+html[data-th-toggle="liquid"]:not(#_) body .tg-ind{background:var(--tg-glass)!important;backdrop-filter:blur(8px) saturate(1.8)!important;-webkit-backdrop-filter:blur(8px) saturate(1.8)!important;border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -2px 6px color-mix(in srgb,var(--tg-c) 18%,transparent),0 6px 16px -8px rgba(0,0,0,.35)!important;overflow:hidden!important;border-radius:999px!important}
+html[data-th-toggle="liquid"]:not(#_) body .tg-ind::after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 62%)!important;transform:translateX(-120%)!important;opacity:0!important}
+html[data-th-toggle="liquid"]:not(#_) body .tg-ind.tg-moving::after{animation:tgSheen .76s cubic-bezier(.3,.7,.35,1)!important}
+@keyframes tgSheen{0%{transform:translateX(-120%);opacity:0}30%{opacity:1}100%{transform:translateX(120%);opacity:0}}
+html[data-th-toggle="liquid"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){color:var(--ink)!important}
+
+/* 2 · glow line: a lit rail under the active item */
+html[data-th-toggle="glow"]:not(#_) body .tg-ind{background:var(--tg-c)!important;border-radius:3px!important;box-shadow:0 0 8px var(--tg-c),0 0 18px color-mix(in srgb,var(--tg-c) 60%,transparent)!important}
+html[data-th-toggle="glow"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){color:var(--tg-c)!important;text-shadow:0 0 14px color-mix(in srgb,var(--tg-c) 35%,transparent)}
+
+/* 3 · expand pill: a solid pill that stretches across, then lets go */
+html[data-th-toggle="pill"]:not(#_) body .tg-ind{background:var(--tg-c)!important;border-radius:999px!important;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--tg-c) 60%,transparent)!important}
+html[data-th-toggle="pill"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){color:#fff!important}
+html[data-th-toggle="pill"]:not(#_) body .topnav .tg-ind{background:rgba(255,255,255,.18)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+
+/* 5 · bounce dot: a small ball that hops to the chosen item */
+html[data-th-toggle="dot"]:not(#_) body .tg-ind{background:var(--tg-c)!important;border-radius:50%!important;transform-origin:50% 100%!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--tg-c) 18%,transparent)!important}
+html[data-th-toggle="dot"]:not(#_) body .tg-on>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){font-weight:700!important}
+html[data-th-toggle="dot"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){color:var(--tg-c)!important}
+
+/* 6 · magnifier: a lens ring that lifts, glides and sets down; the chosen label grows under it */
+html[data-th-toggle="lens"]:not(#_) body .tg-ind{border-radius:14px!important;background:radial-gradient(120% 100% at 30% 20%,rgba(255,255,255,.5),color-mix(in srgb,var(--tg-c) 8%,transparent) 60%)!important;border:2px solid color-mix(in srgb,var(--tg-c) 80%,transparent)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 8px 18px -8px rgba(0,0,0,.4)!important}
+html[data-th-toggle="lens"]:not(#_) body .tg-on>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]),html[data-th-toggle="lens"]:not(#_) body .tg-on>.tn-dd>.tn.on{transform:scale(1.08)}
+html[data-th-toggle="lens"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){color:var(--ink)!important}
+html[data-th-motion="none"]:not(#_) body .tg-on>*{transform:none!important}
+@media print{html:not(#_) body .tg-ind{display:none!important}}
+/* labels change ink only as the marker arrives, so text never vanishes mid-move */
+@keyframes tgInkW{0%,55%{color:var(--ink-2)}100%{color:#fff}}
+@keyframes tgInkA{0%,55%{color:var(--ink-2)}100%{color:var(--tg-c,var(--brand-2))}}
+html[data-th-toggle="pill"]:not(#_) body .tg-anim:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){animation:tgInkW .6s ease both}
+html:is([data-th-toggle="glow"],[data-th-toggle="dot"]):not(#_) body .tg-anim:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){animation:tgInkA .6s ease both}
