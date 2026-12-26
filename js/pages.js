@@ -1,12 +1,13 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261226.0939';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261226.0939';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261226.0939';
-import { esc, $, $$, pill } from './ui.js?v=20261226.0939';
-import { upcomingFile } from './downloads.js?v=20261226.0939';
-import { extraInRange } from './extra.js?v=20261226.0939';
-import { isAdmin } from './edit.js?v=20261226.0939';
-import { IC } from './icons.js?v=20261226.0939';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261226.0943';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261226.0943';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261226.0943';
+import { esc, $, $$, pill } from './ui.js?v=20261226.0943';
+import { upcomingFile } from './downloads.js?v=20261226.0943';
+import { orientPicker, wireOrient } from './xport.js?v=20261226.0943';
+import { extraInRange } from './extra.js?v=20261226.0943';
+import { isAdmin } from './edit.js?v=20261226.0943';
+import { IC } from './icons.js?v=20261226.0943';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
@@ -72,7 +73,7 @@ export function pendingPage(mount, q, head) {
         <td><a href="${elHref(t, u, x.e.sub)}">${esc(fullName(t, u, x.e.sub, true))}</a></td><td class="r">${x.e.L ? fmtDate(x.e.L.date) : '<span class="dim">never tested</span>'}</td><td class="r keyv">${keyVals(t, x.e.L)}</td><td class="r">${oltcHeld(t, x.e.sub) ? `<span class="due-held">Not scheduled</span>` : dueTxt(x.due)}</td>
         <td class="r">${oltcHeld(t, x.e.sub) ? '<span class="dim">no date — see remark above</span>' : x.due < today ? `<b class="due due-red">${-days(x.due)} d overdue</b>` : `in ${days(x.due)} d`}</td><td><a class="btn sm ghost" href="${elHref(t, u, x.e.sub)}">Open ${IC.arrow}</a></td></tr>`).join('')).join('')}
       </tbody></table></div></div></details>`; };
-  mount.innerHTML = head('Planning', 'Pending tests', PEND_INTRO, `<button class="btn" data-pdl="xlsx">${IC.download} Download Excel</button><button class="btn" data-pdl="pdf">${IC.download} Download PDF</button><button class="btn" onclick="window.print()">${IC.print}Print / PDF</button>`)
+  mount.innerHTML = head('Planning', 'Pending tests', PEND_INTRO, `${orientPicker()}<button class="btn" data-pdl="xlsx">${IC.download} Download Excel</button><button class="btn" data-pdl="pdf">${IC.download} Download PDF</button><button class="btn" onclick="window.print()">${IC.print}Print / PDF</button>`)
     + `<section class="card filt"><div class="filt-r"><span class="filt-k">Due within</span><div class="seg">${[['30', 'Next 30 days'], ['60', 'Next 60 days'], ['90', 'Next 90 days'], ['fy', `This FY (to ${fmtDate(fyEnd)})`]].map(([k, l]) => `<a class="${h === k ? 'on' : ''}" href="${base({ h: k })}">${l}</a>`).join('')}</div>
         <label class="filt-d ${h === 'date' ? 'on' : ''}">Up to <input type="date" id="pendTo" value="${h === 'date' ? iso(horizon) : ''}"></label></div>
       <div class="filt-r"><span class="filt-k">Test</span>${testChips(tSel, (k) => base({ t: k }))}</div>
@@ -81,6 +82,7 @@ export function pendingPage(mount, q, head) {
     ${tests.map(sect).join('') || '<div class="empty">Nothing pending up to this date.</div>'}`;
   wireOltc(mount, () => pendingPage(mount, q, head));
   mount.querySelectorAll('[data-jump]').forEach(a => a.onclick = (e) => { e.preventDefault(); const sec = document.getElementById(a.dataset.jump); if (sec) { sec.open = true; sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  wireOrient(mount);
   mount.querySelectorAll('[data-pdl]').forEach(b => b.onclick = async () => { const lab = b.innerHTML; b.disabled = true; b.textContent = 'Preparing…';
     try { await upcomingFile(b.dataset.pdl, { tests, horizon, hLabel: h === 'fy' ? `this FY (to ${fmtDate(fyEnd)})` : h === 'date' ? `up to ${fmtDate(horizon)}` : `next ${h} days` }); }
     catch (e) { alert('Could not create the file: ' + e.message); }

@@ -1,15 +1,15 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.0939';
-import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.0939';
-import { NOUN, remOn } from './results.js?v=20261226.0939';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261226.0939';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.0939';
-import { esc, $, $$ } from './ui.js?v=20261226.0939';
-import { blankXlsx } from './xtests.js?v=20261226.0939';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW } from './xport.js?v=20261226.0939';
-import { elemDue, lastRowDate } from './rules.js?v=20261226.0939';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.0943';
+import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.0943';
+import { NOUN, remOn } from './results.js?v=20261226.0943';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261226.0943';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.0943';
+import { esc, $, $$ } from './ui.js?v=20261226.0943';
+import { blankXlsx } from './xtests.js?v=20261226.0943';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW, orientPicker, wireOrient } from './xport.js?v=20261226.0943';
+import { elemDue, lastRowDate } from './rules.js?v=20261226.0943';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
@@ -83,7 +83,7 @@ async function toExcel(data) {
 }
 
 // ------------------------------------------------------------------ PDF
-const newPdf = () => pdfDoc('landscape');
+const newPdf = () => pdfDoc();
 function resultsTable(pdf, d, title, sub, foot) {
   const y = heading(pdf, title, sub);
   const cols = COLS[d.t], H = head(d.t).slice(1), n = H.length, body = [];
@@ -155,7 +155,7 @@ export function downloadsPage(mount, headFn) {
       <div class="seg dl-seg">${[['all', 'Complete history'], ['fy', `This FY (${curFY()})`], ['fy2', 'Last 2 FYs'], ['range', 'Between dates']].map(([k, l]) => `<button class="${SEL.period === k ? 'on' : ''}" data-p="${k}">${l}</button>`).join('')}</div>
       <div class="dl-range ${SEL.period === 'range' ? '' : 'hide'}"><label>From <input type="date" data-from value="${SEL.from}"></label><label>To <input type="date" data-to value="${SEL.to}"></label></div>
       <label class="dl-chk dl-latest ${SEL.latest ? 'on' : ''}"><input type="checkbox" data-latest ${SEL.latest ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Latest test of each element only</b><small>otherwise every test in the period</small></span></label></div></section>
-    <section class="card dl-go"><div class="dl-sum" id="dlSum"></div>
+    <section class="card dl-go"><div class="dl-sum" id="dlSum"></div>${orientPicker()}
       <div class="dl-btns"><button class="btn pri lg" data-go="xlsx"><span class="fi">XLSX</span>Download Excel</button><button class="btn pri lg alt" data-go="pdf"><span class="fi">PDF</span>Download PDF</button></div>
       <div class="dl-msg" id="dlMsg" role="status" aria-live="polite"></div></section>
     <section class="card dl-go dl-full"><div class="dl-fh"><h2>Complete test report <span class="fi-tag">PDF</span></h2>
@@ -187,6 +187,7 @@ export function downloadsPage(mount, headFn) {
     else if ('to' in i.dataset) SEL.to = i.value;
     sync();
   });
+  wireOrient(mount);
   mount.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button'); if (!b || b.closest('#outages')) return;
     const setAll = (kind, on, list) => { (list || (kind === 't' ? TK() : units)).forEach(v => { const s = kind === 't' ? SEL.tests : SEL.units; on ? s.add(v) : s.delete(v); const el = $(`input[data-${kind}="${CSS.escape(v)}"]`, mount); if (el) el.checked = on; }); sync(); };
@@ -263,7 +264,7 @@ async function upcomingPdf(o) {
     styles: { fontSize: 9.4 }, didParseCell: (d) => { if (d.section === 'body' && /\d+ overdue/.test(d.cell.raw)) d.cell.styles.fontStyle = 'bold'; } });
   y = pdf.lastAutoTable.finalY + 7;
   for (const s of M.secs) {
-    if (y > 178) { pdf.addPage(); y = 16; }
+    if (y > pdf.PH - 32) { pdf.addPage(); y = 16; }
     say(pdf, s.head, 10, y, { size: 12.5, bold: true }); pdf.setFontSize(12.5); const hw = pdf.getTextWidth(s.head);
     say(pdf, s.meta, 10 + hw + 4, y, { size: 9.8, color: BW.soft });
     y += 2;
@@ -307,10 +308,10 @@ export function outageBlock(opts = {}) {
       <label class="ob-date ${OUT.h === 'date' ? '' : 'hide'}">Up to <input type="date" data-oto value="${OUT.to}"></label>
       <label class="dl-chk ob-on ${OUT.online ? 'on' : ''}"><input type="checkbox" data-oon ${OUT.online ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Include in-service tests</b><small>LA leakage current and DGA oil samples</small></span></label></div>
     <div class="ob-prev" id="obPrev"></div>
-    <div class="dl-btns ob-btns"><button class="btn pri lg" data-og="xlsx"><span class="fi">XLSX</span>Download outage list</button><button class="btn pri lg alt" data-og="pdf"><span class="fi">PDF</span>Download outage list</button><span class="ob-msg" id="obMsg" role="status" aria-live="polite"></span></div></section>`;
+    ${orientPicker()}<div class="dl-btns ob-btns"><button class="btn pri lg" data-og="xlsx"><span class="fi">XLSX</span>Download outage list</button><button class="btn pri lg alt" data-og="pdf"><span class="fi">PDF</span>Download outage list</button><span class="ob-msg" id="obMsg" role="status" aria-live="polite"></span></div></section>`;
 }
 export function wireOutages(root) {
-  const box = $('#outages', root); if (!box) return;
+  const box = $('#outages', root); if (!box) return; wireOrient(box);
   const prev = () => { const L = outageList(), od = L.filter(o => o.due < DB.today).length;
     $('#obPrev', box).innerHTML = L.length ? `<p class="ob-sum"><b>${L.length}</b> bays / units due ${esc(HLAB())}${od ? `, <b class="due due-red">${od} already overdue</b>` : ''}.</p>
       <ol class="ob-list">${L.slice(0, 8).map(o => `<li class="${o.due < DB.today ? 'od' : ''}"><span class="ob-n">${esc(abbr(o.u))}</span><span class="ob-t">${esc(testsTxt(o.xs))}</span><span class="ob-d">${fmtDate(dISO(o.due))}</span></li>`).join('')}</ol>${L.length > 8 ? `<p class="dim">and ${L.length - 8} more in the file.</p>` : ''}`

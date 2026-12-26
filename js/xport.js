@@ -8,6 +8,11 @@ export const loadScript = (src) => ((window.__ls ||= {})[src] ||= new Promise((r
 export const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 export const plain = (s) => String(s ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 
+// Page orientation for every download (PDF page, Excel print setup); all columns always fit the page width.
+export const PAGE = { get orient() { return localStorage.getItem('ehv-page-orient') || 'landscape'; }, set orient(v) { localStorage.setItem('ehv-page-orient', v); } };
+export const orientPicker = () => `<div class="seg pg-or" role="group" aria-label="Page orientation"><span class="pg-or-l">Page</span>${[['landscape', 'Landscape'], ['portrait', 'Portrait']].map(([k, l]) => `<button type="button" data-orient="${k}" class="${PAGE.orient === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+export function wireOrient(root) { root.querySelectorAll('[data-orient]').forEach(b => b.onclick = (e) => { e.preventDefault(); PAGE.orient = b.dataset.orient; root.querySelectorAll('[data-orient]').forEach(x => x.classList.toggle('on', x === b)); }); }
+
 // ------------------------------------------------------------------ Excel
 export async function XL() { await loadScript('vendor/xlsx-style.min.js'); return window.XLSX; }
 const LINE = { style: 'thin', color: { rgb: '8C8C8C' } }, BOX = { top: LINE, bottom: LINE, left: LINE, right: LINE };
@@ -91,14 +96,14 @@ export function saveBook(X, wb, filename) {
     const ws = wb.Sheets[nm], h = ws.__head ?? -1;
     x = x.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>[\s\S]*?<\/sheetPr>/, '');
     x = x.replace(/(<worksheet[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
-    const view = h >= 0 ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${h + 1}" topLeftCell="A${h + 2}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${h + 2}" sqref="A${h + 2}"/></sheetView></sheetViews>` : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+    const view = h >= 0 ? `<sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="${h + 1}" topLeftCell="B${h + 2}" activePane="bottomRight" state="frozen"/><selection pane="bottomRight" activeCell="B${h + 2}" sqref="B${h + 2}"/></sheetView></sheetViews>` : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
     const reV = /<sheetViews[\s\S]*?<\/sheetViews>|<sheetViews\/>/;
     x = reV.test(x) ? x.replace(reV, view) : x.replace(/(<dimension[^>]*\/>)/, '$1' + view);
     x = x.replace(/<pageSetup[^>]*\/>/, '').replace(/<headerFooter[\s\S]*?<\/headerFooter>/, '');
-    const ps = `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L&amp;8${xesc(ws.__title || nm)}&amp;R&amp;8Page &amp;P of &amp;N</oddFooter></headerFooter>`;
+    const ps = `<pageSetup paperSize="9" orientation="${PAGE.orient}" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L&amp;8${xesc(ws.__title || nm)}&amp;R&amp;8Page &amp;P of &amp;N</oddFooter></headerFooter>`;
     x = /<pageMargins[^>]*\/>/.test(x) ? x.replace(/(<pageMargins[^>]*\/>)/, '$1' + ps) : x.replace('</worksheet>', '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>' + ps + '</worksheet>');
     put(path, x);
-    if (h >= 0) names.push(`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xesc(nm.replace(/'/g, "''"))}'!$${h + 1}:$${h + 1}</definedName>`);
+    if (h >= 0) names.push(`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xesc(nm.replace(/'/g, "''"))}'!$A:$A,'${xesc(nm.replace(/'/g, "''"))}'!$${h + 1}:$${h + 1}</definedName>`);
   });
   if (names.length) {
     let w = get('xl/workbook.xml');
@@ -120,7 +125,7 @@ const OSW = /^[\n\u000d\u0020-\u007e\u00a0-\u00ac\u00ae-\u00ff\u0102\u0131\u0152
 export const BW = { text: [0, 0, 0], soft: [60, 60, 60], rule: [120, 120, 120], head: [217, 217, 217], group: [238, 238, 238], zebra: [247, 247, 247] };
 let FONTS = null;
 const b64 = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
-export async function pdfDoc(orientation = 'landscape') {
+export async function pdfDoc(orientation = PAGE.orient) {
   await loadScript('vendor/jspdf.umd.min.js'); await loadScript('vendor/jspdf.plugin.autotable.min.js');
   if (!FONTS) FONTS = await Promise.all(['DejaVuSansCondensed', 'DejaVuSansCondensed-Bold', 'Oswald-Regular', 'Oswald-SemiBold'].map(f => fetch(`vendor/fonts/${f}.ttf`).then(r => { if (!r.ok) throw new Error('font ' + f + ' missing'); return r.arrayBuffer(); }).then(b64)));
   const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation });
@@ -147,7 +152,11 @@ export function heading(pdf, title, sub, y = 13) {
 export const footer = (pdf, txt) => () => { say(pdf, txt, 10, pdf.PH - 5, { size: 8, color: BW.soft }); say(pdf, `Page ${pdf.getNumberOfPages()}`, pdf.PW - 10, pdf.PH - 5, { size: 8, color: BW.soft, align: 'right' }); };
 /** autoTable with the black-and-white house style and per-cell font fallback. */
 export function table(pdf, o) {
-  const user = o.didParseCell;
+  const user = o.didParseCell, k = (pdf.PW - 20) / 277;
+  if (k < 0.99) {                                  // portrait: same columns, scaled to the narrower page
+    o = { ...o, columnStyles: Object.fromEntries(Object.entries(o.columnStyles || {}).map(([i, c]) => [i, c.cellWidth ? { ...c, cellWidth: c.cellWidth * k } : c])),
+      styles: { ...(o.styles || {}), fontSize: ((o.styles || {}).fontSize || 8.6) * 0.84, cellPadding: { top: 0.9, bottom: 0.9, left: 0.9, right: 0.9 } } };
+  }
   return pdf.autoTable({ theme: 'grid', margin: { left: 10, right: 10, top: 14, bottom: 12 }, ...o,
     styles: { font: 'os', fontSize: 8.6, cellPadding: { top: 1.1, bottom: 1.1, left: 1.4, right: 1.4 }, halign: 'center', valign: 'middle', lineColor: BW.rule, lineWidth: 0.18, textColor: BW.text, overflow: 'linebreak', ...(o.styles || {}) },
     headStyles: { font: 'os', fontStyle: 'bold', fillColor: BW.head, textColor: BW.text, halign: 'center', valign: 'middle', lineColor: [0, 0, 0], lineWidth: 0.25, ...(o.headStyles || {}) },
