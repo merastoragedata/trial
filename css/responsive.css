@@ -148,3 +148,100 @@ html.pk-lock body::after{content:"";position:fixed;inset:0;z-index:110;backgroun
 @media (prefers-reduced-motion:reduce){.pk-pop,.pk-pop.sheet{animation:none}html:not(#_) body .pk-btn .pk-c{transition:none}}
 @media print{html:not(#_) body .pk-btn{display:none!important}}
 html:not(#_) body .pk-btn{width:max-content!important;flex:0 0 auto!important;align-self:flex-start;justify-self:start}
+
+/* ===== Page tools dock (js/dock.js) — floating, draggable, all widths ===== */
+.dock{position:fixed;left:0;top:0;z-index:70;touch-action:none}
+.dock[hidden]{display:none}
+.dock-fab{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 14px 0 12px;border:0;border-radius:24px;background:var(--brand,#0b5394);color:#fff;font:inherit;font-weight:600;font-size:14.5px;box-shadow:0 8px 22px rgba(11,40,80,.32);cursor:grab}
+.dock.dragging .dock-fab{cursor:grabbing;opacity:.9}
+.dock-fab:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.dock-panel{position:fixed;z-index:72;display:none;width:min(360px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;background:var(--panel,#fff);border:1px solid var(--line-2,#b9c4d2);border-radius:14px;box-shadow:0 18px 44px rgba(16,28,45,.26);padding:10px 12px 12px}
+.dock-panel.open{display:block;animation:pk-in .14s ease-out}
+.dock-h{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px;border-bottom:1px dotted var(--line-2,#b9c4d2)}
+.dock-h b{font-size:15px}
+.dock-x{width:36px;height:36px;border:0;border-radius:8px;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--ink-3,#5a6776)}
+.dock-s{padding:10px 0 4px}
+.dock-s+.dock-s{border-top:1px dotted var(--line-2,#b9c4d2)}
+.dock-s h4{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink-3,#5a6776)}
+html:not(#_) body .dock-s :is(.th2-act,.actions,.share){display:flex!important;flex-wrap:wrap;gap:8px;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html:not(#_) body .dock-s .share-k{display:none}
+html:not(#_) body .dock-s .btn{min-height:42px}
+html:not(#_) body .dock-s select{min-height:42px;flex:1 1 100%}
+.dock-tip{margin:8px 0 0;font-size:12.5px;color:var(--ink-3,#5a6776)}
+html.dock-lock body::after{content:"";position:fixed;inset:0;z-index:65;background:rgba(10,20,35,.3)}
+@media (max-width:640px){
+  .dock-panel.open{position:fixed;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto;max-height:72dvh;border-radius:16px 16px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom));z-index:71;animation:pk-up .2s ease-out}
+  .dock-fab span{display:none}.dock-fab{width:48px;padding:0;justify-content:center}
+}
+@media print{.dock{display:none!important}}
+@media (prefers-reduced-motion:reduce){.dock-panel.open{animation:none}}
+@media print{.dock-panel{display:none!important}}
+
+/* ===== Yearly progress: one FY at a time with previous / next ===== */
+html:not(#_) body .ly.ly1{display:inline-flex;max-width:100%;align-items:stretch;gap:8px;flex-wrap:nowrap}
+html:not(#_) body .ly.ly1 .ly-g.cur{flex:1 1 auto;min-width:0}
+html:not(#_) body .ly-nav{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;border:1.5px solid var(--line-2,#b9c4d2);border-radius:12px;background:var(--panel,#fff);color:var(--brand,#0b5394);font:inherit;font-size:22px;font-weight:700;line-height:1;cursor:pointer}
+html:not(#_) body .ly-nav span{font-size:11.5px;font-weight:600;color:var(--ink-3,#5a6776);white-space:nowrap}
+html:not(#_) body .ly-nav:hover{border-color:var(--brand,#0b5394)}
+html:not(#_) body .ly-nav.off{border:0;background:none;cursor:default}
+html:not(#_) body .ly-now{margin-left:8px;padding:2px 10px;border:1px solid var(--line-2,#b9c4d2);border-radius:999px;background:none;font:inherit;font-size:12.5px;color:var(--brand,#0b5394);cursor:pointer}
+
+/* ===== Phone density pass ===== */
+@media (max-width:640px){
+  html:root:root:root:root body .view{padding-left:10px!important;padding-right:10px!important}
+  /* titles */
+  html:root:root:root:root body :is(.hero h1,.th2 h1,.page-h h1){font-size:24px!important;line-height:1.15!important}
+  html:root:root:root:root body .hero .lede{font-size:14.5px!important;line-height:1.45!important}
+  html:root:root:root:root body .eyebrow{font-size:11.5px!important;letter-spacing:.04em!important}
+  /* section headers: hide the long sub-line, tighter */
+  html:root:root:root:root body details.sec>summary{padding:10px 12px!important;min-height:0!important}
+  html:root:root:root:root body details.sec>summary .dim{display:none!important}
+  html:root:root:root:root body details.sec>summary .sec-t{font-size:15.5px!important}
+  html:root:root:root:root body .sec-b{padding:10px!important}
+  html:root:root:root:root body :is(.card,.sec,.th2){border-radius:12px!important}
+  html:root:root:root:root body .card-b{padding:12px!important}
+  /* test header: picture keeps a useful size, facts in a tight 2-column grid */
+  html:root:root:root:root body .th2{display:block!important;padding:10px!important}
+  html:root:root:root:root body .th2-art{width:100%!important;max-width:none!important;margin:0 0 10px!important}
+  html:root:root:root:root body .th2-art :is(img,svg){width:100%!important;height:auto!important;max-height:220px;object-fit:contain}
+  html:root:root:root:root body .facts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
+  html:root:root:root:root body .fact{padding:7px 8px!important;gap:6px!important;min-height:0!important}
+  html:root:root:root:root body .fact .fi{width:24px!important;height:24px!important;flex:none}
+  html:root:root:root:root body .fact :is(b,.fv){font-size:14px!important;line-height:1.25!important}
+  html:root:root:root:root body .fact :is(span,small,.fk){font-size:12px!important;line-height:1.3!important}
+  /* stat tiles: 2 per row, compact */
+  html:root:root:root:root body .glance{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
+  html:root:root:root:root body .gl{padding:8px 10px!important;min-height:0!important}
+  html:root:root:root:root body .gl>span{font-size:12.5px!important}
+  html:root:root:root:root body .gl>b{font-size:22px!important;line-height:1.15!important}
+  html:root:root:root:root body .gl>small{font-size:12px!important;line-height:1.3!important}
+  html:root:root:root:root body .glance .gl:last-child:nth-child(odd){grid-column:1/-1}
+  /* yearly progress card */
+  html:root:root:root:root body .ly-g.cur{flex-wrap:wrap!important;gap:6px!important;padding:8px!important}
+  html:root:root:root:root body .ly-g.cur .ly-h{flex:1 1 100%;font-size:14px}
+  html:root:root:root:root body .ly-g.cur .ly-c{flex:1 1 30%!important;padding:4px 6px!important}
+  html:root:root:root:root body .ly-g.cur .ly-c b{font-size:22px!important}
+  html:root:root:root:root body .ly-nav{width:44px;font-size:20px}
+  html:root:root:root:root body .ly-nav span{display:none}
+  /* tables: numbers never break, compact cells, long names wrap in a capped first column */
+  html:root:root:root:root body .view table :is(td,th){padding:6px 7px!important;font-size:14px!important}
+  html:root:root:root:root body .view table :is(td.r,th.r,td.c,td.num,.mono),html:root:root:root:root body .view table td :is(b,code){white-space:nowrap}
+  html:root:root:root:root body .view .tbl-wrap table :is(td,th):first-child{max-width:150px;min-width:110px;white-space:normal}
+  html:root:root:root:root body .view .tbl-wrap table.prog{min-width:600px}
+  html:root:root:root:root body .view .tbl-wrap table.prog :is(td,th):first-child{max-width:160px}
+  html:root:root:root:root body .view .tbl-wrap table.prog th{font-size:12.5px!important;line-height:1.25!important}
+  /* phase-unit and test cards on equipment pages */
+  html:root:root:root:root body .puc-h{gap:8px!important}
+  html:root:root:root:root body .puc-ph{width:38px!important;height:38px!important;font-size:20px!important}
+  html:root:root:root:root body .puc-t{font-size:18px!important}
+  html:root:root:root:root body .puc-s{font-size:12.5px!important}
+  html:root:root:root:root body .puc-r{padding:6px 8px!important;gap:2px 8px!important}
+  html:root:root:root:root body .puc-r .puc-k{font-size:14.5px!important}
+  html:root:root:root:root body .puc-r b{font-size:17px!important}
+  html:root:root:root:root body .puc-r small{font-size:12px!important}
+  html:root:root:root:root body :is(.puc-r,.test-cards) :is(.due,.due-chip,[class*=due-]){font-size:13.5px!important;padding:2px 8px!important}
+  html:root:root:root:root body .test-cards{gap:8px!important}
+  html:root:root:root:root body .test-cards>*{padding:10px 12px!important}
+  /* asset head: picture stays wide */
+  html:root:root:root:root body .asset :is(img,svg.art){max-height:240px;width:100%;object-fit:contain}
+}

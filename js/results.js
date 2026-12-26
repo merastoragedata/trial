@@ -1,19 +1,19 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1013';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1013';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1013';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1013';
-import { art } from './art.js?v=20261226.1013';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1013';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1013';
-import { dgaAnalysis } from './dga.js?v=20261226.1013';
-import { shareButtons, wireShare } from './report.js?v=20261226.1013';
-import { sapSection, sapChip } from './sap.js?v=20261226.1013';
-import { IC } from './icons.js?v=20261226.1013';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1013';
-import { resetOf } from './resets.js?v=20261226.1013';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1021';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1021';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1021';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1021';
+import { art } from './art.js?v=20261226.1021';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1021';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1021';
+import { dgaAnalysis } from './dga.js?v=20261226.1021';
+import { shareButtons, wireShare } from './report.js?v=20261226.1021';
+import { sapSection, sapChip } from './sap.js?v=20261226.1021';
+import { IC } from './icons.js?v=20261226.1021';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1021';
+import { resetOf } from './resets.js?v=20261226.1021';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -659,7 +659,7 @@ export function renderSections(t, mount) {
     <div class="rank-wrap"><canvas id="rankCv2"></canvas></div><p class="note" id="rankNote"></p></div></details>
 
   <details class="sec" open><summary><span class="sec-t">${IC.schedule} Yearly progress · ${esc(T.name)}</span><span class="dim">target policy: one more than half the population every year${t === 'la' ? ' (LA: all every year, half by 30 Sep)' : ''} · admin can declare the target</span><span class="caret">▾</span></summary>
-    <div class="sec-b"><div class="toolbar"><a class="btn pri" href="#/targets?t=${t}">${IC.schedule} Set FY targets</a><div class="seg" id="fySeg">${FYS().map(f => `<button class="${f === fy ? 'on' : ''}" data-fy="${f}">FY ${f}${f === nextFY() ? ' (next)' : ''}</button>`).join('')}</div><span class="note">${months(t, 'x') < 12 || t === 'ct' ? `Frequency: ${t === 'ct' ? '400 kV 2-yearly · 220 kV yearly' : t === 'la' ? 'pre- and post-monsoon (2 per year)' : t === 'dga' ? '½-yearly (2 per year)' : ''}` : `Frequency: every ${months(t, 'x') / 12 === 1 ? 'year' : months(t, 'x') / 12 + ' years'}`}</span></div>
+    <div class="sec-b"><div class="toolbar"><a class="btn pri" href="#/targets?t=${t}">${IC.schedule} Set FY targets</a><span class="note">${months(t, 'x') < 12 || t === 'ct' ? `Frequency: ${t === 'ct' ? '400 kV 2-yearly · 220 kV yearly' : t === 'la' ? 'pre- and post-monsoon (2 per year)' : t === 'dga' ? '½-yearly (2 per year)' : ''}` : `Frequency: every ${months(t, 'x') / 12 === 1 ? 'year' : months(t, 'x') / 12 + ' years'}`}</span></div>
     ${lastFyStrip(t, M, fy, pr)}${progressTable(t, pr, fy)}</div></details>
 
   ${t === 'winding' ? `<details class="sec" id="secWL"><summary><span class="sec-t">${IC.findings} Latest tan δ results · cross-checked</span><span class="dim">latest test of each phase unit with the sheet's checks — C(HV-LV) from both ends, GST = GSTg + UST (C and tan δ), and R / Y / B compared</span><span class="caret">▾</span></summary>
@@ -687,7 +687,7 @@ export function renderSections(t, mount) {
   $$('#secWLb [data-open]', mount).forEach(el => el.onclick = () => openElement('winding', el.dataset.open));
   wireInteractive(mount); wireOltc(mount, () => CTX.rerender({ keepScroll: true }));
   wireFilter(mount, t, M, () => CTX.rerender({ keepScroll: true }));
-  $$('#fySeg button, .ly-prev', mount).forEach(b => b.onclick = () => { FY_SEL = b.dataset.fy; CTX.rerender({ keepScroll: true }); });
+  $$('#fySeg button, .ly-prev, .ly-nav[data-fy], .ly-now', mount).forEach(b => b.onclick = () => { FY_SEL = b.dataset.fy; CTX.rerender({ keepScroll: true }); });
   $$('[data-tgt]', mount).forEach(inp => inp.onchange = () => { setTarget(inp.dataset.tgt, inp.value === '' ? null : inp.value); CTX.rerender({ keepScroll: true }); });
   // ranking (drawn when opened)
   const drawRank = () => rankChart(t, M, RANK_SEL[t] ?? 0, mount);
@@ -700,11 +700,14 @@ function legend(t) {
 }
 
 function lastFyStrip(t, M, fy, pr) {
+  // one FY at a time (current by default) with small previous / next buttons
   const chip = (k, v, d = '') => `<div class="ly-c"><span>${k}</span><b>${v}</b>${d ? `<small>${d}</small>` : ''}</div>`;
-  const past = (f, lab) => { const pp = progress(t, M, f); return `<div class="ly-g ly-prev ${FY_SEL === f ? 'on' : ''}" data-fy="${f}" role="button" title="Show the FY ${f} list"><div class="ly-h">FY ${f} <span class="dim">${lab} · open ›</span></div>${chip('Target', pp.T.target, pp.T.override ? 'declared' : 'policy')}${chip('Achieved', pp.T.prog, `${pp.T.pct ?? 0} %`)}</div>`; };
-  const cur = curFY(), p1 = prevFY(cur), p2 = prevFY(p1);
-  return `<div class="ly">${past(p2, '2 years ago')}${past(p1, 'last year')}
-    <div class="ly-g cur"><div class="ly-h">FY ${fy} <span class="dim">selected</span></div>${chip('Target', pr.T.target, pr.T.override ? 'declared' : 'policy')}${chip('Achieved', pr.T.prog, `${pr.T.pct ?? 0} %`)}${t === 'la' ? chip('By 30 Sep', `${pr.T.h1} / ${pr.T.h1Target}`, 'half-year: 50 %') : ''}${chip('Pending', Math.max(0, pr.T.target - pr.T.prog))}</div></div>`;
+  const all = [...FYS()].sort(), i = all.indexOf(fy), prev = all[i - 1], next = all[i + 1], cur = curFY();
+  const tag = fy === cur ? 'current FY' : fy === nextFY() ? 'next FY' : fy < cur ? 'past FY' : '';
+  const nav = (f, dir) => f ? `<button type="button" class="ly-nav" data-fy="${f}" aria-label="Show FY ${f}" title="FY ${f}">${dir < 0 ? '‹' : ''}<span>FY ${f}</span>${dir > 0 ? '›' : ''}</button>` : '<span class="ly-nav off" aria-hidden="true"></span>';
+  return `<div class="ly ly1">${nav(prev, -1)}
+    <div class="ly-g cur"><div class="ly-h">FY ${fy} <span class="dim">${tag}</span>${fy !== cur ? ` <button type="button" class="ly-now" data-fy="${cur}">back to FY ${cur}</button>` : ''}</div>${chip('Target', pr.T.target, pr.T.override ? 'declared' : 'policy')}${chip('Achieved', pr.T.prog, `${pr.T.pct ?? 0} %`)}${t === 'la' ? chip('By 30 Sep', `${pr.T.h1} / ${pr.T.h1Target}`, 'half-year: 50 %') : ''}${chip('Pending', Math.max(0, pr.T.target - pr.T.prog))}</div>
+    ${nav(next, 1)}</div>`;
 }
 function progressTable(t, pr, fy) {
   const adm = isAdmin(), [, end] = fyRange(fy);
