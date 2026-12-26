@@ -41,7 +41,7 @@ def page(mode):
     safe = JSON.replace('</', '<\\/')
     opts = "{ mode: 'print' }" if mode == 'print' else "{ mode: 'screen', dl: { base: '" + SITE + "', pdf: '" + SITE + "CT_Literature.pdf', docx: '" + SITE + "CT_Literature.docx' } }"
     extra = '@page{size:A4;margin:15mm 16mm 16mm}@page:first{margin:0}body{background:#fff}.wrap{max-width:none;padding:0}' if mode == 'print' else ''
-    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{C.TITLE} · 400 kV RS Karjat</title>{FONTS}'
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{C.TITLE}</title>{FONTS}'
             f'<style>{PAGE}{CSS}{extra}</style></head><body><main class="wrap" id="app"></main><script>{JS}\nconst L = {safe};\n'
             f'const app = document.getElementById("app"); app.innerHTML = renderGuide(L, {opts}); {"" if mode == "print" else "wireGuide(app, L);"}</script></body></html>')
 (out/'CT_Literature.html').write_text(page('screen'))
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     br = p.chromium.launch(**({'executable_path': exe} if exe else {}))
     q = br.new_page(); q.emulate_media(media='print'); q.set_content(page('print'), wait_until='networkidle'); q.evaluate('document.fonts.ready'); q.wait_for_timeout(400)
     q.pdf(path=str(out/'CT_Literature.pdf'), prefer_css_page_size=True, scale=0.78, print_background=True, display_header_footer=True, header_template='<span></span>',
-          footer_template='<div style="font:8.5px Fira Sans,Arial,sans-serif;color:#5B6B7E;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>Current transformer field guide · 400 kV RS Karjat</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
+          footer_template='<div style="font:8.5px Fira Sans,Arial,sans-serif;color:#5B6B7E;width:100%;padding:0 16mm;display:flex;justify-content:space-between"><span>Current transformer field guide</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>')
     q = br.new_page(device_scale_factor=2, viewport=dict(width=1100, height=900), reduced_motion='reduce')       # cover art and figures for Word
     q.set_content(page('screen').replace('</style>', '.cg-dl{display:none}.cg-pri-f,.cg-sec-f{opacity:1}</style>', 1), wait_until='networkidle'); q.evaluate('document.fonts.ready'); q.wait_for_timeout(300)
     cover = q.locator('.cg-hero').screenshot(); lims = q.locator('.cg-lims').screenshot()
@@ -124,7 +124,7 @@ def table(head, rows):
     for ci, x in enumerate(w): T.columns[ci].width = Mm(x)
     D.add_paragraph().paragraph_format.space_after = Pt(2)
 
-D.core_properties.title = 'Current transformer field guide'; D.core_properties.author = '400 kV RS Karjat'
+D.core_properties.title = 'Current transformer field guide'; D.core_properties.author = 'EHV substation'
 P = D.add_paragraph(); P.alignment = WD_ALIGN_PARAGRAPH.CENTER; P.add_run().add_picture(io.BytesIO(cover), width=Mm(FW))
 P = D.add_paragraph(); P.add_run().add_picture(io.BytesIO(lims), width=Mm(FW)); P.paragraph_format.space_before = Pt(10)
 P = D.add_paragraph(); P.add_run().add_break(WD_BREAK.PAGE)
@@ -163,5 +163,5 @@ for t in C.TABS:
                     runs(D.add_paragraph(style='Caption'), f'Figure {k}. {b[2]}').alignment = WD_ALIGN_PARAGRAPH.CENTER
                 elif b[0] == 'table': table(b[1], b[2])
                 elif b[0] == 'facts': table(['Item', 'Value'], [list(x) for x in b[1]])
-P = S.footer.paragraphs[0]; r = P.add_run('Current transformer field guide · 400 kV RS Karjat    Page '); r.font.size = Pt(9); field(P, 'PAGE')
+P = S.footer.paragraphs[0]; r = P.add_run('Current transformer field guide    Page '); r.font.size = Pt(9); field(P, 'PAGE')
 D.save(out/'CT_Literature.docx'); print('built', sorted((x.name, x.stat().st_size) for x in out.iterdir()), (root/'data/ct_literature.json').stat().st_size)

@@ -3,7 +3,7 @@
 // renderGuide(L, { mode: 'screen' | 'print', dl: { pdf, docx, html } })  →  HTML string
 // wireGuide(root, L, opts)  →  tabs, open / close, count-up, meters, figure animation, pause buttons.
 
-import { simHTML, wireSim, pcalcHTML, wirePcalc } from './ctsim.js?v=20261226.1650';
+import { simHTML, wireSim, pcalcHTML, wirePcalc } from './ctsim.js?v=20261226.1656';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inl = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
 // the Theme menu's motion choice wins over the device setting once the reader picks it
@@ -56,7 +56,7 @@ const WAVE = `<svg class="cg-wave" viewBox="0 0 600 40" preserveAspectRatio="non
 function hero(L, o) {
   const dl = o.dl ? `<div class="cg-dl">${o.dl.pdf ? `<a class="cg-btn pri" href="${o.dl.pdf}" download="CT_Literature.pdf">${I('download')} PDF</a>` : ''}${o.dl.docx ? `<a class="cg-btn" href="${o.dl.docx}" download="CT_Literature.docx">${I('download')} Word</a>` : ''}${o.dl.html ? `<a class="cg-btn" href="${o.dl.html}" download="CT_Literature.html">${I('download')} Interactive guide</a>` : ''}</div>` : '';
   const facts = (L.facts || []).map(([v, u]) => `<div class="cg-fact"><b data-count="${/^\d+$/.test(v) ? v : ''}">${esc(v)}</b><span>${esc(u)}</span></div>`).join('');
-  return `<header class="cg-hero"><div class="cg-hero-t"><div class="cg-kick">${I('book')} Field guide · 400 kV RS Karjat</div><h2>${words('Current transformers,<br>tested right.')}</h2>
+  return `<header class="cg-hero"><div class="cg-hero-t"><div class="cg-kick">${I('book')} Field guide · current transformers</div><h2>${words('Current transformers,<br>tested right.')}</h2>
     <p class="cg-lead">${esc(L.subtitle)}. What each test tells you, how to connect it, how to judge it, and what to watch for.</p><div class="cg-facts">${facts}</div>${dl}</div>
     <div class="cg-hero-a">${HERO_ART}</div>${WAVE}</header>`;
 }
@@ -99,7 +99,8 @@ const BLK = {
 };
 const body = (t, o) => `<div class="cg-take">${I('flag')}<div><b class="cg-tagl">Remember</b>${inl(t.take || '')}</div></div>` + t.blocks.map((b, i) => (BLK[b[0]]?.(b, o) ?? '').replace(/^<(\w+)/, `<$1 style="--k:${Math.min(i, 12)}"`)).join('');
 const head = (t) => `<span class="cg-ico">${I(t.icon)}</span><span class="cg-tt"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small><em>${inl(t.key || '')}</em></span>`;
-const card = (t, k, acc) => `<details class="cg-card" style="--k:${Math.min(k, 9)};--acc:${acc}" data-id="${esc(t.id)}"><summary>${head(t)}<span class="cg-chev">${I('chev')}</span></summary><div class="cg-body">${body(t, { mode: 'screen' })}</div></details>`;
+const card = (t, k, acc) => // print / legacy
+  `<details class="cg-card" style="--k:${Math.min(k, 9)};--acc:${acc}" data-id="${esc(t.id)}"><summary>${head(t)}<span class="cg-chev">${I('chev')}</span></summary><div class="cg-body">${body(t, { mode: 'screen' })}</div></details>`;
 
 // ---------------------------------------------------------------- whole guide
 const ST = { tab: 'tests', grp: 'primary' };
@@ -110,28 +111,61 @@ export function renderGuide(L, o = {}) { BASE = o?.dl?.base || '';
     const chapters = L.tabs.map((t) => `<section class="cg-ch" style="--acc:${ACC[t.id] || '#17263A'}"><h3 class="cg-ch-h">${esc(t.label)}</h3>${t.groups.map((g) => `${g.label ? `<div class="cg-grp">${esc(g.label)}</div>` : ''}${g.items.map((it) => `<article class="cg-card open"><div class="cg-sum">${head(it)}</div><div class="cg-body">${body(it, o)}</div></article>`).join('')}`).join('')}</section>`).join('');
     return `<div class="cg print">${hero(L, {})}${limits(L)}<section class="cg-toc"><h3>Inside this guide</h3>${toc}<p class="cg-src">${esc(L.note)}</p></section>${chapters}<p class="cg-src">${esc(L.note)}</p></div>`;
   }
-  return `<div class="cg" data-cg>${hero(L, o)}${limits(L)}<nav class="cg-nav" aria-label="Guide chapters"><div class="cg-tabs" role="group">${L.tabs.map((t) => `<button type="button" data-cgt="${t.id}" style="--acc:${ACC[t.id] || '#17263A'}">${esc(t.label)}</button>`).join('')}<i class="cg-ind" aria-hidden="true"></i></div><div class="cg-prog" aria-hidden="true">${L.tabs.map((t) => `<i data-cgs="${t.id}"></i>`).join('')}</div></nav><div class="cg-pane" data-cg-pane></div><p class="cg-src">${esc(L.note)}</p></div>`;
+  return `<div class="cg lx" data-cg>${hero(L, o)}${limits(L)}<div class="lx-g" data-lx></div><p class="cg-src">${esc(L.note)}</p></div>`;
 }
-function pane(root, L) {
-  const T = L.tabs.find((t) => t.id === ST.tab) || L.tabs[0], many = T.groups.length > 1, acc = ACC[T.id] || '#17263A';
-  const G = many ? T.groups.find((g) => g.id === ST.grp) || T.groups[0] : T.groups[0];
-  const el = root.querySelector('[data-cg-pane]'), ix = L.tabs.indexOf(T), prv = L.tabs[ix - 1], nxt = L.tabs[ix + 1];
-  root.style.setProperty('--acc', acc);
-  root.querySelectorAll('[data-cgs]').forEach((s, i) => s.classList.toggle('on', i <= ix));
-  const step = (t, d) => t ? `<button type="button" class="cg-step ${d}" data-cggo="${t.id}" style="--acc:${ACC[t.id]}">${d === 'next' ? `<span><small>Next chapter</small><b>${esc(t.label)}</b></span>${I('chev', 'r')}` : `${I('chev', 'l')}<span><small>Previous chapter</small><b>${esc(t.label)}</b></span>`}</button>` : '<span></span>';
-  el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
-  el.innerHTML = `<div class="cg-chap"><b>Chapter ${ix + 1} of ${L.tabs.length}</b><span>${esc(T.label)}</span></div><div class="cg-sub">${many ? `<div class="cg-chips" role="group" aria-label="Side of the CT">${T.groups.map((g) => `<button type="button" data-cgg="${g.id}" aria-pressed="${g === G}">${esc(g.label)} <span>${g.items.length}</span></button>`).join('')}</div>` : `<span class="cg-cnt">${G.items.length} topic${G.items.length > 1 ? 's' : ''}</span>`}<button type="button" class="cg-btn sm" data-cgall>Open all</button></div>
-    <div class="cg-list">${G.items.map((t, k) => card(t, k, acc)).join('')}</div><div class="cg-steps2">${step(prv, 'prev')}${step(nxt, 'next')}</div>`;
-  wireSim(el); wirePcalc(el);
-  el.querySelectorAll('[data-cggo]').forEach((b) => b.onclick = () => { ST.tab = b.dataset.cggo; ST.grp = L.tabs.find((t) => t.id === ST.tab).groups[0].id || ''; pane(root, L); root.querySelector('.cg-nav').scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); });
-  root.querySelectorAll('[data-cgt]').forEach((b) => { const on = b.dataset.cgt === T.id; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
-  const on = root.querySelector('[data-cgt].on'), ind = root.querySelector('.cg-ind');
-  if (on && ind) { ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.background = acc; }
-  const items = [...el.querySelectorAll('.cg-card')], all = el.querySelector('[data-cgall]');
-  const label = () => { all.textContent = items.every((d) => d.open) ? 'Close all' : 'Open all'; };
-  all.onclick = () => { const o = !items.every((d) => d.open); items.forEach((d) => { d.open = o; }); label(); };
-  items.forEach((d) => d.addEventListener('toggle', label)); if (items.length === 1) items[0].open = true; label();
-  el.querySelectorAll('[data-cgg]').forEach((b) => b.onclick = () => { ST.grp = b.dataset.cgg; pane(root, L); el.querySelector('[data-cgg][aria-pressed="true"]')?.focus({ preventScroll: true }); });
+// ---------------------------------------------------------------- lesson viewer: syllabus + one lesson at a time
+const LK = 'ehv-ctlit-v2';
+const lget = () => { try { return JSON.parse(localStorage.getItem(LK)) || {}; } catch { return {}; } };
+const lset = (v) => { try { localStorage.setItem(LK, JSON.stringify(v)); } catch { } };
+function lessons(L) {
+  const out = []; L.tabs.forEach((t, ci) => { let n = 0; const tot = t.groups.reduce((a, g) => a + g.items.length, 0);
+    t.groups.forEach((g) => g.items.forEach((it) => out.push({ it, t, g, ci, n: ++n, tot, acc: ACC[t.id] || '#17263A' }))); });
+  return out;
+}
+function syllabus(L, X, cur, seen) {
+  return L.tabs.map((t, ci) => { const mine = X.filter((x) => x.ci === ci), open = mine.includes(cur), done = mine.filter((x) => seen.has(x.it.id)).length;
+    let lastG = null;
+    return `<details class="lx-ch" style="--acc:${ACC[t.id] || '#17263A'}" ${open ? 'open' : ''}><summary><span class="lx-cn">${ci + 1}</span><span class="lx-ct"><b>${esc(t.label)}</b><small>${done}/${mine.length} read</small></span><i class="lx-cp" style="--p:${(done / mine.length * 100).toFixed(0)}%"></i></summary><ol class="lx-ls">${mine.map((x) => {
+      const gh = x.g.label && x.g !== lastG ? `<li class="lx-gh">${esc(x.g.label)}</li>` : ''; lastG = x.g;
+      return gh + `<li><button type="button" data-lxi="${esc(x.it.id)}" class="${x === cur ? 'on' : ''} ${seen.has(x.it.id) ? 'seen' : ''}" ${x === cur ? 'aria-current="step"' : ''}><span class="lx-dot">${seen.has(x.it.id) ? I('check') : x.n}</span><span>${esc(x.it.title)}</span></button></li>`; }).join('')}</ol></details>`; }).join('');
+}
+function lessonHTML(x, X, i) {
+  const prv = X[i - 1], nxt = X[i + 1], it = x.it;
+  const nav = (y, d) => y ? `<button type="button" class="lx-go ${d}" data-lxi="${esc(y.it.id)}" style="--acc:${y.acc}">${d === 'prev' ? I('chev', 'l') : ''}<span><small>${d === 'prev' ? 'Previous' : y.ci !== x.ci ? 'Next chapter · ' + esc(y.t.label) : 'Next lesson'}</small><b>${esc(y.it.title)}</b></span>${d === 'next' ? I('chev', 'r') : ''}</button>` : '<span></span>';
+  return `<article class="lx-les" style="--acc:${x.acc}">
+    <header class="lx-h"><div class="lx-crumb"><span class="lx-ico">${I(it.icon)}</span><span>Chapter ${x.ci + 1} · ${esc(x.t.label)}${x.g.label ? ' · ' + esc(x.g.label) : ''}</span><b>Lesson ${x.n} of ${x.tot}</b></div>
+      <h3>${esc(it.title)}</h3><p class="lx-sub">${esc(it.sub)}</p>${it.key ? `<div class="lx-key"><span>In one line</span><p>${inl(it.key)}</p></div>` : ''}
+      <div class="lx-bar" aria-hidden="true"><i style="--p:${(x.n / x.tot * 100).toFixed(1)}%"></i></div></header>
+    <div class="lx-body cg-body">${it.blocks.map((b, k) => (BLK[b[0]]?.(b, { mode: 'screen' }) ?? '').replace(/^<(\w+)/, `<$1 style="--k:${Math.min(k, 12)}"`)).join('')}</div>
+    ${it.take ? `<aside class="lx-take">${I('flag')}<div><b>Teacher's note</b><p>${inl(it.take)}</p></div></aside>` : ''}
+    <nav class="lx-nav" aria-label="Lessons">${nav(prv, 'prev')}${nav(nxt, 'next')}</nav></article>`;
+}
+function pane(root, L, id, dir = 0) {
+  const X = lessons(L), st = lget(), seen = new Set(st.seen || []);
+  let i = X.findIndex((x) => x.it.id === (id || st.at)); if (i < 0) i = 0;
+  const x = X[i]; seen.add(x.it.id); lset({ at: x.it.id, seen: [...seen] });
+  const g = root.querySelector('[data-lx]'), first = !g.dataset.on; g.dataset.on = '1';
+  const pct = Math.round(seen.size / X.length * 100);
+  if (first) g.innerHTML = `<aside class="lx-rail"><div class="lx-rh"><b>Syllabus</b><span class="lx-pc"><i style="--p:${pct}%"></i><em>${seen.size}/${X.length} lessons read</em></span></div><div class="lx-syl"></div></aside>
+    <div class="lx-main"><div class="lx-stage"></div></div>`;
+  if (first) g.insertAdjacentHTML('afterbegin', '<button type="button" class="lx-mob" data-lxsyl aria-expanded="false"></button>');
+  g.querySelector('.lx-syl').innerHTML = syllabus(L, X, x, seen);
+  g.querySelector('.lx-pc').innerHTML = `<i style="--p:${pct}%"></i><em>${seen.size}/${X.length} lessons read</em>`;
+  g.querySelector('[data-lxsyl]').innerHTML = `<span class="lx-cn" style="--acc:${x.acc}">${x.ci + 1}</span><span><small>${esc(x.t.label)} · lesson ${x.n} of ${x.tot}</small><b>${esc(x.it.title)}</b></span>${I('chev')}`;
+  const stage = g.querySelector('.lx-stage');
+  stage.innerHTML = lessonHTML(x, X, i);
+  const les = stage.firstElementChild; les.classList.add(dir > 0 ? 'in-r' : dir < 0 ? 'in-l' : 'in-0');
+  wireSim(stage); wirePcalc(stage);
+  if (!first && dir) { const top = g.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 72) - 8; if (scrollY > top) scrollTo({ top, behavior: RM() ? 'auto' : 'smooth' }); }
+}
+function wireLessons(g, L) {
+  g.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-lxi]');
+    if (b) { const X = lessons(L), a = X.findIndex((x) => x.it.id === lget().at), z = X.findIndex((x) => x.it.id === b.dataset.lxi); g.querySelector('[data-lx]').classList.remove('syl-open'); g.querySelector('[data-lxsyl]').setAttribute('aria-expanded', 'false'); pane(g, L, b.dataset.lxi, Math.sign(z - a) || 1); return; }
+    const m = ev.target.closest('[data-lxsyl]'); if (m) { const o = g.querySelector('[data-lx]').classList.toggle('syl-open'); m.setAttribute('aria-expanded', String(o)); if (o) m.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' }); }
+  });
+  g.addEventListener('keydown', (ev) => { if (!ev.target.closest('.lx-les') || /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { const btn = g.querySelector(`.lx-go.${ev.key === 'ArrowRight' ? 'next' : 'prev'}`); if (btn) { ev.preventDefault(); btn.click(); } } });
 }
 function countUp(root) {
   root.querySelectorAll('[data-count]').forEach((b) => { const n = +b.dataset.count; if (!n || RM()) return; const t0 = performance.now(), d = 1100;
@@ -139,11 +173,9 @@ function countUp(root) {
 }
 export function wireGuide(root, L) {
   const g = root.querySelector('[data-cg]') || root; if (!g || g.dataset.wired) return; g.dataset.wired = '1';
-  g.querySelectorAll('[data-cgt]').forEach((b) => b.onclick = () => { ST.tab = b.dataset.cgt; const T = L.tabs.find((t) => t.id === ST.tab); ST.grp = T.groups[0].id || ''; pane(g, L); b.focus({ preventScroll: true }); });
-  pane(g, L);
+  pane(g, L); wireLessons(g, L);
   const go = () => { g.classList.add('in'); countUp(g); };
   if (typeof IntersectionObserver === 'function' && !RM()) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { go(); io.disconnect(); } }, { threshold: 0.15 }); io.observe(g); } else go();
   g.addEventListener('click', (ev) => { const b = ev.target.closest('[data-cgp]'); if (!b) return; const f = b.closest('figure'), p = !f.classList.contains('paused');
     f.classList.toggle('paused', p); b.setAttribute('aria-pressed', String(p)); b.innerHTML = `${I(p ? 'play' : 'pause')}<span>${p ? 'Play' : 'Pause'}</span>`; });
-  addEventListener('resize', () => { const on = g.querySelector('[data-cgt].on'), ind = g.querySelector('.cg-ind'); if (on && ind) { ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft}px)`; } });
 }

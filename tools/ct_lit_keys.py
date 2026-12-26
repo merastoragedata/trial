@@ -80,4 +80,4 @@ LIMITS = [
  dict(name='Rise of tan δ', value='0.1 % / year', note='Maximum rise from the last test', lo=0, hi=0.2, mark=0.1, unit='% / yr'),
  dict(name='Capacitance change', value='−5 % to +10 %', note='From the first test', lo=-10, hi=15, band=(-5, 10), unit='%'),
 ]
-FACTS = [('220', 'kV'), ('400–800/1', 'A'), ('5', 'cores'), ('15', 'secondary terminals')]
+FACTS = [('400–800/1', 'A'), ('5', 'cores'), ('15', 'secondary terminals')]

@@ -213,7 +213,7 @@ SECONDARY = [
        [eq('Extra power error ≈ phase error (radian) × tan φ', '10 min = 0.0029 rad; at 0.8 pf, tan φ = 0.75:  0.22 %'), p('**ISF ≤ 5** means the core saturates by about 5 times rated current at rated burden, protecting the meter in a fault.')])),
 ]
 FACTORY = topic('f-tests', 'Factory and type tests', 'For reference: not repeated at site', p('Values from the approved technical particulars for this CT.'),
-  tb(['Test', 'Value', 'Proves'], ['Power frequency, primary (1 min, dry)', '460 kV', 'Main insulation'], ['Lightning impulse 1.2/50 µs', '1050 kVp', 'Surge strength'], ['Power frequency, secondaries', '3 kV, 1 min', 'Secondary insulation'], ['Partial discharge', '< 10 pC at U_{m}; < 5 pC at 1.2 U_{m}/√3', 'No voids'], ['Short-time current', '40 kA, 1 s', 'Thermal strength'], ['Dynamic current', '100 kA peak', 'Mechanical strength'], ['Continuous thermal current', '120 % of rated', 'Heating'], ['C and tan δ', 'Baseline', 'Reference for all site tests']),
+  tb(['Test', 'Value', 'Proves'], ['Power frequency, primary (1 min, dry)', 'rated level on the nameplate', 'Main insulation'], ['Lightning impulse 1.2/50 µs', 'rated level on the nameplate', 'Surge strength'], ['Power frequency, secondaries', '3 kV, 1 min', 'Secondary insulation'], ['Partial discharge', '< 10 pC at U_{m}; < 5 pC at 1.2 U_{m}/√3', 'No voids'], ['Short-time current', '40 kA, 1 s', 'Thermal strength'], ['Dynamic current', '100 kA peak', 'Mechanical strength'], ['Continuous thermal current', '120 % of rated', 'Heating'], ['C and tan δ', 'Baseline', 'Reference for all site tests']),
   p('**Routine tests** are done on every CT, **type tests** on one CT of a design, and **special tests** by agreement.'))
 
 def _freq():
@@ -391,8 +391,8 @@ TABS = [
    tb(['Test', 'HV or Line on', 'LV / Earth on', 'Link C-E', 'Reads'], ['Primary IR', 'P1-P2', 'E', 'Closed', 'C1 (as resistance)'], ['C1 tan δ, UST', 'P1-P2', 'C', 'Open', 'C1'], ['C2 tan δ, GSTg', 'C (≤ 500 V)', 'P1-P2 as guard', 'Open', 'C2'], ['In service', 'Line voltage on P1-P2', '–', 'Closed', '–'])),
   topic('t-tap', 'Test tap C and link C-E', 'Purpose, location and the danger of an open link',
    cols([ul('**Purpose:** lets the kit measure the main insulation alone.', '**Location:** terminal C in the secondary terminal box, beside earth terminal E.', '**Why there:** the tap screen is almost at earth potential, so it can be brought out through a small terminal at the base.', '**In service:** link C-E closed. It carries about 20 mA of charging current.')],
-        [eq('V_{C} = 127 kV × C1 / (C1 + C2)', 'C1 = 492 pF, C2 = 1000 pF (assumed):  V_{C} ≈ 42 kV'), p('If the link is left open, C1 and C2 form a capacitive divider and terminal C rises to tens of kilovolts. The terminal is rated 1.1 kV.')]),
-   fig(r.series('open'), 'Link left open in service: C1 and C2 divide the line voltage and terminal C rises to about 42 kV.'),
+        [eq('V_{C} = (U_{m} / √3) × C1 / (C1 + C2)', 'C1 = 492 pF, C2 = 1000 pF (assumed):  V_{C} ≈ one third of the phase voltage'), p('If the link is left open, C1 and C2 form a capacitive divider and terminal C rises to tens of kilovolts. The terminal is rated 1.1 kV.')]),
+   fig(r.series('open'), 'Link left open in service: C1 and C2 divide the line voltage and terminal C rises to about one third of the phase voltage.'),
    warn('Terminal C cannot withstand this. After every test, refit link C-E, tighten it and prove continuity from C to E.')),
   topic('t-modes', 'UST, GST and GSTg with two meters', 'A1 in the LV lead, A2 in the ground lead',
    fig(r.series('gst'), 'Both ammeters are inside the kit: A1 on the LV terminal, A2 on the ground terminal. With HV on tap C, C1 and C2 are in parallel. GST measures both currents, so it reads C1 + C2. A guarded terminal returns its current to the source without passing a meter.'),
@@ -401,7 +401,7 @@ TABS = [
  ])]),
  dict(id='combo', label='All connections', groups=[dict(items=COMBO)]),
  dict(id='cores', label='Cores and classes', groups=[dict(items=[
-  topic('c-cores', 'The five wound cores and their terminals', 'Core, class and all 15 secondary terminals', fig(f.cores(), 'Wound cores of the 220 kV Mehru CT on the common primary bar. Core order and use are indicative; check the scheme drawing.'),
+  topic('c-cores', 'The five wound cores and their terminals', 'Core, class and all 15 secondary terminals', fig(f.cores(), 'Wound cores of the live-tank CT on the common primary bar. Core order and use are indicative; check the scheme drawing.'),
    cols([p('Each core is a separate ring wound from thin steel strip, with its own secondary spread evenly round it. Saturation of one core does not affect the others. Protection cores normally use grain-oriented silicon steel; metering cores often use nickel-iron or nanocrystalline alloy, which reaches high accuracy at low current and saturates early.'), p('Values are for 400/1 A and 800/1 A in that order. The primary is one turn, so S1-S2 has about 400 turns and S1-S3 about 800.')],
         [tb(['Core', 'Class', 'Terminals', 'Main ratings'], ['1', 'PS', '1S1, 1S2, 1S3', 'V_{k} ≥ 400/800 V, ≤ 50/30 mA at V_{k}/2, R_{ct} ≤ 6/12 Ω'], ['2', 'PS', '2S1, 2S2, 2S3', 'As core 1'], ['3', '0.2S', '3S1, 3S2, 3S3', '15 VA, ISF ≤ 5'], ['4', 'PS', '4S1, 4S2, 4S3', 'As core 1'], ['5', 'PS', '5S1, 5S2, 5S3', 'As core 1'])])),
   topic('c-classes', 'Core classes and how they evolved', 'Metering and protection classes',
@@ -439,9 +439,9 @@ TABS = [
       ['10', 'Oil and bellows', 'Vacuum-dried, oil filled, sealed with a stainless bellow', 'Bellow level shows gas or leaks'])),
   topic('k-paper', 'How the paper is wrapped', 'Three stages', fig(f.wrap(), 'Build-up of the insulation, viewed along the primary bar. General head-type design; Mehru\'s drawing does not detail the layers.'),
    p('Oil-paper is wound round the ring housing and down the tube, with conducting foils between layers to share the voltage evenly. The high-voltage screen is **outside** and the earthed tap screen **inside**, the reverse of a bushing. The paper is thickest at the head and tapers down the tube.')),
-  topic('k-facts', 'Nameplate facts', '220 kV Mehru CT', tb(['Item', 'Value'], ['Make, drawing', 'Mehru, ME-220CT-GA-01'], ['Highest system voltage', '245 kV'], ['Ratio', '400-800/1 A, 5 cores'], ['Insulation level', '460 kV / 1050 kVp'], ['Short-time current', '40 kA for 1 s'], ['Creepage', '6125 mm minimum'], ['Weight, oil', '925 kg, 215 litres (approx.)'])),
+  topic('k-facts', 'Nameplate facts', 'What to read off the plate', tb(['Item', 'Value'], ['Make, drawing', 'Mehru, ME-220CT-GA-01'], ['Highest system voltage', 'U_{m}, as on the nameplate'], ['Ratio', '400-800/1 A, 5 cores'], ['Insulation level', 'power-frequency / impulse, as on the nameplate'], ['Short-time current', '40 kA for 1 s'], ['Creepage', '6125 mm minimum'], ['Weight, oil', '925 kg, 215 litres (approx.)'])),
  ])]),
  dict(id='ref', label='Reference', groups=[dict(items=REFERENCE)]),
 ]
-TITLE = 'Current transformer literature'; SUBTITLE = '220 kV live tank CT, Mehru, 400-800/1 A, 5 cores: construction, cores, burden and tests'
+TITLE = 'Current transformer literature'; SUBTITLE = 'Live-tank, oil-paper, multi-ratio CT with five cores: construction, cores, burden and tests'
 NOTE = 'Sources: site nameplate (2020), approved technical particulars of the CT, MSETCL circular 06961 dated 18 Oct 2024, portal test records. Diagrams are simplified and not to scale. The maker\'s manual, scheme drawing and permit procedure take priority. Worked examples marked assumed or illustrative are not site readings.'

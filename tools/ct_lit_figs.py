@@ -83,7 +83,7 @@ def cores():
         for k, s in enumerate(L): b += T(862, y+40+19*k, s, 'start', INK, 12.5)
         y += 46+19*len(L)
     b += T(850, y+16, 'S1-S2 = 400/1 A', 'start', INK, 13, 1) + T(850, y+35, 'S1-S3 = 800/1 A', 'start', INK, 13, 1)
-    return svg(1024, 486, b, 'Five wound cores of the 220 kV Mehru CT with all terminals')
+    return svg(1024, 486, b, 'Five wound cores of the live-tank CT with all terminals')
 
 def head():
     b = R(150, 30, 400, 250, '#fff', '#878F99', 10, 3)
