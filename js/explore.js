@@ -1,12 +1,12 @@
 // Explore results: the latest result of every element, browsable by bay / equipment, equipment type,
 // test, status, phase, make, test session or date of test — one flat, filterable list.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261226.0943';
-import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261226.0943';
-import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261226.0943';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261226.0943';
-import { esc, pill, phase } from './ui.js?v=20261226.0943';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, plain, orientPicker, wireOrient, PAGE } from './xport.js?v=20261226.0943';
-import { abbr } from './downloads.js?v=20261226.0943';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261226.0946';
+import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261226.0946';
+import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261226.0946';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261226.0946';
+import { esc, pill, phase } from './ui.js?v=20261226.0946';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, plain, orientPicker, wireOrient, PAGE } from './xport.js?v=20261226.0946';
+import { abbr } from './downloads.js?v=20261226.0946';
 
 export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', la: 'Lightning arresters' };
