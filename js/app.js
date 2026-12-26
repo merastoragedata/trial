@@ -1,36 +1,36 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.1705';
-import { startLive, onLive } from './live.js?v=20261226.1705';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1705';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1705';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1705';
-import { IC, LOGO } from './icons.js?v=20261226.1705';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1705';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1705';
-import { art, skyline } from './art.js?v=20261226.1705';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1705';
-import { testHeader } from './testviz.js?v=20261226.1705';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261226.1705';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1705';
-import { explorePage } from './explore.js?v=20261226.1705';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.1705';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1705';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1705';
-import { loadSap, sapSection } from './sap.js?v=20261226.1705';
-import { loadBushings, libraryPage } from './library.js?v=20261226.1705';
-import { casePage } from './casefile.js?v=20261226.1705';
-import { otherPage } from './othertests.js?v=20261226.1705';
-import { worksPage } from './works.js?v=20261226.1705';
-import { bayArt } from './bayart.js?v=20261226.1705';
-import { puCards, puPage } from './pu.js?v=20261226.1705';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1705';
-import { downloadsPage } from './downloads.js?v=20261226.1705';
-import { initMotion, pageMotion } from './motion.js?v=20261226.1705';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261226.1705';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1705';
-import { refresh } from './data.js?v=20261226.1705';
-import { initScenes } from './scenes.js?v=20261226.1705';
-import { initDock } from './dock.js?v=20261226.1705';
-import { initPickers } from './picker.js?v=20261226.1705';
+import { entryPage, mountLiveChip } from './entry.js?v=20261226.1716';
+import { startLive, onLive } from './live.js?v=20261226.1716';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1716';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1716';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1716';
+import { IC, LOGO } from './icons.js?v=20261226.1716';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1716';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1716';
+import { art, skyline } from './art.js?v=20261226.1716';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1716';
+import { testHeader } from './testviz.js?v=20261226.1716';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261226.1716';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1716';
+import { explorePage } from './explore.js?v=20261226.1716';
+import { loadExtra, extraUnits } from './extra.js?v=20261226.1716';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1716';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1716';
+import { loadSap, sapSection } from './sap.js?v=20261226.1716';
+import { loadBushings, libraryPage } from './library.js?v=20261226.1716';
+import { casePage } from './casefile.js?v=20261226.1716';
+import { otherPage } from './othertests.js?v=20261226.1716';
+import { worksPage } from './works.js?v=20261226.1716';
+import { bayArt } from './bayart.js?v=20261226.1716';
+import { puCards, puPage } from './pu.js?v=20261226.1716';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1716';
+import { downloadsPage } from './downloads.js?v=20261226.1716';
+import { initMotion, pageMotion } from './motion.js?v=20261226.1716';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261226.1716';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1716';
+import { refresh } from './data.js?v=20261226.1716';
+import { initScenes } from './scenes.js?v=20261226.1716';
+import { initDock } from './dock.js?v=20261226.1716';
+import { initPickers } from './picker.js?v=20261226.1716';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -471,13 +471,25 @@ function vTests() {
 function vFindings(q) {
   setCrumbs([['Needs attention']]);
   if (!findingsOn()) { view().innerHTML = pageHead('Engineering review', 'Needs attention', 'Findings are switched off by the admin.') + `<div class="card"><div class="card-b"><p>The admin has not enabled findings for this portal. ${isAdmin() ? 'Switch them on from the Accessibility & view menu → <b>Findings</b>.' : 'Test results, limits and due dates remain available on every test page.'}</p></div></div>`; return; }
-  const sev = q.get('sev') || 'all', tt = q.get('t') || 'all';
-  const fs = findings().filter(f => (sev === 'all' || f.sev === sev) && (tt === 'all' || f.t === tt));
+  const sev = q.get('sev') || 'all', tt = q.get('t') || 'all', s = (q.get('q') || '').toLowerCase();
+  const inT = findings().filter(f => (tt === 'all' || f.t === tt) && (!s || [f.title, f.where, f.detail, unitName(f.unit || '')].join(' ').toLowerCase().includes(s)));
+  const fs = inT.filter(f => sev === 'all' || f.sev === sev);
   const link = (k, v) => { const p = new URLSearchParams(q); p.set(k, v); return '#/findings?' + p; };
-  view().innerHTML = pageHead('Engineering review', 'Needs attention', '<b>Priority action / Planned action</b>: a circular limit is exceeded. <b>Monitor</b>: an industry benchmark or adverse trend, still inside the circular. <b>Info</b>: a measurement or data-quality check. Every finding names its basis and a recommended action.', printBtn)
-    + `<div class="toolbar"><div class="chips">${['all', 'critical', 'alert', 'watch', 'info'].map(s => `<a class="chip ${sev === s ? 'on' : ''}" href="${link('sev', s)}">${s === 'all' ? 'All' : SEV_LABEL[s]} <span class="num">${findings().filter(f => (s === 'all' || f.sev === s) && (tt === 'all' || f.t === tt)).length}</span></a>`).join('')}</div><div class="sp"></div>
-    <select class="sel" aria-label="Filter by test" onchange="location.hash='${link('t', '__')}'.replace('__',this.value)"><option value="all">All tests</option>${Object.values(TESTS).map(T => `<option value="${T.key}" ${tt === T.key ? 'selected' : ''}>${esc(T.name)}</option>`).join('')}</select></div>
-    <div class="card">${findingList(fs)}</div>`;
+  const SV = ['critical', 'alert', 'watch', 'info'], cnt = (k) => inT.filter(f => k === 'all' || f.sev === k).length;
+  const grp = SV.map(k => [k, fs.filter(f => f.sev === k)]).filter(([, l]) => l.length);
+  const href = (f) => f.unit && f.unit !== '*' ? `#/eq/${f.unit}?t=${f.t}` : `#/test/${f.t}`;
+  view().innerHTML = `<header class="pg2-hd"><div><div class="eyebrow">Engineering review</div><h1>Needs attention</h1><p class="pg2-lede">Every finding names its element, the limit it is judged against and the action. <b>Priority</b> and <b>Planned</b>: a circular limit is exceeded. <b>Monitor</b>: an industry benchmark or adverse trend, still inside the circular. <b>Info</b>: a data-quality note.</p></div>
+      <div class="pg2-stat">${SV.map(k => `<div class="fs-${k}"><b>${cnt(k)}</b><span>${esc(SEV_LABEL[k])}</span></div>`).join('')}</div></header>
+    <form class="card pg2-tb" data-ff role="search" onsubmit="return false">
+      <div class="xp-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" name="q" placeholder="Search a bay, element or finding" value="${esc(q.get('q') || '')}" aria-label="Search findings"><button class="btn sm" type="submit">Search</button></div>
+      <div class="pg2-row"><div class="xp-seg pd-seg fd-seg" role="group" aria-label="Severity">${['all', ...SV].map(k => `<a href="${link('sev', k)}" aria-pressed="${sev === k}" class="${k === 'all' ? '' : 'sv-' + k}">${k === 'all' ? 'All' : esc(SEV_LABEL[k])} <b>${cnt(k)}</b></a>`).join('')}</div>
+        <label class="pg2-sel"><span>Test</span><select class="sel" name="t" aria-label="Filter by test"><option value="all">All tests</option>${Object.values(TESTS).map(T => `<option value="${T.key}" ${tt === T.key ? 'selected' : ''}>${esc(T.name)}</option>`).join('')}</select></label></div>
+    </form>
+    ${grp.map(([k, l], i) => `<details class="sec fd-grp" ${sev !== 'all' || i === 0 || ['critical', 'alert'].includes(k) ? 'open' : ''}><summary><span class="sec-t fd-h"><span class="pill s-${k}">${esc(SEV_LABEL[k])}</span>${l.length} finding${l.length === 1 ? '' : 's'}</span><span class="caret">▾</span></summary><div class="sec-b"><div class="fd-list">${l.map(f => findingCard(f, href(f))).join('')}</div></div></details>`).join('')
+      || `<div class="card fd-empty"><div class="card-b">${pill('ok', 'Nothing to show')} <span>No finding matches these filters.</span> <a class="btn sm" href="#/findings">Clear filters</a></div></div>`}`;
+  const F = $('[data-ff]');
+  const go = () => { const p = new URLSearchParams(q); const v = F.q.value.trim(); v ? p.set('q', v) : p.delete('q'); p.set('t', F.t.value); location.hash = '#/findings?' + p; };
+  F.onsubmit = (e) => { e.preventDefault(); go(); }; F.t.onchange = go;
 }
 
 function vNorms(q) {
@@ -814,7 +826,7 @@ function route(opt = {}) {
   else if (p[0] === 'pu') puPage(decodeURIComponent(p[1]), p[2], view(), { setCrumbs, rerender: () => route({ keepScroll: true }) });
   else if (p[0] === 'el') vElement(p[1], decodeURIComponent(p[2] || ''), p[3] ? decodeURIComponent(p[3]) : null);
   else if (p[0] === 'targets') vTargets(q);
-  else if (p[0] === 'pending') { setCrumbs([['Pending tests']]); pendingPage(view(), q, heroHead); }
+  else if (p[0] === 'pending') { setCrumbs([['Upcoming tests']]); pendingPage(view(), q, heroHead); }
   else if (p[0] === 'downloads') { setCrumbs([['Downloads']]); downloadsPage(view(), heroHead); }
   else if (p[0] === 'xtests') { setCrumbs([['Additional tests']]); xIndexPage(view(), heroHead); }
   else if (p[0] === 'xtest') { setCrumbs([['Additional tests', '#/xtests'], ['Test']]); xTestPage(p[1], view(), heroHead); }

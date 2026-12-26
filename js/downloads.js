@@ -1,15 +1,15 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.1705';
-import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.1705';
-import { NOUN, remOn } from './results.js?v=20261226.1705';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1705';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1705';
-import { esc, $, $$ } from './ui.js?v=20261226.1705';
-import { blankXlsx } from './xtests.js?v=20261226.1705';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW, orientPicker, wireOrient } from './xport.js?v=20261226.1705';
-import { elemDue, lastRowDate } from './rules.js?v=20261226.1705';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.1716';
+import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20261226.1716';
+import { NOUN, remOn } from './results.js?v=20261226.1716';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1716';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1716';
+import { esc, $, $$, modal } from './ui.js?v=20261226.1716';
+import { blankXlsx } from './xtests.js?v=20261226.1716';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261226.1716';
+import { elemDue, lastRowDate } from './rules.js?v=20261226.1716';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
@@ -24,8 +24,8 @@ function allUnits() {
   return [...set].sort(sortUnits);
 }
 // short bay / equipment name for the picker: "404 · Girawali 1", "ICT 1" (full name on hover and in the files)
-export { abbr } from './data.js?v=20261226.1705';
-import { abbr } from './data.js?v=20261226.1705';
+export { abbr } from './data.js?v=20261226.1716';
+import { abbr } from './data.js?v=20261226.1716';
 const GROUP = (u) => isTF(u) ? 'tf' : String(u).startsWith('4') ? '400' : String(u).startsWith('2') ? '220' : 'oth';
 const GLABEL = { tf: 'Transformers & reactor', '400': '400 kV bays', '220': '220 kV bays', oth: 'Other equipment' };
 
@@ -60,6 +60,9 @@ const cellV = (r, c) => c.k === 'mode' ? (r.mode || 'UST') : c.k === 'season' ? 
 const head = (t) => ['Equipment', 'Element', 'Session', 'Date of test', ...COLS[t].map(c => plain(c.label)), ...(remOn(t) ? ['Remarks'] : [])];
 
 // ------------------------------------------------------------------ Excel
+const DLI = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ic-eye"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>';
+// save, or show the very same file in the preview
+const finish = (pdf, name, pv) => pv ? pdfPreview(pdf, pv, name, modal) : pdf.save(name);
 async function toExcel(data) {
   const X = await XL(), wb = X.utils.book_new(), site = DB.site.substation;
   const I = [{ r: 'title', v: [`${site.name} · ${site.org} — diagnostic test results`] }, { r: 'sub', v: [`Period: ${PLAB()}${SEL.latest ? ' · latest test of each element only' : ''} · generated ${fmtDate(iso(new Date()))} from the EHV Diagnostic Portal`] }, { r: 'blank', v: [] },
@@ -90,13 +93,13 @@ function resultsTable(pdf, d, title, sub, foot) {
   table(pdf, { head: [H], body, startY: y, styles: { fontSize: cols.length > 12 ? 7.4 : 8.4 }, columnStyles: colStyles, didDrawPage: foot });
 }
 const ftr = (pdf, txt) => footer(pdf, `${txt} · ${DB.site.substation.name}`);
-async function toPdf(data) {
+async function toPdf(data, pv) {
   const pdf = await newPdf(), site = DB.site.substation;
   data.forEach((d, i) => {
     if (i) pdf.addPage();
     resultsTable(pdf, d, TESTS[d.t].name, `${site.name} · ${site.org} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, ftr(pdf, TESTS[d.t].short));
   });
-  pdf.save(`Karjat_Diagnostic_Results_${iso(new Date())}.pdf`);
+  finish(pdf, `Karjat_Diagnostic_Results_${iso(new Date())}.pdf`, pv);
 }
 
 // Complete test report: for each selected test — the FY progress page, then the detailed
@@ -110,7 +113,7 @@ function progressPage(pdf, t) {
   table(pdf, { head: [['Bay / equipment', 'Population', 'Target this FY', 'Tested this FY', 'Progress', 'Last tested', 'Next due']], body, startY: y, styles: { fontSize: 9.4 },
     columnStyles: { 0: { cellWidth: 105, halign: 'left' } }, didDrawPage: ftr(pdf, `${TESTS[t].short} · progress`) });
 }
-async function toFullPdf() {
+async function toFullPdf(pv) {
   const pdf = await newPdf(), site = DB.site.substation, fy = curFY(), [a, b] = fyRange(fy);
   const det = collect(period(), SEL.latest), inFY = SEL.withFY ? collect([iso(a), iso(b)], false) : [];
   const ts = TK().filter(t => SEL.tests.has(t)); let first = true;
@@ -123,7 +126,7 @@ async function toFullPdf() {
     if (SEL.withFY) { pdf.addPage(); if (f) resultsTable(pdf, f, `${TESTS[t].name} · test results in FY ${fy}`, `${site.name} · ${fmtDate(iso(a))} to ${fmtDate(iso(b))} · ${f.n} rows`, ftr(pdf, `${TESTS[t].short} · FY ${fy}`));
       else { const y = heading(pdf, `${TESTS[t].name} · test results in FY ${fy}`, site.name); say(pdf, 'No tests of the selected bays and equipment in this FY yet.', 10, y + 6, { size: 11 }); ftr(pdf, `${TESTS[t].short} · FY ${fy}`)(); } }
   }
-  pdf.save(`Karjat_Complete_Test_Report_${iso(new Date())}.pdf`);
+  finish(pdf, `Karjat_Complete_Test_Report_${iso(new Date())}.pdf`, pv);
   return ts.length;
 }
 
@@ -134,10 +137,12 @@ export function downloadsPage(mount, headFn) {
   if (!SEL.units) SEL.units = new Set(units);
   const groups = ['tf', '400', '220', 'oth'].map(g => [g, units.filter(u => GROUP(u) === g)]).filter(([, us]) => us.length);
   const chk = (attr, val, on, label, sub = '', tip = '') => `<label class="dl-chk ${on ? 'on' : ''}" ${tip ? `title="${esc(tip)}"` : ''}><input type="checkbox" ${attr}="${esc(val)}" ${on ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
-  mount.innerHTML = headFn('Downloads', 'Downloads', 'The list of upcoming outages for planning shutdowns, and test results for any tests, bays and period. Both come as an Excel workbook or a PDF.') + `
-  <div class="dl">
-    ${outageBlock()}
-    <h2 class="dl-title">Test results</h2>
+  const tab = SEL.tab || 'res';
+  mount.innerHTML = `<header class="pg2-hd"><div><div class="eyebrow">Downloads</div><h1>Downloads</h1><p class="pg2-lede">Test results for any tests, bays and period, the upcoming outage list, and blank record formats. Every PDF can be previewed exactly as it will download.</p></div></header>
+  <div class="xp-bar2 dl2-bar"><div class="xp-seg dl2-tabs" role="tablist">${[['res', 'Test results'], ['out', 'Outages'], ['reg', 'Registers & formats']].map(([k, l]) => `<button role="tab" data-dtab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div></div>
+  <div class="dl dl2">
+    <div class="dl2-p" data-panel="out" ${tab === 'out' ? '' : 'hidden'}>${outageBlock()}</div>
+    <div class="dl2-p dl2-grid" data-panel="res" ${tab === 'res' ? '' : 'hidden'}><div class="dl2-build">
     <section class="card dl-step"><div class="dl-n">1</div><div class="dl-b">
       <div class="dl-h"><h2>Tests</h2><div class="dl-q"><button class="btn sm" data-all="t">Select all</button><button class="btn sm ghost" data-none="t">Clear</button></div></div>
       <div class="dl-grid t">${TK().map(t => chk('data-t', t, SEL.tests.has(t), esc(TESTS[t].name), esc(TESTS[t].eq))).join('')}</div></div></section>
@@ -150,20 +155,22 @@ export function downloadsPage(mount, headFn) {
       <div class="seg dl-seg">${[['all', 'Complete history'], ['fy', `This FY (${curFY()})`], ['fy2', 'Last 2 FYs'], ['range', 'Between dates']].map(([k, l]) => `<button class="${SEL.period === k ? 'on' : ''}" data-p="${k}">${l}</button>`).join('')}</div>
       <div class="dl-range ${SEL.period === 'range' ? '' : 'hide'}"><label>From <input type="date" data-from value="${SEL.from}"></label><label>To <input type="date" data-to value="${SEL.to}"></label></div>
       <label class="dl-chk dl-latest ${SEL.latest ? 'on' : ''}"><input type="checkbox" data-latest ${SEL.latest ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Latest test of each element only</b><small>otherwise every test in the period</small></span></label></div></section>
-    <section class="card dl-go"><div class="dl-sum" id="dlSum"></div>${orientPicker()}
-      <div class="dl-btns"><button class="btn pri lg" data-go="xlsx"><span class="fi">XLSX</span>Download Excel</button><button class="btn pri lg alt" data-go="pdf"><span class="fi">PDF</span>Download PDF</button></div>
+    </div><aside class="dl2-side">
+    <section class="card dl-go"><h2 class="dl2-sh">Your selection</h2><div class="dl-sum" id="dlSum"></div>${orientPicker()}
+      <div class="dl2-btns"><button class="btn" data-go="pv">${EYE}Preview PDF</button><button class="btn" data-go="xlsx">${DLI}Excel</button><button class="btn pri" data-go="pdf">${DLI}PDF</button></div>
       <div class="dl-msg" id="dlMsg" role="status" aria-live="polite"></div></section>
     <section class="card dl-go dl-full"><div class="dl-fh"><h2>Complete test report <span class="fi-tag">PDF</span></h2>
       <p class="dl-fsub">All test results in one PDF, using the tests and bays chosen above. For each test, in this order:</p>
       <ol class="dl-order"><li><b>Progress page</b> · FY ${curFY()} target, tested and progress per bay / equipment</li><li><b>Detailed test results</b> · period chosen in step 3</li><li class="${SEL.withFY ? '' : 'off'}" id="dlFyLi"><b>Test results in this FY</b> · included only when ticked below</li></ol>
       <label class="dl-chk ${SEL.withFY ? 'on' : ''}"><input type="checkbox" data-withfy ${SEL.withFY ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Include test results in this FY (${curFY()})</b><small>adds a third part for each test</small></span></label></div>
-      <div class="dl-btns"><button class="btn pri lg alt" data-full><span class="fi">PDF</span>Download complete report</button></div>
+      <div class="dl2-btns"><button class="btn" data-full="pv">${EYE}Preview</button><button class="btn" data-full="pdf">${DLI}Download complete report</button></div>
       <div class="dl-msg" id="dlMsg2" role="status" aria-live="polite"></div></section>
-    <h2 class="dl-title">Registers &amp; blank formats</h2>
+    </aside></div>
+    <div class="dl2-p" data-panel="reg" ${tab === 'reg' ? '' : 'hidden'}>
     <section class="card dl-go dl-full"><div class="dl-fh"><h2>Equipment registers and record formats</h2>
       <ul class="dl-reg"><li><a class="btn" href="docs/Karjat_Bushing_Details.xlsx" download>⬇ Bushing details (no test results)</a><small>every ICT and reactor bushing: position, serial number (corrected from the factory reports), make, type and ratings</small></li>
       <li><button class="btn" data-blankx>⬇ Blank formats · additional tests (Excel)</button><small>one sheet per test shown at this substation: CVT / PT tan δ, CB DCRM, battery capacity, earth resistance, OLTC continuity, DFR, excitation current, IR / PI</small></li></ul></div></section>
-  </div>`;
+  </div></div>`;
   const sum = () => {
     const d = collect(), n = d.reduce((a, x) => a + x.n, 0);
     $('#dlSum', mount).innerHTML = `<div><span>Tests</span><b>${SEL.tests.size} / ${TK().length}</b></div><div><span>Bays &amp; equipment</span><b>${SEL.units.size} / ${units.length}</b></div><div><span>Period</span><b>${esc(PLAB())}</b></div><div><span>Rows to download</span><b class="num">${n.toLocaleString('en-IN')}</b></div>`;
@@ -185,6 +192,7 @@ export function downloadsPage(mount, headFn) {
   wireOrient(mount);
   mount.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button'); if (!b || b.closest('#outages')) return;
+    if (b.dataset.dtab) { SEL.tab = b.dataset.dtab; $$('[data-dtab]', mount).forEach(x => { x.setAttribute('aria-pressed', x === b); x.setAttribute('aria-selected', x === b); }); $$('[data-panel]', mount).forEach(p => p.hidden = p.dataset.panel !== SEL.tab); return; }
     const setAll = (kind, on, list) => { (list || (kind === 't' ? TK() : units)).forEach(v => { const s = kind === 't' ? SEL.tests : SEL.units; on ? s.add(v) : s.delete(v); const el = $(`input[data-${kind}="${CSS.escape(v)}"]`, mount); if (el) el.checked = on; }); sync(); };
     if (b.dataset.all) setAll(b.dataset.all, true);
     else if (b.dataset.none) setAll(b.dataset.none, false);
@@ -193,15 +201,16 @@ export function downloadsPage(mount, headFn) {
     else if ('blankx' in b.dataset) { try { await blankXlsx(); } catch (e) { alert('Could not create the file: ' + e.message); } }
     else if ('full' in b.dataset) {
       const msg = $('#dlMsg2', mount); b.disabled = true; b.classList.add('busy'); msg.textContent = 'Preparing the complete report…';
-      try { const n = await toFullPdf(); msg.textContent = `Saved — complete report for ${n} test${n === 1 ? '' : 's'}.`; }
+      const pv = b.dataset.full === 'pv';
+      try { const n = await toFullPdf(pv ? 'Preview · Complete test report' : undefined); msg.textContent = pv ? '' : `Saved — complete report for ${n} test${n === 1 ? '' : 's'}.`; }
       catch (e) { msg.textContent = 'Could not create the file: ' + e.message; }
-      b.classList.remove('busy'); sum();
+      b.classList.remove('busy'); b.disabled = false; sum();
     }
     else if (b.dataset.go) {
       const d = sum(); if (!d.length) return;
       const msg = $('#dlMsg', mount); $$('[data-go]', mount).forEach(x => x.disabled = true); b.classList.add('busy');
-      msg.textContent = `Preparing the ${b.dataset.go === 'pdf' ? 'PDF' : 'Excel workbook'}…`;
-      try { await (b.dataset.go === 'pdf' ? toPdf(d) : toExcel(d)); msg.textContent = `Saved — ${d.reduce((a, x) => a + x.n, 0).toLocaleString('en-IN')} rows from ${d.length} test${d.length === 1 ? '' : 's'}.`; }
+      const g = b.dataset.go; msg.textContent = `Preparing the ${g === 'xlsx' ? 'Excel workbook' : 'PDF'}…`;
+      try { await (g === 'pv' ? toPdf(d, 'Preview · Test results') : g === 'pdf' ? toPdf(d) : toExcel(d)); msg.textContent = g === 'pv' ? '' : `Saved — ${d.reduce((a, x) => a + x.n, 0).toLocaleString('en-IN')} rows from ${d.length} test${d.length === 1 ? '' : 's'}.`; }
       catch (e) { msg.textContent = 'Could not create the file: ' + e.message; }
       b.classList.remove('busy'); sum();
     }
@@ -249,7 +258,7 @@ function upcomingModel(o) {
     secs: P.sections.filter(s => s.L.length).map(s => ({ ...s, head: `${TESTS[s.t].name}`, meta: `${s.L.length} ${NOUN[s.t][s.L.length === 1 ? 0 : 1]} in ${s.byU.size} ${s.byU.size === 1 ? 'bay / unit' : 'bays / units'} · ${s.od} overdue`,
       cols: ['Bay / unit', cap(NOUN[s.t][0]), 'Last tested', 'Last result', 'Next due', 'Days'] })) };
 }
-export async function upcomingFile(kind, o) { return kind === 'pdf' ? upcomingPdf(o) : upcomingXlsx(o); }
+export async function upcomingFile(kind, o) { return kind === 'pdf' || kind === 'pv' ? upcomingPdf(kind === 'pv' ? { ...o, preview: 'Preview · ' + (o.title || 'Upcoming tests') } : o) : upcomingXlsx(o); }
 async function upcomingPdf(o) {
   const M = upcomingModel(o), pdf = await newPdf();
   let y = heading(pdf, `${M.title}`, `${PEND_INTRO} ${M.sub}`);
@@ -278,7 +287,7 @@ async function upcomingPdf(o) {
     y = pdf.lastAutoTable.finalY + 8;
   }
   if (!M.secs.length) say(pdf, 'Nothing pending up to this date.', 10, y + 4, { size: 11 });
-  pdf.save(`Karjat_Pending_Tests_${iso(new Date())}.pdf`);
+  finish(pdf, `Karjat_Pending_Tests_${iso(new Date())}.pdf`, o.preview);
 }
 async function upcomingXlsx(o) {
   const X = await XL(), M = upcomingModel(o), R = [];
@@ -303,7 +312,7 @@ export function outageBlock(opts = {}) {
       <label class="ob-date ${OUT.h === 'date' ? '' : 'hide'}">Up to <input type="date" data-oto value="${OUT.to}"></label>
       <label class="dl-chk ob-on ${OUT.online ? 'on' : ''}"><input type="checkbox" data-oon ${OUT.online ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Include in-service tests</b><small>LA leakage current and DGA oil samples</small></span></label></div>
     <div class="ob-prev" id="obPrev"></div>
-    ${orientPicker()}<div class="dl-btns ob-btns"><button class="btn pri lg" data-og="xlsx"><span class="fi">XLSX</span>Download outage list</button><button class="btn pri lg alt" data-og="pdf"><span class="fi">PDF</span>Download outage list</button><span class="ob-msg" id="obMsg" role="status" aria-live="polite"></span></div></section>`;
+    <div class="xp-bar2 ob-bar">${orientPicker()}<div class="dl2-btns"><button class="btn" data-og="pv">${EYE}Preview PDF</button><button class="btn" data-og="xlsx">${DLI}Excel</button><button class="btn pri" data-og="pdf">${DLI}PDF</button></div><span class="ob-msg" id="obMsg" role="status" aria-live="polite"></span></div></section>`;
 }
 export function wireOutages(root) {
   const box = $('#outages', root); if (!box) return; wireOrient(box);
@@ -316,7 +325,7 @@ export function wireOutages(root) {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.oh) { OUT.h = b.dataset.oh; $$('[data-oh]', box).forEach(x => x.classList.toggle('on', x === b)); $('.ob-date', box).classList.toggle('hide', OUT.h !== 'date'); prev(); }
     else if (b.dataset.og) { const L = prev(); if (!L.length) return; const m = $('#obMsg', box); b.classList.add('busy'); m.textContent = 'Preparing…';
-      try { const tests = TK().filter(k => OUTAGE_T.includes(k) || (OUT.online && ONLINE_T.includes(k))); await upcomingFile(b.dataset.og, { tests, horizon: horizon(), hLabel: HLAB() }); m.textContent = 'Saved — in the Upcoming tests page layout.'; } catch (e) { m.textContent = 'Could not create the file: ' + e.message; }
+      try { const tests = TK().filter(k => OUTAGE_T.includes(k) || (OUT.online && ONLINE_T.includes(k))); await upcomingFile(b.dataset.og, { tests, horizon: horizon(), hLabel: HLAB(), title: 'Upcoming outages' }); m.textContent = b.dataset.og === 'pv' ? '' : 'Saved — in the Upcoming tests page layout.'; } catch (e) { m.textContent = 'Could not create the file: ' + e.message; }
       b.classList.remove('busy'); }
   });
   box.addEventListener('change', (ev) => { const i = ev.target;

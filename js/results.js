@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1705';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1705';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1705';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1705';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1705';
-import { art } from './art.js?v=20261226.1705';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1705';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1705';
-import { dgaAnalysis } from './dga.js?v=20261226.1705';
-import { shareButtons, wireShare } from './report.js?v=20261226.1705';
-import { sapSection, sapChip } from './sap.js?v=20261226.1705';
-import { IC } from './icons.js?v=20261226.1705';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1705';
-import { literature, wireLiterature } from './litbook.js?v=20261226.1705';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20261226.1705';
-import { WORKS } from './works.js?v=20261226.1705';
-import { resetOf } from './resets.js?v=20261226.1705';
+import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1716';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1716';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1716';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1716';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1716';
+import { art } from './art.js?v=20261226.1716';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1716';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1716';
+import { dgaAnalysis } from './dga.js?v=20261226.1716';
+import { shareButtons, wireShare } from './report.js?v=20261226.1716';
+import { sapSection, sapChip } from './sap.js?v=20261226.1716';
+import { IC } from './icons.js?v=20261226.1716';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1716';
+import { literature, wireLiterature } from './litbook.js?v=20261226.1716';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20261226.1716';
+import { WORKS } from './works.js?v=20261226.1716';
+import { resetOf } from './resets.js?v=20261226.1716';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
