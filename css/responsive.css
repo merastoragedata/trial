@@ -380,3 +380,25 @@ html:root:root:root:root body :is(.main,.view,dialog,.modal) table :is(td,th){ba
 html:not(#_):not(#__):root:root body :is(.main,.view) table tbody tr.row-sel>td{background-image:linear-gradient(color-mix(in srgb,var(--th-row,var(--th-accent,#0067D1)) 28%,transparent),color-mix(in srgb,var(--th-row,var(--th-accent,#0067D1)) 28%,transparent))!important;background-size:100% 100%!important;background-repeat:no-repeat!important;font-weight:600}
 html:not(#_):not(#__):root:root body :is(.main,.view) table tbody tr.row-sel>td:first-child{background-image:linear-gradient(90deg,var(--th-row,var(--th-accent,#0067D1)) 0 4px,transparent 4px),linear-gradient(color-mix(in srgb,var(--th-row,var(--th-accent,#0067D1)) 28%,transparent),color-mix(in srgb,var(--th-row,var(--th-accent,#0067D1)) 28%,transparent))!important}
 @media print{html:not(#_):not(#__):root:root body table tbody tr.row-sel>td{background-image:none!important;font-weight:inherit}}
+
+/* ===== Animated top scene (Theme menu → Top scene) ===== */
+html body main.main{position:relative;isolation:isolate}
+.scene-band{position:absolute;left:0;right:0;top:0;height:340px;z-index:0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0 62%,transparent);mask-image:linear-gradient(#000 0 62%,transparent)}
+.scene-band[hidden]{display:none}
+.scene-l{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+.scene-l.on{opacity:1}
+.scene-l svg{width:100%;height:100%;display:block}
+html body main.main>.view{position:relative;z-index:1}
+html[data-theme="dark"] .scene-band{opacity:.42;filter:saturate(.75) brightness(.7)}
+@media (max-width:640px){.scene-band{height:200px}}
+@media (prefers-reduced-motion:reduce){.scene-l{transition:none}}
+@media print{.scene-band{display:none!important}}
+:root{--scene-h:170px}
+@media (max-width:1024px){:root{--scene-h:130px}}
+@media (max-width:640px){:root{--scene-h:96px}}
+html.has-scene body main.main>.view{padding-top:var(--scene-h)!important}
+html.has-scene .scene-band{height:calc(var(--scene-h) + 120px)}
+html.has-scene body main.main>.view>:is(.crumbs,.path,nav.bc,.bc):first-child{margin-top:calc(-1 * var(--scene-h) + 8px)}
+@media print{html.has-scene body main.main>.view{padding-top:0!important}}
+html.has-scene .scene-band{height:calc(var(--scene-h) + 52px);-webkit-mask-image:linear-gradient(#000 0 82%,transparent);mask-image:linear-gradient(#000 0 82%,transparent)}
+html.has-scene .scene-band{top:var(--path-h,58px);height:calc(var(--scene-h) + 40px)}
