@@ -230,3 +230,53 @@ html[data-theme="dark"]:not(#_) body .seg :is(button,a):is(.on,[aria-pressed="tr
 html[data-theme="dark"]:not(#_) body .dg-verdict.dg-v-watch{background-color:color-mix(in srgb,#E5A800 14%,var(--panel-2))!important}
 html[data-theme="dark"]:not(#_) body .dg-verdict.dg-v-alert{background-color:color-mix(in srgb,#D63A3A 16%,var(--panel-2))!important}
 html[data-theme="dark"]:not(#_) body .dg-verdict.dg-v-ok{background-color:color-mix(in srgb,#2E9E5B 14%,var(--panel-2))!important}
+
+/* ---------- home banner tinted in the palette ---------- */
+html[data-th-hero="tint"]:not(#_) body .hero-home{box-shadow:inset 0 0 0 3000px color-mix(in srgb,var(--cr-shell) 72%,transparent),0 30px 60px -36px rgba(5,14,28,.55)!important}
+
+/* ---------- overall style (UI UX Pro Max style families) ---------- */
+html[data-th-style="swiss"]:not(#_) :is(.card,.chart-card,details.sec,.tile,.test-card,.pcard,.filt,.gl,section.el-sec,.el-hero,.test-hero,.asset,.ob,.ph-card,.hl,.kpi,.sld-card,.tcard){box-shadow:none!important;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent)!important}
+html[data-th-style="swiss"]:not(#_) body .card-h{background:transparent!important;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent)!important}
+html[data-th-style="soft"]:not(#_) :is(.card,.chart-card,details.sec,.tile,.test-card,.pcard,.filt,.gl,section.el-sec,.el-hero,.test-hero,.asset,.ob,.ph-card,.hl,.kpi,.sld-card,.tcard){border-color:transparent!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -8px color-mix(in srgb,var(--brand) 22%,transparent)!important}
+html[data-th-style="soft"]:not(#_) body .card-h{background:var(--panel)!important;border-bottom-color:color-mix(in srgb,var(--brand) 10%,transparent)!important}
+html[data-th-style="glass"]:not(#_) :is(.card,.chart-card,details.sec,.tile,.test-card,.pcard,.filt,.gl,section.el-sec,.el-hero,.test-hero,.asset,.ob,.ph-card,.hl,.kpi,.sld-card,.tcard){background:color-mix(in srgb,var(--panel) 72%,transparent)!important;backdrop-filter:saturate(1.3) blur(14px);border:1px solid color-mix(in srgb,var(--panel) 60%,transparent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 10px 30px -14px rgba(0,0,0,.25)!important}
+html[data-th-style="glass"]:not(#_) body .card-h{background:transparent!important}
+html[data-th-style="bento"]:not(#_) :is(.card,.chart-card,details.sec,section.el-sec,.el-hero,.test-hero,.sld-card){margin-bottom:22px!important}
+html[data-th-style="bento"]:not(#_) :is(.card,.chart-card,details.sec,.tile,.test-card,.pcard,.filt,.gl,section.el-sec,.el-hero,.test-hero,.asset,.ob,.ph-card,.hl,.kpi,.sld-card,.tcard){border:0!important;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 14px 30px -18px color-mix(in srgb,var(--ink) 40%,transparent)!important}
+html[data-th-style="bento"]:not(#_) body :is(.hl-row,.hls,.tiles,.kpis){gap:20px!important}
+html[data-th-style="dense"]:not(#_) body{--th-base:15px}
+html[data-th-style="dense"]:not(#_) body :is(.card-b,.sec-b){padding:10px 12px!important}
+html[data-th-style="dense"]:not(#_) body table.t :is(td,th){padding-top:4px!important;padding-bottom:4px!important}
+html[data-th-style="dense"]:not(#_) body :is(.card,.chart-card,details.sec,section.el-sec){margin-bottom:10px!important}
+html[data-th-style="dense"]:not(#_) body .hl b{font-size:30px!important}
+
+/* ---------- page entrance: one orchestrated reveal per page, transform/opacity only ---------- */
+@keyframes thRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes thFade{from{opacity:0}to{opacity:1}}
+@keyframes thScale{from{opacity:0;transform:scale(.975)}60%{opacity:1}to{opacity:1;transform:none}}
+html[data-th-anim]:not([data-th-anim="none"]):not([data-th-motion="none"]):not(#_) body :is(.hero,.hl,.card,.chart-card,details.sec,section.el-sec,.el-hero,.test-hero,.tcard,.test-card,.tile,.pcard){animation:thRise .5s cubic-bezier(.2,.8,.2,1) both}
+html[data-th-anim="fade"]:not(#_) body :is(.hero,.hl,.card,.chart-card,details.sec,section.el-sec,.el-hero,.test-hero,.tcard,.test-card,.tile,.pcard){animation-name:thFade!important;animation-duration:.45s!important}
+html[data-th-anim="scale"]:not(#_) body :is(.hero,.hl,.card,.chart-card,details.sec,section.el-sec,.el-hero,.test-hero,.tcard,.test-card,.tile,.pcard){animation-name:thScale!important;animation-timing-function:cubic-bezier(.34,1.4,.64,1)!important}
+html[data-th-anim]:not(#_) body :is(.hl,.tcard,.test-card,.tile,.pcard):nth-child(2){animation-delay:.06s}
+html[data-th-anim]:not(#_) body :is(.hl,.tcard,.test-card,.tile,.pcard):nth-child(3){animation-delay:.12s}
+html[data-th-anim]:not(#_) body :is(.hl,.tcard,.test-card,.tile,.pcard):nth-child(4){animation-delay:.18s}
+html[data-th-anim]:not(#_) body :is(.hl,.tcard,.test-card,.tile,.pcard):nth-child(n+5){animation-delay:.22s}
+html[data-th-anim]:not(#_) body .view>:nth-child(2){animation-delay:.08s}
+html[data-th-anim]:not(#_) body .view>:nth-child(3){animation-delay:.14s}
+html[data-th-anim]:not(#_) body .view>:nth-child(n+4){animation-delay:.18s}
+
+/* ---------- hover and press micro-interactions ---------- */
+html[data-th-hover="lift"]:not([data-th-motion="none"]):not(#_) body :is(.tcard,.test-card,.tile,.pcard,.hl,a.card){transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s!important}
+html[data-th-hover="lift"]:not([data-th-motion="none"]):not(#_) body :is(.tcard,.test-card,.tile,.pcard,.hl,a.card):hover{transform:translateY(-3px)}
+html[data-th-hover="lift"]:not([data-th-motion="none"]):not(#_) body :is(.btn,.icon-btn,.tn):active{transform:scale(.96);transition-duration:.08s!important}
+html[data-th-hover="glow"]:not(#_) body :is(.tcard,.test-card,.tile,.pcard,.hl,a.card):hover{outline:2px solid color-mix(in srgb,var(--th-accent) 70%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html:not(#_) body *{animation-duration:.01s!important;animation-delay:0s!important}html:not(#_) body :is(.tcard,.test-card,.tile,.pcard,.hl,a.card):hover{transform:none!important}}
+@media print{html:not(#_) body *{animation:none!important}}
+
+/* ---------- palette swatches in the menu ---------- */
+.th-panel .th-sw{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;margin:4px 0 12px}
+.th-panel .th-sw button{height:30px;padding:0;border-radius:8px;border:1.5px solid var(--line-2);display:grid;grid-template-columns:2fr 1.2fr .8fr;overflow:hidden;cursor:pointer;transition:transform .15s}
+.th-panel .th-sw button:hover{transform:translateY(-2px)}
+.th-panel .th-sw button.on{outline:3px solid var(--brand-2);outline-offset:1px}
+.th-panel .th-sw i:nth-child(1){background:var(--a)}.th-panel .th-sw i:nth-child(2){background:var(--b)}.th-panel .th-sw i:nth-child(3){background:var(--c)}
+.th-panel{width:min(640px,calc(100vw - 32px))!important}
