@@ -1,10 +1,10 @@
 // Data layer. Today it reads static JSON; later swap `source` for a DB adapter
 // (e.g. Supabase) that returns the same shapes: {substation, bays, units, records, issues}.
 
-import { recompute, newRows, ELEM, codOverrides } from './edit.js?v=20261226.1605';
+import { recompute, newRows, ELEM, codOverrides } from './edit.js?v=20261226.1611';
 export { ELEM };
 
-export const BUILD = '20261226.1605';  // set by tools/stamp_version.py
+export const BUILD = '20261226.1611';  // set by tools/stamp_version.py
 
 const JSON_SOURCE = {
   async load() {
@@ -157,6 +157,14 @@ export function testsForUnit(u) {
 
 // short bay / equipment name: "404 · Girawali 1", "ICT 1" (full name on hover and in the files)
 const TFA = { ICT1: 'ICT 1', ICT2: 'ICT 2', SPARE_ICT: 'Spare ICT', BUS_REACTOR: 'Bus Reactor' };
+// bay name stacked: "Bay 205" on top, the name below (short: Ahilyanagar · full: 220 kV Karjat - Ahilyanagar Ckt)
+const h2 = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+export function bay2(u, full) {
+  if (isTF(u)) return `<span class="b2"><b>${h2(full ? unitName(u) : abbr(u))}</b></span>`;
+  const n = unitName(u), i = n.indexOf(' - '), top = i > 0 ? n.slice(0, i) : `Bay ${u}`, rest = full ? (i > 0 ? n.slice(i + 3) : '') : (abbr(u).split(' · ')[1] || '');
+  return `<span class="b2"><b>${h2(top)}</b>${rest ? `<i>${h2(rest)}</i>` : ''}</span>`;
+}
+export const bay2Lines = (u) => { if (isTF(u)) return [abbr(u)]; const s = abbr(u).split(' · '); return [`Bay ${u}`, ...(s[1] ? [s[1]] : [])]; };
 export function abbr(u) {
   if (isTF(u)) return TFA[u] || u;
   let n = (bayLabel(u) || '').replace(/\((proposed)\)/i, '').replace(/\b(400|220|33)(\/220)? kV\b/g, '').replace(/\bKarjat\s*-\s*/i, '').replace(/\b\d+ MVAr?\b/g, '')
