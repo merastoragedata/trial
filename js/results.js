@@ -1,20 +1,20 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr } from './data.js?v=20261226.1403';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1403';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1403';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1403';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1403';
-import { art } from './art.js?v=20261226.1403';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1403';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1403';
-import { dgaAnalysis } from './dga.js?v=20261226.1403';
-import { shareButtons, wireShare } from './report.js?v=20261226.1403';
-import { sapSection, sapChip } from './sap.js?v=20261226.1403';
-import { IC } from './icons.js?v=20261226.1403';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1403';
-import { resetOf } from './resets.js?v=20261226.1403';
+import { abbr } from './data.js?v=20261226.1408';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1408';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1408';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1408';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1408';
+import { art } from './art.js?v=20261226.1408';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1408';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1408';
+import { dgaAnalysis } from './dga.js?v=20261226.1408';
+import { shareButtons, wireShare } from './report.js?v=20261226.1408';
+import { sapSection, sapChip } from './sap.js?v=20261226.1408';
+import { IC } from './icons.js?v=20261226.1408';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1408';
+import { resetOf } from './resets.js?v=20261226.1408';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -459,6 +459,16 @@ const sgn2 = (x, dp) => { const m = fmt(Math.abs(x), dp); return (/^[0.]+$/.test
 // phone view: only the main results; "Full table" shows the desktop table with sideways scroll
 const MINI = { bushing: ['mode', 'C', 'tand20'], ct: ['mode', 'C', 'tand20'], winding: ['C', 'tand20'], cb_crm: ['R'] };
 const MINI_H = { mode: 'Mode', C: 'C pF<i class="s2">Δ vs last</i>', tand20: 'tan δ₂₀ %<i class="s2">rise</i>', R: 'CRM µΩ<i class="s2">Δ vs last</i>' };
+/** One cell of a short-form table: the value, and below it (small italic) the change vs the previous test. */
+export function miniCell(t, r, c, p) {
+  const td = cellHtml(t, r, c, p), v = r.v[c.k];
+  if (c.k === 'C' || c.k === 'R') { const y = p?.v[c.k]; if (v == null || y == null || !y) return td; const d = (v - y) / Math.abs(y) * 100;
+    const bad = c.k === 'C' ? (d < -5 || d > 10) : false; return sub2(td, `<span class="${bad ? 's2-bad' : ''}">${sgn2(d, 1)} %</span>`); }
+  if (c.k === 'tand20') { const d = r.v.dTand; if (d == null) return td; const sv = cellSev(t, 'dTand', d, r); return sub2(td, `<span class="${sv && sv !== 'ok' ? 's2-bad' : ''}" title="Rise in tan δ (circular)">${sgn2(d, 3)}</span>`); }
+  return td;
+}
+export const fullCell = (t, r, c, p) => cellHtml(t, r, c, p);
+export const plainVal = (r, c) => c.txt ? String(cellVal(r, c) || '') : fmt(cellVal(r, c), c.dp);
 function seqMini(t, e, rows, prevOf) {
   const shown = rows.filter(r => !r.excluded);
   if (!shown.length || !(MINI[t] || t === 'cb_timing' || t === 'dga')) return '';
@@ -476,11 +486,7 @@ function seqMini(t, e, rows, prevOf) {
   } else {
     const cols = MINI[t].map(k => COLS[t].find(c => c.k === k)).filter(Boolean);
     head = `<th>Date</th>${cols.map(c => `<th class="${c.txt ? '' : 'r'}">${MINI_H[c.k] || c.label}</th>`).join('')}`;
-    const cell = (r, c) => { const td = cellHtml(t, r, c, prevOf(r)), p = prevOf(r), v = r.v[c.k];
-      if (c.k === 'C' || c.k === 'R') { const y = p?.v[c.k]; if (v == null || y == null || !y) return td; const d = (v - y) / Math.abs(y) * 100;
-        const bad = c.k === 'C' ? (d < -5 || d > 10) : false; return sub2(td, `<span class="${bad ? 's2-bad' : ''}">${sgn2(d, 1)} %</span>`); }
-      if (c.k === 'tand20') { const d = r.v.dTand; if (d == null) return td; const sv = cellSev(t, 'dTand', d, r); return sub2(td, `<span class="${sv && sv !== 'ok' ? 's2-bad' : ''}" title="Rise in tan δ (circular)">${sgn2(d, 3)}</span>`); }
-      return td; };
+    const cell = (r, c) => miniCell(t, r, c, prevOf(r));
     body = shown.map(r => `<tr>${dt(r)}${cols.map(c => cell(r, c)).join('')}</tr>`).join('');
   }
   return `<div class="seq-m"><table class="t seq-mt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
