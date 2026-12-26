@@ -165,3 +165,26 @@ export function table(pdf, o) {
 }
 /** Group band row spanning n columns. */
 export const band = (txt, n) => [{ content: txt, colSpan: n, styles: { fillColor: BW.group, fontStyle: 'bold', halign: 'left', fontSize: 9.4, textColor: BW.text } }];
+
+// ---------------------------------------------------------------- preview: the real PDF, page by page, exactly as it will print
+let PDFJS = null;
+const pdfjs = () => PDFJS ||= import(new URL('../vendor/pdf.min.mjs', import.meta.url).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href; return m; });
+/** Show a jsPDF document in a pop-up as its own pages; "Download PDF" saves the same file. */
+export async function pdfPreview(pdf, title, fileName, modalFn) {
+  const close = modalFn(title, `<div class="pdfv"><div class="pdfv-bar"><span class="pdfv-n">Preparing the preview…</span><button type="button" class="btn sm pri" data-pdfdl>Download this PDF</button></div><div class="pdfv-pages" aria-live="polite"></div></div>`,
+    (bg) => { bg.querySelector('.modal').classList.add('pdfv-m'); bg.querySelector('[data-pdfdl]').onclick = () => pdf.save(fileName); });
+  const bg = document.querySelector('.modal-bg:last-of-type'), box = bg.querySelector('.pdfv-pages'), n = bg.querySelector('.pdfv-n');
+  try {
+    const lib = await pdfjs(), doc = await lib.getDocument({ data: pdf.output('arraybuffer') }).promise;
+    n.textContent = `${doc.numPages} page${doc.numPages > 1 ? 's' : ''} · A4 ${PAGE.orient} · exactly as the downloaded file`;
+    const W = Math.min(box.clientWidth || 900, 1100), dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (let i = 1; i <= doc.numPages; i++) {
+      if (!document.body.contains(box)) return;
+      const pg = await doc.getPage(i), v0 = pg.getViewport({ scale: 1 }), sc = W / v0.width, v = pg.getViewport({ scale: sc * dpr });
+      const cv = document.createElement('canvas'); cv.width = v.width; cv.height = v.height; cv.style.width = W + 'px'; cv.setAttribute('aria-label', `Page ${i}`);
+      const f = document.createElement('figure'); f.className = 'pdfv-pg'; f.append(cv); f.insertAdjacentHTML('beforeend', `<figcaption>Page ${i} of ${doc.numPages}</figcaption>`); box.append(f);
+      await pg.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise;
+    }
+  } catch (e) { n.textContent = 'The preview could not be drawn on this device (' + e.message + '). The download still works.'; }
+  return close;
+}
