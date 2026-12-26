@@ -349,3 +349,24 @@ html:root:root:root:root body .el-h{padding-top:6px!important;padding-bottom:6px
   html:root:root:root:root body .el-h .el-due:has(.held-rem){flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
   html:root:root:root:root body .el-h .held-rem{white-space:nowrap}
 }
+
+/* ===== Solid table lines everywhere; clicked / coloured cells keep their lines ===== */
+html:root:root:root:root body :is(.main,.view,dialog,.modal,.dock-panel) table :is(td,th){background-image:none!important;border-right:1px solid var(--tline,#c3ccd8)!important;border-bottom:1px solid var(--tline,#c3ccd8)!important;border-left:0!important}
+html:root:root:root:root body :is(.main,.view,dialog,.modal,.dock-panel) table :is(td,th):last-child{border-right:0!important}
+html:root:root:root:root body :is(.main,.view,dialog,.modal,.dock-panel) table thead th{border-bottom:2px solid var(--tline-h,#7d8ea3)!important;border-right-color:var(--tline,#c3ccd8)!important}
+html:root:root:root:root body :is(.main,.view,dialog,.modal,.dock-panel) table tbody tr:last-child>td{border-bottom:0!important}
+html[data-theme="dark"]:root:root:root:root body{--tline:#3b4a5c;--tline-h:#6b7d92}
+/* the clicked (graph-linked) row: tint only, no shifting bars or outlines */
+html:root:root:root:root body :is(.main,.view) table tr:is(.on,.sel,.hl,.pick,.active,[aria-selected="true"])>td{outline:0!important;box-shadow:none!important;background-color:color-mix(in srgb,var(--brand,#0b5394) 8%,transparent)!important}
+html:root:root:root:root body :is(.main,.view) table :is(td,th):focus{outline:0!important}
+
+/* Add test results (left) and Full table side by side */
+html:root:root:root:root body .ent-addw{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-start}
+html:root:root:root:root body .ent-addw .seq-x2{display:none!important}
+@media (max-width:640px){
+  html:root:root:root:root body .ent-addw .seq-x1{display:inline-flex!important;margin:0!important}
+  html:root:root:root:root body .el-tbl.full .ent-addw .seq-x1{display:none!important}
+  html:root:root:root:root body .el-tbl.full .ent-addw .seq-x2{display:inline-flex!important;margin:0!important}
+}
+html:root:root:root:root body :is(.main,.view) table tr:hover>td{box-shadow:none!important;outline:0!important}
+@media (hover:none){html:root:root:root:root body :is(.main,.view) table tr:hover>td{background-color:inherit}}

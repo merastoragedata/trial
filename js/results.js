@@ -1,20 +1,20 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr } from './data.js?v=20261226.1122';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1122';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1122';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1122';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1122';
-import { art } from './art.js?v=20261226.1122';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1122';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1122';
-import { dgaAnalysis } from './dga.js?v=20261226.1122';
-import { shareButtons, wireShare } from './report.js?v=20261226.1122';
-import { sapSection, sapChip } from './sap.js?v=20261226.1122';
-import { IC } from './icons.js?v=20261226.1122';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1122';
-import { resetOf } from './resets.js?v=20261226.1122';
+import { abbr } from './data.js?v=20261226.1249';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1249';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1249';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1249';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1249';
+import { art } from './art.js?v=20261226.1249';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1249';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1249';
+import { dgaAnalysis } from './dga.js?v=20261226.1249';
+import { shareButtons, wireShare } from './report.js?v=20261226.1249';
+import { sapSection, sapChip } from './sap.js?v=20261226.1249';
+import { IC } from './icons.js?v=20261226.1249';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1249';
+import { resetOf } from './resets.js?v=20261226.1249';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -439,7 +439,7 @@ function seqMini(t, e, rows, prevOf) {
     head = `<th>Date</th>${cols.map(c => `<th class="${c.txt ? '' : 'r'}">${MINI_H[c.k] || c.label}</th>`).join('')}`;
     body = shown.map(r => `<tr>${dt(r)}${cols.map(c => cellHtml(t, r, c, prevOf(r))).join('')}</tr>`).join('');
   }
-  return `<div class="seq-m"><table class="t seq-mt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${btn}</div>`;
+  return `<div class="seq-m"><table class="t seq-mt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function seqTable(t, e, latestOnly) {
   const cols = COLS[t], rows = latestOnly ? (e.L ? [e.L] : []) : [...e.rows].sort((x, y) => y.date.localeCompare(x.date));   // newest test first
@@ -456,7 +456,7 @@ function seqTable(t, e, latestOnly) {
   const xrow = nx ? `<tr class="xtoggle"><td colspan="${cols.length + 3}"><button class="btn sm ghost" data-xtoggle>${nx} copied / template row${nx === 1 ? '' : 's'} not printed in the sheet PDF (excluded) — show</button></td></tr>` : '';
   const orow = '';
   const mini = latestOnly ? '' : seqMini(t, e, rows, prevOf);
-  return `${mini}<div class="seq-fw"><table class="t seq ${mini ? 'has-m' : ''}">${head}<tbody>${orow}${body}${xrow}</tbody></table></div>${mini ? '<button type="button" class="btn sm ghost seq-x seq-x2" data-seqx>⇔ Main results only</button>' : ''}${!latestOnly ? `<div class="ent-addw"><a class="btn sm ent-add" href="#/add?t=${t}&u=${encodeURIComponent(e.u)}&sub=${encodeURIComponent(e.sub)}" title="Enter new readings; they go straight to the Google Sheet">＋ Add test results</a></div>` : ''}`;
+  return `${mini}<div class="seq-fw"><table class="t seq ${mini ? 'has-m' : ''}">${head}<tbody>${orow}${body}${xrow}</tbody></table></div>${!latestOnly ? `<div class="ent-addw"><a class="btn sm ent-add" href="#/add?t=${t}&u=${encodeURIComponent(e.u)}&sub=${encodeURIComponent(e.sub)}" title="Enter new readings; they go straight to the Google Sheet">＋ Add test results</a>${mini ? '<button type="button" class="btn sm ghost seq-x seq-x1" data-seqx>⇔ Full table</button><button type="button" class="btn sm ghost seq-x seq-x2" data-seqx>⇔ Main results only</button>' : ''}</div>` : ''}`;
 }
 // Latest results: the latest test with everything needed to verify it — previous and first test of the
 // same element, and the change since each (absolute and %), coloured by the circular's change rules.
