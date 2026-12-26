@@ -245,3 +245,39 @@ html:not(#_) body .ly-now{margin-left:8px;padding:2px 10px;border:1px solid var(
   /* asset head: picture stays wide */
   html:root:root:root:root body .asset :is(img,svg.art){max-height:240px;width:100%;object-fit:contain}
 }
+
+/* ===== Compact bay / unit headers in result lists (all widths) ===== */
+html:root:root:root:root body .ub-h{padding:6px 12px!important;gap:10px!important;min-height:0!important;flex-wrap:nowrap!important}
+html:root:root:root:root body .ub-h>div:first-child{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1 1 auto}
+html:root:root:root:root body .ub-k{flex:none;font-size:11.5px!important;letter-spacing:.03em!important;text-transform:none!important;padding:1px 7px;border:1px solid rgba(255,255,255,.35);border-radius:999px;line-height:1.4}
+html:root:root:root:root body .ub-n{font-size:16.5px!important;line-height:1.25!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root:root:root:root body .ub-s{flex:none;gap:6px!important;margin-left:auto!important}
+html:root:root:root:root body .ub-s .btn{min-height:30px!important;padding:2px 10px!important;font-size:13px!important}
+html:root:root:root:root body .ub-s .hchip{transform:scale(.88)}
+html:root:root:root:root body .pu-h{padding:5px 12px!important;gap:8px!important}
+@media (max-width:640px){
+  html:root:root:root:root body .ub-h{padding:5px 10px!important}
+  html:root:root:root:root body .ub-k{display:none}
+  html:root:root:root:root body .ub-n{font-size:15px!important;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  html:root:root:root:root body .ub-s>.dim{display:none}
+  html:root:root:root:root body .ub-s .btn{padding:2px 8px!important}
+}
+/* phase-unit row and element title: one tight line each */
+html:root:root:root:root body .pu-h{flex-wrap:nowrap!important;min-height:0!important}
+html:root:root:root:root body .pu-h b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px!important}
+html:root:root:root:root body .pu-h .btn{flex:none;min-height:28px!important;padding:2px 9px!important;font-size:12.5px!important;white-space:nowrap}
+html:root:root:root:root body .pu-h .ph{flex:none}
+html:root:root:root:root body .el-h{padding-top:6px!important;padding-bottom:6px!important;gap:4px 8px!important;row-gap:4px!important}
+@media (max-width:640px){
+  html:root:root:root:root body .pu-h>.dim{display:none}
+  html:root:root:root:root body .pu-h .btn{font-size:0!important;width:30px;padding:0!important;justify-content:center}
+  html:root:root:root:root body .pu-h .btn svg{width:16px;height:16px}
+  html:root:root:root:root body .el-h :is(h3,.el-n,b:first-child){font-size:16px!important;line-height:1.25!important}
+  html:root:root:root:root body .el-h :is(.el-sr,.tag,.chip,.btn,.gl-btn,.el-due){font-size:12.5px!important;padding:1px 7px!important;min-height:0!important}
+  html:root:root:root:root body .el-h .el-due b{font-size:13.5px!important}
+}
+@media (max-width:640px){
+  html:root:root:root:root body .view table.seq td:nth-child(2){white-space:nowrap!important}
+  html:root:root:root:root body .view table.seq th{line-height:1.2!important;font-size:12.5px!important}
+  html:root:root:root:root body .view table.seq td:first-child{font-size:12.5px!important}
+}

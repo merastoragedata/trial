@@ -1,19 +1,19 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1021';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1021';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1021';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1021';
-import { art } from './art.js?v=20261226.1021';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1021';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1021';
-import { dgaAnalysis } from './dga.js?v=20261226.1021';
-import { shareButtons, wireShare } from './report.js?v=20261226.1021';
-import { sapSection, sapChip } from './sap.js?v=20261226.1021';
-import { IC } from './icons.js?v=20261226.1021';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1021';
-import { resetOf } from './resets.js?v=20261226.1021';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1053';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1053';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1053';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1053';
+import { art } from './art.js?v=20261226.1053';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1053';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1053';
+import { dgaAnalysis } from './dga.js?v=20261226.1053';
+import { shareButtons, wireShare } from './report.js?v=20261226.1053';
+import { sapSection, sapChip } from './sap.js?v=20261226.1053';
+import { IC } from './icons.js?v=20261226.1053';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1053';
+import { resetOf } from './resets.js?v=20261226.1053';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -409,8 +409,8 @@ function colW(c) {
 export const remOn = (t) => ['dga', 'sf6'].includes(t);
 const remW = (rows) => { const L = Math.max(0, ...rows.map(r => (r.rem || '').length)); return Math.round(Math.min(460, Math.max(180, Math.ceil(L / 3) * 7.6 + 28))); };
 function seqTable(t, e, latestOnly) {
-  const cols = COLS[t], rows = latestOnly ? (e.L ? [e.L] : []) : e.rows;
-  const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" style="min-width:112px">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>` : ''}${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
+  const cols = COLS[t], rows = latestOnly ? (e.L ? [e.L] : []) : [...e.rows].sort((x, y) => y.date.localeCompare(x.date));   // newest test first
+  const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" data-dir="desc" style="min-width:112px" title="Newest first · click to reverse">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>` : ''}${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
   // the latest two tests stay visible; the admin may fold older history away (accessibility menu)
   const ds = [...new Set(e.done.map(r => r.date))], cut = ds.length > 2 ? ds.at(-2) : '';   // latest two tests + any later attempt stay
   const keep = { has: (d) => d >= cut };
