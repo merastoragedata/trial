@@ -58,7 +58,7 @@ img,svg,canvas,video{max-width:100%}
   /* explore */
   html:not(#_) body .xp-f select{flex:1 1 calc(50% - 8px)}
   html:not(#_) body .xp-gm span:nth-child(n+2){display:none}
-  html:not(#_) body .xp-t{min-width:760px}
+  html:not(#_) body .view table.xp-t{min-width:880px!important}
   html:not(#_) body .xp-act{flex-direction:column;align-items:stretch}
   html:not(#_) body .xp-btns .btn{flex:1 1 auto;justify-content:center}
 }
@@ -96,3 +96,28 @@ html:root:root:root:root body .hero.hero-s .eyebrow{color:var(--brand,#0b5394)!i
 @media (max-width:640px){html:root:root:root body :is(table.np-kv,table.np-t) :is(th,td){font-size:14px!important}}
 @media (max-width:640px){html:not(#_) body .sap-kv{grid-template-columns:minmax(0,40%) minmax(0,1fr)!important}html:not(#_) body .sap-kv :is(dt,dd){overflow-wrap:anywhere}html:not(#_) body .sap-rec{max-width:100%}}
 @media (max-width:1024px){html:not(#_) body .sap-recs{grid-template-columns:minmax(0,1fr)!important}}
+
+/* frozen header row (moved by stickHeads) and frozen first column for result tables */
+html:not(#_) body table.xp-t thead{position:relative;z-index:3;will-change:transform}
+html:not(#_) body table.xp-t thead th{background:var(--panel-2)}
+html:not(#_) body table.xp-t thead.stuck th{box-shadow:0 2px 0 var(--line-2)}
+html:not(#_) body .xp-g{overflow:clip}
+@media (max-width:1024px){
+  html:not(#_) body :is(.tbl-wrap,.xp-b) table :is(th,td):first-child{position:sticky;left:0;z-index:2;background:#fff!important;box-shadow:1px 0 0 var(--line-2)}
+  html:not(#_) body :is(.tbl-wrap,.xp-b) table thead :is(th):first-child{z-index:4;background:#eef2f7!important}
+}
+/* orientation picker in download panels */
+html:not(#_) body .pg-or{display:inline-flex;align-items:center;gap:4px;margin:6px 0}
+html:not(#_) body .pg-or-l{font-size:13.5px;color:var(--ink-3);margin-right:6px}
+html:not(#_) body .pg-or button{min-height:38px}
+@media (max-width:640px){
+  html:not(#_) body .view table.xp-t{min-width:660px!important;width:660px!important}
+  html:not(#_) body table.xp-t col:nth-child(1){width:128px!important}
+  html:not(#_) body table.xp-t col:nth-child(2){width:96px!important}
+  html:not(#_) body table.xp-t col:nth-child(3){width:78px!important}
+  html:not(#_) body table.xp-t col:nth-child(4){width:62px!important}
+  html:not(#_) body table.xp-t col:nth-child(5){width:112px!important}
+  html:not(#_) body table.xp-t col:nth-child(6){width:92px!important}
+  html:not(#_) body table.xp-t col:nth-child(7){width:92px!important}
+  html:root:root:root body table.xp-t :is(th,td){font-size:14.5px!important;padding:6px 7px!important}
+}

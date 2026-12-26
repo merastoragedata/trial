@@ -1,11 +1,12 @@
 // Explore results: the latest result of every element, browsable by bay / equipment, equipment type,
 // test, status, phase, make, test session or date of test — one flat, filterable list.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261226.0939';
-import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261226.0939';
-import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261226.0939';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261226.0939';
-import { esc, pill, phase } from './ui.js?v=20261226.0939';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, plain } from './xport.js?v=20261226.0939';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261226.0943';
+import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261226.0943';
+import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261226.0943';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261226.0943';
+import { esc, pill, phase } from './ui.js?v=20261226.0943';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, plain, orientPicker, wireOrient, PAGE } from './xport.js?v=20261226.0943';
+import { abbr } from './downloads.js?v=20261226.0943';
 
 export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', la: 'Lightning arresters' };
@@ -27,6 +28,10 @@ function rows() {
   return out;
 }
 
+// short but unambiguous element names: under a bay group only the element's own part
+// ("Rph, HV Bushing"); elsewhere a short bay prefix ("ICT 1 · Rph, HV Bushing"). Full name on hover.
+const own = (r) => { const U = unitName(r.u); return r.name.startsWith(U) ? (r.name.slice(U.length).replace(/^[,\s·]+/, '') || r.name) : r.name; };
+const shortEl = (r, by) => by === 'bay' ? own(r) : `${abbr(r.u).replace(' · ', ' ')} · ${own(r)}`;
 const dueWords = (d) => !d ? '—' : fmtDate(d) + (d < DB.today ? ' (overdue)' : '');
 const IC = {
   open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8 8 8-8M4 4h16"/></svg>',
@@ -54,7 +59,7 @@ export function explorePage(mount, q, heroHead) {
 
   const tbl = (rs) => `<table class="xp-t"><colgroup><col class="c-el"><col class="c-te"><col class="c-dt"><col class="c-se"><col class="c-kr"><col class="c-mk"><col class="c-du"></colgroup>
     <thead><tr><th>Element</th><th>Test</th><th>Date of test</th><th>Session</th><th>Key result</th><th>Make</th><th>Next due</th></tr></thead><tbody>${rs.map(r => `<tr>
-    <td class="l"><a href="${elHref(r.t, r.u, r.e.sub)}">${r.ph !== '—' ? phase(r.ph) + ' ' : ''}${esc(r.name)}</a></td><td class="l">${esc(TESTS[r.t].name)}</td><td>${r.date ? fmtDate(r.date) : '—'}</td><td>${esc(r.ses)}</td>
+    <td class="l"><a href="${elHref(r.t, r.u, r.e.sub)}" title="${esc(r.name)}">${r.ph !== '—' ? phase(r.ph) + ' ' : ''}${esc(shortEl(r, by))}</a></td><td class="l" title="${esc(TESTS[r.t].name)}">${esc(TESTS[r.t].short)}</td><td>${r.date ? fmtDate(r.date) : '—'}</td><td>${esc(r.ses)}</td>
     <td><b>${esc(r.key)}</b>${r.kname ? `<small>${esc(r.kname)}</small>` : ''}</td><td class="l">${esc(r.make)}</td><td>${dueTxt(r.due)}</td></tr>`).join('')}</tbody></table>`;
   const chips = BY.map(([k, l]) => `<a class="seg-b ${k === by ? 'on' : ''}" href="#/explore?${new URLSearchParams({ ...Object.fromEntries(q), by: k })}">${esc(l)}</a>`).join('');
 
@@ -80,14 +85,15 @@ export function explorePage(mount, q, heroHead) {
       <p>The file will hold <b>every group expanded</b>, whatever is open or closed on screen:</p>
       <ul><li><b>${groups.length}</b> groups, grouped by ${esc(byLabel.toLowerCase())}</li><li><b>${list.length}</b> elements, one row each, with test, date, session, key result, make and next due date</li>
       <li>${filt.length ? `Only what the current filters show (${esc(filt.join(', '))})` : 'No filters, so every element is included'}</li></ul>
-      <p class="dim">Printed in black and white the file stays clear: grey bands, black text, and overdue dates marked “(overdue)” in words.</p>
+      ${orientPicker()}
+      <p class="dim">Every column fits the page width in either orientation; the header row repeats on each page. Printed in black and white the file stays clear: grey bands, black text, and overdue dates marked “(overdue)” in words.</p>
       <div class="xp-dlg-b"><button class="btn pri" value="xlsx">Download Excel</button><button class="btn pri" value="pdf">Download PDF</button><button class="btn ghost" value="">Cancel</button></div>
       <p class="xp-msg" role="status" aria-live="polite"></p></form></dialog>`;
 
   const form = mount.querySelector('[data-xf]');
   form.onsubmit = (ev) => { ev.preventDefault(); const p = new URLSearchParams({ by }); for (const [k, v] of new FormData(form)) if (v) p.set(k, v); location.hash = '#/explore?' + p; };
   form.querySelectorAll('select').forEach(s => s.onchange = () => form.requestSubmit());
-  const dlg = mount.querySelector('.xp-dlg'), msg = dlg.querySelector('.xp-msg');
+  const dlg = mount.querySelector('.xp-dlg'), msg = dlg.querySelector('.xp-msg'); wireOrient(dlg);
   mount.querySelector('.xp-btns').onclick = (ev) => {
     const b = ev.target.closest('[data-xa]'); if (!b) return;
     if (b.dataset.xa === 'dl') { msg.textContent = ''; dlg.showModal(); return; }
@@ -95,7 +101,7 @@ export function explorePage(mount, q, heroHead) {
   };
   dlg.addEventListener('close', async () => {
     const kind = dlg.returnValue; if (!kind) return;
-    const info = { by: byLabel, filt, groups, n: list.length };
+    const info = { by: byLabel, byKey: by, filt, groups, n: list.length };
     try { kind === 'pdf' ? await explorePdf(info) : await exploreXlsx(info); }
     catch (e) { msg.textContent = 'Could not create the file: ' + e.message; dlg.showModal(); }
   });
@@ -103,23 +109,26 @@ export function explorePage(mount, q, heroHead) {
 
 // ------------------------------------------------------------------ downloads (all groups expanded)
 const HEAD = ['Element', 'Test', 'Date of test', 'Session', 'Key result', 'Result measured', 'Make', 'Next due'];
-const line = (r) => [r.name, TESTS[r.t].name, r.date ? fmtDate(r.date) : 'never tested', r.ses, r.key, r.kname, r.make, dueWords(r.due)];
-const subOf = (o) => { const s = DB.site.substation; return `${s.name} · ${s.org} · grouped by ${o.by.toLowerCase()} · ${o.n} elements in ${o.groups.length} groups · ${o.filt.length ? 'filtered by ' + o.filt.join(', ') : 'no filters'} · generated ${fmtDate(iso(new Date()))}`; };
+let BYK = 'bay';
+const line = (r) => [shortEl(r, BYK), TESTS[r.t].short, r.date ? fmtDate(r.date) : 'never tested', r.ses, r.key, r.kname, r.make, dueWords(r.due)];
+const subOf = (o) => { const s = DB.site.substation; return `${o.byKey === 'bay' ? 'Element names are given under their bay / equipment band. ' : 'Element names start with a short bay / equipment name (ICT 1, 404 Girawali 1 …). '}${s.name} · ${s.org} · grouped by ${o.by.toLowerCase()} · ${o.n} elements in ${o.groups.length} groups · ${o.filt.length ? 'filtered by ' + o.filt.join(', ') : 'no filters'} · generated ${fmtDate(iso(new Date()))}`; };
 async function exploreXlsx(o) {
+  BYK = o.byKey;
   const X = await XL(), wb = X.utils.book_new(), R = [];
   R.push({ r: 'title', v: ['Explore results — latest result of every element'] }, { r: 'sub', v: [subOf(o)] }, { r: 'blank', v: [] }, { r: 'head', v: HEAD });
   for (const [k, rs] of o.groups) {
     R.push({ r: 'group', v: [`${k}  ·  ${rs.length} element${rs.length === 1 ? '' : 's'}`] });
     for (const r of rs) R.push({ r: 'body', v: line(r), b: [false, false, false, false, true, false, false, r.due && r.due < DB.today], a: ['l', 'l', 'c', 'c', 'c', 'l', 'l', 'c'] });
   }
-  addSheet(X, wb, 'Explore results', zebra(R), { min: [30, 18, 13, 10, 14, 16, 14, 14], max: [58, 30, 16, 12, 24, 30, 28, 24] });
+  addSheet(X, wb, 'Explore results', zebra(R), { min: [24, 13, 13, 10, 14, 16, 14, 14], max: [48, 18, 16, 12, 24, 30, 28, 24] });
   saveBook(X, wb, `Karjat_Explore_Results_${iso(new Date())}.xlsx`);
 }
 async function explorePdf(o) {
-  const pdf = await pdfDoc('landscape'), y = heading(pdf, 'Explore results — latest result of every element', subOf(o));
+  BYK = o.byKey;
+  const pdf = await pdfDoc(), y = heading(pdf, 'Explore results — latest result of every element', subOf(o));
   const body = [];
   for (const [k, rs] of o.groups) { body.push(band(`${k}  ·  ${rs.length} element${rs.length === 1 ? '' : 's'}`, HEAD.length)); rs.forEach(r => body.push(line(r))); }
-  table(pdf, { head: [HEAD], body, startY: y, columnStyles: { 0: { cellWidth: 66, halign: 'left' }, 1: { cellWidth: 34, halign: 'left' }, 2: { cellWidth: 22 }, 3: { cellWidth: 16 }, 4: { cellWidth: 25, fontStyle: 'bold' }, 5: { cellWidth: 44, halign: 'left' }, 6: { cellWidth: 38, halign: 'left' }, 7: { cellWidth: 32 } },
+  table(pdf, { head: [HEAD], body, startY: y, columnStyles: { 0: { cellWidth: 60, halign: 'left' }, 1: { cellWidth: 26, halign: 'left' }, 2: { cellWidth: 22 }, 3: { cellWidth: 16 }, 4: { cellWidth: 25, fontStyle: 'bold' }, 5: { cellWidth: 50, halign: 'left' }, 6: { cellWidth: 44, halign: 'left' }, 7: { cellWidth: 34 } },
     didParseCell: (d) => { if (d.section === 'body' && d.column.index === 7 && /overdue/.test(d.cell.raw)) d.cell.styles.fontStyle = 'bold'; },
     didDrawPage: footer(pdf, 'Explore results · ' + DB.site.substation.name) });
   pdf.save(`Karjat_Explore_Results_${iso(new Date())}.pdf`);

@@ -1,32 +1,32 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.0939';
-import { startLive, onLive } from './live.js?v=20261226.0939';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.0939';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.0939';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.0939';
-import { IC, LOGO } from './icons.js?v=20261226.0939';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.0939';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.0939';
-import { art, skyline } from './art.js?v=20261226.0939';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.0939';
-import { testHeader } from './testviz.js?v=20261226.0939';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.0939';
-import { explorePage } from './explore.js?v=20261226.0939';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.0939';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.0939';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.0939';
-import { loadSap, sapSection } from './sap.js?v=20261226.0939';
-import { loadBushings, libraryPage } from './library.js?v=20261226.0939';
-import { casePage } from './casefile.js?v=20261226.0939';
-import { otherPage } from './othertests.js?v=20261226.0939';
-import { worksPage } from './works.js?v=20261226.0939';
-import { bayArt } from './bayart.js?v=20261226.0939';
-import { puCards, puPage } from './pu.js?v=20261226.0939';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.0939';
-import { downloadsPage } from './downloads.js?v=20261226.0939';
-import { initMotion, pageMotion } from './motion.js?v=20261226.0939';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.0939';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.0939';
-import { refresh } from './data.js?v=20261226.0939';
+import { entryPage, mountLiveChip } from './entry.js?v=20261226.0943';
+import { startLive, onLive } from './live.js?v=20261226.0943';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.0943';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.0943';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.0943';
+import { IC, LOGO } from './icons.js?v=20261226.0943';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.0943';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.0943';
+import { art, skyline } from './art.js?v=20261226.0943';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.0943';
+import { testHeader } from './testviz.js?v=20261226.0943';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.0943';
+import { explorePage } from './explore.js?v=20261226.0943';
+import { loadExtra, extraUnits } from './extra.js?v=20261226.0943';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.0943';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.0943';
+import { loadSap, sapSection } from './sap.js?v=20261226.0943';
+import { loadBushings, libraryPage } from './library.js?v=20261226.0943';
+import { casePage } from './casefile.js?v=20261226.0943';
+import { otherPage } from './othertests.js?v=20261226.0943';
+import { worksPage } from './works.js?v=20261226.0943';
+import { bayArt } from './bayart.js?v=20261226.0943';
+import { puCards, puPage } from './pu.js?v=20261226.0943';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.0943';
+import { downloadsPage } from './downloads.js?v=20261226.0943';
+import { initMotion, pageMotion } from './motion.js?v=20261226.0943';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.0943';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.0943';
+import { refresh } from './data.js?v=20261226.0943';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -622,11 +622,11 @@ function drawA11y() {
 // the table scrolls past (works inside horizontally scrolling tables, where CSS sticky cannot).
 function stickHeads() {
   const topBar = Math.max(document.documentElement.dataset.thLayout === 'rail' ? 0 : ($('.top')?.getBoundingClientRect().bottom || 56), $('#pathbar')?.getBoundingClientRect().bottom || 0);
-  for (const tb of $$('table.seq, table.prog, table.never-t, table.wl')) {
+  for (const tb of $$('table.seq, table.prog, table.never-t, table.wl, table.xp-t')) {
     const th = tb.tHead; if (!th) continue;
     const r = tb.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { if (th.style.transform) th.style.transform = ''; continue; }
     let off = topBar;
-    const sum = tb.closest('details.sec:not(.inner)')?.querySelector(':scope>summary'); if (sum) off = Math.max(off, sum.getBoundingClientRect().bottom);
+    const sum = tb.closest('details.sec:not(.inner), details.xp-g')?.querySelector(':scope>summary'); if (sum) off = Math.max(off, sum.getBoundingClientRect().bottom);
     const ub = tb.closest('.ub')?.querySelector(':scope>.ub-h'); if (ub) off = Math.max(off, ub.getBoundingClientRect().bottom);
     const eh = tb.closest('section.el-sec')?.querySelector(':scope>.row-flex'); if (eh) off = Math.max(off, eh.getBoundingClientRect().bottom);
     const hh = th.getBoundingClientRect().height, y = Math.max(0, Math.min(off - r.top, r.height - hh - 30));
