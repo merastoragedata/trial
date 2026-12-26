@@ -496,3 +496,14 @@ html:root:root:root:root body .glance.g2 .gl-ok{color:#0f766e!important}
   html:root:root:root:root body .ly.ly1 .ly-nav{min-width:34px!important;padding:2px 4px!important}
   html:root:root:root:root body .ly.ly1 .ly-nav span{display:none}
 }
+
+/* ===== latest results: by date / bay sequence ===== */
+.lt-mode{margin-right:8px}
+.ltd{margin:0 0 14px}
+.ltd-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;margin:6px 0 4px;border-left:4px solid var(--ink-2,#334155);background:var(--bg-2,#f3f5f8);border-radius:6px}
+.ltd-h .d2{flex-direction:row;gap:6px;align-items:baseline;font-size:17px}
+.ltd-h .d2 i{font-size:.8em}
+.ltd-n{font-weight:600;color:var(--ink-2,#334155);font-size:14px}
+.ltd-u{color:var(--ink-3,#5b6878);font-size:13.5px}
+#seqLatest .el-h{cursor:default}
+#seqLatest .el-h .el-open{display:none}

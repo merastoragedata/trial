@@ -1,20 +1,20 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr } from './data.js?v=20261226.1358';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1358';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1358';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1358';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1358';
-import { art } from './art.js?v=20261226.1358';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1358';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1358';
-import { dgaAnalysis } from './dga.js?v=20261226.1358';
-import { shareButtons, wireShare } from './report.js?v=20261226.1358';
-import { sapSection, sapChip } from './sap.js?v=20261226.1358';
-import { IC } from './icons.js?v=20261226.1358';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1358';
-import { resetOf } from './resets.js?v=20261226.1358';
+import { abbr } from './data.js?v=20261226.1403';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1403';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1403';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1403';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1403';
+import { art } from './art.js?v=20261226.1403';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1403';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1403';
+import { dgaAnalysis } from './dga.js?v=20261226.1403';
+import { shareButtons, wireShare } from './report.js?v=20261226.1403';
+import { sapSection, sapChip } from './sap.js?v=20261226.1403';
+import { IC } from './icons.js?v=20261226.1403';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1403';
+import { resetOf } from './resets.js?v=20261226.1403';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -455,7 +455,7 @@ const remW = (rows) => { const L = Math.max(0, ...rows.map(r => (r.rem || '').le
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const dt2 = (d) => { if (!d) return '—'; const [y, m, dd] = d.split('-'); return `<span class="d2"><b>${dd}-${MON[+m - 1]}</b><i>${y}</i></span>`; };
 const sub2 = (td, html) => td.replace(/<\/td>$/, `<i class="s2">${html}</i></td>`);
-const sgn2 = (x, dp) => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x), dp);
+const sgn2 = (x, dp) => { const m = fmt(Math.abs(x), dp); return (/^[0.]+$/.test(m) ? '' : x > 0 ? '+' : x < 0 ? '−' : '') + m; };
 // phone view: only the main results; "Full table" shows the desktop table with sideways scroll
 const MINI = { bushing: ['mode', 'C', 'tand20'], ct: ['mode', 'C', 'tand20'], winding: ['C', 'tand20'], cb_crm: ['R'] };
 const MINI_H = { mode: 'Mode', C: 'C pF<i class="s2">Δ vs last</i>', tand20: 'tan δ₂₀ %<i class="s2">rise</i>', R: 'CRM µΩ<i class="s2">Δ vs last</i>' };
@@ -530,6 +530,13 @@ function latestTable(t, e) {
     + L.map(r => diff('Change since first', r, twin(r, F), false)).join('');
   return `<table class="t seq lt">${head}<tbody>${body}</tbody></table>`;
 }
+function latestBlock(t, e) {
+  const ds = [...new Set(e.done.map(r => r.date))], keep = new Set(ds.slice(-2));
+  const rows = e.done.filter(r => keep.has(r.date)).sort((x, y) => y.date.localeCompare(x.date));
+  const prevOf = (r) => { const i = e.done.indexOf(r); return i > 0 ? e.done.slice(0, i).reverse().find(x => (x.pos || '') === (r.pos || '')) : null; };
+  const mini = rows.length ? seqMini(t, e, rows, prevOf) : '';
+  return `${mini}<div class="seq-fw">${latestTable(t, e).replace('class="t seq lt"', `class="t seq lt ${mini ? 'has-m' : ''}"`)}</div>${mini ? '<div class="ent-addw"><button type="button" class="btn sm ghost seq-x seq-x1" data-seqx>⇔ Full comparison</button><button type="button" class="btn sm ghost seq-x seq-x2" data-seqx>⇔ Main results only</button></div>' : ''}`;
+}
 // latest values of sister phases side by side (same bay / unit, same design) — a cross-check, not a pass/fail rule
 const PCP = { ct: ['tand20', 'C'], bushing: ['tand20', 'C'], winding: ['tand20', 'C'], cb_crm: ['R'], cb_timing: ['open1', 'open2', 'close'], sf6: ['ppm', 'dp'], la: ['Icorr', 'Ith', 'Itotal'], dga: ['TDCG', 'H2', 'C2H2', 'CO', 'H2O', 'BDV'] };
 const PCL = { ppm: ['SF6 moisture', 'ppm', 0], dp: ['Dew point', '°C', 1], tand20: ['Corr. tan δ @20 °C', '%', 3], C: ['Capacitance', 'pF', 1], R: ['Contact resistance', 'µΩ', 1], open1: ['Trip TC1', 'ms', 2], open2: ['Trip TC2', 'ms', 2], close: ['Close', 'ms', 2], Icorr: ['Icorr', 'µA', 1], Ith: ['Ith', 'µA', 1], Itotal: ['Itotal', 'µA', 1], TDCG: ['TDCG', 'ppm', 0], H2: ['H₂', 'ppm', 1], C2H2: ['C₂H₂', 'ppm', 1], CO: ['CO', 'ppm', 0], H2O: ['Water', 'ppm', 1], BDV: ['BDV', 'kV', 0] };
@@ -567,7 +574,7 @@ function elementBlock(t, e, latestOnly) {
       ${e.ph !== '-' && !(PH_UNIT(e.u, e.ph) && ['bushing', 'winding', 'dga'].includes(t)) ? phase(e.ph) : ''}<b class="nm-l">${esc(fullName(t, e.u, e.sub))}</b><b class="nm-s">${esc(fullName(t, e.u, e.sub, false, true))}</b>${hChip(e.health)}
       <span class="el-due">${oltcHeld(t, e.sub) ? heldTxt() : `<span class="el-dk">${e.L ? 'Next due' : 'Never tested · due'}</span> ${dueTxt(sch)}`}</span>
       <button type="button" class="el-mi" data-mi title="All details: serial numbers, make, dates, latest readings" aria-label="Show all details">#</button><span class="el-meta">${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}</span><button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button><span class="el-open">${IC.arrow}</span></div>
-    ${elInfo(t, e, sch)}<div class="el-b"><div class="el-tbl">${latestOnly ? latestTable(t, e) : seqTable(t, e, false)}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
+    ${elInfo(t, e, sch)}<div class="el-b"><div class="el-tbl">${latestOnly ? latestBlock(t, e) : seqTable(t, e, false)}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
 }
 function unitBlock(t, U, latestOnly) {
   const hs = U.es.map(e => e.health).filter(x => x != null), worstH = hs.length ? Math.min(...hs) : null;
@@ -723,7 +730,7 @@ function windingLatest(M) {
 // ------------------------------------------------------------------ sections
 const FYS = () => { const y = parseInt(curFY(), 10); return [-1, 0, 1, 2].map(i => `${y - i}-${String(y - i + 1).slice(2)}`); };
 export const nextFY = () => { const y = parseInt(curFY(), 10) + 1; return `${y}-${String(y + 1).slice(2)}`; };
-let FY_SEL = null, RANK_SEL = {}, CLASS_SEL = {};
+let FY_SEL = null, RANK_SEL = {}, CLASS_SEL = {}, LT_MODE = 'date';
 
 export function renderSections(t, mount) {
   const T = TESTS[t], M = model(t), fy = FY_SEL || curFY(), N = NOUN[t];
@@ -755,7 +762,7 @@ export function renderSections(t, mount) {
     <div class="sec-b"><div id="secWLb">${windingLatest(M)}</div><p class="note">Checks are measurement-consistency rules used in practice (Doble / IEEE C57.152 test-set-up checks): within 1 % consistent, 1–2 % check the set-up, over 2 % re-test. They validate the readings; the insulation itself is judged on corrected tan δ against the circular.</p></div></details>` : ''}
 
   <details class="sec" id="secLatest"><summary><span class="sec-t">${IC.findings} Latest test results</span><span class="dim">latest completed test of each ${N[0]} with previous & first test and the change since each · graphs always show the full history</span><span class="caret">▾</span></summary>
-    <div class="sec-b"><div class="toolbar">${tvSwitch(t)}</div>${tvBanner(t)}<div id="seqLatest"></div></div></details>
+    <div class="sec-b"><div class="toolbar"><div class="seg lt-mode" role="group" aria-label="Arrange latest results"><button type="button" data-ltm="date" class="${LT_MODE === 'date' ? 'on' : ''}" aria-pressed="${LT_MODE === 'date'}">Latest by date</button><button type="button" data-ltm="bay" class="${LT_MODE === 'bay' ? 'on' : ''}" aria-pressed="${LT_MODE === 'bay'}">Bay sequence</button></div>${tvSwitch(t)}<details class="lg-key"><summary title="What the colours mean">ⓘ Colour key</summary><span class="legend">${legend(t)}</span></details></div>${tvBanner(t)}<div id="seqLatest" class="lt-root"></div></div></details>
 
   <details class="sec" open id="secAll"><summary><span class="sec-t">${IC.norms} Detailed test results · sequence-wise</span><span class="dim">every test of every ${N[0]}, as in the sheet — click a ${HOLDER[t].split(' ')[0]} or ${N[0]} to open it</span><span class="caret">▾</span></summary>
     <div class="sec-b"><div class="toolbar">${filterUI(t, M)}${tvSwitch(t)}<details class="lg-key"><summary title="What the colours mean">ⓘ Colour key</summary><span class="legend">${legend(t)}</span></details></div>${tvBanner(t)}<div id="seqAll"></div></div></details>
@@ -767,10 +774,25 @@ export function renderSections(t, mount) {
   const drawSeq = () => {
     const sel = FILTER[t], us = M.units.filter(U => (!sel || sel.has(U.u)) && (viewPref('blank') || U.es.some(e => e.done.length)));
     $('#seqAll', mount).innerHTML = us.map(U => unitBlock(t, U, false)).join('') || '<div class="empty">Nothing selected — use the filter.</div>';
-    $('#seqLatest', mount).innerHTML = us.map(U => unitBlock(t, U, true)).join('') || '<div class="empty">Nothing selected.</div>';
-    $$('[data-open]', mount).forEach(el => el.onclick = (ev) => { if (ev.target.closest('td.ed, input, button[data-add], button[data-del], [data-gl], [data-fr], [data-mi], [data-seqx], .el-meta')) return; openElement(t, el.dataset.open, el.dataset.sub || null); });
+    LT_US = us; $('#seqLatest', mount).innerHTML = ''; if ($('#secLatest', mount)?.open) drawLatest();
+    $$('#seqAll [data-open]', mount).forEach(el => el.onclick = (ev) => { if (ev.target.closest('td.ed, input, button[data-add], button[data-del], [data-gl], [data-fr], [data-mi], [data-seqx], .el-meta')) return; openElement(t, el.dataset.open, el.dataset.sub || null); });
     wireEditing(mount); wireChartChips(mount);
   };
+  let LT_US = [];
+  const drawLatest = () => {
+    const box = $('#seqLatest', mount); if (!box) return;
+    if (LT_MODE === 'bay') box.innerHTML = LT_US.map(U => unitBlock(t, U, true)).join('') || '<div class="empty">Nothing selected.</div>';
+    else {
+      const all = LT_US.flatMap(U => U.es), ord = new Map(all.map((e, i) => [e, i]));
+      const es = all.filter(e => e.L).sort((a, b) => b.L.date.localeCompare(a.L.date) || ord.get(a) - ord.get(b));
+      box.innerHTML = [...groupBy(es, e => e.L.date)].map(([d, xs]) => `<section class="ltd"><header class="ltd-h">${dt2(d)}<span class="ltd-n">${xs.length} ${NOUN[t][xs.length === 1 ? 0 : 1]} tested</span><span class="ltd-u">${[...new Set(xs.map(e => e.u))].map(u => `<span class="nm-l">${esc(unitName(u))}</span><span class="nm-s">${esc(abbr(u))}</span>`).join(' · ')}</span></header>${xs.map(e => elementBlock(t, e, true)).join('')}</section>`).join('') || '<div class="empty">No completed test on record.</div>';
+    }
+    box.querySelectorAll('.el-h[data-open]').forEach(h => { h.removeAttribute('data-open'); h.removeAttribute('title'); });
+    box.querySelectorAll('.ub-h[data-open]').forEach(h => h.removeAttribute('data-open'));
+    wireEditing(box); applyView();
+  };
+  $('#secLatest', mount)?.addEventListener('toggle', (ev) => { if (ev.target.id === 'secLatest' && ev.target.open && !$('#seqLatest', mount).children.length) drawLatest(); });
+  $$('[data-ltm]', mount).forEach(b => b.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); LT_MODE = b.dataset.ltm; $$('[data-ltm]', mount).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); drawLatest(); });
   drawSeq();
   applyView(); wireToggles(mount); wireTV(mount);
   $$('#secWLb [data-open]', mount).forEach(el => el.onclick = () => openElement('winding', el.dataset.open));
