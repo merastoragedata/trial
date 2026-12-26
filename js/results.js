@@ -1,20 +1,20 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr } from './data.js?v=20261226.1313';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1313';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1313';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1313';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1313';
-import { art } from './art.js?v=20261226.1313';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1313';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1313';
-import { dgaAnalysis } from './dga.js?v=20261226.1313';
-import { shareButtons, wireShare } from './report.js?v=20261226.1313';
-import { sapSection, sapChip } from './sap.js?v=20261226.1313';
-import { IC } from './icons.js?v=20261226.1313';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1313';
-import { resetOf } from './resets.js?v=20261226.1313';
+import { abbr } from './data.js?v=20261226.1354';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1354';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1354';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1354';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1354';
+import { art } from './art.js?v=20261226.1354';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1354';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1354';
+import { dgaAnalysis } from './dga.js?v=20261226.1354';
+import { shareButtons, wireShare } from './report.js?v=20261226.1354';
+import { sapSection, sapChip } from './sap.js?v=20261226.1354';
+import { IC } from './icons.js?v=20261226.1354';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1354';
+import { resetOf } from './resets.js?v=20261226.1354';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -304,9 +304,43 @@ function elemChart(t, e) {
   const P = CHARTP[t], G = CHARTG[t] || [P.map((_, j) => j)], two = G.length > 1;
   return `<div class="ch-row ${two ? 'two' : ''}">${G.map((g, gi) => { const gk = `${key}#${gi}`, i = g.includes(ESEL[gk]) ? ESEL[gk] : g[0];
     const chips = g.length > 1 ? `<div class="mc-chips">${g.map(j => `<button class="${j === i ? 'on' : ''}" data-ck="${esc(gk)}" data-ci="${j}">${P[j][1]}</button>`).join('')}</div>` : '';
-    return `<div class="ch-cell">${chips}<div class="mc-box" data-cbox="${esc(gk)}">${elemChartSvg(t, e, i, two)}</div></div>`; }).join('')}</div>`;
+    return `<div class="ch-cell">${chips}<div class="mc-box" data-cbox="${esc(gk)}">${elemChartSvg(t, e, i, two)}</div></div>`; }).join('')}</div><div class="ch-m">${elemChartM(t, e, key)}</div>`;
+}
+const MSEL = {};   // element key -> set of parameter keys shown on the phone graph
+const mDef = (t) => ({ ct: ['tand20', 'C'], bushing: ['tand20', 'C'], winding: ['tand20', 'C'], dga: ['TDCG', 'H2', 'C2H2'] })[t] || CHARTP[t].map(p => p[0]);
+const mPars = (t) => CHARTP[t].filter(p => !['dTand', 'dC'].includes(p[0]));
+const LCOL = ['#1f5fbf', '#0f766e', '#a16207', '#7c3aed', '#be185d', '#475569', '#0369a1', '#4d7c0f', '#9a3412', '#334155', '#0e7490'];
+function elemChartM(t, e, key) {
+  const sel = MSEL[key] || (MSEL[key] = new Set(mDef(t))), P = mPars(t).filter(p => e.done.some(r => r.v[p[0]] != null));
+  const on = P.filter(p => sel.has(p[0]));
+  const chips = `<div class="mc-chips cm-chips">${P.map((p, i) => `<button type="button" class="${sel.has(p[0]) ? 'on' : ''}" data-cm="${esc(key)}" data-cp="${p[0]}" aria-pressed="${sel.has(p[0])}"><i style="background:${LCOL[i % LCOL.length]}"></i>${p[1].replace('Corrected tan δ @20 °C', 'tan δ₂₀')}</button>`).join('')}</div>`;
+  if (!on.length) return chips + '<div class="dim cm-empty">Touch a quantity above to plot it.</div>';
+  const dates = [...new Set(e.done.map(r => r.date))].sort(), W = 360, L = 46, R = 44, LH = 92, G = 18, T = 6;
+  const x = (d) => dates.length < 2 ? (L + W - R) / 2 : L + (W - L - R) * (toDate(d) - toDate(dates[0])) / (toDate(dates.at(-1)) - toDate(dates[0]));
+  let svg = '';
+  on.forEach((p, li) => {
+    const [k, lab, unit, dp] = p, col = LCOL[P.indexOf(p) % LCOL.length], y0 = T + li * (LH + G) + 14, pos = t === 'dga' ? (e.sub.endsWith('OLTC') ? null : 'Top') : null;
+    const pts = e.done.filter(r => r.v[k] != null && (!pos || r.pos === pos)).map(r => [r.date, r.v[k], cellSev(t, k, r.v[k], r)]);
+    const lims = LIMS(t, k, e.u, e.sub.split('|').pop()).map(l => l.y), vs = pts.map(q => q[1]);
+    let lo = Math.min(...vs), hi = Math.max(...vs); const near = lims.filter(y => y <= hi * 1.6 && y >= lo * 0.5); lo = Math.min(lo, ...near); hi = Math.max(hi, ...near);
+    if (hi === lo) { hi += Math.abs(hi) * 0.1 || 1; lo -= Math.abs(lo) * 0.1 || 1; } const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+    const y = (v) => y0 + LH - (v - lo) / (hi - lo) * LH;
+    svg += `<text x="${L}" y="${y0 - 4}" class="cm-l" fill="${col}">${esc(lab.replace('Corrected tan δ @20 °C', 'tan δ₂₀'))} <tspan class="cm-u">${unit}${pos ? ' · top sample' : ''}</tspan></text>`;
+    svg += `<rect x="${L}" y="${y0}" width="${W - L - R}" height="${LH}" class="cm-bg"/>`;
+    [lo + pad, hi - pad].forEach(v => { svg += `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end" class="cm-ax">${fmt(v, dp)}</text>`; });
+    near.forEach(ly => { svg += `<line x1="${L}" x2="${W - R}" y1="${y(ly)}" y2="${y(ly)}" class="cm-lim"/><text x="${W - R + 3}" y="${y(ly) + 3}" class="cm-ax lim">${fmt(ly, dp)}</text>`; });
+    svg += `<polyline points="${pts.map(q => `${x(q[0]).toFixed(1)},${y(q[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    svg += pts.map(q => `<circle cx="${x(q[0]).toFixed(1)}" cy="${y(q[1]).toFixed(1)}" r="${q[2] && q[2] !== 'ok' ? 4.5 : 3.5}" fill="${q[2] && q[2] !== 'ok' ? 'var(--bad,#b3261e)' : col}" stroke="#fff" stroke-width="1.5"><title>${fmtDate(q[0])}: ${fmt(q[1], dp)} ${unit}</title></circle>`).join('');
+    const lq = pts.at(-1); if (lq) svg += `<text x="${Math.min(x(lq[0]) + 5, W - R + 2)}" y="${y(lq[1]) - 6}" class="cm-v" fill="${col}">${fmt(lq[1], dp)}</text>`;
+  });
+  const H = T + on.length * (LH + G) + 16, yb = H - 4;
+  const ticks = dates.length <= 4 ? dates : [dates[0], dates[Math.floor(dates.length / 2)], dates.at(-1)];
+  svg += ticks.map(d => `<text x="${x(d)}" y="${yb}" text-anchor="middle" class="cm-ax">${d.slice(0, 7).split('-').reverse().map((v, i) => i ? v.slice(2) : MON[+v - 1]).join(' ’')}</text>`).join('');
+  return `${chips}<svg class="cm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend of ${on.map(p => p[1]).join(', ')}">${svg}</svg>`;
 }
 function wireChartChips(root) {
+  if (!root._cm) root._cm = 1, root.addEventListener('click', (ev) => { const b = ev.target.closest('[data-cm]'); if (!b) return; ev.stopPropagation(); const key = b.dataset.cm, k = b.dataset.cp, e = EREG.get(key), t = key.split('#')[0];
+    const s = MSEL[key]; s.has(k) ? s.delete(k) : s.add(k); const box = b.closest('.ch-m'); if (box && e) box.innerHTML = elemChartM(t, e, key); });
   $$('[data-ck]', root).forEach(b => b.onclick = (ev) => {
     ev.stopPropagation(); const key = b.dataset.ck, i = +b.dataset.ci, e = EREG.get(key.replace(/#\d+$/, '')), t = key.split('#')[0]; ESEL[key] = i;
     b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
@@ -383,7 +417,7 @@ export function wireInteractive(root) {
     const gl = ev.target.closest('[data-gl]');
     if (gl) { ev.preventDefault(); ev.stopPropagation(); const el = gl.closest('.el, .el-sec'); const on = !el.classList.contains('gx-local'); el.classList.toggle('gx-local', on); gl.classList.toggle('on', on); gl.innerHTML = `${IC.trend} ${on ? 'Hide graph' : 'Graph'}`; return; }
     const mi = ev.target.closest('[data-mi]');
-    if (mi) { ev.preventDefault(); ev.stopPropagation(); mi.closest('.el-h').classList.toggle('mi-on'); return; }
+    if (mi) { ev.preventDefault(); ev.stopPropagation(); const tp = mi.closest('.el')?.querySelector('template.el-info'); if (tp) modal(tp.dataset.title, tp.innerHTML); return; }
     const sx = ev.target.closest('[data-seqx]');
     if (sx) { ev.stopPropagation(); sx.closest('.el-tbl').classList.toggle('full'); return; }
     const xt = ev.target.closest('[data-xtoggle]');
@@ -417,19 +451,24 @@ function colW(c) {
 /** Remarks are shown only for DGA (and SF₆ dew point when added). */
 export const remOn = (t) => ['dga', 'sf6'].includes(t);
 const remW = (rows) => { const L = Math.max(0, ...rows.map(r => (r.rem || '').length)); return Math.round(Math.min(460, Math.max(180, Math.ceil(L / 3) * 7.6 + 28))); };
+// short-form cells for phones: main value large, a small italic line below it
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const dt2 = (d) => { if (!d) return '—'; const [y, m, dd] = d.split('-'); return `<span class="d2"><b>${dd}-${MON[+m - 1]}</b><i>${y}</i></span>`; };
+const sub2 = (td, html) => td.replace(/<\/td>$/, `<i class="s2">${html}</i></td>`);
+const sgn2 = (x, dp) => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt(Math.abs(x), dp);
 // phone view: only the main results; "Full table" shows the desktop table with sideways scroll
-const MINI = { bushing: ['mode', 'C', 'tand20', 'dTand'], ct: ['mode', 'C', 'tand20', 'dTand'], winding: ['C', 'tand20', 'dTand'], cb_crm: ['R'] };
-const MINI_H = { mode: 'Mode', C: 'C pF', tand20: 'tan δ₂₀ %', dTand: 'Δ tan δ', R: 'CRM µΩ' };
+const MINI = { bushing: ['mode', 'C', 'tand20'], ct: ['mode', 'C', 'tand20'], winding: ['C', 'tand20'], cb_crm: ['R'] };
+const MINI_H = { mode: 'Mode', C: 'C pF<i class="s2">Δ vs last</i>', tand20: 'tan δ₂₀ %<i class="s2">rise</i>', R: 'CRM µΩ<i class="s2">Δ vs last</i>' };
 function seqMini(t, e, rows, prevOf) {
   const shown = rows.filter(r => !r.excluded);
   if (!shown.length || !(MINI[t] || t === 'cb_timing' || t === 'dga')) return '';
   const btn = '<button type="button" class="btn sm ghost seq-x" data-seqx>⇔ Full table</button>';
-  const dt = (r) => `<td class="dt">${fmtDate(r.date)}</td>`;
+  const dt = (r) => `<td class="dt">${dt2(r.date)}</td>`;
   let head, body;
   if (t === 'cb_timing') {
     head = '<th>Date · operating times (ms)</th>';
     const L = { open1: 'Open TC1', open2: 'Open TC2', close: 'Close', co1: 'CO TC1', co2: 'CO TC2' };
-    body = shown.map(r => `<tr><td class="tm"><b class="tm-d">${fmtDate(r.date)}</b><span class="tm-g">${Object.keys(L).map(k => { const c = COLS[t].find(x => x.k === k), v = r.v[k], sv = v == null ? '' : cellSev(t, k, v, r); return `<span class="tm-i c-${sv}"><small>${L[k]}</small>${fmt(v, c.dp)}</span>`; }).join('')}</span></td></tr>`).join('');
+    body = shown.map(r => `<tr><td class="tm"><b class="tm-d">${dt2(r.date)}</b><span class="tm-g">${Object.keys(L).map(k => { const c = COLS[t].find(x => x.k === k), v = r.v[k], sv = v == null ? '' : cellSev(t, k, v, r); return `<span class="tm-i c-${sv}"><small>${L[k]}</small>${fmt(v, c.dp)}</span>`; }).join('')}</span></td></tr>`).join('');
   } else if (t === 'dga') {
     const cols = COLS.dga.filter(c => !c.txt && shown.some(r => { const v = r.v[c.k]; const sv = v == null ? '' : cellSev(t, c.k, v, r); return sv && sv !== 'ok'; }));
     head = `<th>Date</th><th>Sample</th>${cols.length ? cols.map(c => `<th class="r">${c.label.replace(/\s*\(.*\)/, '')}</th>`).join('') : '<th>Gases</th>'}`;
@@ -437,7 +476,12 @@ function seqMini(t, e, rows, prevOf) {
   } else {
     const cols = MINI[t].map(k => COLS[t].find(c => c.k === k)).filter(Boolean);
     head = `<th>Date</th>${cols.map(c => `<th class="${c.txt ? '' : 'r'}">${MINI_H[c.k] || c.label}</th>`).join('')}`;
-    body = shown.map(r => `<tr>${dt(r)}${cols.map(c => cellHtml(t, r, c, prevOf(r))).join('')}</tr>`).join('');
+    const cell = (r, c) => { const td = cellHtml(t, r, c, prevOf(r)), p = prevOf(r), v = r.v[c.k];
+      if (c.k === 'C' || c.k === 'R') { const y = p?.v[c.k]; if (v == null || y == null || !y) return td; const d = (v - y) / Math.abs(y) * 100;
+        const bad = c.k === 'C' ? (d < -5 || d > 10) : false; return sub2(td, `<span class="${bad ? 's2-bad' : ''}">${sgn2(d, 1)} %</span>`); }
+      if (c.k === 'tand20') { const d = r.v.dTand; if (d == null) return td; const sv = cellSev(t, 'dTand', d, r); return sub2(td, `<span class="${sv && sv !== 'ok' ? 's2-bad' : ''}" title="Rise in tan δ (circular)">${sgn2(d, 3)}</span>`); }
+      return td; };
+    body = shown.map(r => `<tr>${dt(r)}${cols.map(c => cell(r, c)).join('')}</tr>`).join('');
   }
   return `<div class="seq-m"><table class="t seq-mt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
@@ -503,6 +547,17 @@ function phaseCompare(t, U) {
   return `<div class="pcmp"><div class="pcmp-h"><b>Phase comparison · latest values</b><span class="dim">sister phases of the same ${HOLDER[t].includes('bay') ? 'bay' : 'unit'} side by side, to verify the readings — judgement stays with the circular limits above</span></div>
     <div class="el-tbl"><table class="t seq pc"><thead><tr><th style="min-width:150px">Element</th><th style="min-width:170px">Parameter</th><th class="r" style="min-width:96px"><span class="ph R">R</span></th><th class="r" style="min-width:96px"><span class="ph Y">Y</span></th><th class="r" style="min-width:96px"><span class="ph B">B</span></th><th class="r" style="min-width:90px">Mean</th><th class="r" style="min-width:150px">Largest deviation from mean</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
+// everything the short phone header hides, for the # pop-up
+function elInfo(t, e, sch) {
+  const L = e.L, mk = e.rows.find(r => r.mk)?.mk, sr = isTF(e.u) ? DB.site.units[e.u]?.serials?.[e.ph] : null;
+  const kv = (k, v) => v ? `<tr><th>${k}</th><td>${v}</td></tr>` : '';
+  const meta = `<table class="t inf"><tbody>${kv('Element', esc(fullName(t, e.u, e.sub)))}${kv('Phase', e.ph !== '-' ? phase(e.ph) : '')}${kv('Unit Sr no.', sr ? esc(sr) : '')}${kv('Make', mk ? esc(mk) : '')}
+    ${kv('Serial / factory test', t === 'bushing' ? bushingSrChip(e.u, e.sub, mk) : '')}${kv('SAP / nameplate', ['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, e.u, e.ph) : '')}
+    ${kv('Commissioned', codOf(e.u) ? fmtDate(codOf(e.u)) : '')}${kv('Tests on record', String(new Set(e.done.map(r => r.date)).size))}${kv('Last test', L ? fmtDate(L.date) : 'Never tested')}${kv('Next due', oltcHeld(t, e.sub) ? heldTxt() : dueTxt(sch))}</tbody></table>`;
+  const cols = COLS[t].filter(c => L && cellVal(L, c) != null && cellVal(L, c) !== '');
+  const last = L ? `<h4 class="inf-h">Latest test · ${fmtDate(L.date)} — all readings</h4><table class="t inf"><tbody>${cols.map(c => `<tr><th>${c.h || c.label}</th>${cellHtml(t, L, c, null)}</tr>`).join('')}${L.rem ? kv('Remarks', esc(L.rem)) : ''}</tbody></table>` : '';
+  return `<template class="el-info" data-title="${esc(fullName(t, e.u, e.sub, false, true))}">${meta}${last}</template>`;
+}
 function elementBlock(t, e, latestOnly) {
   if (latestOnly && !e.done.length) return '';
   const sch = elemDue(t, e.u, lastRowDate(e.rows), e.sub);
@@ -511,8 +566,8 @@ function elementBlock(t, e, latestOnly) {
     <div class="el-h" data-open="${esc(e.u)}" data-sub="${esc(e.sub)}" title="Open this ${NOUN[t][0]} with full history">
       ${e.ph !== '-' && !(PH_UNIT(e.u, e.ph) && ['bushing', 'winding', 'dga'].includes(t)) ? phase(e.ph) : ''}<b class="nm-l">${esc(fullName(t, e.u, e.sub))}</b><b class="nm-s">${esc(fullName(t, e.u, e.sub, false, true))}</b>${hChip(e.health)}
       <span class="el-due">${oltcHeld(t, e.sub) ? heldTxt() : `<span class="el-dk">${e.L ? 'Next due' : 'Never tested · due'}</span> ${dueTxt(sch)}`}</span>
-      <button type="button" class="el-mi" data-mi title="Serial numbers" aria-label="Show serial numbers">#</button><span class="el-meta">${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}</span><button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button><span class="el-open">${IC.arrow}</span></div>
-    <div class="el-b"><div class="el-tbl">${latestOnly ? latestTable(t, e) : seqTable(t, e, false)}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
+      <button type="button" class="el-mi" data-mi title="All details: serial numbers, make, dates, latest readings" aria-label="Show all details">#</button><span class="el-meta">${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}</span><button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button><span class="el-open">${IC.arrow}</span></div>
+    ${elInfo(t, e, sch)}<div class="el-b"><div class="el-tbl">${latestOnly ? latestTable(t, e) : seqTable(t, e, false)}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
 }
 function unitBlock(t, U, latestOnly) {
   const hs = U.es.map(e => e.health).filter(x => x != null), worstH = hs.length ? Math.min(...hs) : null;
