@@ -1,12 +1,13 @@
 // Explore results: the latest result of every element, grouped the way you choose.
 // Inside a group: one table per test, the bay named once, then its R / Y / B rows, then the next bay.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, sortUnits } from './data.js?v=20261226.1605';
-import { statusOf, elemDue, lastRowDate } from './rules.js?v=20261226.1605';
-import { model, fullName, elHref, dueTxt, COLS, miniCell, fullCell, plainVal, dt2 } from './results.js?v=20261226.1605';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261226.1605';
-import { esc, phase, modal } from './ui.js?v=20261226.1605';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, orientPicker, wireOrient } from './xport.js?v=20261226.1605';
-import { abbr } from './downloads.js?v=20261226.1605';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, sortUnits } from './data.js?v=20261226.1611';
+import { statusOf, elemDue, lastRowDate } from './rules.js?v=20261226.1611';
+import { model, fullName, elHref, dueTxt, COLS, miniCell, fullCell, plainVal, dt2 } from './results.js?v=20261226.1611';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261226.1611';
+import { esc, phase, modal } from './ui.js?v=20261226.1611';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, orientPicker, wireOrient } from './xport.js?v=20261226.1611';
+import { abbr } from './downloads.js?v=20261226.1611';
+import { bay2 } from './data.js?v=20261226.1611';
 
 export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', sf6: 'Circuit breakers', la: 'Lightning arresters' };
@@ -49,7 +50,7 @@ function testTable(t, rs, by) {
   const head = `<tr><th class="xe">Element</th><th class="xd">Date<i class="s2">session</i></th>${cols.map(c => `<th class="${cls(c)}"><span class="xf-h">${c.h || c.label}</span>${lim.has(c.k) && LIM_H[c.k] ? `<span class="xl-h">${LIM_H[c.k]}</span>` : ''}</th>`).join('')}<th class="xn">Next due</th></tr>`;
   let body = '', lastU = null;
   for (const r of rs) {
-    if (by !== 'bay' && r.u !== lastU) { body += `<tr class="xp-bay"><td colspan="${n}"><span class="nm-l">${esc(r.bay)}</span><span class="nm-s">${esc(abbr(r.u))}</span></td></tr>`; lastU = r.u; }
+    if (by !== 'bay' && r.u !== lastU) { body += `<tr class="xp-bay"><td colspan="${n}"><span class="nm-l">${bay2(r.u, true)}</span><span class="nm-s">${bay2(r.u)}</span></td></tr>`; lastU = r.u; }
     const cells = cols.map(c => { if (!r.L) return `<td class="${cls(c)} dim">—</td>`;
       const full = fullCell(t, r.L, c, r.prev).replace(/^<td class="/, `<td class="xf `), mini = miniCell(t, r.L, c, r.prev);
       return lim.has(c.k) ? full.replace(/^<td class="xf /, '<td class="xf-only xf ') + mini.replace(/^<td class="/, '<td class="xl-only xl ') : full; }).join('');
@@ -73,7 +74,7 @@ export function explorePage(mount, q) {
   else if (by === 'bay') groups.sort((a, b) => sortUnits(a[1][0].u, b[1][0].u));
   else if (by === 'test') groups.sort((a, b) => TORD.indexOf(a[1][0].t) - TORD.indexOf(b[1][0].t));
   else groups.sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }));
-  const gName = (k, rs) => by === 'date' ? (k === 'never' ? 'Never tested' : fmtDate(k)) : by === 'bay' ? `<span class="nm-l">${esc(k)}</span><span class="nm-s">${esc(abbr(rs[0].u))}</span>` : esc(k);
+  const gName = (k, rs) => by === 'date' ? (k === 'never' ? 'Never tested' : fmtDate(k)) : by === 'bay' ? `<span class="nm-l">${bay2(rs[0].u, true)}</span><span class="nm-s">${bay2(rs[0].u)}</span>` : esc(k);
   const gText = (k) => by === 'date' ? (k === 'never' ? 'Never tested' : fmtDate(k)) : k;
   const filt = [f.test && `test: ${f.test}`, f.ph && `${f.ph}-phase`, f.bay && f.bay, f.text && `search “${f.text}”`].filter(Boolean);
   const latest = (rs) => rs.reduce((m, r) => r.date > m ? r.date : m, '');

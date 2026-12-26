@@ -1,21 +1,21 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr } from './data.js?v=20261226.1605';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1605';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1605';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1605';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1605';
-import { art } from './art.js?v=20261226.1605';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1605';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1605';
-import { dgaAnalysis } from './dga.js?v=20261226.1605';
-import { shareButtons, wireShare } from './report.js?v=20261226.1605';
-import { sapSection, sapChip } from './sap.js?v=20261226.1605';
-import { IC } from './icons.js?v=20261226.1605';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1605';
-import { literature, wireLiterature } from './litbook.js?v=20261226.1605';
-import { resetOf } from './resets.js?v=20261226.1605';
+import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1611';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1611';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1611';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1611';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1611';
+import { art } from './art.js?v=20261226.1611';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1611';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1611';
+import { dgaAnalysis } from './dga.js?v=20261226.1611';
+import { shareButtons, wireShare } from './report.js?v=20261226.1611';
+import { sapSection, sapChip } from './sap.js?v=20261226.1611';
+import { IC } from './icons.js?v=20261226.1611';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1611';
+import { literature, wireLiterature } from './litbook.js?v=20261226.1611';
+import { resetOf } from './resets.js?v=20261226.1611';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -612,13 +612,26 @@ function phaseCompare(t, U) {
 // everything the short phone header hides, for the # pop-up
 function elInfo(t, e, sch) {
   const L = e.L, mk = e.rows.find(r => r.mk)?.mk, sr = isTF(e.u) ? DB.site.units[e.u]?.serials?.[e.ph] : null;
-  const kv = (k, v) => v ? `<tr><th>${k}</th><td>${v}</td></tr>` : '';
-  const meta = `<table class="t inf"><tbody>${kv('Element', esc(fullName(t, e.u, e.sub)))}${kv('Phase', e.ph !== '-' ? phase(e.ph) : '')}${kv('Unit Sr no.', sr ? esc(sr) : '')}${kv('Make', mk ? esc(mk) : '')}
-    ${kv('Serial / factory test', t === 'bushing' ? bushingSrChip(e.u, e.sub, mk) : '')}${kv('SAP / nameplate', ['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, e.u, e.ph) : '')}
-    ${kv('Commissioned', codOf(e.u) ? fmtDate(codOf(e.u)) : '')}${kv('Tests on record', String(new Set(e.done.map(r => r.date)).size))}${kv('Last test', L ? fmtDate(L.date) : 'Never tested')}${kv('Next due', oltcHeld(t, e.sub) ? heldTxt() : dueTxt(sch))}</tbody></table>`;
-  const cols = COLS[t].filter(c => L && cellVal(L, c) != null && cellVal(L, c) !== '');
-  const last = L ? `<h4 class="inf-h">Latest test · ${fmtDate(L.date)} — all readings</h4><table class="t inf"><tbody>${cols.map(c => `<tr><th>${hd(t, c)}</th>${cellHtml(t, L, c, null)}</tr>`).join('')}${L.rem ? kv('Remarks', esc(L.rem)) : ''}</tbody></table>` : '';
-  return `<template class="el-info" data-title="${esc(fullName(t, e.u, e.sub, false, true))}">${meta}${last}</template>`;
+  const st = L ? statusOf(L) : 'none', nT = new Set(e.done.map(r => r.date)).size;
+  const prev = L ? e.done.slice(0, e.done.indexOf(L)).reverse().find(x => (x.pos || '') === (L.pos || '')) : null;
+  const tile = (k, v, s) => `<div class="i2-k"><span>${k}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  const kv = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+  const idn = [kv('Unit Sr no.', sr ? esc(sr) : ''), kv('Make', mk ? esc(mk) : ''), kv('Serial / factory test', t === 'bushing' ? bushingSrChip(e.u, e.sub, mk) : ''),
+    kv('SAP / nameplate', ['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, e.u, e.ph) : ''), kv('Bay / unit', esc(unitName(e.u))), kv('Test', esc(TESTS[t].name))].join('');
+  const cols = COLS[t].filter(c => L && cellVal(L, c) != null && cellVal(L, c) !== '' && !c.txt);
+  const rd = (c) => { const v = cellVal(L, c), sv = cellSev(t, c.k, v, L), y = prev?.v[c.k];
+    const d = !NODIFF.has(c.k) && v != null && y != null && y ? (v - y) / Math.abs(y) * 100 : null;
+    return `<div class="i2-r ${sv ? 'sv-' + sv : ''}"><span class="i2-l">${hd(t, c)}</span><b>${fmt(v, c.dp)}</b>${d != null ? `<i class="s2"><span class="${dCls(d, 1)}">${sgn2(d, 1)} %</span> vs ${fmtDate(prev.date)}</i>` : ''}</div>`; };
+  const KEYS = (MINI[t] || PCP[t] || []).filter(k => k !== 'mode' && COLS[t].some(c => c.k === k)).slice(0, 4), kc = KEYS.map(k => COLS[t].find(c => c.k === k));
+  const hist = [...e.done].reverse().slice(0, 6);
+  const hx = hist.length > 1 && kc.length ? `<h4 class="i2-h">Test history <span class="dim">latest ${hist.length} of ${e.done.length}</span></h4><div class="i2-tw"><table class="t i2-t"><thead><tr><th>Date</th>${t === 'dga' ? '<th>Sample</th>' : ''}${kc.map(c => `<th>${hd(t, c)}</th>`).join('')}</tr></thead><tbody>${hist.map(r => `<tr><td>${dt2(r.date)}</td>${t === 'dga' ? `<td>${esc(r.pos || '')}</td>` : ''}${kc.map(c => cellHtml(t, r, c, null)).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const body = `<div class="inf2">
+    <div class="i2-hero ph-${e.ph}">${e.ph !== '-' ? phase(e.ph) : ''}<div class="i2-n"><b>${esc(fullName(t, e.u, e.sub))}</b><span>${[TESTS[t].name, isTF(e.u) ? DB.site.units[e.u]?.rating : bayTitle(e.u)].filter(Boolean).map(esc).join(' · ')}</span></div><span class="pill s-${st}">${esc(SEV_LABEL[st] || st)}</span></div>
+    <div class="i2-kpi">${tile('Last test', L ? dt2(L.date) : 'never', L?.ses ? 'session ' + esc(L.ses) : '')}${tile('Next due', oltcHeld(t, e.sub) ? heldTxt() : dueTxt(sch), '')}${tile('Tests on record', String(nT), e.done[0] ? 'since ' + fmtDate(e.done[0].date) : '')}${tile('Commissioned', codOf(e.u) ? dt2(codOf(e.u)) : '—', '')}</div>
+    ${idn ? `<dl class="i2-id">${idn}</dl>` : ''}
+    ${L ? `<h4 class="i2-h">Latest test · ${fmtDate(L.date)}${L.pos ? ' · ' + esc(L.pos) + ' sample' : ''}${L.mode ? ' · ' + esc(L.mode) : ''} <span class="dim">all readings</span></h4><div class="i2-g">${cols.map(rd).join('')}</div>${L.rem ? `<div class="i2-rem"><span>Remarks</span>${esc(L.rem)}</div>` : ''}` : '<div class="empty">No test on record yet.</div>'}
+    ${hx}</div>`;
+  return `<template class="el-info" data-title="${esc(fullName(t, e.u, e.sub, false, true))}">${body}</template>`;
 }
 // phones: the table buttons sit in the element header beside # and Graph
 function hdrBtns(t, e, latestOnly) {
@@ -640,7 +653,7 @@ function elementBlock(t, e, latestOnly) {
 function unitBlock(t, U, latestOnly) {
   const hs = U.es.map(e => e.health).filter(x => x != null), worstH = hs.length ? Math.min(...hs) : null;
   return `<section class="ub" data-unit="${esc(U.u)}"><header class="ub-h" data-open="${esc(U.u)}" title="Open all ${NOUN[t][1]} of this ${HOLDER[t].split(' ')[0]}">
-    <div><div class="ub-k">${isTF(U.u) ? esc(DB.site.units[U.u].rating) : `${kvOf(U.u)} kV bay`}</div><div class="ub-n"><span class="nm-l">${esc(unitName(U.u))}</span><span class="nm-s">${esc(abbr(U.u))}</span></div></div>
+    <div><div class="ub-k">${isTF(U.u) ? esc(DB.site.units[U.u].rating) : `${kvOf(U.u)} kV bay`}</div><div class="ub-n"><span class="nm-l">${bay2(U.u, true)}</span><span class="nm-s">${bay2(U.u)}</span></div></div>
     <div class="ub-s"><span class="dim">${U.es.length} ${NOUN[t][U.es.length === 1 ? 0 : 1]}</span><span title="Weakest element health">${hChip(worstH)}</span><span class="btn sm">Open ${IC.arrow}</span></div></header>
     ${groupPU(t, U).map(([ph, es]) => (ph ? `<div class="pu-h"><span class="ph ${ph}">${ph}</span><b>${esc(phaseUnitName(U.u, ph))}</b><span class="dim">${es.length} ${NOUN[t][es.length === 1 ? 0 : 1]}</span><a class="btn sm ghost" href="${elHref(t, U.u, ph)}">Open phase unit ${IC.arrow}</a></div>` : '') + es.map(e => elementBlock(t, e, latestOnly)).join('') + (t === 'dga' && ph ? oltcStrip(U.u, ph) : '') + (t === 'dga' && !latestOnly && es.some(e => !e.sub.endsWith('OLTC') && e.done.length) ? resetCard(U.u, ph || '-') + dgaAnalysis(U.u, ph || '-') : '')).join('')}${latestOnly && t !== 'winding' ? phaseCompare(t, U) : ''}</section>`;
 }
@@ -729,7 +742,7 @@ function neverPanel(t, M) {
       <span class="sub">${blank.length} ${N[blank.length === 1 ? 0 : 1]} in ${new Set(blank.map(e => e.u)).size} ${holder} have no result on record · due = commissioning date + circular interval (${interval})</span><div class="sp"></div>${tog}</div>
     <div class="tbl-wrap"><table class="t never-t"><thead><tr><th class="nv-u">${holder === 'bays' ? 'Bay' : 'Unit'}</th><th class="nv-e">Never-tested ${N[1]}</th><th class="r nv-x">Commissioned</th><th class="r nv-d">Due<small class="nm-l"> (commissioning + interval)</small></th><th class="nv-x">Status</th></tr></thead><tbody>
     ${[...groupBy(blank, e => e.u)].map(([u, es]) => { const cod = codOf(u), due = codDue(t, u), od = due && due < DB.today, all = es.length === M.units.find(x => x.u === u)?.es.length;
-      return `<tr><td class="nv-u"><a href="${elHref(t, u)}"><b class="nm-l">${esc(unitName(u))}</b><b class="nm-s">${esc(abbr(u))}</b></a> <span class="dim nm-l">${esc(isTF(u) ? DB.site.units[u].rating : bayTitle(u))}</span>${all ? ' <span class="tag">blank</span>' : ''}<i class="s2 nv-cod">commissioned ${fmtDate(cod) || '—'}</i></td>
+      return `<tr><td class="nv-u"><a href="${elHref(t, u)}"><span class="nm-l">${bay2(u, true)}</span><span class="nm-s">${bay2(u)}</span></a> <span class="dim nm-l">${esc(isTF(u) ? DB.site.units[u].rating : bayTitle(u))}</span>${all ? ' <span class="tag">blank</span>' : ''}<i class="s2 nv-cod">commissioned ${fmtDate(cod) || '—'}</i></td>
         <td class="nv-e">${all ? `all ${es.length} ${N[es.length === 1 ? 0 : 1]}` : `<span class="nm-l">${es.map(e => esc(fullName(t, u, e.sub, true))).join(' · ')}</span><span class="nm-s">${es.map(e => esc(fullName(t, u, e.sub, false, true))).join(' · ')}</span>`}</td>
         <td class="r nv-x">${isAdmin() ? `<input type="date" class="cod-in" data-cod="${esc(u)}" value="${cod || ''}" title="Admin: commissioning date">` : fmtDate(cod)}</td>
         <td class="r nv-d">${dueTxt(due)}</td><td class="nv-x">${od ? 'overdue' : 'due'}</td></tr>`; }).join('')}
@@ -890,7 +903,7 @@ function progressTable(t, pr, fy) {
   const pc = (pct, full) => pct == null ? '<span class="dim">not due</span>' : `<div class="pg-pc"><span class="pnum">${pct} %</span><div class="pbar ${full ? 'big' : ''}"><span style="width:${pct}%" class="${pct >= 100 ? 'full' : ''}"></span></div></div>`;
   const ld = (last, next, by) => `<div class="pg-ld"><span class="pg-l ${last && inFY(last, fy) ? 'c-fy' : ''}">${last ? fmtDate(last) : '<span class="dim">never tested</span>'}</span><span class="pg-nx">${dueTxt(next)}</span>${by || ''}</div>`;
   return `<div class="tbl-wrap"><table class="t prog pg2"><thead><tr><th>${HOLDER[t].includes('bay') ? 'Bay' : 'Unit'}</th><th>Progress / target<small class="nm-l">FY ${fy} · population</small></th><th class="pg-pch" style="min-width:120px">%</th><th>Last tested<small>next due</small></th><th>Pending</th></tr></thead><tbody>
-  ${pr.rows.map(r => `<tr><td><a href="#/eq/${r.u}?t=${t}"><b class="nm-l">${esc(unitName(r.u))}</b><b class="nm-s">${esc(abbr(r.u))}</b></a>${isTF(r.u) ? '' : ` <span class="dim">${esc(bayTitle(r.u))}</span>`}</td>
+  ${pr.rows.map(r => `<tr><td><a href="#/eq/${r.u}?t=${t}"><span class="nm-l">${bay2(r.u, true)}</span><span class="nm-s">${bay2(r.u)}</span></a>${isTF(r.u) ? '' : ` <span class="dim">${esc(bayTitle(r.u))}</span>`}</td>
     <td class="pg-c">${pm(r.pct)}${pt(r.prog, r.target, r.pop, adm ? `<input class="tgt" type="number" min="0" data-tgt="${t}|${fy}|${esc(r.u)}" value="${r.override ? r.target : ''}" placeholder="${r.auto}" title="Admin: target (blank = calculated)">` : '', `${r.override && !adm ? ' <span class="tag ver" title="Set by admin">set</span>' : ''}${r.extra ? ` <span class="dim" title="Tested though not due">+${r.extra}</span>` : ''}`)}</td>
     <td class="pg-pcc">${pc(r.pct)}</td>
     <td class="pg-c">${ld(r.last, r.next, r.by && r.next && (!r.last || r.by.last !== r.last) ? `<div class="due-by">${esc(r.by.k)} · ${r.by.last ? 'last ' + fmtDate(r.by.last) : 'never tested'}</div>` : '')}</td><td class="pg-c"><b class="pg-pend">${Math.max(0, r.target - r.prog)}</b></td></tr>`).join('')}
@@ -915,7 +928,8 @@ export function classOf(t, e) {
 function rankLabel(t, e) {
   const ph = /^[RYB]$/.test(e.ph) ? e.ph : '', sm = matchMedia('(max-width:640px)').matches;
   const own = fullName(t, e.u, e.sub, false, true), bay = sm ? abbr(e.u) : unitName(e.u).replace(/^Bay (\d+) - /, 'Bay $1 ');
-  return [bay, ph, own.replace(new RegExp('^' + (ph ? ph + 'ph,? ?' : '')), '')].filter(Boolean).join(' · ');
+  const rest = [ph, own.replace(new RegExp('^' + (ph ? ph + 'ph,? ?' : '')), '').replace(new RegExp('^(Bay )?' + e.u + '\\b,? ?'), '')].filter(Boolean).join(' · ');
+  const [b1, b2] = bay2Lines(e.u); return [b1, [b2, rest].filter(Boolean).join(' · ')];
 }
 function rankChart(t, M, i, mount) {
   const p = RANKP[t][i], cv = $('#rankCv2', mount); if (!cv) return;
@@ -926,7 +940,7 @@ function rankChart(t, M, i, mount) {
   const rows = M.elements.filter(e => e.L && p.get(e.L) != null && classOf(t, e) === cls).map(e => ({ e, v: p.get(e.L), sev: cellSev(t, p.k, p.get(e.L), e.L) || 'ok' }))
     .sort((a, b) => p.asc ? a.v - b.v : (p.abs ? Math.abs(b.v) - Math.abs(a.v) : b.v - a.v)).slice(0, 40);
   const old = Chart.getChart(cv); if (old) old.destroy();
-  cv.parentElement.style.height = Math.max(160, 40 + rows.length * 19) + 'px';
+  cv.parentElement.style.height = Math.max(160, 40 + rows.length * 32) + 'px';
   const c = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const col = { ok: c('--brand-2'), watch: c('--watch'), alert: c('--alert'), critical: c('--crit') };
   new Chart(cv, { type: 'bar', data: { labels: rows.map(r => rankLabel(t, r.e)), datasets: [{ data: rows.map(r => r.v), backgroundColor: rows.map(r => col[r.sev] + (r.sev === 'ok' ? '99' : '')), borderRadius: 4, barThickness: 13 }] },
