@@ -16,7 +16,7 @@ const KEY_EDITS = 'ehv-edits-v1', KEY_NEW = 'ehv-new-v1', KEY_PIN = 'ehv-admin-p
 const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 
 export const ELEM = {   // what one monitored element is, per test
-  ct: r => `${r.unit}|${r.ph}`, cb_crm: r => `${r.unit}|${r.ph}`, cb_timing: r => `${r.unit}|${r.ph}`, la: r => `${r.unit}|${r.ph}`,
+  ct: r => `${r.unit}|${r.ph}`, cb_crm: r => `${r.unit}|${r.ph}`, cb_timing: r => `${r.unit}|${r.ph}`, sf6: r => `${r.unit}|${r.ph}`, la: r => `${r.unit}|${r.ph}`,
   bushing: r => `${r.unit}|${r.ph}|${r.pos}`, winding: r => `${r.unit}|${r.ph}|${r.acting}`,
   dga: r => `${r.unit}|${r.ph}|${r.pos === 'OLTC' ? 'OLTC' : 'Main tank'}`,   // top & bottom samples = one tank
 };

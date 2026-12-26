@@ -1,33 +1,33 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.0946';
-import { startLive, onLive } from './live.js?v=20261226.0946';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.0946';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.0946';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.0946';
-import { IC, LOGO } from './icons.js?v=20261226.0946';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.0946';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.0946';
-import { art, skyline } from './art.js?v=20261226.0946';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.0946';
-import { testHeader } from './testviz.js?v=20261226.0946';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.0946';
-import { explorePage } from './explore.js?v=20261226.0946';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.0946';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.0946';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.0946';
-import { loadSap, sapSection } from './sap.js?v=20261226.0946';
-import { loadBushings, libraryPage } from './library.js?v=20261226.0946';
-import { casePage } from './casefile.js?v=20261226.0946';
-import { otherPage } from './othertests.js?v=20261226.0946';
-import { worksPage } from './works.js?v=20261226.0946';
-import { bayArt } from './bayart.js?v=20261226.0946';
-import { puCards, puPage } from './pu.js?v=20261226.0946';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.0946';
-import { downloadsPage } from './downloads.js?v=20261226.0946';
-import { initMotion, pageMotion } from './motion.js?v=20261226.0946';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.0946';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.0946';
-import { refresh } from './data.js?v=20261226.0946';
-import { initPickers } from './picker.js?v=20261226.0946';
+import { entryPage, mountLiveChip } from './entry.js?v=20261226.1013';
+import { startLive, onLive } from './live.js?v=20261226.1013';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1013';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1013';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1013';
+import { IC, LOGO } from './icons.js?v=20261226.1013';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1013';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1013';
+import { art, skyline } from './art.js?v=20261226.1013';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1013';
+import { testHeader } from './testviz.js?v=20261226.1013';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1013';
+import { explorePage } from './explore.js?v=20261226.1013';
+import { loadExtra, extraUnits } from './extra.js?v=20261226.1013';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1013';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1013';
+import { loadSap, sapSection } from './sap.js?v=20261226.1013';
+import { loadBushings, libraryPage } from './library.js?v=20261226.1013';
+import { casePage } from './casefile.js?v=20261226.1013';
+import { otherPage } from './othertests.js?v=20261226.1013';
+import { worksPage } from './works.js?v=20261226.1013';
+import { bayArt } from './bayart.js?v=20261226.1013';
+import { puCards, puPage } from './pu.js?v=20261226.1013';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1013';
+import { downloadsPage } from './downloads.js?v=20261226.1013';
+import { initMotion, pageMotion } from './motion.js?v=20261226.1013';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.1013';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1013';
+import { refresh } from './data.js?v=20261226.1013';
+import { initPickers } from './picker.js?v=20261226.1013';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -83,6 +83,17 @@ const TV = {
     ],
     cols: [['Bay', r => `<a href="#/eq/${r.unit}">${unitName(r.unit)}</a>`], ['kV', r => kvOf(r.unit), 'r'], ['Ph', r => phase(r.ph)], ['Tested', r => fmtDate(r.date)],
       ['C pF', r => fmt(r.v.C, 1), 'r'], ['Tan δ %', r => fmt(r.v.tand, 3), 'r', r => r.v.tand > 0.7], ['Amb °C', r => fmt(r.v.temp, 0), 'r'], ['ΔC %', (r, s) => fmt(pctC(s)(r), 1), 'r'], ['Remark', r => `<span class="dim">${esc(r.rem)}</span>`]],
+  },
+  sf6: {
+    group: r => r.unit, groupLabel: r => unitName(r.unit, true), series: r => r.ph,
+    metrics: [
+      { k: 'ppm', label: 'Moisture (ppm)', unit: 'ppm', limits: [{ y: 1700, label: 'Report limit 1700 ppm', sev: 'alert' }] },
+      { k: 'dp', label: 'Dew point (°C)', unit: '°C', limits: [{ y: -14, label: 'Report limit −14 °C', sev: 'alert' }] },
+      { k: 'rh', label: 'Relative humidity (%)', unit: '%', limits: [{ y: 2.7, label: 'Report ref. 2.7 %', sev: 'alert' }] },
+    ],
+    cols: [['Bay', r => `<a href="#/eq/${r.unit}">${unitName(r.unit)}</a>`], ['Ph', r => phase(r.ph)], ['Tested', r => fmtDate(r.date)],
+      ['Dew point °C', r => fmt(r.v.dp, 1), 'r', r => r.v.dp > -14], ['RH %', r => fmt(r.v.rh, 2), 'r', r => r.v.rh > 2.7], ['Gas °C', r => fmt(r.v.temp, 1), 'r'], ['Moisture ppm', r => fmt(r.v.ppm, 0), 'r', r => r.v.ppm > 1700], ['Remark', r => `<span class="dim">${esc(r.rem)}</span>`]],
+    note: '<b>Reading the numbers.</b> A dew point further below zero means drier gas. The report judges each pole against moisture ≤ 1700 ppm, dew point ≤ −14 °C and RH ≤ 2.7 %; circular 06961 (Sr 31) asks for the test every 2 years but sets no limit. A phase reading well above its neighbours, even inside the limit, is worth trending.',
   },
   cb_timing: {
     group: r => r.unit, groupLabel: r => unitName(r.unit, true), series: r => r.ph,
@@ -252,7 +263,7 @@ function hiCard(u) {
 
 function hiPanel(u) {
   const h = assetHealth(u); if (!h) return '';
-  const names = isTF(u) ? { dga: 'Dissolved gases', oil: 'Oil quality', winding: 'Winding insulation', bushing: 'Bushings' } : { cb_crm: 'Breaker contacts', cb_timing: 'Breaker mechanism', ct: 'CT insulation', la: 'Surge arresters' };
+  const names = isTF(u) ? { dga: 'Dissolved gases', oil: 'Oil quality', winding: 'Winding insulation', bushing: 'Bushings' } : { cb_crm: 'Breaker contacts', cb_timing: 'Breaker mechanism', sf6: 'Breaker SF6 gas', ct: 'CT insulation', la: 'Surge arresters' };
   const bar = (k) => { const f = h.factors[k]; if (!f) return `<div class="hi-bar"><span class="dim">${names[k]} <span class="dim">· no data</span></span><div class="track"></div><span class="val dim">n/a</span></div>`;
     const bb = HI_BANDS.find(b => f.score >= b[0]); return `<div class="hi-bar" title="${esc(chem(f.why))}"><span>${esc(f.label)} <span class="dim">· ${h.weights[k]}%</span></span><div class="track"><div class="fill bg-${bb[1]}" style="width:${Math.max(2, f.score)}%"></div></div><span class="val">${Math.round(f.score)}</span></div><div class="note hi-why">${esc(chem(f.why))}</div>`; };
   return `<div class="hi-panel">
@@ -416,7 +427,7 @@ function vTest(t, q) {
   const fs = findings().filter(x => x.t === t);
   const chip = (k, l) => { const s = ['all', '400', '220'].includes(k) ? null : unitStatus(k, t); return `<a class="chip ${f === k ? 'on' : ''}" href="#/test/${t}${k === 'all' ? '' : '?u=' + k}">${s && SEV[s] >= 2 ? `<span class="dot ${s}"></span>` : ''}${esc(l)}</a>`; };
   const A = analytics(t, recs(t));
-  const heroArt = art(t === 'cb_crm' || t === 'cb_timing' ? 'breaker2' : t === 'ct' ? 'ct' : t === 'la' ? 'la' : 'transformer', { alt: T.name });
+  const heroArt = art(t === 'cb_crm' || t === 'cb_timing' || t === 'sf6' ? 'breaker2' : t === 'ct' ? 'ct' : t === 'la' ? 'la' : 'transformer', { alt: T.name });
   view().innerHTML = `${testHeader(t, heroArt, `${circularBtn(t === 'ct' ? 18 : T.sr, 'Circular scan')}<button class="btn" data-norms>${IC.standards}Norms & standards</button>${printBtn}${pageShareButtons(T.name)}`)}
     <div id="v4"></div>
     <div class="sec-h mt-l"><h2>More analysis</h2><span class="note">reference · click to expand</span></div>
@@ -432,8 +443,8 @@ function vTest(t, q) {
 function vTests() {
   setCrumbs([['Tests']]);
   const fy = curFY();
-  const KIND = { bushing: 'transformer', winding: 'transformer', dga: 'transformer', ct: 'ct', cb_crm: 'breaker2', cb_timing: 'breaker2', la: 'la' };
-  const WHAT = { bushing: 'HV, IV, LV and neutral bushings of every ICT phase unit, the spare ICT and the bus reactor', winding: 'insulation between windings and to earth of every transformer and reactor unit', dga: 'gases dissolved in the oil of the main tank and the OLTC, with oil quality', ct: 'insulation of every 400 kV and 220 kV current transformer', cb_crm: 'main-contact resistance of every breaker pole', cb_timing: 'trip and close times of every breaker pole', la: 'third-harmonic resistive leakage current of every lightning arrester' };
+  const KIND = { bushing: 'transformer', winding: 'transformer', dga: 'transformer', ct: 'ct', cb_crm: 'breaker2', cb_timing: 'breaker2', sf6: 'breaker2', la: 'la' };
+  const WHAT = { bushing: 'HV, IV, LV and neutral bushings of every ICT phase unit, the spare ICT and the bus reactor', winding: 'insulation between windings and to earth of every transformer and reactor unit', dga: 'gases dissolved in the oil of the main tank and the OLTC, with oil quality', ct: 'insulation of every 400 kV and 220 kV current transformer', cb_crm: 'main-contact resistance of every breaker pole', cb_timing: 'trip and close times of every breaker pole', sf6: 'moisture (dew point) of the SF6 gas in every breaker pole', la: 'third-harmonic resistive leakage current of every lightning arrester' };
   const ring = (p) => { const r = 34, c = 2 * Math.PI * r; return `<svg viewBox="0 0 84 84" class="tc-rg"><circle cx="42" cy="42" r="${r}" class="bg"/><circle cx="42" cy="42" r="${r}" class="fg" stroke-dasharray="${c * Math.min(1, p / 100)} ${c}" transform="rotate(-90 42 42)"/><text x="42" y="48" text-anchor="middle">${p}%</text></svg>`; };
   const cards = Object.values(TESTS).map(T => {
     const t = T.key, M = tModel(t), pr = progress(t, M, fy);
@@ -496,7 +507,7 @@ function vNorms(q) {
 
 function vStandards() {
   setCrumbs([['Industry standards']]);
-  const tmap = { bushing: 1, winding: 3, ct: 18, cb_crm: 24, cb_timing: 26, la: 17, dga: 8, oil: 10 };
+  const tmap = { bushing: 1, winding: 3, ct: 18, cb_crm: 24, cb_timing: 26, sf6: 31, la: 17, dga: 8, oil: 10 };
   view().innerHTML = pageHead('Reference · benchmarking', 'Circular vs industry standards', esc(DB.standards.disclaimer), printBtn)
     + `<div class="callout warn mb"><b>Five gaps between the circular and current practice.</b><ol style="margin:6px 0 0;padding-left:20px"><li>Fixed absolute limits, where the industry trends each piece of equipment against its own baseline and its sister phases.</li><li>A generic temperature correction applied to bushings.</li><li>DGA still on the IEEE C57.104-<b>2008</b> table, with no rate-of-change rule and no OLTC-specific method.</li><li>No pole-discrepancy limit for breakers.</li><li>A 400 kV CRM limit that every healthy breaker here fails (per-break vs per-pole).</li></ol></div>
     <div class="grid g2">${Object.entries(DB.standards.tests).map(([k, b]) => `<div class="card"><div class="card-h"><span style="width:18px;color:var(--brand-2)">${IC[k] || IC.standards}</span><h3>${esc(b.title)}</h3><div class="sp"></div>${tmap[k] ? circularBtn(tmap[k], 'Circular') : ''}</div><div class="card-b">${b.items.map(stdRow).join('')}</div></div>`).join('')}</div>`;
@@ -654,6 +665,7 @@ const TEST_ABOUT = {
   dga: 'Gases dissolved in the oil reveal the energy and nature of internal faults: H₂ for partial discharge, C₂H₂ for arcing, C₂H₄ for hot spots, CO/CO₂ for paper. Paired with the oil-quality tests (BDV, water).',
   ct: 'Capacitance and tan δ of oil-paper CT insulation through the test tap. CT explosions in the yard are usually preceded by a steady tan δ rise.',
   cb_crm: 'Micro-ohm resistance of each pole\'s main current path at about 100 A DC. Contact wear, erosion or a loose terminal palm raise resistance and heating.',
+  sf6: 'Moisture in the SF6 gas of each pole, read as dew point and ppm. Wet gas forms acids and conductive films during arcing, lowers dielectric strength, and points to a leaking seal or a saturated filter.',
   cb_timing: 'Open and close times of each pole for both trip coils. Slowing mechanisms extend fault-clearing time, and pole spread raises switching over-voltages.',
   la: 'Third-harmonic resistive leakage of ZnO arresters (Icorr), measured before and after the monsoon. A rising resistive current signals block degradation before thermal runaway.',
 };
@@ -663,6 +675,7 @@ const KM = {
   winding: { label: 'tan δ @20 °C', unit: '%', dp: 3, get: r => r.v.tand20, sub: r => `${r.ph}-ph ${r.acting}`, th: [[1.0, 'critical'], [0.7, 'alert'], [0.5, 'watch']], limitNote: 'Circular: 0.7 %. IEEE C57.152: ≤ 0.5 % for a new unit.' },
   ct: { label: 'corrected tan δ', unit: '%', dp: 3, get: r => r.v.tand20, sub: r => `${r.ph}-ph`, th: [[1.0, 'critical'], [0.7, 'alert'], [0.5, 'watch']], limitNote: 'Circular: 0.7 % with 0.1 %/yr maximum rise. IEC 61869-1 routine limit 0.5 %.' },
   cb_crm: { label: 'contact resistance', unit: 'µΩ', dp: 1, get: r => r.v.R, sub: r => `${r.ph}-ph`, th: r => [[LIM.crm[kvOf(r.unit)], 'alert']], limitNote: 'Circular: 400 kV 50 µΩ, 220 kV 100 µΩ. Every 400 kV pole exceeds 50 µΩ, which suggests a per-break figure (see findings).' },
+  sf6: { label: 'moisture', unit: 'ppm', dp: 0, get: r => r.v.ppm ?? null, sub: r => r.ph === '-' ? 'single' : `${r.ph}-ph`, th: () => [[1700, 'alert'], [1360, 'watch']], limitNote: 'Test-report limits: moisture ≤ 1700 ppm, dew point ≤ −14 °C, RH ≤ 2.7 %. Circular 06961 (Sr 31) sets the interval, 2 years, but gives no limit. Watch from 80 % of 1700 ppm.' },
   cb_timing: { label: 'trip time', unit: 'ms', dp: 1, get: r => Math.max(r.v.open1 ?? 0, r.v.open2 ?? 0) || null, sub: r => `${r.ph}-ph`, th: r => [[LIM.trip[kvOf(r.unit)], 'alert'], [LIM.trip[kvOf(r.unit)] * 0.92, 'watch']], limitNote: 'Circular trip limit: 400 kV 25 ms, 220 kV 35 ms (max of TC1 / TC2 shown). Watch from 92 % of limit.' },
   la: { label: 'Icorr', unit: 'µA', dp: 0, get: r => r.v.Icorr, sub: r => `${r.ph}-ph`, th: [[350, 'critical'], [150, 'alert']], limitNote: 'Circular: up to 150 µA normal · 150–350 µA stack-wise IR test · beyond 350 µA replace.' },
   dga: { label: 'TDCG (main tank)', unit: 'ppm', dp: 0, get: r => r.pos === 'OLTC' ? null : r.v.TDCG, sub: r => `${r.ph !== '-' ? r.ph + '-ph ' : ''}${r.pos}`, th: [[4630, 'critical'], [1920, 'alert'], [720, 'watch']], limitNote: 'TDCG recomputed from the six combustible gases. IEEE C57.104-2008 conditions: 720 / 1920 / 4630 ppm.' },

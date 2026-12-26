@@ -5,9 +5,9 @@
 //   220 kV — line bays: single ACSR Zebra; ICT IV bays and TBC: twin ACSR Zebra;
 //            bus coupler: IPS tube between equipment with quad-conductor jumpers to the buses.
 // Tie bays, the bus coupler and the TBC have no lightning arrester. One pole of three is drawn.
-import { DB, unitName, kvOf } from './data.js?v=20261226.0946';
-import { unitStatus, worst, SEV_LABEL } from './rules.js?v=20261226.0946';
-import { esc } from './ui.js?v=20261226.0946';
+import { DB, unitName, kvOf } from './data.js?v=20261226.1013';
+import { unitStatus, worst, SEV_LABEL } from './rules.js?v=20261226.1013';
+import { esc } from './ui.js?v=20261226.1013';
 
 const DIAS = [['401', '402', '403'], ['404', '405', '406'], ['407', '408', '409'], ['410', '411', '412'], ['413', '414', '415']];
 const ENDS = {
@@ -126,7 +126,7 @@ const CONDUCTOR = { ips: ['IPS aluminium tube', ips], single: ['single ACSR Zebr
 function sequence(u) {
   const kv = kvOf(u), D = DIAS.find(d => d.includes(u)), k = D ? D.indexOf(u) : -1;
   const fut = /FUTURE/i.test(DB.site.bays[u] || '');
-  const ct_ = has(u, 'ct') || fut, cb_ = has(u, 'cb_crm') || has(u, 'cb_timing') || fut, la_ = has(u, 'la');
+  const ct_ = has(u, 'ct') || fut, cb_ = has(u, 'cb_crm') || has(u, 'cb_timing') || has(u, 'sf6') || fut, la_ = has(u, 'la');
   const dev = (laOn = la_) => [['iso'], cb_ && ['cb'], ct_ && ['ct'], ['iso'], laOn && ['la']].filter(Boolean);
   if (u === '200') return [['bus', '220 kV Main Bus', 'via ICT IV bay', true], ['la'], ['end']];
   if (u === '400') return [['bus', '400 kV Bus-II', 'Y-phase · keeps the spare charged'], ['iso'], ['cb'], ['ct'], ['la'], ['end']];
@@ -153,7 +153,7 @@ export function bayArt(u) {
   const items = seq.map(([kind, a, b, c], i) => {
     const x = xs[i];
     if (kind === 'iso') return { kind, ...isolator(x), lab: `<text x="${x}" y="${GY + 22}" text-anchor="middle" class="ba-n ba-dim">Isolator</text>` };
-    if (kind === 'cb') { const s = fut ? 'none' : stOf(u, ['cb_crm', 'cb_timing']); return { kind, ...breaker(x, kv, s), lab: label(x, 'SF6 circuit breaker', fut ? 'proposed' : `CB · ${SEV_LABEL[s] || 'no data'}`, `#/eq/${u}?t=cb_crm`, s) }; }
+    if (kind === 'cb') { const s = fut ? 'none' : stOf(u, ['cb_crm', 'cb_timing', 'sf6']); return { kind, ...breaker(x, kv, s), lab: label(x, 'SF6 circuit breaker', fut ? 'proposed' : `CB · ${SEV_LABEL[s] || 'no data'}`, `#/eq/${u}?t=cb_crm`, s) }; }
     if (kind === 'ct') { const s = fut ? 'none' : stOf(u, ['ct']); return { kind, ...ct(x, s), lab: label(x, 'Current transformer', fut ? 'proposed' : `CT · ${SEV_LABEL[s] || 'no data'}`, `#/eq/${u}?t=ct`, s) }; }
     if (kind === 'la') { const s = stOf(u, ['la']); used.add(dropT); return { kind, ...arrester(x, kv, s, CONDUCTOR[dropT][1]), lab: label(x, 'Lightning arrester', `LA · ${SEV_LABEL[s] || 'no data'}`, `#/eq/${u}?t=la`, s) }; }
     if (kind === 'bus') return { kind, ...busEnd(x, a, b, c) };

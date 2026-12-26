@@ -1,10 +1,10 @@
 // Test page header: engineering facts as compact cards, a test-principle diagram (SVG) per test and
 // an at-a-glance strip computed from the data.
-import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20261226.0946';
-import { LIM, schedule, statusOf } from './rules.js?v=20261226.0946';
-import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName } from './results.js?v=20261226.0946';
-import { esc } from './ui.js?v=20261226.0946';
-import { IC } from './icons.js?v=20261226.0946';
+import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20261226.1013';
+import { LIM, schedule, statusOf } from './rules.js?v=20261226.1013';
+import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName } from './results.js?v=20261226.1013';
+import { esc } from './ui.js?v=20261226.1013';
+import { IC } from './icons.js?v=20261226.1013';
 
 const SR = '@SR';   // replaced by the test's circular serial number
 const FI = { '⚡': IC.bolt, '🌡': IC.thermo, '⚑': IC.flag, '🧪': IC.dga, '🛢': IC.drop, '📈': IC.trend, '🔧': IC.wrench, '⏱': IC.timer, '⚠': IC.alert, '☂': IC.umbrella };
@@ -22,6 +22,8 @@ export const FACTS = {
     F('🔧', 'If high', 'clean / tighten / check contacts', 'DCRM for detail'), F('⟳', 'Interval', 'every 2 years', SR)],
   cb_timing: [F('⏱', 'Trip time', `≤ ${LIM.trip[400]} ms (400) · ≤ ${LIM.trip[220]} ms (220)`, 'TC1 and TC2'), F('⏱', 'Close time', `≤ ${LIM.close} ms`, 'circular'), F('≋', 'Pole spread', '≤ 3.3 ms open · 5 ms close', 'IEC 62271-100'), F('⇄', 'C-O time', 'recorded', 'TC1 and TC2'),
     F('🔧', 'If slow', 'lubricate · coil current', 'travel curve'), F('⟳', 'Interval', 'every 2 years', SR)],
+  sf6: [F('◌', 'Measured', 'dew point · RH · ppm', 'per pole, at gas pressure'), F('⚑', 'Moisture', `≤ ${LIM.sf6.ppm} ppm`, 'test-report limit'), F('❄', 'Dew point', `≤ ${LIM.sf6.dp} °C`, 'test-report limit'), F('%', 'RH', `≤ ${LIM.sf6.rh} %`, 'test-report reference'),
+    F('🔧', 'If wet', 'leak check · filter / gas treatment', 'repeat after top-up'), F('⟳', 'Interval', 'every 2 years', 'circular 06961, Sr 31 (no limit set)')],
   la: [F('∿', 'Measured', 'Itotal · Ith · Icorr', '3rd-harmonic resistive'), F('⚑', 'Icorr', '≤ 150 µA normal', 'circular'), F('⚠', 'Replace', '> 350 µA', 'circular'), F('☂', 'Seasons', 'pre- & post-monsoon', 'Apr–May · Oct–Nov'),
     F('🌡', 'Compare', 'same season, same LA', 'ambient affects Ith'), F('⟳', 'Interval', 'half-yearly', SR)],
 };
@@ -79,6 +81,17 @@ function principle(t) {
       <rect x="150" y="4" width="80" height="32" rx="8" fill="#e6f5ec" stroke="#34557a" stroke-width="1.4"/>${T(190, 19, 'mV', 11.5)}${T(190, 31, 'sense', 9.5, '#5b6675', 'middle', 500)}
       ${T(190, 198, 'R = V / I   (4-wire Kelvin: leads do not add resistance)', 10.5, '#0b3d6e')}</g>
     <g transform="translate(14 244)" font-family="Fira Sans,Arial,sans-serif" font-size="10" fill="#475569"><path d="M0 -2h22" stroke="#c2410c" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/><text x="28" y="1.5">test current (direction of travel)</text><path d="M190 -2h22" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 3"/><text x="218" y="1.5">voltage sense leads</text></g>`;
+  if (t === 'sf6') {
+    const bar = (x, w, c) => `<rect x="${x}" y="186" width="${w}" height="12" rx="3" fill="${c}"/>`;
+    return DEF + `<g transform="translate(0 6)">${T(210, 14, 'Gas drawn from the pole through a dew-point hygrometer', 11, '#5b6675', 'middle', 600)}
+      <rect x="40" y="40" width="70" height="120" rx="12" fill="#eef3f8" stroke="#34557a" stroke-width="1.6"/>${T(75, 34, 'CB pole', 10.5)}
+      ${[0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${58 + (i % 3) * 17}" cy="${70 + Math.floor(i / 3) * 40 + (i % 2) * 8}" r="4" fill="#9fb8d6"/>`).join('')}${T(75, 150, 'SF6', 12, '#0b3d6e')}
+      <path d="M110 100H170" stroke="#0f766e" stroke-width="3" fill="none"/><path d="M170 100H200" stroke="#0f766e" stroke-width="3" stroke-dasharray="5 3"/>${T(150, 92, 'DN8 hose', 9.5, '#5b6675', 'middle', 500)}
+      <rect x="200" y="60" width="130" height="86" rx="10" fill="#fff" stroke="#34557a" stroke-width="1.6"/>${T(265, 54, 'Hygrometer (chilled mirror)', 10.5)}
+      <rect x="214" y="72" width="102" height="34" rx="5" fill="#0b3d6e"/>${T(265, 95, '−35.4 °C', 15, '#e6f5ec', 'middle', 700)}${T(265, 124, 'RH 0.30 %  ·  211 ppm', 10.5, '#1d2a36', 'middle', 600)}
+      <path d="M330 100H380V130" stroke="#94a3b8" stroke-width="2" fill="none"/>${T(380, 146, 'vent / recover', 9.5, '#5b6675', 'middle', 500)}
+      ${bar(40, 340, '#e6edf5')}${bar(68, 69, "#3f7d5a")}<path d="M380 182v20" stroke="#b42318" stroke-width="2"/>${T(380, 216, '1700 ppm limit', 9.5, '#b42318')}${T(106, 216, 'Karjat range 139–486 ppm', 9.5, '#3f7d5a', 'start', 600)}</g>`;
+  }
   if (t === 'cb_timing') {
     const lane = (y, lab, open, c, k) => `${T(40, y + 4, lab, 10.5, c, 'end')}<path class="tv-lane l${k}" pathLength="1" d="M48 ${y}H${48 + open}" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M${48 + open} ${y}H380" stroke="${c}" stroke-width="2" stroke-dasharray="3 4" class="tv-after l${k}"/>`;
     return DEF + `<g transform="translate(0 10)">${T(210, 14, 'Trip command → main contacts part (open time)', 11, '#5b6675', 'middle', 600)}
@@ -116,7 +129,7 @@ function glance(t) {
   return `<div class="glance g5">
     ${card('Population', M.elements.length, `${NOUN[t][1]} in ${M.units.length} ${['bushing', 'winding', 'dga'].includes(t) ? 'units' : 'bays'}`)}
     ${card(`Tested in FY ${curFY()}`, `${testedFY}`, `${M.elements.length ? Math.round(testedFY / M.elements.length * 100) : 0} % of population · latest ${lastAll ? fmtDate(lastAll) : '—'}`)}
-    ${card('Beyond circular limit', bad, bad ? `${bad === 1 ? NOUN[t][0] : NOUN[t][1]} for planned action` : 'all within the circular limit', bad ? 'bad' : 'good')}
+    ${card(t === 'sf6' ? 'Beyond report limit' : 'Beyond circular limit', bad, bad ? `${bad === 1 ? NOUN[t][0] : NOUN[t][1]} for planned action` : (t === 'sf6' ? 'all within the test-report limits' : 'all within the circular limit'), bad ? 'bad' : 'good')}
     ${card('Overdue', od, `${od === 1 ? 'bay / unit' : 'bays / units'} past the due date${nx ? ` · next ${fmtDate(nx.due)}` : ''}`, od ? 'bad' : 'good')}
     ${card(`Highest ${P.label.replace(/ \(.*\)/, '')}`, worst ? `${fmt(worst.v, P.dp)} <i>${P.unit}</i>` : '—', worst ? esc(fullName(t, worst.e.u, worst.e.sub)) : '', '')}
   </div>`;

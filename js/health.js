@@ -1,8 +1,8 @@
 // Transformer Health Index — weighted-factor method in the spirit of CIGRE TB 761 and
 // Jahromi et al. (2009). Indicative only: weights and break-points are set here, openly,
 // so S.E. PAC can tune them. Each factor keeps the reading that drove its score.
-import { DB, recs, groupBy } from './data.js?v=20261226.0946';
-import { LIM } from './rules.js?v=20261226.0946';
+import { DB, recs, groupBy } from './data.js?v=20261226.1013';
+import { LIM } from './rules.js?v=20261226.1013';
 
 const lerp = (x, pts) => {           // piecewise-linear: pts = [[x,score],...] ascending x
   if (x <= pts[0][0]) return pts[0][1];
@@ -81,8 +81,8 @@ export function gaugeSVG(hi, size = 76) {
 // CRM is scored against the fleet median of the same voltage class (healthy-fleet
 // baseline), because the circular's 400 kV 50 µΩ figure does not match per-pole
 // measurement (see finding); the circular limit is still shown on every chart.
-import { kvOf, done } from './data.js?v=20261226.0946';
-export const BAY_WEIGHTS = { cb_crm: 20, cb_timing: 20, ct: 30, la: 30 };
+import { kvOf, done } from './data.js?v=20261226.1013';
+export const BAY_WEIGHTS = { cb_crm: 20, cb_timing: 20, sf6: 10, ct: 30, la: 30 };
 const med = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const latestPh = (t, unit) => latestBy(recsOK(t, { unit }).filter(done), r => r.ph);
 
@@ -103,6 +103,12 @@ export function bayHealth(unit) {
     const spread = (k) => { const v = tm.map(r => r.v[k]).filter(x => x != null); return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
     if (spread('close') > 5 || spread('open1') > 3.33) sc = Math.min(sc, 70);
     f.cb_timing = { score: sc, label: 'Breaker mechanism', why: `trip ${op.toFixed(1)} ms (limit ${trip}) · close ${cl ? cl.toFixed(1) : '—'} ms (limit 150)${spread('close') > 5 ? ` · close-pole spread ${spread('close').toFixed(1)} ms` : ''}`, date: tm[0].date };
+  }
+  const sf = latestPh('sf6', unit).filter(r => r.v.ppm != null);
+  if (sf.length) {
+    const hi = [...sf].sort((a, b) => b.v.ppm - a.v.ppm)[0], dpx = Math.max(...sf.map(r => r.v.dp ?? -99));
+    let sc = lerp(hi.v.ppm / 1700, [[0.5, 100], [0.8, 80], [1.0, 60], [1.3, 25], [1.6, 0]]); if (dpx > -14) sc = Math.min(sc, 50);
+    f.sf6 = { score: sc, label: 'Breaker SF6 gas', why: `max ${hi.v.ppm} ppm moisture (${hi.ph}-ph) vs 1700 ppm · warmest dew point ${dpx} °C vs −14 °C (test-report limits)`, date: hi.date };
   }
   const c = latestPh('ct', unit).filter(r => r.v.tand20 != null);
   if (c.length) {

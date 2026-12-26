@@ -1,8 +1,8 @@
 // Nameplate library: every nameplate in one place — ICTs, reactor, bushings, circuit breakers, and upload slots for the rest.
-import { DB, unitName, bayTitle } from './data.js?v=20261226.0946';
-import { esc, $, $$ } from './ui.js?v=20261226.0946';
-import { IC } from './icons.js?v=20261226.0946';
-import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20261226.0946';
+import { DB, unitName, bayTitle } from './data.js?v=20261226.1013';
+import { esc, $, $$ } from './ui.js?v=20261226.1013';
+import { IC } from './icons.js?v=20261226.1013';
+import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20261226.1013';
 
 let BU = null;
 export async function loadBushings() {
@@ -72,7 +72,7 @@ function registerGroups() {
   tf.push({ id: 'BUS_REACTOR', title: 'Bus Reactor · 125 MVAr', rows: [['main', 'Rating plate', ['Plate']], ['bush', 'Bushings', ['R', 'Y', 'B', 'Neutral']], ['ngr', 'Neutral equipment (NGR / neutral CT / LA)', ['NGR', 'Neutral CT', 'Neutral LA']], ['acc', 'Accessories', ['Buchholz', 'PRV', 'OTI', 'WTI', 'MOG', 'Cooler / MB']]] });
   const bayGroup = (kv) => Object.keys(bays).filter(b => b[0] === String(kv)[0] && b.length === 3 && !/future/i.test(bays[b])).sort().map(b => {
     const rows = [];
-    if (has('cb_crm', b) || has('cb_timing', b)) rows.push(['cb', 'Circuit breaker', /pole/i.test(cbInfo(b)?.operation || '') ? [...RYB.map(p => `Pole ${p}`), 'Mechanism'] : ['Breaker', 'Mechanism']]);
+    if (has('cb_crm', b) || has('cb_timing', b) || has('sf6', b)) rows.push(['cb', 'Circuit breaker', /pole/i.test(cbInfo(b)?.operation || '') ? [...RYB.map(p => `Pole ${p}`), 'Mechanism'] : ['Breaker', 'Mechanism']]);
     if (has('ct', b)) rows.push(['ct', 'Current transformers', RYB]);
     if (LINE400.includes(b) || LINE220.includes(b)) rows.push(['cvt', 'Line CVTs', RYB]);
     if (has('la', b)) rows.push(['la', 'Lightning arresters', RYB]);

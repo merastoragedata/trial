@@ -1,10 +1,10 @@
 // Data layer. Today it reads static JSON; later swap `source` for a DB adapter
 // (e.g. Supabase) that returns the same shapes: {substation, bays, units, records, issues}.
 
-import { recompute, newRows, ELEM, codOverrides } from './edit.js?v=20261226.0946';
+import { recompute, newRows, ELEM, codOverrides } from './edit.js?v=20261226.1013';
 export { ELEM };
 
-export const BUILD = '20261226.0946';  // set by tools/stamp_version.py
+export const BUILD = '20261226.1013';  // set by tools/stamp_version.py
 
 const JSON_SOURCE = {
   async load() {
@@ -21,12 +21,13 @@ export const TESTS = {
   ct:        { key: 'ct',        name: 'CT C & Tan δ',            short: 'CT tan δ',      sr: 18, eq: 'Current transformers',    icon: '⊙' },
   cb_crm:    { key: 'cb_crm',    name: 'CB contact resistance',   short: 'CB CRM',        sr: 24, eq: 'Circuit breakers',        icon: 'Ω' },
   cb_timing: { key: 'cb_timing', name: 'CB operating time',       short: 'CB timing',     sr: 26, eq: 'Circuit breakers',        icon: '⏱' },
+  sf6:       { key: 'sf6',       name: 'CB SF6 dew point',        short: 'SF6 dew point', sr: 31, eq: 'Circuit breakers',        icon: '◌' },
   la:        { key: 'la',        name: 'LA leakage current',      short: 'LA LCM',        sr: 17, eq: 'Lightning arresters',     icon: '↯' },
 };
 
 // A record counts as a completed test only if its key measurement is present
 // (a row with a date but "Rain! couldn't be tested" / "Crm taken" is not a completed test).
-export const KEY = { bushing: ['tand', 'C'], winding: ['tand', 'C'], ct: ['tand', 'C'], cb_crm: ['R'], cb_timing: ['open1', 'open2', 'close'], la: ['Icorr', 'Ith', 'Itotal'], dga: ['H2', 'CH4', 'CO', 'C2H2'] };
+export const KEY = { bushing: ['tand', 'C'], winding: ['tand', 'C'], ct: ['tand', 'C'], cb_crm: ['R'], cb_timing: ['open1', 'open2', 'close'], sf6: ['dp', 'ppm'], la: ['Icorr', 'Ith', 'Itotal'], dga: ['H2', 'CH4', 'CO', 'C2H2'] };
 export const done = (r) => !r.excluded && (KEY[r.t] || []).some(k => r.v[k] != null);
 
 export const DB = { site: null, norms: null, standards: null, today: new Date() };

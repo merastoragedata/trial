@@ -1,13 +1,13 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261226.0946';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261226.0946';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261226.0946';
-import { esc, $, $$, pill } from './ui.js?v=20261226.0946';
-import { upcomingFile } from './downloads.js?v=20261226.0946';
-import { orientPicker, wireOrient } from './xport.js?v=20261226.0946';
-import { extraInRange } from './extra.js?v=20261226.0946';
-import { isAdmin } from './edit.js?v=20261226.0946';
-import { IC } from './icons.js?v=20261226.0946';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261226.1013';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261226.1013';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261226.1013';
+import { esc, $, $$, pill } from './ui.js?v=20261226.1013';
+import { upcomingFile } from './downloads.js?v=20261226.1013';
+import { orientPicker, wireOrient } from './xport.js?v=20261226.1013';
+import { extraInRange } from './extra.js?v=20261226.1013';
+import { isAdmin } from './edit.js?v=20261226.1013';
+import { IC } from './icons.js?v=20261226.1013';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
@@ -18,7 +18,7 @@ const qs = (o) => '?' + Object.entries(o).filter(([, v]) => v != null && v !== '
 
 // the value(s) that matter most for each test — shown as the last result in the planning lists
 const KEYV = { ct: [['tand20', 'tan δ', '%', 3], ['C', 'C', 'pF', 1]], bushing: [['tand20', 'tan δ', '%', 3], ['C', 'C', 'pF', 1]], winding: [['tand20', 'tan δ', '%', 3], ['C', 'C', 'pF', 1]],
-  cb_crm: [['R', 'R', 'µΩ', 1]], cb_timing: [['open1', 'Trip TC1', 'ms', 1], ['open2', 'Trip TC2', 'ms', 1], ['close', 'Close', 'ms', 1]], la: [['Icorr', 'Icorr', 'µA', 0]], dga: [['TDCG', 'TDCG', 'ppm', 0], ['C2H2', 'C₂H₂', 'ppm', 1]] };
+  cb_crm: [['R', 'R', 'µΩ', 1]], cb_timing: [['open1', 'Trip TC1', 'ms', 1], ['open2', 'Trip TC2', 'ms', 1], ['close', 'Close', 'ms', 1]], sf6: [['dp', 'Dew pt', '°C', 1], ['ppm', 'Moisture', 'ppm', 0]], la: [['Icorr', 'Icorr', 'µA', 0]], dga: [['TDCG', 'TDCG', 'ppm', 0], ['C2H2', 'C₂H₂', 'ppm', 1]] };
 /** Last result as a neat grid: one row per record (phase badge first), one column per key value, label + unit in a header row. */
 export function keyGrid(t, recs, { phase = true } = {}) {
   const rs = recs.filter(Boolean); if (!rs.length) return '<span class="dim">—</span>';
@@ -92,7 +92,7 @@ export function pendingPage(mount, q, head) {
 
 // ------------------------------------------------------------------ results by date
 const KEYC = { ct: ['C', 'tand', 'temp', 'tand20', 'dTand', 'dC'], bushing: ['C', 'tand', 'temp', 'tand20', 'dTand', 'dC'], winding: ['C', 'tand', 'temp', 'tand20', 'dTand', 'dC'],
-  cb_crm: ['R', 'I'], cb_timing: ['open1', 'co1', 'close', 'open2', 'co2'], la: ['Ith', 'Icorr', 'Itotal', 'IRtot'], dga: ['H2', 'CH4', 'C2H4', 'C2H6', 'C2H2', 'CO', 'CO2', 'TDCG', 'BDV', 'H2O'] };
+  cb_crm: ['R', 'I'], cb_timing: ['open1', 'co1', 'close', 'open2', 'co2'], sf6: ['dp', 'rh', 'temp', 'ppm'], la: ['Ith', 'Icorr', 'Itotal', 'IRtot'], dga: ['H2', 'CH4', 'C2H4', 'C2H6', 'C2H2', 'CO', 'CO2', 'TDCG', 'BDV', 'H2O'] };
 export function resultsPage(mount, q, head) {
   const m = q.get('m') || 'fy', tSel = q.get('t') || 'all';
   const [fs, fe] = fyRange(curFY());

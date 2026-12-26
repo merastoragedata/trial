@@ -3,9 +3,9 @@
 //   220 kV — double main bus + transfer bus, with bus coupler (207) and TBC (208)
 // Breaker boxes are coloured by CB test health; feeder dots by CT / LA health;
 // transformer / reactor symbols by their own health. Everything is a link.
-import { DB, unitName, bayRaw } from './data.js?v=20261226.0946';
-import { unitStatus, worst } from './rules.js?v=20261226.0946';
-import { esc } from './ui.js?v=20261226.0946';
+import { DB, unitName, bayRaw } from './data.js?v=20261226.1013';
+import { unitStatus, worst } from './rules.js?v=20261226.1013';
+import { esc } from './ui.js?v=20261226.1013';
 
 const has = (u, ts) => DB.records.some(r => r.unit === u && ts.includes(r.t));
 const st = (u, ts) => has(u, ts) ? worst(ts.map(t => unitStatus(u, t))) : 'none';
@@ -13,7 +13,7 @@ const short = (u) => (bayRaw(u) || '').replace(/^\d+\s*kV\s*/i, '').replace(/KAR
 const isFuture = (u) => /FUTURE/i.test(bayRaw(u));
 
 function cb(x, y, u, label) {
-  const s = st(u, ['cb_crm', 'cb_timing']);
+  const s = st(u, ['cb_crm', 'cb_timing', 'sf6']);
   return `<a href="#/eq/${u}" class="cb st-${s}${isFuture(u) ? ' fut' : ''}" aria-label="Breaker ${u} — ${esc(bayRaw(u))}"><title>Bay ${u} CB · ${esc(bayRaw(u))} · ${s === 'none' ? 'no CB test data' : 'CB tests: ' + s}</title>
     <rect x="${x - 17}" y="${y - 13}" width="34" height="26"/><text x="${x}" y="${y + 3.5}" text-anchor="middle">${label || u}</text></a>`;
 }
