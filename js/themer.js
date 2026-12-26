@@ -69,6 +69,7 @@
     ['density', 'Spacing', { compact: 'Compact', standard: 'Standard', comfortable: 'Comfortable' }],
     ['shadow', 'Shadows', { none: 'Flat, no shadow', soft: 'Soft', lifted: 'Lifted', deep: 'Deep' }],
     ['border', 'Panel borders', { hairline: 'Hairline', solid: 'Solid 1.5 px', none: 'None' }],
+    ['scene', 'Top scene (animated)', { cycle: 'All scenes, changing every 20 s', substation: 'EHV substation', river: 'River crossing', wind: 'Wind farm on the hills', thermal: 'Thermal power plant', patriotic: 'Tricolour', hydro: 'Hydro dam', solar: 'Solar park', drone: 'Drone inspecting a substation', nature: 'Western Ghats nature', none: 'None' }],
     ['bg', 'Page background', { grid: 'Drawing grid', dots: 'Dot grid', plain: 'Plain', glow: 'Soft glow', lines: 'Ruled lines' }],
     ['stripe', 'Signature stripe', { ryb: 'R-Y-B busbar', accent: 'Palette colour', none: 'None' }],
     ['marker', 'Section heading marker', { bar: 'Bar', dot: 'Dot', none: 'None' }],
@@ -83,7 +84,7 @@
     ['motion', 'Motion', { auto: 'Full, unless the device asks for less', on: 'Full, always on (ignores the device setting)', calm: 'Calm (short and subtle)', none: 'None' }],
     ['toggle', 'Toggles and tabs', { liquid: 'Liquid glass (stretches, then settles)', glow: 'Glow line', pill: 'Expand pill', dot: 'Bounce dot', lens: 'Magnifier', plain: 'Plain (no moving marker)' }],
   ];
-  const DEF = { pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'auto', toggle: 'liquid', layout: 'top', thh: 'std', style: 'flat', anim: 'rise', hover: 'lift' };
+  const DEF = { scene: 'cycle', pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'auto', toggle: 'liquid', layout: 'top', thh: 'std', style: 'flat', anim: 'rise', hover: 'lift' };
 
   const PRESETS = {
     control: ['Control room (current)', {}],
@@ -125,6 +126,8 @@
     const l = document.createElement('link'); l.rel = 'stylesheet';
     l.href = `https://fonts.googleapis.com/css2?family=${FONTS[f]}&display=swap`; document.head.appendChild(l);
   }
+  // red-family accents never tint table rows (status colours own red)
+  const redish = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return false; const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < .25 || mx !== r) return false; const h = ((g - b) / (mx - mn) * 60 + 360) % 360; return h < 22 || h > 330; };
   const set = (k, v) => root.style.setProperty(k, v, 'important');
 
   const RMR = [];
@@ -149,7 +152,7 @@
     set('--th-fab', P.sh[0]);
     if (document.readyState !== 'loading') forceMotion(s.motion === 'on'); else addEventListener('DOMContentLoaded', () => forceMotion(S.motion === 'on'), { once: true });
     if (window.__tg) window.__tg(s.toggle);
-    set('--th-accent', P.acc); set('--th-row', P.row || P.acc); set('--th-accent-ink', P.accInk); set('--th-accent-h', P.accH);
+    set('--th-accent', P.acc); set('--th-row', P.row || (redish(P.acc) ? '#E0A100' : P.acc)); set('--th-accent-ink', P.accInk); set('--th-accent-h', P.accH);
     // top bar
     const sh = { dark: [P.sh[0], P.sh[1], P.sh[2], '#EEF3F9', '#A9B7C8'], brand: [P.sh[2], P.sh[1], P.sh[0], '#FFFFFF', '#DCE6F2'],
       white: ['#FFFFFF', '#F1F4F8', '#E3E8EF', P.dark ? '#111' : P.ink, '#5A6676'], glass: ['rgba(255,255,255,.72)', 'rgba(255,255,255,.9)', 'rgba(15,23,42,.08)', P.dark ? '#111' : P.ink, '#5A6676'] }[s.shell] || [];
@@ -168,7 +171,7 @@
     set('--th-hl-size', { medium: '30px', large: '38px', xl: '48px' }[s.figs]);
     if (s.thead === 'dark') { set('--th-th-bg', P.sh[0]); set('--th-th-ink', '#FFFFFF'); set('--th-th-rule', P.sh[0]); }
     if (s.thead === 'line') { set('--th-th-bg', 'transparent'); set('--th-th-ink', 'var(--ink)'); set('--th-th-rule', 'var(--ink)'); }
-    ['shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover', 'toggle', 'layout', 'thh', 'stripe'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
+    ['scene', 'shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover', 'toggle', 'layout', 'thh', 'stripe'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
     if (!window.__thMQ) { window.__thMQ = matchMedia('(max-width:1024px)'); window.__thMQ.addEventListener('change', () => apply(load())); }
     if (s.layout === 'rail' && matchMedia('(max-width:1024px)').matches) root.dataset.thLayout = 'top';   // phones and tablets keep the top bar
   }
