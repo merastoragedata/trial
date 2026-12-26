@@ -78,9 +78,10 @@
     ['style', 'Overall style', { flat: 'Flat (clean sheets)', swiss: 'Swiss minimal (lines, no shadow)', soft: 'Soft UI (no borders, soft depth)', glass: 'Glass (translucent panels)', bento: 'Bento (raised tiles, wide gaps)', dense: 'Data-dense (tight, more on screen)' }],
     ['anim', 'Page entrance', { rise: 'Rise in, one after another', fade: 'Fade in', scale: 'Settle in (slight zoom)', none: 'None' }],
     ['hover', 'Hover and press', { lift: 'Lift on hover, press on click', glow: 'Accent outline on hover', none: 'None' }],
-    ['motion', 'Motion', { on: 'Full', calm: 'Calm (short and subtle)', none: 'None' }],
+    ['motion', 'Motion', { auto: 'Full, unless the device asks for less', on: 'Full, always on (ignores the device setting)', calm: 'Calm (short and subtle)', none: 'None' }],
+    ['toggle', 'Toggles and tabs', { liquid: 'Liquid glass (stretches, then settles)', glow: 'Glow line', pill: 'Expand pill', dot: 'Bounce dot', lens: 'Magnifier', plain: 'Plain (no moving marker)' }],
   ];
-  const DEF = { pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'on', style: 'flat', anim: 'rise', hover: 'lift' };
+  const DEF = { pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'auto', toggle: 'liquid', style: 'flat', anim: 'rise', hover: 'lift' };
 
   const PRESETS = {
     control: ['Control room (current)', {}],
@@ -124,6 +125,12 @@
   }
   const set = (k, v) => root.style.setProperty(k, v, 'important');
 
+  const RMR = [];
+  function forceMotion(on) {
+    if (!RMR.length) for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+      for (const r of rules) if (r.media && /prefers-reduced-motion:\s*reduce/.test(r.media.mediaText)) RMR.push([r, r.media.mediaText]); }
+    RMR.forEach(([r, t]) => { r.media.mediaText = on ? 'not all' : t; });
+  }
   function apply(s) {
     const P = PAL[s.pal] || PAL.control;
     // a dark palette uses the site's own dark mode underneath, so no light-only panel is left behind
@@ -138,6 +145,8 @@
       root.style.colorScheme = P.dark ? 'dark' : '';
     }
     set('--th-fab', P.sh[0]);
+    if (document.readyState !== 'loading') forceMotion(s.motion === 'on'); else addEventListener('DOMContentLoaded', () => forceMotion(S.motion === 'on'), { once: true });
+    if (window.__tg) window.__tg(s.toggle);
     set('--th-accent', P.acc); set('--th-accent-ink', P.accInk); set('--th-accent-h', P.accH);
     // top bar
     const sh = { dark: [P.sh[0], P.sh[1], P.sh[2], '#EEF3F9', '#A9B7C8'], brand: [P.sh[2], P.sh[1], P.sh[0], '#FFFFFF', '#DCE6F2'],
@@ -157,7 +166,7 @@
     set('--th-hl-size', { medium: '30px', large: '38px', xl: '48px' }[s.figs]);
     if (s.thead === 'dark') { set('--th-th-bg', P.sh[0]); set('--th-th-ink', '#FFFFFF'); set('--th-th-rule', P.sh[0]); }
     if (s.thead === 'line') { set('--th-th-bg', 'transparent'); set('--th-th-ink', 'var(--ink)'); set('--th-th-rule', 'var(--ink)'); }
-    ['shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
+    ['shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover', 'toggle'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
   }
 
   const label = (k, v) => { const p = PARTS.find((x) => x[0] === k); return p ? p[2][v] || v : v; };

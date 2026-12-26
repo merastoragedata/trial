@@ -1,6 +1,6 @@
 // Small DOM, chart and circular-viewer helpers.
-import { DB, fmtDate, toDate } from './data.js?v=20261226.0551';
-import { SEV_LABEL } from './rules.js?v=20261226.0551';
+import { DB, fmtDate, toDate } from './data.js?v=20261226.0810';
+import { SEV_LABEL } from './rules.js?v=20261226.0810';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Shape-coded status (readable without colour): ◆ critical · ▲ alert · ● watch · ✓ normal · i info · – no data
@@ -140,7 +140,8 @@ const labelPlugin = {
 };
 if (window.Chart) Chart.register(labelPlugin);
 
-const RMQ = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// the Theme menu's motion choice wins over the device setting once the reader picks it
+const RMQ = () => (() => { const m = document.documentElement.dataset.thMotion; if (m === 'on') return false; if (m === 'none') return true; return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; })();
 
 // ------------------------------------------------------------------ y axis in thirds (as the energy audit portal)
 // The axis starts at zero and is cut in thirds of the normal value (the median size of the values shown):

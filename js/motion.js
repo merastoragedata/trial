@@ -1,7 +1,8 @@
 // Page motion: staggered page entry, reveal-on-scroll, count-up figures and a scroll
 // progress line. Everything is animation-only — no element is ever left hidden, so
 // print, exports and screen readers always see the full page.
-const RM = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+// the Theme menu's motion choice wins over the device setting once the reader picks it
+const RM = () => (() => { const m = document.documentElement.dataset.thMotion; if (m === 'on') return false; if (m === 'none') return true; return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; })();
 const REVEAL = '.card, details.sec, .tile, .test-card, .chart-card, .ph-card, .dl-step, .ub, section.el-sec, .hl, .kpis, .asset';
 let io = null, bar = null;
 
