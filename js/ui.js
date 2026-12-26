@@ -1,6 +1,6 @@
 // Small DOM, chart and circular-viewer helpers.
-import { DB, fmtDate, toDate } from './data.js?v=20261226.1422';
-import { SEV_LABEL } from './rules.js?v=20261226.1422';
+import { DB, fmtDate, toDate } from './data.js?v=20261226.1559';
+import { SEV_LABEL } from './rules.js?v=20261226.1559';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Shape-coded status (readable without colour): ◆ critical · ▲ alert · ● watch · ✓ normal · i info · – no data
@@ -144,7 +144,7 @@ if (window.Chart) Chart.register(labelPlugin);
 const RMQ = () => (() => { const m = document.documentElement.dataset.thMotion; if (m === 'on') return false; if (m === 'none') return true; return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; })();
 
 // ------------------------------------------------------------------ y axis in thirds (as the energy audit portal)
-// The axis starts at zero and is cut in thirds of the normal value (the median size of the values shown):
+// The axis starts at zero and is cut in thirds of the normal value (the average of the values to date):
 // ⅓, ⅔, normal, then a third more, ending one third above the highest value (at least ⅓ above normal).
 // A steady reading draws as a steady line near the normal mark; a change shows by how many thirds it moves.
 // A limit is drawn only when it lies within a third of the data. Far outliers (12+ points) are clipped and marked.
@@ -152,7 +152,7 @@ export const axisPref = () => 'third';   // thirds is the only axis
 const qtl = (s, p) => { const i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); };
 export function thirds(vals, extra = [], clip = true, allLimits = false) {
   const v = vals.filter(x => x != null && Number.isFinite(x)).sort((a, b) => a - b); if (!v.length) return null;
-  const abs = v.map(Math.abs).filter(x => x > 0).sort((a, b) => a - b), n = abs.length ? qtl(abs, 0.5) : 1, st = n / 3;
+  const abs = v.map(Math.abs).filter(x => x > 0), n = abs.length ? abs.reduce((a, b) => a + b, 0) / abs.length : 1, st = n / 3;   // thirds of the average to date
   const cq = clip && v.length >= 12;   // several series together (gases) are never clipped: each is its own reading
   let hi = cq ? qtl(v, 0.95) : v.at(-1), lo = cq ? qtl(v, 0.05) : v[0];
   if (v.at(-1) <= hi + n * 0.5) hi = v.at(-1);

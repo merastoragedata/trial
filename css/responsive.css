@@ -651,3 +651,50 @@ dl.fc2-m dd{margin:0}
 @keyframes lbScr{to{transform:translateX(-60px)}}
 .lb-more{margin:10px 0 0;font-size:13.5px;font-style:italic;color:var(--ink-3,#5b6878)}
 @media (max-width:640px){.lb-fig .tv-pp{position:static;margin:0 0 6px}}
+
+/* ===== round 21 A ===== */
+/* phase-wise header tint, very mild */
+html:root:root:root:root body .el[data-ph="R"]>.el-h,html:root:root:root:root body .pu-h:has(.ph.R){background:linear-gradient(90deg,rgba(220,38,38,.10),rgba(220,38,38,.035))!important}
+html:root:root:root:root body .el[data-ph="Y"]>.el-h,html:root:root:root:root body .pu-h:has(.ph.Y){background:linear-gradient(90deg,rgba(202,138,4,.13),rgba(202,138,4,.045))!important}
+html:root:root:root:root body .el[data-ph="B"]>.el-h,html:root:root:root:root body .pu-h:has(.ph.B){background:linear-gradient(90deg,rgba(37,99,235,.10),rgba(37,99,235,.035))!important}
+/* change colours: rise warm, fall cool, beyond limit red */
+html:root:root:root:root body i.s2 .s2-up{color:#b45309!important;font-weight:600}
+html:root:root:root:root body i.s2 .s2-dn{color:#1d4ed8!important;font-weight:600}
+html:root:root:root:root body i.s2 .s2-0{color:var(--ink-3,#5b6878)!important}
+html:root:root:root:root body table.lt tr.lt-d td.r:not([class*="c-"]){color:#9a5b00}
+/* % completion bigger */
+html:root:root:root:root body .pg2 .pg-pc .pnum{font-size:18px!important;font-weight:700!important}
+html:root:root:root:root body .pg2 .pg-pm{font-size:17px!important;font-weight:700!important}
+html:root:root:root:root body .pg2 tfoot .pg-pc .pnum{font-size:20px!important}
+/* header buttons beside # and Graph: phones only, in the short view */
+.el-hb{display:none}
+.el-hb .hb{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 8px;border:1px solid var(--tline,#c3ccd8);border-radius:8px;background:var(--panel,#fff);color:var(--ink-2,#334155);font:600 12.5px var(--font-sans,'Fira Sans');text-decoration:none;cursor:pointer}
+.el-hb .hb-off{display:none}.el.el-full .el-hb .hb-on{display:none}.el.el-full .el-hb .hb-off{display:inline}
+@media (max-width:640px){
+ .el-hb{display:inline-flex;gap:4px;align-items:center}
+ html:root:root:root:root body .el .ent-addw{display:none!important}
+ /* never tested: limited view */
+ html:root:root:root:root body table.never-t .nv-x{display:none!important}
+ html:root:root:root:root body table.never-t{table-layout:fixed;width:100%}
+ html:root:root:root:root body table.never-t :is(th,td){min-width:0!important;padding:6px!important;font-size:13.5px!important;white-space:normal!important}
+ html:root:root:root:root body table.never-t .nv-u{width:34%}html:root:root:root:root body table.never-t .nv-d{width:30%}
+ html:root:root:root:root body .never .card-h .sub{font-size:12.5px}
+}
+table.never-t .nv-cod{display:none}
+@media (max-width:640px){table.never-t .nv-cod{display:block}}
+/* CRM phone remarks */
+td.rem2{font-size:12.5px;font-style:italic;color:var(--ink-2,#334155);white-space:normal!important;text-align:left!important}
+/* phone chart lanes: thirds grid */
+.cm-g{stroke:var(--tline,#c3ccd8);stroke-dasharray:2 3;stroke-width:.8}.cm-g.nm{stroke:var(--ink-3,#5b6878);stroke-dasharray:4 2}
+@media (max-width:640px){
+ .el-hb .hb{width:30px;padding:0;justify-content:center;font-size:15px}
+ .el-hb .hb span span,.el-hb .hb>span:not([class]){display:none}
+ html:root:root:root:root body .never .card-h{flex-wrap:wrap!important;gap:4px 8px}
+ html:root:root:root:root body .never .card-h h3{font-size:17px!important;white-space:nowrap}
+ html:root:root:root:root body .never .card-h .sub{flex:1 1 100%!important;font-size:12.5px!important}
+ html:root:root:root:root body table.never-t .nv-d .due{font-size:12px!important;padding:1px 4px!important;white-space:nowrap}
+}
+@media (max-width:640px){
+ html:root:root:root:root body .el>.el-h .nm-s{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;flex:1 1 70px!important;min-width:60px!important;line-height:1.15;font-size:14px!important}
+ html:root:root:root:root body .el>.el-h .el-due .due{font-size:12.5px!important;padding:1px 5px!important}
+}
