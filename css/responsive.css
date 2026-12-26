@@ -121,3 +121,30 @@ html:not(#_) body .pg-or button{min-height:38px}
   html:not(#_) body table.xp-t col:nth-child(7){width:92px!important}
   html:root:root:root body table.xp-t :is(th,td){font-size:14.5px!important;padding:6px 7px!important}
 }
+
+/* compact pickers (js/picker.js): one button + pop-up list instead of a long row of options */
+html:not(#_) body .pk-src{display:none!important}
+html:not(#_) body .pk-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;max-width:100%;padding:6px 12px 6px 14px;border:1.5px solid var(--line-2,#b9c4d2);border-radius:10px;background:var(--panel,#fff);color:var(--ink,#1b2733);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+html:not(#_) body .pk-btn:hover{border-color:var(--brand,#0b5394)}
+html:not(#_) body .pk-btn:focus-visible{outline:3px solid var(--brand,#0b5394);outline-offset:2px}
+html:not(#_) body .pk-btn[aria-expanded=true]{border-color:var(--brand,#0b5394);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand,#0b5394) 18%,transparent)}
+html:not(#_) body .pk-btn .pk-l{font-weight:500;color:var(--ink-3,#5a6776);padding-right:8px;border-right:1px dotted var(--line-2,#b9c4d2)}
+html:not(#_) body .pk-btn .pk-v{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(#_) body .pk-btn .pk-v .num{margin-left:6px;font-weight:500;color:var(--ink-3,#5a6776)}
+html:not(#_) body .pk-btn .pk-c{flex:none;transition:transform .16s ease}
+html:not(#_) body .pk-btn[aria-expanded=true] .pk-c{transform:rotate(180deg)}
+.pk-pop{position:fixed;z-index:120;display:flex;flex-direction:column;gap:2px;padding:6px;overflow:auto;overscroll-behavior:contain;background:var(--panel,#fff);border:1px solid var(--line-2,#b9c4d2);border-radius:12px;box-shadow:0 14px 36px rgba(16,28,45,.22);animation:pk-in .14s ease-out}
+.pk-pop .pk-cap{padding:6px 10px 8px;font-size:13.5px;font-weight:600;color:var(--ink-3,#5a6776);border-bottom:1px dotted var(--line-2,#b9c4d2);margin-bottom:4px}
+.pk-pop .pk-o{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--ink,#1b2733);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.pk-pop .pk-o .num{margin-left:auto;padding-left:14px;color:var(--ink-3,#5a6776);font-family:var(--mono,'Fira Code',monospace);font-size:13.5px}
+.pk-pop .pk-o:hover,.pk-pop .pk-o:focus-visible{background:var(--brand-soft,#e8f0fb);outline:none}
+.pk-pop .pk-o.on{font-weight:700;box-shadow:inset 3px 0 0 var(--brand,#0b5394);background:var(--brand-soft,#e8f0fb)}
+.pk-pop.sheet{left:0;right:0;bottom:0;top:auto;max-height:70dvh;border-radius:16px 16px 0 0;padding:8px 10px calc(12px + env(safe-area-inset-bottom));animation:pk-up .2s ease-out}
+.pk-pop.sheet::before{content:"";align-self:center;width:40px;height:4px;border-radius:2px;background:var(--line-2,#b9c4d2);margin:2px 0 6px}
+html.pk-lock{overflow:hidden}
+html.pk-lock body::after{content:"";position:fixed;inset:0;z-index:110;background:rgba(10,20,35,.35)}
+@keyframes pk-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes pk-up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.pk-pop,.pk-pop.sheet{animation:none}html:not(#_) body .pk-btn .pk-c{transition:none}}
+@media print{html:not(#_) body .pk-btn{display:none!important}}
+html:not(#_) body .pk-btn{width:max-content!important;flex:0 0 auto!important;align-self:flex-start;justify-self:start}
