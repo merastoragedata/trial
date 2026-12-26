@@ -21,3 +21,9 @@ Sign-in uses the EPM accounts of the energy-audit portal: admin → Admin, user 
 Every save is logged in the hidden tab `Portal_Log`.
 
 When `Code.gs` changes: Deploy → Manage deployments → edit → Version: New version (the link stays the same).
+
+## Update of 26 Dec 2026 (autosave, equipment details, nameplate uploads)
+Paste the new `Code.gs` and `appsscript.json`, run **setup** once more (it asks for Google Drive access, used only
+for the folder "Karjat diagnostic portal · nameplates"), then Deploy → Manage deployments → edit → Version: New version.
+The service then creates two tabs on first use: `Portal_Equipment` (equipment details typed on the portal) and
+`Portal_Files` (uploaded nameplate photos and PDFs). Until then the portal keeps these on the device and sends them later.

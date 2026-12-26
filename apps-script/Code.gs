@@ -10,6 +10,10 @@
  *           session, date, readings, remark, and the sheet's own formulas for the calculated columns
  *           (corrected tan δ, Δ tan δ, Δ C, CRM millivolts, DGA TDCG). The block's Next Due Date formula
  *           is re-written to cover the block, so the due date follows the latest test.
+ *  - update: autosave from the portal re-writes the row it saved before (entry.at = {tab, row}), never a new row.
+ *  - meta:  equipment details typed on the portal (make, type, serial no., year …) in the tab Portal_Equipment.
+ *  - upload: nameplate photos / PDFs saved in the Drive folder "Karjat diagnostic portal · nameplates",
+ *           listed in the tab Portal_Files, viewable by anyone with the link.
  *  - sign-in with the EPM user ID and password (Supabase project msetcl-prod), the same accounts as the
  *           energy-audit portal. EPM admin -> Admin, user -> Operator, viewer -> Viewer (view only).
  *
@@ -21,7 +25,8 @@
  * After pasting this file: run `setup` once from the editor (it authorises and installs the triggers),
  * then Deploy > New deployment > Web app. See apps-script/DEPLOY.md.
  */
-var SERVICE_VERSION = '2026-12-21a';
+var SERVICE_VERSION = '2026-12-26a';
+var META_TAB = 'Portal_Equipment', FILE_TAB = 'Portal_Files';
 var TOKEN_HOURS = 12, REMEMBER_DAYS = 30;
 var SUPA_URL = 'https://vjakvbaxkspozyplpnan.supabase.co';
 var SUPA_KEY = 'sb_publishable_qVSvP7DYEKpgP_YcfKvszQ_42Q_r5jE';   // publishable key (public by design)
@@ -86,6 +91,9 @@ function doPost(e) {
       res.stamps = stamps_();
       return json_(res);
     }
+    if (a === 'meta') { lock.waitLock(30000); var mr = meta_(user, req); SpreadsheetApp.flush(); mr.grids = grids_(req.since || {}).tabs; mr.stamps = stamps_(); return json_(mr); }
+    if (a === 'upload') { lock.waitLock(30000); var ur = upload_(user, req); SpreadsheetApp.flush(); ur.grids = grids_(req.since || {}).tabs; ur.stamps = stamps_(); return json_(ur); }
+    if (a === 'unfile') { lock.waitLock(30000); var dr = unfile_(user, req); SpreadsheetApp.flush(); dr.grids = grids_(req.since || {}).tabs; dr.stamps = stamps_(); return json_(dr); }
     if (a === 'log') return json_(readLog_(300));
     return json_({ ok: false, error: 'Unknown action' });
   } catch (err) {
@@ -113,7 +121,7 @@ function n_(x) { return x === '' || x === null || x === undefined || isNaN(+x) ?
 
 /** Every tab the portal reads. */
 function resultTabs_() {
-  var names = ['DB BUSHING TAND', 'DB WINDING TAND', 'w', 'Correction Factor'];
+  var names = ['DB BUSHING TAND', 'DB WINDING TAND', 'w', 'Correction Factor', META_TAB, FILE_TAB];
   Object.keys(BLOCK).forEach(function (t) { names.push(BLOCK[t].tabs[400], BLOCK[t].tabs[220]); });
   ss_().getSheets().forEach(function (sh) { var n = sh.getName(), m = n.trim(); if (m.indexOf('DGA ') === 0 && m !== 'DGA-ICT1') names.push(n); });
   return names.filter(function (n) { return !!ss_().getSheetByName(n); });
@@ -190,6 +198,7 @@ function checkEntry_(e) {
 function add_(user, e) {
   checkEntry_(e);
   var r;
+  if (e.at && e.at.tab && e.at.row) { r = update_(e); bump_(r.tab); log_(user, 'update ' + e.test, r.tab + '!' + r.row, JSON.stringify({ unit: e.unit, ph: e.ph, pos: e.pos || '', date: e.date, v: e.v, rem: e.rem || '' })); return { ok: true, tab: r.tab, row: r.row, src: r.tab + '!' + r.row, due: r.due || '', updated: true }; }
   if (BLOCK[e.test]) r = addBlock_(e);
   else if (DB_TAB[e.test]) r = addDb_(e);
   else if (e.test === 'dga') r = addDga_(e);
@@ -320,6 +329,85 @@ function addDga_(e) {
   SpreadsheetApp.flush();
   var due = sh.getRange(S, 4).getValue();
   return { tab: name, row: R, due: due instanceof Date ? iso_(due) : '' };
+}
+
+/* ------------------------------------------------------------------ autosave: re-write a row this service wrote */
+function update_(e) {
+  var name = String(e.at.tab), R = +e.at.row, sh = ss_().getSheetByName(name);
+  if (!sh || resultTabs_().indexOf(name) < 0 || name === META_TAB || name === FILE_TAB) throw new Error('Row to update not found.');
+  if (!(R > 1 && R <= sh.getLastRow())) throw new Error('Row to update not found.');
+  var f, k, x;
+  if (BLOCK[e.test]) {
+    var cfg = BLOCK[e.test];
+    if (sh.getName() !== cfg.tabs[kvOf_(e.unit)] || sh.getRange(R, 8).getValue() === '') throw new Error('The saved row has moved; save again as new.');
+    sh.getRange(R, 7).setValue(sessionOf_(e.date)); sh.getRange(R, 8).setValue(parseIso_(e.date));
+    for (k in cfg.f) { x = e.v ? e.v[k] : null; sh.getRange(R, cfg.f[k]).setValue(n_(x) === null ? '' : +x); }
+    if (cfg.mode) sh.getRange(R, cfg.mode).setValue(e.mode || 'UST');
+    if (cfg.season) sh.getRange(R, cfg.season).setValue(e.season || seasonOf_(e.date));
+    if (cfg.rem) sh.getRange(R, cfg.rem).setValue(e.rem || '');
+  } else if (DB_TAB[e.test]) {
+    if (sh.getName() !== DB_TAB[e.test]) throw new Error('The saved row has moved; save again as new.');
+    var dc = e.test === 'bushing' ? 4 : 5;
+    sh.getRange(R, dc, 1, 2).setValues([[sessionOf_(e.date), parseIso_(e.date)]]);
+    if (e.test === 'bushing') sh.getRange(R, 6).setValue(e.mode || 'UST');
+    f = ['C', 'tand', 'U', 'I', 'phi', 'P', 'F', 'temp'];
+    sh.getRange(R, 7, 1, 8).setValues([f.map(function (q) { var y = e.v ? e.v[q] : null; return n_(y) === null ? '' : +y; })]);
+  } else if (e.test === 'dga') {
+    if (String(sh.getName()).trim().indexOf('DGA ') !== 0 || sh.getRange(R, 3).getValue() === '') throw new Error('The saved row has moved; save again as new.');
+    sh.getRange(R, 2, 1, 2).setValues([[sessionOf_(e.date), parseIso_(e.date)]]);
+    var vals = DGA_COLS.map(function (q) { var y = e.v ? e.v[q] : null; return n_(y) === null ? '' : +y; });
+    sh.getRange(R, 5, 1, vals.length).setValues([vals]);
+    if (n_(e.v && e.v.TDCG) === null) sh.getRange(R, 14).setFormula('=IF(COUNT(E' + R + ',F' + R + ',G' + R + ',I' + R + ',J' + R + ',K' + R + ')=6,E' + R + '+F' + R + '+G' + R + '+I' + R + '+J' + R + '+K' + R + ',"")');
+    sh.getRange(R, 21).setValue(e.rem || '');
+  } else throw new Error('Unknown test ' + e.test);
+  return { tab: name, row: R };
+}
+
+/* ------------------------------------------------------------------ equipment details and nameplate files */
+function tab_(name, head) {
+  var sh = ss_().getSheetByName(name);
+  if (!sh) { sh = ss_().insertSheet(name); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+/** {key:'CB|205', field:'serial', value:'…'}: one row per key + field, the latest value wins. */
+function meta_(user, req) {
+  var key = String(req.key || '').slice(0, 80), field = String(req.field || '').slice(0, 40), value = String(req.value == null ? '' : req.value).slice(0, 300);
+  if (!/^[A-Z]{2}\|/.test(key) || !/^[a-z][a-zA-Z0-9_]*$/.test(field)) return { ok: false, error: 'Invalid equipment detail.' };
+  var sh = tab_(META_TAB, ['Key', 'Field', 'Value', 'By', 'Time']), lr = sh.getLastRow(), at = -1;
+  if (lr > 1) { var v = sh.getRange(2, 1, lr - 1, 2).getValues(); for (var i = 0; i < v.length; i++) if (v[i][0] === key && v[i][1] === field) { at = i + 2; break; } }
+  var row = [key, field, value, user.name, new Date()];
+  if (at > 0) sh.getRange(at, 1, 1, 5).setValues([row]); else sh.appendRow(row);
+  bump_(META_TAB); log_(user, 'meta', key, field + ' = ' + value);
+  return { ok: true };
+}
+function folder_() {
+  var id = prop_('UPLOAD_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (x) { } }
+  var f = DriveApp.createFolder('Karjat diagnostic portal · nameplates');
+  PropertiesService.getScriptProperties().setProperty('UPLOAD_FOLDER', f.getId()); return f;
+}
+/** {key, name, mime, data (base64)}: image or PDF up to 15 MB. */
+function upload_(user, req) {
+  var mime = String(req.mime || ''), key = String(req.key || '').slice(0, 80);
+  if (!/^image\/|^application\/pdf$/.test(mime)) return { ok: false, error: 'Only photos and PDF files can be uploaded.' };
+  var bytes = Utilities.base64Decode(String(req.data || '')); if (bytes.length > 15 * 1024 * 1024) return { ok: false, error: 'The file is larger than 15 MB.' };
+  var name = String(req.name || 'nameplate').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 120);
+  var file = folder_().createFile(Utilities.newBlob(bytes, mime, key.replace(/\|/g, '_') + ' · ' + name));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var sh = tab_(FILE_TAB, ['Key', 'Name', 'File ID', 'Type', 'By', 'Time', 'Local ID']);
+  sh.appendRow([key, name, file.getId(), mime, user.name, new Date(), String(req.lid || '')]);
+  bump_(FILE_TAB); log_(user, 'upload', key, name);
+  return { ok: true, id: file.getId() };
+}
+function unfile_(user, req) {
+  var sh = ss_().getSheetByName(FILE_TAB); if (!sh) return { ok: false, error: 'File not found.' };
+  var v = sh.getDataRange().getValues();
+  for (var i = v.length - 1; i >= 1; i--) if (v[i][2] === req.id) {
+    if (user.role !== 'Admin' && v[i][4] !== user.name) return { ok: false, error: 'Only the person who uploaded it or an admin can remove it.' };
+    try { DriveApp.getFileById(req.id).setTrashed(true); } catch (x) { }
+    sh.deleteRow(i + 1); bump_(FILE_TAB); log_(user, 'remove file', v[i][0], v[i][1]); return { ok: true };
+  }
+  return { ok: false, error: 'File not found.' };
 }
 
 /* ------------------------------------------------------------------ sign-in (EPM accounts, as the energy-audit portal) */
