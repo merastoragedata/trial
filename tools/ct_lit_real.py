@@ -1,6 +1,6 @@
 """Realistic, animated connection scenes and the step-by-step head build for the CT field guide (used by tools/build_ct_literature.py).
 
-Each scene: the test set as a real instrument (case, handle, display, sockets), the 220 kV live-tank CT
+Each scene: the test set as a real instrument (case, handle, display, sockets), the live-tank CT
 (tank head, P1/P2 pads, porcelain column, base, terminal box) and a zoomed terminal box (S1 S2 S3 of one
 core, tap C, earth E, link C-E). Leads are drawn as cables with clips.
 Static state (PDF, Word, reduced motion) = final display reading, set with presentation attributes;
@@ -460,14 +460,14 @@ def series(mode):
         o.append(notes('Reads C1 + C2 in parallel', 'From tap C, C1 goes up to the primary and C2 down to earth. Both currents are measured: GST = UST + GSTg.'))
     elif mode == 'service':
         o.append(wire(L1, COP))
-        o.append(f'<rect x="{KX0}" y="{T1-34}" width="{KX1-KX0}" height="68" rx="12" fill="#FFF4EC" stroke="#E8A47E"/>' + t((KX0 + KX1) / 2, T1 - 6, 'In service, 220 kV system', 17, '#8A3A10', 'middle', 700) + t((KX0 + KX1) / 2, T1 + 18, '127 kV to earth · link closed', 13.5, '#8A3A10', 'middle', 500))
+        o.append(f'<rect x="{KX0}" y="{T1-34}" width="{KX1-KX0}" height="68" rx="12" fill="#FFF4EC" stroke="#E8A47E"/>' + t((KX0 + KX1) / 2, T1 - 6, 'In service, energised', 17, '#8A3A10', 'middle', 700) + t((KX0 + KX1) / 2, T1 + 18, 'phase voltage to earth · link closed', 13.5, '#8A3A10', 'middle', 500))
         o.append(flow(down1 + f'M{X+12} {YC}H{XR}V{YE}H{X+12}'))
-        o.append(notes('All 127 kV stands across C1', 'Tap C is held at earth by the link. About 20 mA of charging current flows through C1 and the link.'))
+        o.append(notes('The whole phase voltage stands across C1', 'Tap C is held at earth by the link. About 20 mA of charging current flows through C1 and the link.'))
     else:
         o.append(wire(L1, RED))
         o.append(f'<rect x="{KX0}" y="{T1-34}" width="{KX1-KX0}" height="68" rx="12" fill="#FDECEA" stroke="{RED}"/>' + t((KX0 + KX1) / 2, T1 - 6, 'Link left open in service', 17, RED, 'middle', 700) + t((KX0 + KX1) / 2, T1 + 18, 'C1 and C2 become a voltage divider', 13.5, RED, 'middle', 500))
-        top.append(f'<g class="cgs-alarm"><circle cx="{X}" cy="{YC}" r="24" fill="none" stroke="{RED}" stroke-width="3"/>' + t(X + 96, YC - 10, 'about 42 kV on C', 17, RED, 'start', 700) + '</g>')
+        top.append(f'<g class="cgs-alarm"><circle cx="{X}" cy="{YC}" r="24" fill="none" stroke="{RED}" stroke-width="3"/>' + t(X + 96, YC - 10, '≈ ⅓ of phase voltage on C', 17, RED, 'start', 700) + '</g>')
         o.append(flow(down1 + down2, RED))
-        o.append(notes('Voltage on C = 127 kV × C1 / (C1 + C2)', 'With C2 = 1000 pF (assumed): about 42 kV on a terminal insulated for 1.1 kV.'))
+        o.append(notes('Voltage on C = phase voltage × C1 / (C1 + C2)', 'With C2 = 1000 pF (assumed): about one third of the phase voltage on a terminal insulated for 1.1 kV.'))
     o += top
     return f'<svg class="cgx cgs" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="C1 and C2 in series, {mode}" {F}>{"".join(o)}</svg>'
