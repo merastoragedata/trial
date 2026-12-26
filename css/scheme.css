@@ -376,3 +376,9 @@ html[data-th-thh="compact"]:not(#_) body :is(table.t,.el-tbl table,table.el-tbl)
 html[data-th-layout="rail"]:not(#_) body .topnav .search-btn>span{display:inline!important;font:600 15px var(--sans)!important}
 html[data-th-layout="rail"]:not(#_) body .topnav .admin-btn span{font:600 15px var(--sans)!important}
 html[data-th-layout="rail"]:not(#_) body .topnav:not(:hover):not(:focus-within) .live-chip{color:transparent!important}
+/* menus scroll on their own (phones, tablets, short windows) and never scroll the page behind */
+html:not(#_) body .sb{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+html:not(#_) body .sb>nav{flex:1 1 auto;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+html:not(#_) body .tn-menu{max-height:calc(100dvh - var(--top-h,64px) - 24px);overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html:not(#_) body .th-panel{max-height:calc(100dvh - 32px)!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.menu-lock,html.menu-lock body{overflow:hidden!important}
