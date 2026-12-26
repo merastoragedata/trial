@@ -1,11 +1,11 @@
 // Explore results: the latest result of every element, browsable by bay / equipment, equipment type,
 // test, status, phase, make, test session or date of test — one flat, filterable list.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261226.0931';
-import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261226.0931';
-import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261226.0931';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261226.0931';
-import { esc, pill, phase } from './ui.js?v=20261226.0931';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, plain } from './xport.js?v=20261226.0931';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, kvOf } from './data.js?v=20261226.0939';
+import { statusOf, SEV, SEV_LABEL, elemDue, lastRowDate } from './rules.js?v=20261226.0939';
+import { model, RANKP, fullName, elHref, dueTxt } from './results.js?v=20261226.0939';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261226.0939';
+import { esc, pill, phase } from './ui.js?v=20261226.0939';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, plain } from './xport.js?v=20261226.0939';
 
 export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', la: 'Lightning arresters' };
