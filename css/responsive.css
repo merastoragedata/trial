@@ -773,3 +773,4 @@ html:root:root:root:root body .el-sec[data-ph="B"]>.row-flex:first-child{backgro
 .b2>i{font-style:normal;font-weight:500;font-size:.86em;color:var(--ink-2,#334155)}
 .ub-n .b2>i{font-size:.8em}
 .ub-n .b2>i{color:inherit!important;opacity:.85}
+.hx-card>summary{cursor:pointer;list-style:none}.hx-card>summary::after{content:"▾";margin-left:auto}.hx-card[open]>summary::after{content:"▴"}

@@ -1,13 +1,13 @@
 // DGA analysis report for one tank (an ICT phase unit's main tank, the spare ICT or the reactor):
 // every recognised interpretation method applied to the samples on record, oil quality, paper
 // condition, top/bottom and OLTC cross-checks, and correlation with the same unit's electrical tests.
-import { DB, recs, fmt, fmtDate, toDate, done, unitName, codOf } from './data.js?v=20261226.1611';
-import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261226.1611';
-import { duvalSVG, esc, chem } from './ui.js?v=20261226.1611';
-import { IC } from './icons.js?v=20261226.1611';
-import { svgChart } from './results.js?v=20261226.1611';
-import { WORKS } from './works.js?v=20261226.1611';
-import { resetOf } from './resets.js?v=20261226.1611';
+import { DB, recs, fmt, fmtDate, toDate, done, unitName, codOf } from './data.js?v=20261226.1620';
+import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261226.1620';
+import { duvalSVG, esc, chem } from './ui.js?v=20261226.1620';
+import { IC } from './icons.js?v=20261226.1620';
+import { svgChart } from './results.js?v=20261226.1620';
+import { WORKS } from './works.js?v=20261226.1620';
+import { resetOf } from './resets.js?v=20261226.1620';
 
 const GASES = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
 const GN = { H2: 'hydrogen', CH4: 'methane', C2H6: 'ethane', C2H4: 'ethylene', C2H2: 'acetylene', CO: 'carbon monoxide', CO2: 'carbon dioxide' };
@@ -54,7 +54,7 @@ const DUVALTXT = { PD: 'partial discharges', T1: 'thermal fault below 300 °C', 
 // everything else known about this unit, so the gas reading is judged against its whole record
 function historyList(u, ph, S) {
   const L = [], RS = resetOf('dga', u, ph), cod = codOf(u);
-  if (cod) L.push(`Commissioned ${fmtDate(cod)} — about ${fmt((toDate(DB.today) - toDate(cod)) / 3.156e10, 1)} years in service.`);
+  if (cod) L.push(`Commissioned ${fmtDate(cod)} — about ${fmt((Date.parse(DB.today) - Date.parse(cod)) / 3.156e10, 1)} years in service.`);
   const all = recs('dga', { unit: u }).filter(r => r.ph === ph && r.pos !== 'OLTC' && done(r) && !r.excluded);
   if (all.length) L.push(`${new Set(all.map(r => r.date)).size} main-tank sample dates on record in all (${fmtDate(all.map(r => r.date).sort()[0])} onwards); this report uses ${S.length} of them (top sample${RS ? ', after the filtration' : ''}).`);
   if (RS) { const pre = all.filter(r => r.date < RS.date), mx = (g) => Math.max(...pre.map(r => r.v[g] ?? 0));
