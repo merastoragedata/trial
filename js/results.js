@@ -1,19 +1,20 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1053';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1053';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1053';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1053';
-import { art } from './art.js?v=20261226.1053';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1053';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1053';
-import { dgaAnalysis } from './dga.js?v=20261226.1053';
-import { shareButtons, wireShare } from './report.js?v=20261226.1053';
-import { sapSection, sapChip } from './sap.js?v=20261226.1053';
-import { IC } from './icons.js?v=20261226.1053';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1053';
-import { resetOf } from './resets.js?v=20261226.1053';
+import { abbr } from './data.js?v=20261226.1118';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1118';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1118';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1118';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1118';
+import { art } from './art.js?v=20261226.1118';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1118';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1118';
+import { dgaAnalysis } from './dga.js?v=20261226.1118';
+import { shareButtons, wireShare } from './report.js?v=20261226.1118';
+import { sapSection, sapChip } from './sap.js?v=20261226.1118';
+import { IC } from './icons.js?v=20261226.1118';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1118';
+import { resetOf } from './resets.js?v=20261226.1118';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -34,17 +35,20 @@ const subLabel = (t, sub) => {
   if (t === 'dga') return b === 'OLTC' ? 'OLTC compartment' : 'Main tank (top & bottom)';
   return a === '-' ? 'Single unit' : `${a}-phase`;
 };
+const TFA = { ICT1: 'ICT 1', ICT2: 'ICT 2', SPARE_ICT: 'Spare ICT', BUS_REACTOR: 'Bus Reactor' };
 const PH_UNIT = (u, ph) => /^(ICT1|ICT2)$/.test(u) && /^[RYB]$/.test(ph);
 export const phaseUnitName = (u, ph) => `${ph}-phase unit${DB.site.units[u]?.serials?.[ph] ? ' · Sr ' + DB.site.units[u].serials[ph] : ''}`;
 /** Full name of an element, e.g. "R-phase unit · HV bushing". */
 export const elemLabel = (t, u, sub) => { const ph = sub.split('|')[0]; return (['bushing', 'winding', 'dga'].includes(t) && PH_UNIT(u, ph) ? `${ph}-phase unit · ` : '') + subLabel(t, sub); };
 /** Full nomenclature of an element: "ICT1, Yph, LV Bushing 3.1" · "Bay 404, Rph, CT" · "ICT2, Bph, OLTC". */
-export function fullName(t, u, sub, noUnit) {
+export function fullName(t, u, sub, noUnit, short) {
+  const SU = (u) => short ? (TFA[u] || u) : shortUnit(u);
   const [a, b] = sub.split('|'); const ph = /^[RYB]$/.test(a) ? `${a}ph` : '';
   const part = t === 'bushing' ? (a === 'N' ? 'Neutral Bushing' : b ? (b.startsWith('LV-') ? `LV Bushing ${b.slice(3)}` : `${b} Bushing`) : 'Bushing')
     : t === 'winding' ? `${b} ${WMODE[b] || ''}`.trim() : t === 'dga' ? (b === 'OLTC' ? 'OLTC' : 'Main tank') : t === 'ct' ? 'CT' : t === 'la' ? 'LA' : 'CB pole';
-  if (noUnit || isTF(u)) return [noUnit ? '' : shortUnit(u), ph, part].filter(Boolean).join(', ');
-  return [`${shortUnit(u)} ${part}`, ph].filter(Boolean).join(', ');   // bay equipment: "400 kV Karjat - Girawali Ckt 1 CT, Rph"
+  if (short) return isTF(u) ? `${SU(u)}, ${part}` : `${u} ${part}`;   // phones: phase is shown by the R/Y/B badge
+  if (noUnit || isTF(u)) return [noUnit ? '' : SU(u), ph, part].filter(Boolean).join(', ');
+  return [`${SU(u)} ${part}`, ph].filter(Boolean).join(', ');   // bay equipment: "400 kV Karjat - Girawali Ckt 1 CT, Rph"
 }
 const phOf = (t, sub) => { const p = sub.split('|')[0]; return /^[RYBN]$/.test(p) ? p : '-'; };
 
@@ -378,6 +382,10 @@ export function wireInteractive(root) {
   root.addEventListener('click', (ev) => {
     const gl = ev.target.closest('[data-gl]');
     if (gl) { ev.preventDefault(); ev.stopPropagation(); const el = gl.closest('.el, .el-sec'); const on = !el.classList.contains('gx-local'); el.classList.toggle('gx-local', on); gl.classList.toggle('on', on); gl.innerHTML = `${IC.trend} ${on ? 'Hide graph' : 'Graph'}`; return; }
+    const mi = ev.target.closest('[data-mi]');
+    if (mi) { ev.preventDefault(); ev.stopPropagation(); mi.closest('.el-h').classList.toggle('mi-on'); return; }
+    const sx = ev.target.closest('[data-seqx]');
+    if (sx) { ev.stopPropagation(); sx.closest('.el-tbl').classList.toggle('full'); return; }
     const xt = ev.target.closest('[data-xtoggle]');
     if (xt) { ev.stopPropagation(); const tb = xt.closest('table'); tb.classList.toggle('show-x'); xt.textContent = xt.textContent.replace(/— (show|hide)$/, tb.classList.contains('show-x') ? '— hide' : '— show'); return; }
     const th = ev.target.closest('table.seq th[data-sort]'); if (!th) return; ev.stopPropagation();
@@ -396,8 +404,9 @@ function cellHtml(t, r, c, prev) {
   const ed = r.edited?.[c.k], err = r.err?.[c.k];
   const title = [r.f?.[c.k] ? `Formula: ${r.f[c.k]}` : '', ed ? `Edited ${fmtDate(ed.at.slice(0, 10))}${!ed.raw.startsWith('=') && r.v0?.[c.k] != null ? ` · was ${r.v0[c.k]}` : ''}` : '', err ? `Error: ${err}` : ''].filter(Boolean).join('\n');
   const txt = c.txt ? esc(v || '') : err ? '#ERR' : fmt(v, c.dp);
-  const tt = [title, ch != null ? `${ch > 0 ? '+' : ''}${fmt(ch, 1)} % since the previous test — no limit exists for this quantity, so a change above 5 % is marked for attention` : ''].filter(Boolean).join('\n');
-  return `<td class="r c-${ch != null && !sev ? 'watch chg5' : sev} ${c.f ? 'fx' : ''} ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${ed ? 'edited' : ''} ${isAdmin() ? 'ed' : ''}" data-src="${esc(r.src)}" data-k="${c.k}">${txt}${ch != null ? `<sup class="c5">${ch > 0 ? '▲' : '▼'}${fmt(Math.abs(ch), 0)}%</sup>` : ''}</td>`;
+  const SVT = { ok: 'Within limit', watch: 'Watch: industry-practice threshold or adverse trend', alert: 'Beyond circular limit', critical: 'Critical' };
+  const tt = [sev && SVT[sev] ? SVT[sev] : '', c.f ? 'ƒ calculated by formula' : '', title, ch != null ? `${ch > 0 ? '+' : ''}${fmt(ch, 1)} % since the previous test — no limit exists for this quantity, so a change above 5 % is marked for attention` : ''].filter(Boolean).join('\n');
+  return `<td class="r c-${ch != null && !sev ? 'watch chg5' : sev} ${c.f ? 'fx' : ''} ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${ed ? 'edited' : ''} ${isAdmin() ? 'ed' : ''}" data-src="${esc(r.src)}" data-k="${c.k}"${tt ? ` title="${esc(tt)}"` : ''}>${txt}${ch != null ? `<sup class="c5">${ch > 0 ? '▲' : '▼'}${fmt(Math.abs(ch), 0)}%</sup>` : ''}</td>`;
 }
 // width of a column = enough for its longest header word and for its numbers, so headers wrap at most once
 function colW(c) {
@@ -408,6 +417,30 @@ function colW(c) {
 /** Remarks are shown only for DGA (and SF₆ dew point when added). */
 export const remOn = (t) => ['dga', 'sf6'].includes(t);
 const remW = (rows) => { const L = Math.max(0, ...rows.map(r => (r.rem || '').length)); return Math.round(Math.min(460, Math.max(180, Math.ceil(L / 3) * 7.6 + 28))); };
+// phone view: only the main results; "Full table" shows the desktop table with sideways scroll
+const MINI = { bushing: ['mode', 'C', 'tand20', 'dTand'], ct: ['mode', 'C', 'tand20', 'dTand'], winding: ['C', 'tand20', 'dTand'], cb_crm: ['R'] };
+const MINI_H = { mode: 'Mode', C: 'C pF', tand20: 'tan δ₂₀ %', dTand: 'Δ tan δ', R: 'CRM µΩ' };
+function seqMini(t, e, rows, prevOf) {
+  const shown = rows.filter(r => !r.excluded);
+  if (!shown.length || !(MINI[t] || t === 'cb_timing' || t === 'dga')) return '';
+  const btn = '<button type="button" class="btn sm ghost seq-x" data-seqx>⇔ Full table</button>';
+  const dt = (r) => `<td class="dt">${fmtDate(r.date)}</td>`;
+  let head, body;
+  if (t === 'cb_timing') {
+    head = '<th>Date · operating times (ms)</th>';
+    const L = { open1: 'Open TC1', open2: 'Open TC2', close: 'Close', co1: 'CO TC1', co2: 'CO TC2' };
+    body = shown.map(r => `<tr><td class="tm"><b class="tm-d">${fmtDate(r.date)}</b><span class="tm-g">${Object.keys(L).map(k => { const c = COLS[t].find(x => x.k === k), v = r.v[k], sv = v == null ? '' : cellSev(t, k, v, r); return `<span class="tm-i c-${sv}"><small>${L[k]}</small>${fmt(v, c.dp)}</span>`; }).join('')}</span></td></tr>`).join('');
+  } else if (t === 'dga') {
+    const cols = COLS.dga.filter(c => !c.txt && shown.some(r => { const v = r.v[c.k]; const sv = v == null ? '' : cellSev(t, c.k, v, r); return sv && sv !== 'ok'; }));
+    head = `<th>Date</th><th>Sample</th>${cols.length ? cols.map(c => `<th class="r">${c.label.replace(/\s*\(.*\)/, '')}</th>`).join('') : '<th>Gases</th>'}`;
+    body = shown.map(r => `<tr>${dt(r)}<td>${esc(r.pos || '')}</td>${cols.length ? cols.map(c => cellHtml(t, r, c, prevOf(r))).join('') : `<td class="dim">OK · TDCG ${fmt(r.v.TDCG, 0)}</td>`}</tr>`).join('');
+  } else {
+    const cols = MINI[t].map(k => COLS[t].find(c => c.k === k)).filter(Boolean);
+    head = `<th>Date</th>${cols.map(c => `<th class="${c.txt ? '' : 'r'}">${MINI_H[c.k] || c.label}</th>`).join('')}`;
+    body = shown.map(r => `<tr>${dt(r)}${cols.map(c => cellHtml(t, r, c, prevOf(r))).join('')}</tr>`).join('');
+  }
+  return `<div class="seq-m"><table class="t seq-mt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${btn}</div>`;
+}
 function seqTable(t, e, latestOnly) {
   const cols = COLS[t], rows = latestOnly ? (e.L ? [e.L] : []) : [...e.rows].sort((x, y) => y.date.localeCompare(x.date));   // newest test first
   const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" data-dir="desc" style="min-width:112px" title="Newest first · click to reverse">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>` : ''}${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
@@ -422,7 +455,8 @@ function seqTable(t, e, latestOnly) {
   const nx = rows.filter(r => r.excluded).length;
   const xrow = nx ? `<tr class="xtoggle"><td colspan="${cols.length + 3}"><button class="btn sm ghost" data-xtoggle>${nx} copied / template row${nx === 1 ? '' : 's'} not printed in the sheet PDF (excluded) — show</button></td></tr>` : '';
   const orow = '';
-  return `<table class="t seq">${head}<tbody>${orow}${body}${xrow}</tbody></table>${!latestOnly ? `<div class="ent-addw"><a class="btn sm ent-add" href="#/add?t=${t}&u=${encodeURIComponent(e.u)}&sub=${encodeURIComponent(e.sub)}" title="Enter new readings; they go straight to the Google Sheet">＋ Add test results</a></div>` : ''}`;
+  const mini = latestOnly ? '' : seqMini(t, e, rows, prevOf);
+  return `${mini}<div class="seq-fw"><table class="t seq ${mini ? 'has-m' : ''}">${head}<tbody>${orow}${body}${xrow}</tbody></table></div>${mini ? '<button type="button" class="btn sm ghost seq-x seq-x2" data-seqx>⇔ Main results only</button>' : ''}${!latestOnly ? `<div class="ent-addw"><a class="btn sm ent-add" href="#/add?t=${t}&u=${encodeURIComponent(e.u)}&sub=${encodeURIComponent(e.sub)}" title="Enter new readings; they go straight to the Google Sheet">＋ Add test results</a></div>` : ''}`;
 }
 // Latest results: the latest test with everything needed to verify it — previous and first test of the
 // same element, and the change since each (absolute and %), coloured by the circular's change rules.
@@ -475,15 +509,15 @@ function elementBlock(t, e, latestOnly) {
   const st = e.L ? statusOf(e.L) : 'none', od = sch && sch < DB.today;
   return `<div class="el" data-ph="${e.ph}" data-el="${esc(e.u + '|' + e.sub)}">
     <div class="el-h" data-open="${esc(e.u)}" data-sub="${esc(e.sub)}" title="Open this ${NOUN[t][0]} with full history">
-      ${e.ph !== '-' && !(PH_UNIT(e.u, e.ph) && ['bushing', 'winding', 'dga'].includes(t)) ? phase(e.ph) : ''}<b>${esc(fullName(t, e.u, e.sub))}</b>${hChip(e.health)}
-      <span class="el-due">${oltcHeld(t, e.sub) ? heldTxt() : `${e.L ? 'Next due' : 'Never tested · due'} ${dueTxt(sch)}`}</span>
-      ${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button><span class="el-open">${IC.arrow}</span></div>
+      ${e.ph !== '-' && !(PH_UNIT(e.u, e.ph) && ['bushing', 'winding', 'dga'].includes(t)) ? phase(e.ph) : ''}<b class="nm-l">${esc(fullName(t, e.u, e.sub))}</b><b class="nm-s">${esc(fullName(t, e.u, e.sub, false, true))}</b>${hChip(e.health)}
+      <span class="el-due">${oltcHeld(t, e.sub) ? heldTxt() : `<span class="el-dk">${e.L ? 'Next due' : 'Never tested · due'}</span> ${dueTxt(sch)}`}</span>
+      <button type="button" class="el-mi" data-mi title="Serial numbers" aria-label="Show serial numbers">#</button><span class="el-meta">${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}</span><button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button><span class="el-open">${IC.arrow}</span></div>
     <div class="el-b"><div class="el-tbl">${latestOnly ? latestTable(t, e) : seqTable(t, e, false)}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
 }
 function unitBlock(t, U, latestOnly) {
   const hs = U.es.map(e => e.health).filter(x => x != null), worstH = hs.length ? Math.min(...hs) : null;
   return `<section class="ub" data-unit="${esc(U.u)}"><header class="ub-h" data-open="${esc(U.u)}" title="Open all ${NOUN[t][1]} of this ${HOLDER[t].split(' ')[0]}">
-    <div><div class="ub-k">${isTF(U.u) ? esc(DB.site.units[U.u].rating) : `${kvOf(U.u)} kV bay`}</div><div class="ub-n">${esc(unitName(U.u))}</div></div>
+    <div><div class="ub-k">${isTF(U.u) ? esc(DB.site.units[U.u].rating) : `${kvOf(U.u)} kV bay`}</div><div class="ub-n"><span class="nm-l">${esc(unitName(U.u))}</span><span class="nm-s">${esc(abbr(U.u))}</span></div></div>
     <div class="ub-s"><span class="dim">${U.es.length} ${NOUN[t][U.es.length === 1 ? 0 : 1]}</span><span title="Weakest element health">${hChip(worstH)}</span><span class="btn sm">Open ${IC.arrow}</span></div></header>
     ${groupPU(t, U).map(([ph, es]) => (ph ? `<div class="pu-h"><span class="ph ${ph}">${ph}</span><b>${esc(phaseUnitName(U.u, ph))}</b><span class="dim">${es.length} ${NOUN[t][es.length === 1 ? 0 : 1]}</span><a class="btn sm ghost" href="${elHref(t, U.u, ph)}">Open phase unit ${IC.arrow}</a></div>` : '') + es.map(e => elementBlock(t, e, latestOnly)).join('') + (t === 'dga' && ph ? oltcStrip(U.u, ph) : '') + (t === 'dga' && !latestOnly && es.some(e => !e.sub.endsWith('OLTC') && e.done.length) ? resetCard(U.u, ph || '-') + dgaAnalysis(U.u, ph || '-') : '')).join('')}${latestOnly && t !== 'winding' ? phaseCompare(t, U) : ''}</section>`;
 }
@@ -669,7 +703,7 @@ export function renderSections(t, mount) {
     <div class="sec-b"><div class="toolbar">${tvSwitch(t)}</div>${tvBanner(t)}<div id="seqLatest"></div></div></details>
 
   <details class="sec" open id="secAll"><summary><span class="sec-t">${IC.norms} Detailed test results · sequence-wise</span><span class="dim">every test of every ${N[0]}, as in the sheet — click a ${HOLDER[t].split(' ')[0]} or ${N[0]} to open it</span><span class="caret">▾</span></summary>
-    <div class="sec-b"><div class="toolbar">${filterUI(t, M)}${tvSwitch(t)}<span class="legend">${legend(t)}</span></div>${tvBanner(t)}<div id="seqAll"></div></div></details>
+    <div class="sec-b"><div class="toolbar">${filterUI(t, M)}${tvSwitch(t)}<details class="lg-key"><summary title="What the colours mean">ⓘ Colour key</summary><span class="legend">${legend(t)}</span></details></div>${tvBanner(t)}<div id="seqAll"></div></div></details>
 
   ${t === 'ct' ? ctLiterature() : ''}
 `;
@@ -679,7 +713,7 @@ export function renderSections(t, mount) {
     const sel = FILTER[t], us = M.units.filter(U => (!sel || sel.has(U.u)) && (viewPref('blank') || U.es.some(e => e.done.length)));
     $('#seqAll', mount).innerHTML = us.map(U => unitBlock(t, U, false)).join('') || '<div class="empty">Nothing selected — use the filter.</div>';
     $('#seqLatest', mount).innerHTML = us.map(U => unitBlock(t, U, true)).join('') || '<div class="empty">Nothing selected.</div>';
-    $$('[data-open]', mount).forEach(el => el.onclick = (ev) => { if (ev.target.closest('td.ed, input, button[data-add], button[data-del], [data-gl], [data-fr]')) return; openElement(t, el.dataset.open, el.dataset.sub || null); });
+    $$('[data-open]', mount).forEach(el => el.onclick = (ev) => { if (ev.target.closest('td.ed, input, button[data-add], button[data-del], [data-gl], [data-fr], [data-mi], [data-seqx], .el-meta')) return; openElement(t, el.dataset.open, el.dataset.sub || null); });
     wireEditing(mount); wireChartChips(mount);
   };
   drawSeq();

@@ -1,10 +1,10 @@
 // Data layer. Today it reads static JSON; later swap `source` for a DB adapter
 // (e.g. Supabase) that returns the same shapes: {substation, bays, units, records, issues}.
 
-import { recompute, newRows, ELEM, codOverrides } from './edit.js?v=20261226.1053';
+import { recompute, newRows, ELEM, codOverrides } from './edit.js?v=20261226.1118';
 export { ELEM };
 
-export const BUILD = '20261226.1053';  // set by tools/stamp_version.py
+export const BUILD = '20261226.1118';  // set by tools/stamp_version.py
 
 const JSON_SOURCE = {
   async load() {
@@ -153,4 +153,13 @@ export function sortUnits(a, b) {
 }
 export function testsForUnit(u) {
   return Object.keys(TESTS).filter(t => DB.records.some(r => r.t === t && r.unit === u));
+}
+
+// short bay / equipment name: "404 · Girawali 1", "ICT 1" (full name on hover and in the files)
+const TFA = { ICT1: 'ICT 1', ICT2: 'ICT 2', SPARE_ICT: 'Spare ICT', BUS_REACTOR: 'Bus Reactor' };
+export function abbr(u) {
+  if (isTF(u)) return TFA[u] || u;
+  let n = (bayLabel(u) || '').replace(/\((proposed)\)/i, '').replace(/\b(400|220|33)(\/220)? kV\b/g, '').replace(/\bKarjat\s*-\s*/i, '').replace(/\b\d+ MVAr?\b/g, '')
+    .replace(/Tie Bay (\d+)\s*\(.*?\)/i, 'Tie $1').replace(/Transfer Bus Coupler/i, 'TBC').replace(/Bus Coupler/i, 'BC').replace(/\bCkt\s*/g, '').replace(/\s*\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+  return n ? `${u} · ${n}` : `Bay ${u}`;
 }
