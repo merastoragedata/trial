@@ -18,12 +18,12 @@
   const PAL = {
     control: { label: 'Control room: porcelain, slate, signal blue', bg: '#EEF1F5', panel: '#FFFFFF', p2: '#F6F8FB', p3: '#EEF2F7', ink: '#0C1B2E', ink2: '#2A3B50', ink3: '#4E5E72', brand: '#0F172A', link: '#0067D1', soft: '#E8F1FC', acc: '#0067D1', accInk: '#FFFFFF', accH: '#0052A8', sh: ['#0F172A', '#1E293B', '#334155'], th: '#EFF3F9' },
     linen: { label: 'Linen, navy, amber', bg: '#F1ECE3', panel: '#FFFDF8', p2: '#F8F3EA', p3: '#EFE7DA', ink: '#14213D', ink2: '#2B3754', ink3: '#55607A', brand: '#14213D', link: '#1F4E8C', soft: '#EAE3D6', acc: '#FFB020', accInk: '#14213D', accH: '#E89A00', sh: ['#14213D', '#1F3157', '#2C4373'], th: '#EFE7DA' },
-    ocean: { label: 'Sky, ocean, coral', bg: '#EAF4FB', panel: '#FFFFFF', p2: '#F3F9FD', p3: '#E2EFF8', ink: '#0B2A3F', ink2: '#24465D', ink3: '#4C6A80', brand: '#0B4A6F', link: '#0B6AA2', soft: '#DDEDF8', acc: '#FF685A', accInk: '#2A0905', accH: '#F24E3F', sh: ['#0B4A6F', '#0F5D8A', '#1673A8'], th: '#E2EFF8' },
+    ocean: { row: '#14B8A6', label: 'Sky, ocean, coral', bg: '#EAF4FB', panel: '#FFFFFF', p2: '#F3F9FD', p3: '#E2EFF8', ink: '#0B2A3F', ink2: '#24465D', ink3: '#4C6A80', brand: '#0B4A6F', link: '#0B6AA2', soft: '#DDEDF8', acc: '#FF685A', accInk: '#2A0905', accH: '#F24E3F', sh: ['#0B4A6F', '#0F5D8A', '#1673A8'], th: '#E2EFF8' },
     mint: { label: 'Charcoal, slate, mint (dark)', bg: '#1C1F24', panel: '#24282F', p2: '#2A2F37', p3: '#323843', ink: '#E8ECF2', ink2: '#C4CCD8', ink3: '#94A3B8', brand: '#E8ECF2', link: '#94A3B8', soft: '#2E3540', acc: '#5EF0B8', accInk: '#0B1A14', accH: '#3EDCA0', sh: ['#121418', '#1C1F24', '#2A2F37'], th: '#2A2F37', dark: true },
     grid: { label: 'Grid green, white, amber', bg: '#EEF3EF', panel: '#FFFFFF', p2: '#F5F9F6', p3: '#E5EEE7', ink: '#10261C', ink2: '#284236', ink3: '#4D665A', brand: '#12382A', link: '#1D6B4F', soft: '#E1EEE6', acc: '#B85F00', accInk: '#FFFFFF', accH: '#9C5000', sh: ['#0F2A20', '#1A3D30', '#285443'], th: '#E5EEE7' },
-    graphite: { label: 'Graphite, white, signal red', bg: '#F2F2F2', panel: '#FFFFFF', p2: '#F7F7F7', p3: '#ECECEC', ink: '#161616', ink2: '#333333', ink3: '#5E5E5E', brand: '#1F1F1F', link: '#1F1F1F', soft: '#EDEDED', acc: '#C9303A', accInk: '#FFFFFF', accH: '#A9232C', sh: ['#161616', '#262626', '#3A3A3A'], th: '#EFEFEF' },
+    graphite: { row: '#E0A100', label: 'Graphite, white, signal red', bg: '#F2F2F2', panel: '#FFFFFF', p2: '#F7F7F7', p3: '#ECECEC', ink: '#161616', ink2: '#333333', ink3: '#5E5E5E', brand: '#1F1F1F', link: '#1F1F1F', soft: '#EDEDED', acc: '#C9303A', accInk: '#FFFFFF', accH: '#A9232C', sh: ['#161616', '#262626', '#3A3A3A'], th: '#EFEFEF' },
     office: { label: 'Drawing office: cool white, teal', bg: '#EEF2F8', panel: '#FFFFFF', p2: '#F5F7FB', p3: '#E6ECF5', ink: '#0B1324', ink2: '#2B3850', ink3: '#3F4C64', brand: '#0F766E', link: '#0E7490', soft: '#E3F1EF', acc: '#0E7490', accInk: '#FFFFFF', accH: '#0B5F76', sh: ['#0B4F4A', '#0F766E', '#14918A'], th: '#E6F2F0' },
-    copper: { label: 'Porcelain, steel, copper', bg: '#F4F5F7', panel: '#FFFFFF', p2: '#F8F9FA', p3: '#EDEFF2', ink: '#1A2330', ink2: '#344050', ink3: '#5A6676', brand: '#233142', link: '#2F5A85', soft: '#E9EEF4', acc: '#B4532A', accInk: '#FFFFFF', accH: '#97431F', sh: ['#1F2A38', '#2C3A4C', '#3B4C62'], th: '#EDF0F4' },
+    copper: { row: '#D4A017', label: 'Porcelain, steel, copper', bg: '#F4F5F7', panel: '#FFFFFF', p2: '#F8F9FA', p3: '#EDEFF2', ink: '#1A2330', ink2: '#344050', ink3: '#5A6676', brand: '#233142', link: '#2F5A85', soft: '#E9EEF4', acc: '#B4532A', accInk: '#FFFFFF', accH: '#97431F', sh: ['#1F2A38', '#2C3A4C', '#3B4C62'], th: '#EDF0F4' },
     contrast: { label: 'High contrast: white, black, yellow', bg: '#FFFFFF', panel: '#FFFFFF', p2: '#FFFFFF', p3: '#F2F2F2', ink: '#000000', ink2: '#000000', ink3: '#1A1A1A', brand: '#000000', link: '#0033CC', soft: '#F2F2F2', acc: '#FFD400', accInk: '#000000', accH: '#F0C400', sh: ['#000000', '#1A1A1A', '#333333'], th: '#F2F2F2' },
   };
   /* more palettes across every hue family, each derived from a few base colours */
@@ -149,7 +149,7 @@
     set('--th-fab', P.sh[0]);
     if (document.readyState !== 'loading') forceMotion(s.motion === 'on'); else addEventListener('DOMContentLoaded', () => forceMotion(S.motion === 'on'), { once: true });
     if (window.__tg) window.__tg(s.toggle);
-    set('--th-accent', P.acc); set('--th-accent-ink', P.accInk); set('--th-accent-h', P.accH);
+    set('--th-accent', P.acc); set('--th-row', P.row || P.acc); set('--th-accent-ink', P.accInk); set('--th-accent-h', P.accH);
     // top bar
     const sh = { dark: [P.sh[0], P.sh[1], P.sh[2], '#EEF3F9', '#A9B7C8'], brand: [P.sh[2], P.sh[1], P.sh[0], '#FFFFFF', '#DCE6F2'],
       white: ['#FFFFFF', '#F1F4F8', '#E3E8EF', P.dark ? '#111' : P.ink, '#5A6676'], glass: ['rgba(255,255,255,.72)', 'rgba(255,255,255,.9)', 'rgba(15,23,42,.08)', P.dark ? '#111' : P.ink, '#5A6676'] }[s.shell] || [];
