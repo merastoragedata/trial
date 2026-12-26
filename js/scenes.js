@@ -172,6 +172,7 @@ function playState() { band?.querySelectorAll('svg').forEach(s => { try { (still
 function show(k) {
   const next = layers[(cur + 1) % 2]; cur = (cur + 1) % 2;
   next.innerHTML = svg(k); next.dataset.scene = k;
+  { const st = [...next.querySelectorAll('linearGradient')[0]?.querySelectorAll('stop') || []].map(x => x.getAttribute('stop-color')); if (st.length) band.style.setProperty('--sky', `linear-gradient(${st[0]}, ${st.at(-1)})`); }
   requestAnimationFrame(() => { layers.forEach(l => l.classList.toggle('on', l === next)); });
   playState();
 }
@@ -190,7 +191,7 @@ export function initScenes() {
   const main = document.querySelector('main.main'); if (!main || band) return;
   band = document.createElement('div'); band.className = 'scene-band'; band.setAttribute('aria-hidden', 'true');
   band.innerHTML = '<div class="scene-l"></div><div class="scene-l"></div>';
-  main.prepend(band); layers = [...band.children];
+  document.body.prepend(band); layers = [...band.children];   // whole-page backdrop, under everything
   apply();
   new MutationObserver(() => { apply(); playState(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-th-scene', 'data-th-motion'] });
   document.addEventListener('visibilitychange', playState);

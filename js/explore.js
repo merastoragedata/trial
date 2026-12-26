@@ -1,19 +1,19 @@
 // Explore results: the latest result of every element, grouped the way you choose.
 // Inside a group: one table per test, the bay named once, then its R / Y / B rows, then the next bay.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, sortUnits } from './data.js?v=20261226.1656';
-import { statusOf, elemDue, lastRowDate } from './rules.js?v=20261226.1656';
-import { model, fullName, elHref, dueTxt, COLS, miniCell, fullCell, plainVal, dt2 } from './results.js?v=20261226.1656';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261226.1656';
-import { esc, phase, modal } from './ui.js?v=20261226.1656';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, orientPicker, wireOrient } from './xport.js?v=20261226.1656';
-import { abbr } from './downloads.js?v=20261226.1656';
-import { bay2 } from './data.js?v=20261226.1656';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, sortUnits } from './data.js?v=20261226.1705';
+import { statusOf, elemDue, lastRowDate } from './rules.js?v=20261226.1705';
+import { model, fullName, elHref, dueTxt, COLS, miniCell, fullCell, plainVal, dt2 } from './results.js?v=20261226.1705';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261226.1705';
+import { esc, phase, modal } from './ui.js?v=20261226.1705';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261226.1705';
+import { abbr } from './downloads.js?v=20261226.1705';
+import { bay2 } from './data.js?v=20261226.1705';
 
 export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', sf6: 'Circuit breakers', la: 'Lightning arresters' };
 // main results on phones (limited view); the expanded view and every export carry all columns
-const LIMITED = { bushing: ['mode', 'C', 'tand20'], ct: ['mode', 'C', 'tand20'], winding: ['C', 'tand20'], cb_crm: ['R'], sf6: ['dp', 'ppm'], la: ['season', 'Ith', 'Itotal', 'IRtot'], dga: ['pos', 'TDCG', 'H2', 'C2H2', 'BDV'], cb_timing: ['open1', 'open2', 'close'] };
-const LIM_H = { C: 'C pF<i class="s2">Δ vs last</i>', tand20: 'tan δ₂₀ %<i class="s2">rise</i>', R: 'CRM µΩ<i class="s2">Δ vs last</i>' };
+const LIMITED = { bushing: ['mode', 'C', 'tand20'], ct: ['mode', 'C', 'tand20'], winding: ['C', 'tand20'], cb_crm: ['R'], sf6: ['dp', 'ppm'], la: ['season', 'Icorr', 'Itotal'], dga: ['pos', 'TDCG', 'H2', 'C2H2', 'BDV'], cb_timing: ['open1', 'open2', 'close'] };
+const LIM_H = { C: 'C pF<i class="s2">Δ vs last</i>', tand20: 'tan δ₂₀ %<i class="s2">rise</i>', R: 'CRM µΩ<i class="s2">Δ vs last</i>', Icorr: 'Icorr µA<i class="s2">Δ vs last</i>' };
 const TORD = Object.keys(TESTS), PHO = { R: 0, Y: 1, B: 2 };
 const strip = (h) => String(h).replace(/<small>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
@@ -79,18 +79,24 @@ export function explorePage(mount, q) {
   const filt = [f.test && `test: ${f.test}`, f.ph && `${f.ph}-phase`, f.bay && f.bay, f.text && `search “${f.text}”`].filter(Boolean);
   const latest = (rs) => rs.reduce((m, r) => r.date > m ? r.date : m, '');
 
-  mount.innerHTML = `<header class="xp-hd"><div class="xp-tt"><div class="eyebrow">Test results</div><h1>Explore results</h1></div>
-      <form class="xp-f" data-xf>
-        <label class="xp-sel"><span>Group by</span><select name="by" aria-label="Group by">${BY.map(([k, l]) => `<option value="${k}" ${k === by ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-        <select name="test" aria-label="Test">${opts(Object.values(TESTS).map(x => x.name), f.test, 'All tests')}</select>
-        <select name="ph" aria-label="Phase">${opts(['R', 'Y', 'B'], f.ph, 'All phases')}</select>
-        <select name="bay" aria-label="Bay or equipment">${opts(all.slice().sort((a, b) => sortUnits(a.u, b.u)).map(r => r.bay), f.bay, 'All bays / equipment')}</select>
-        <label class="xp-s">${IC.search}<input name="q" type="search" placeholder="Search element or make" value="${esc(f.text)}" aria-label="Search element or make"></label>
-        ${filt.length ? `<a class="btn sm ghost" href="#/explore?by=${by}">Clear</a>` : ''}</form></header>
-    <div class="xp-act">
-      <p class="xp-count"><b>${list.length}</b> elements in <b>${groups.length}</b> groups${filt.length ? ` · ${esc(filt.join(', '))}` : ''}</p>
-      <div class="xp-btns"><button type="button" class="btn sm xp-vw" data-xa="view" aria-pressed="false">⇔ Expanded view</button><button type="button" class="btn sm" data-xa="open">${IC.open}Expand all</button><button type="button" class="btn sm" data-xa="shut">${IC.shut}Collapse all</button>
-        <button type="button" class="btn sm" data-xa="pv" ${list.length ? '' : 'disabled'}>${IC.eye}Preview</button><button type="button" class="btn sm pri" data-xa="dl" ${list.length ? '' : 'disabled'}>${IC.dl}Download</button></div>
+  const clr = (k) => { const p = new URLSearchParams({ by }); for (const [kk, v] of Object.entries({ test: f.test, ph: f.ph, bay: f.bay, q: f.text })) if (v && kk !== k) p.set(kk, v); return '#/explore?' + p; };
+  const chips = [f.test && ['test', f.test], f.ph && ['ph', f.ph + '-phase'], f.bay && ['bay', f.bay], f.text && ['q', `“${f.text}”`]].filter(Boolean);
+  mount.innerHTML = `<header class="xp-hd2"><div><div class="eyebrow">Test results</div><h1>Explore results</h1><p class="xp-lede">The latest result of every element, grouped the way you choose. Open a group to see its tables.</p></div>
+      <div class="xp-stat"><b>${list.length}</b><span>elements</span><b>${groups.length}</b><span>groups</span></div></header>
+    <form class="xp-tb card" data-xf role="search">
+      <label class="xp-q">${IC.search}<input name="q" type="search" placeholder="Search an element, bay or make" value="${esc(f.text)}" aria-label="Search element, bay or make"><button type="submit" class="btn sm">Search</button></label>
+      <div class="xp-fl">
+        <label><span>Group by</span><select name="by">${BY.map(([k, l]) => `<option value="${k}" ${k === by ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label><span>Test</span><select name="test">${opts(Object.values(TESTS).map(x => x.name), f.test, 'All tests')}</select></label>
+        <label><span>Phase</span><select name="ph">${opts(['R', 'Y', 'B'], f.ph, 'All phases')}</select></label>
+        <label class="xp-flb"><span>Bay / equipment</span><select name="bay">${opts(all.slice().sort((a, b) => sortUnits(a.u, b.u)).map(r => r.bay), f.bay, 'All bays and equipment')}</select></label>
+      </div>
+      ${chips.length ? `<div class="xp-chips"><span class="dim">Filtered by</span>${chips.map(([k, v]) => `<a class="xp-chip" href="${clr(k)}" aria-label="Remove filter ${esc(v)}">${esc(v)}<b aria-hidden="true">×</b></a>`).join('')}<a class="xp-clr" href="#/explore?by=${by}">Clear all</a></div>` : ''}
+    </form>
+    <div class="xp-bar2">
+      <div class="xp-seg" role="group" aria-label="Columns"><button type="button" data-xa="lim" aria-pressed="true">Main results</button><button type="button" data-xa="full" aria-pressed="false">All columns</button></div>
+      <div class="xp-oc"><button type="button" class="btn sm ghost" data-xa="open">${IC.open}Expand all</button><button type="button" class="btn sm ghost" data-xa="shut">${IC.shut}Collapse all</button></div>
+      <div class="xp-out"><button type="button" class="btn sm" data-xa="pv" ${list.length ? '' : 'disabled'}>${IC.eye}Preview PDF</button><button type="button" class="btn sm pri" data-xa="dl" ${list.length ? '' : 'disabled'}>${IC.dl}Download</button></div>
     </div>
     <div class="xp-list">${groups.map(([k, rs], gi) => { const tn = new Set(rs.map(r => r.t)).size, ld = latest(rs);
       return `<details class="xp-g" data-gi="${gi}"><summary><span class="xp-gn">${gName(k, rs)}</span><span class="xp-gm"><span>${rs.length} element${rs.length === 1 ? '' : 's'}</span><span>${tn} test${tn === 1 ? '' : 's'}</span>${ld && by !== 'date' ? `<span>latest ${fmtDate(ld)}</span>` : ''}</span><span class="caret" aria-hidden="true">▾</span></summary><div class="xp-b"></div></details>`; }).join('') || '<div class="empty">No element matches these filters. <a href="#/explore?by=' + by + '">Clear filters</a></div>'}</div>
@@ -112,10 +118,10 @@ export function explorePage(mount, q) {
   const opened = () => [...mount.querySelectorAll('.xp-g[open]')].map(d => groups[+d.dataset.gi]);
   const dlg = mount.querySelector('.xp-dlg'), msg = dlg.querySelector('.xp-msg'); wireOrient(dlg);
   const info = () => { const gs = opened(); return { by: byLabel, byKey: by, filt, groups: gs, gText, n: gs.reduce((a, [, rs]) => a + rs.length, 0) }; };
-  mount.querySelector('.xp-btns').onclick = (ev) => {
+  mount.querySelector('.xp-bar2').onclick = (ev) => {
     const b = ev.target.closest('[data-xa]'); if (!b) return;
     const a = b.dataset.xa;
-    if (a === 'view') { const on = mount.classList.toggle('xp-full'); b.setAttribute('aria-pressed', on); b.textContent = on ? '⇔ Limited view' : '⇔ Expanded view'; return; }
+    if (a === 'lim' || a === 'full') { mount.classList.toggle('xp-full', a === 'full'); mount.querySelectorAll('.xp-seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); return; }
     if (a === 'dl' || a === 'pv') {
       const o = info();
       if (!o.groups.length) { modal('Nothing expanded', '<p>Downloads and the preview hold <b>only the groups you have expanded</b>. Open one or more groups (or use “Expand all”), then try again.</p>'); return; }
@@ -142,11 +148,7 @@ function blocks(o) {
     return { g: o.gText(k), bays }; }).filter(Boolean) })).filter(b => b.parts.length);
 }
 const subOf = (o) => { const s = DB.site.substation; return `${s.name} · ${s.org} · grouped by ${o.by.toLowerCase()} · expanded groups only: ${o.groups.length} group${o.groups.length === 1 ? '' : 's'}, ${o.n} elements · ${o.filt.length ? 'filtered by ' + o.filt.join(', ') : 'no filters'} · generated ${fmtDate(iso(new Date()))}`; };
-function preview(o) {
-  const B = blocks(o);
-  const html = `<div class="xpv"><p class="dim">${esc(subOf(o))}</p>${B.map(b => `<h3>${esc(TESTS[b.t].name)}</h3><div class="xp-sc"><table class="t xpv-t"><thead><tr>${HEADS(b.t).map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.parts.map(p => `${o.byKey === 'bay' ? '' : `<tr class="xpv-g"><td colspan="${HEADS(b.t).length}">${esc(p.g)}</td></tr>`}${p.bays.map(y => `<tr class="xpv-b"><td colspan="${HEADS(b.t).length}">${esc(y.name)}</td></tr>${y.rs.map(r => `<tr>${lineOf(b.t, r).map((v, i) => `<td class="${i < 1 ? 'l' : ''}">${esc(v).replace('\n', '<br>')}</td>`).join('')}</tr>`).join('')}`).join('')}`).join('')}</tbody></table></div>`).join('')}</div>`;
-  modal('Preview · Explore results', html, (bg) => bg.querySelector('.modal').classList.add('xpv-m'));
-}
+async function preview(o) { const pdf = await buildPdf(o); pdfPreview(pdf, 'Preview · Explore results', `Karjat_Explore_Results_${iso(new Date())}.pdf`, modal); }
 async function exploreXlsx(o) {
   const X = await XL(), wb = X.utils.book_new();
   for (const b of blocks(o)) {
@@ -156,7 +158,8 @@ async function exploreXlsx(o) {
   }
   saveBook(X, wb, `Karjat_Explore_Results_${iso(new Date())}.xlsx`);
 }
-async function explorePdf(o) {
+async function explorePdf(o) { (await buildPdf(o)).save(`Karjat_Explore_Results_${iso(new Date())}.pdf`); }
+async function buildPdf(o) {
   const pdf = await pdfDoc(); let y = heading(pdf, 'Explore results — latest result of every element', subOf(o));
   for (const b of blocks(o)) {
     const H = HEADS(b.t), nC = COLS[b.t].length, wEl = 46, wDt = 22, wDue = 26, wc = Math.max(10, (277 - wEl - wDt - wDue) / nC);
@@ -169,5 +172,5 @@ async function explorePdf(o) {
       didDrawPage: footer(pdf, 'Explore results · ' + DB.site.substation.name) });
     y = pdf.lastAutoTable.finalY + 8;
   }
-  pdf.save(`Karjat_Explore_Results_${iso(new Date())}.pdf`);
+  return pdf;
 }

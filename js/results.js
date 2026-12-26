@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1656';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1656';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1656';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1656';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1656';
-import { art } from './art.js?v=20261226.1656';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1656';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1656';
-import { dgaAnalysis } from './dga.js?v=20261226.1656';
-import { shareButtons, wireShare } from './report.js?v=20261226.1656';
-import { sapSection, sapChip } from './sap.js?v=20261226.1656';
-import { IC } from './icons.js?v=20261226.1656';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1656';
-import { literature, wireLiterature } from './litbook.js?v=20261226.1656';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20261226.1656';
-import { WORKS } from './works.js?v=20261226.1656';
-import { resetOf } from './resets.js?v=20261226.1656';
+import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1705';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1705';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1705';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1705';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1705';
+import { art } from './art.js?v=20261226.1705';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1705';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1705';
+import { dgaAnalysis } from './dga.js?v=20261226.1705';
+import { shareButtons, wireShare } from './report.js?v=20261226.1705';
+import { sapSection, sapChip } from './sap.js?v=20261226.1705';
+import { IC } from './icons.js?v=20261226.1705';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1705';
+import { literature, wireLiterature } from './litbook.js?v=20261226.1705';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20261226.1705';
+import { WORKS } from './works.js?v=20261226.1705';
+import { resetOf } from './resets.js?v=20261226.1705';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -49,7 +49,7 @@ export function fullName(t, u, sub, noUnit, short) {
   const [a, b] = sub.split('|'); const ph = /^[RYB]$/.test(a) ? `${a}ph` : '';
   const part = t === 'bushing' ? (a === 'N' ? 'Neutral Bushing' : b ? (b.startsWith('LV-') ? `LV Bushing ${b.slice(3)}` : `${b} Bushing`) : 'Bushing')
     : t === 'winding' ? `${b} ${WMODE[b] || ''}`.trim() : t === 'dga' ? (b === 'OLTC' ? 'OLTC' : 'Main tank') : t === 'ct' ? 'CT' : t === 'la' ? 'LA' : 'CB pole';
-  if (short) return isTF(u) ? `${SU(u)}, ${part}` : `${u} ${part}`;   // phones: phase is shown by the R/Y/B badge
+  if (short) return isTF(u) ? `${SU(u)}, ${part}` : `${abbr(u).split(' · ')[1] || 'Bay ' + u} ${part}`;   // "Girawali 1 LA", not "404 LA"   // phones: phase is shown by the R/Y/B badge
   if (noUnit || isTF(u)) return [noUnit ? '' : SU(u), ph, part].filter(Boolean).join(', ');
   return [`${SU(u)} ${part}`, ph].filter(Boolean).join(', ');   // bay equipment: "400 kV Karjat - Girawali Ckt 1 CT, Rph"
 }
@@ -108,7 +108,7 @@ export const COLS = {
   cb_crm: [C('R', 'CB CRM (µΩ)', 1), C('I', 'Applied current (A)', 1), C('mV', 'Volts appeared (mV)', 2, { f: 1 })],
   sf6: [C('dp', 'Dew point (°C)', 1, { h: 'Dew point °C<small>limit ≤ −14</small>' }), C('rh', 'RH (%)', 2, { h: 'RH %<small>ref. ≤ 2.7</small>' }), C('temp', 'Gas temp (°C)', 1), C('ppm', 'Moisture (ppm)', 0, { h: 'Moisture ppm<small>limit ≤ 1700</small>' })],
   cb_timing: [C('open1', 'tOpen TC1 (ms)', 2), C('co1', 'tClose-Open TC1 (ms)', 2), C('close', 'tClose (ms)', 2), C('open2', 'tOpen TC2 (ms)', 2), C('co2', 'tClose-Open TC2 (ms)', 2)],
-  la: [C('season', 'Season', 0, { txt: 1 }), C('Ith', 'Ith (µA)', 1), C('Icorr', 'Icorr (µA)', 1), C('Itotal', 'Itotal (µA)', 1), C('IRt', 'IR top MΩ', 0), C('IRm', 'IR mid MΩ', 0), C('IRb', 'IR bottom MΩ', 0), C('IRtot', 'IR total MΩ', 0)],
+  la: [C('season', 'Season', 0, { txt: 1 }), C('Icorr', 'Icorr (µA)', 1), C('Ith', 'Ith (µA)', 1), C('Itotal', 'Itotal (µA)', 1), C('IRt', 'IR top MΩ', 0), C('IRm', 'IR mid MΩ', 0), C('IRb', 'IR bottom MΩ', 0), C('IRtot', 'IR total MΩ', 0)],
   dga: [C('pos', 'Sample', 0, { txt: 1 })].concat(['H2', 'CH4', 'CO', 'CO2', 'C2H4', 'C2H6', 'C2H2'].map(x => C(x, `${chem(x)}${LIM.dga[x] ? ` (<${LIM.dga[x]})` : ''}`, 1)).concat([C('O2', 'O₂', 0), C('N2', 'N₂', 0), C('TDCG', 'TDCG (<720)', 1, { f: 1 }), C('BDV', 'BDV (>50 kV)', 0), C('H2O', 'Water ppm', 1), C('acidity', 'Acidity', 4), C('DDF', 'DDF @90 °C', 5), C('resistivity', 'Resistivity', 1)])),
 };
 // gas names in small letters below the formula (table headers only; exports keep the plain label)
@@ -467,12 +467,12 @@ export const dt2 = (d) => { if (!d) return '—'; const [y, m, dd] = d.split('-'
 const sub2 = (td, html) => td.replace(/<\/td>$/, `<i class="s2">${html}</i></td>`);
 const sgn2 = (x, dp) => { const m = fmt(Math.abs(x), dp); return (/^[0.]+$/.test(m) ? '' : x > 0 ? '+' : x < 0 ? '−' : '') + m; };
 // phone view: only the main results; "Full table" shows the desktop table with sideways scroll
-const MINI = { bushing: ['mode', 'C', 'tand20'], ct: ['mode', 'C', 'tand20'], winding: ['C', 'tand20'], cb_crm: ['R'] };
-const MINI_H = { mode: 'Mode', C: 'C pF<i class="s2">Δ vs last</i>', tand20: 'tan δ₂₀ %<i class="s2">rise</i>', R: 'CRM µΩ<i class="s2">Δ vs last</i>' };
+const MINI = { bushing: ['mode', 'C', 'tand20'], ct: ['mode', 'C', 'tand20'], winding: ['C', 'tand20'], cb_crm: ['R'], la: ['Icorr'] };
+const MINI_H = { mode: 'Mode', C: 'C pF<i class="s2">Δ vs last</i>', tand20: 'tan δ₂₀ %<i class="s2">rise</i>', R: 'CRM µΩ<i class="s2">Δ vs last</i>', Icorr: 'Icorr µA<i class="s2">Δ vs last</i>' };
 /** One cell of a short-form table: the value, and below it (small italic) the change vs the previous test. */
 export function miniCell(t, r, c, p) {
   const td = cellHtml(t, r, c, p), v = r.v[c.k];
-  if (c.k === 'C' || c.k === 'R') { const y = p?.v[c.k]; if (v == null || y == null || !y) return td; const d = (v - y) / Math.abs(y) * 100;
+  if (c.k === 'C' || c.k === 'R' || c.k === 'Icorr') { const y = p?.v[c.k]; if (v == null || y == null || !y) return td; const d = (v - y) / Math.abs(y) * 100;
     const bad = c.k === 'C' ? (d < -5 || d > 10) : false; return sub2(td, `<span class="${bad ? 's2-bad' : dCls(d, 1)}">${sgn2(d, 1)} %</span>`); }
   if (c.k === 'tand20') { const d = r.v.dTand; if (d == null) return td; const sv = cellSev(t, 'dTand', d, r); return sub2(td, `<span class="${sv && sv !== 'ok' ? 's2-bad' : dCls(d, 3)}" title="Rise in tan δ (circular)">${sgn2(d, 3)}</span>`); }
   return td;
@@ -530,6 +530,9 @@ function seqTable(t, e, latestOnly) {
 // Latest results: the latest test with everything needed to verify it — previous and first test of the
 // same element, and the change since each (absolute and %), coloured by the circular's change rules.
 const NODIFF = new Set(['dTand', 'dC', 'F', 'U', 'I', 'P', 'phi', 'temp', 'O2', 'N2', 'mV']);
+// tests where only the main result carries a change from the previous test
+const DIFFONLY = { la: ['Icorr'] };
+const noDiff = (t, k) => NODIFF.has(k) || (DIFFONLY[t] && !DIFFONLY[t].includes(k));
 function latestTable(t, e) {
   const cols = COLS[t], dates = [...new Set(e.done.map(r => r.date))];
   if (!dates.length) return `<div class="lt-none">No test on record since commissioning (${fmtDate(codOf(e.u))}).</div>`;
@@ -542,7 +545,7 @@ function latestTable(t, e) {
   const row = (cls, tag, r) => `<tr class="${cls}" data-date="${r.date}"><td class="lt-tag">${tag}</td><td class="dt ${cls === 'lt-l' && inFY(r.date, curFY()) ? 'c-fy' : ''}">${fmtDate(r.date)}</td>${cols.map(c => cls === 'lt-l' ? cellHtml(t, r, c, twin(r, P)) : plain(r, c)).join('')}${remOn(t) ? `<td class="rem">${esc(r.rem || '')}</td>` : ''}</tr>`;
   const diff = (tag, a, b, pct) => !b ? '' : `<tr class="lt-d ${pct ? 'pct' : ''}"><td class="lt-tag">${tag}</td><td class="dim rng">${fmtDate(b.date)} →<br>${fmtDate(a.date)}</td>${cols.map(c => {
       if (c.txt) return `<td>${c.k === 'pos' ? esc(a.pos || '') : ''}</td>`;
-      if (NODIFF.has(c.k)) return '<td class="r dim">·</td>';
+      if (noDiff(t, c.k)) return '<td class="r dim">·</td>';
       const x = a.v[c.k], y = b.v[c.k]; if (x == null || y == null) return '<td class="r dim">—</td>';
       const d = pct ? (y ? (x - y) / Math.abs(y) * 100 : null) : x - y;
       const sv = !pct && c.k === 'tand20' ? cellSev(t, 'dTand', d, a) : pct && c.k === 'C' ? cellSev(t, 'dC', d, a) : pct && (NONORM[t] || []).includes(c.k) && d != null && Math.abs(d) > 5 ? 'watch' : '';
@@ -625,7 +628,7 @@ function elInfo(t, e, sch) {
     kv('SAP / nameplate', ['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, e.u, e.ph) : ''), kv('Bay / unit', esc(unitName(e.u))), kv('Test', esc(TESTS[t].name))].join('');
   const cols = COLS[t].filter(c => L && cellVal(L, c) != null && cellVal(L, c) !== '' && !c.txt);
   const rd = (c) => { const v = cellVal(L, c), sv = cellSev(t, c.k, v, L), y = prev?.v[c.k];
-    const d = !NODIFF.has(c.k) && v != null && y != null && y ? (v - y) / Math.abs(y) * 100 : null;
+    const d = !noDiff(t, c.k) && v != null && y != null && y ? (v - y) / Math.abs(y) * 100 : null;
     return `<div class="i2-r ${sv ? 'sv-' + sv : ''}"><span class="i2-l">${hd(t, c)}</span><b>${fmt(v, c.dp)}</b>${d != null ? `<i class="s2"><span class="${dCls(d, 1)}">${sgn2(d, 1)} %</span> vs ${fmtDate(prev.date)}</i>` : ''}</div>`; };
   const KEYS = (MINI[t] || PCP[t] || []).filter(k => k !== 'mode' && COLS[t].some(c => c.k === k)).slice(0, 4), kc = KEYS.map(k => COLS[t].find(c => c.k === k));
   const hist = [...e.done].reverse().slice(0, 6);
@@ -952,7 +955,7 @@ export function classOf(t, e) {
 function rankLabel(t, e) {
   const ph = /^[RYB]$/.test(e.ph) ? e.ph : '', sm = matchMedia('(max-width:640px)').matches;
   const own = fullName(t, e.u, e.sub, false, true), bay = sm ? abbr(e.u) : unitName(e.u).replace(/^Bay (\d+) - /, 'Bay $1 ');
-  const rest = [ph, own.replace(new RegExp('^' + (ph ? ph + 'ph,? ?' : '')), '').replace(new RegExp('^(Bay )?' + e.u + '\\b,? ?'), '')].filter(Boolean).join(' · ');
+  const rest = [ph, own.replace(new RegExp('^' + (ph ? ph + 'ph,? ?' : '')), '').replace(new RegExp('^(Bay )?' + e.u + '\\b,? ?'), '').replace((abbr(e.u).split(' · ')[1] || '\u0000') + ' ', '')].filter(Boolean).join(' · ');
   const [b1, b2] = bay2Lines(e.u); return [b1, [b2, rest].filter(Boolean).join(' · ')];
 }
 function rankChart(t, M, i, mount) {
