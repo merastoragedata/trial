@@ -1,10 +1,10 @@
 // Test page header: engineering facts as compact cards, a test-principle diagram (SVG) per test and
 // an at-a-glance strip computed from the data.
-import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20261226.1354';
-import { LIM, schedule, statusOf } from './rules.js?v=20261226.1354';
-import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName } from './results.js?v=20261226.1354';
-import { esc } from './ui.js?v=20261226.1354';
-import { IC } from './icons.js?v=20261226.1354';
+import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20261226.1358';
+import { LIM, schedule, statusOf } from './rules.js?v=20261226.1358';
+import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName } from './results.js?v=20261226.1358';
+import { esc } from './ui.js?v=20261226.1358';
+import { IC } from './icons.js?v=20261226.1358';
 
 const SR = '@SR';   // replaced by the test's circular serial number
 const FI = { '⚡': IC.bolt, '🌡': IC.thermo, '⚑': IC.flag, '🧪': IC.dga, '🛢': IC.drop, '📈': IC.trend, '🔧': IC.wrench, '⏱': IC.timer, '⚠': IC.alert, '☂': IC.umbrella };
@@ -124,14 +124,12 @@ function glance(t) {
   const testedFY = M.elements.filter(e => e.done.some(r => r.date >= fs.toISOString().slice(0, 10) && r.date <= fe.toISOString().slice(0, 10))).length;
   const sch = schedule().filter(s => s.t === t), od = sch.filter(s => s.status === 'overdue').length, nx = sch.filter(s => s.due >= DB.today).sort((a, b) => a.due - b.due)[0];
   const med = vals.length ? vals.map(x => x.v).sort((a, b) => a - b)[vals.length >> 1] : null;
-  const card = (k, v, s, cls = '') => `<div class="gl ${cls}"><span>${k}</span><b>${v}</b><small>${s}</small></div>`;
-  const bad = L.filter(e => ['alert', 'critical'].includes(statusOf(e.L))).length;
-  return `<div class="glance g5">
-    ${card('Population', M.elements.length, `${NOUN[t][1]} in ${M.units.length} ${['bushing', 'winding', 'dga'].includes(t) ? 'units' : 'bays'}`)}
-    ${card(`Tested in FY ${curFY()}`, `${testedFY}`, `${M.elements.length ? Math.round(testedFY / M.elements.length * 100) : 0} % of population · latest ${lastAll ? fmtDate(lastAll) : '—'}`)}
-    ${card(t === 'sf6' ? 'Beyond report limit' : 'Beyond circular limit', bad, bad ? `${bad === 1 ? NOUN[t][0] : NOUN[t][1]} for planned action` : (t === 'sf6' ? 'all within the test-report limits' : 'all within the circular limit'), bad ? 'bad' : 'good')}
-    ${card('Overdue', od, `${od === 1 ? 'bay / unit' : 'bays / units'} past the due date${nx ? ` · next ${fmtDate(nx.due)}` : ''}`, od ? 'bad' : 'good')}
-    ${card(`Highest ${P.label.replace(/ \(.*\)/, '')}`, worst ? `${fmt(worst.v, P.dp)} <i>${P.unit}</i>` : '—', worst ? esc(fullName(t, worst.e.u, worst.e.sub)) : '', '')}
+  const bad = L.filter(e => ['alert', 'critical'].includes(statusOf(e.L))).length, lim = t === 'sf6' ? 'report limit' : 'circular';
+  const hold = ['bushing', 'winding', 'dga'].includes(t) ? 'units' : 'bays';
+  return `<div class="glance g2">
+    <div class="gl"><span>Tested in FY ${curFY()} / population</span><b>${testedFY}<em> / ${M.elements.length}</em></b><small>${M.elements.length ? Math.round(testedFY / M.elements.length * 100) : 0} % · ${NOUN[t][1]} in ${M.units.length} ${hold} · latest ${lastAll ? fmtDate(lastAll) : '—'}</small></div>
+    <div class="gl gl-split"><div class="gl-l ${bad ? 'bad' : 'good'}"><span>Completed / beyond ${lim}</span><b>${L.length}<em> / </em><i class="${bad ? 'gl-bad' : 'gl-ok'}">${bad}</i></b><small>${bad ? `${bad === 1 ? NOUN[t][0] : NOUN[t][1]} for planned action` : `all within the ${lim}`}</small></div>
+      <div class="gl-r ${od ? 'bad' : 'good'}"><span>Overdue</span><b class="${od ? 'gl-bad' : 'gl-ok'}">${od}</b><small>${od === 1 ? 'bay / unit' : 'bays / units'}${nx ? ` · next ${fmtDate(nx.due)}` : ''}</small></div></div>
   </div>`;
 }
 
@@ -140,7 +138,7 @@ export function testHeader(t, artHtml, actions) {
   return `<section class="th2">
     <div class="th2-art">${artHtml}</div>
     <div class="th2-mid"><div class="eyebrow">${esc(Tt.eq)} · circular Sr ${Tt.sr}</div><h1>${esc(Tt.name)}</h1>
-      <div class="facts">${FACTS[t].map(f => `<div class="fact"><span class="fi">${FI[f.ic] || f.ic}</span><div><span class="fk">${f.k}</span><b>${f.v}</b>${f.s ? `<small>${f.s === SR ? `circular Sr ${t === 'ct' ? '18 / 19' : Tt.sr}` : f.s}</small>` : ''}</div></div>`).join('')}</div>
+      <div class="facts">${FACTS[t].filter(f => /limit|interval/i.test(f.k)).map(f => `<div class="fact"><span class="fi">${FI[f.ic] || f.ic}</span><div><span class="fk">${f.k}</span><b>${f.v}</b>${f.s ? `<small>${f.s === SR ? `circular Sr ${t === 'ct' ? '18 / 19' : Tt.sr}` : f.s}</small>` : ''}</div></div>`).join('')}</div>
       <div class="th2-act">${actions}</div></div>
   </section>${glance(t)}
   <details class="sec th2-prd"><summary><span class="sec-t">How the test works</span><span class="dim">measuring circuit, what is judged and the limits</span><span class="caret">▾</span></summary><div class="sec-b"><div class="th2-pr tv-anim"><button type="button" class="btn sm tv-pp" data-tvp aria-pressed="false">${IC.pause}<span>Pause animation</span></button><svg viewBox="0 0 420 252" role="img" aria-label="${esc(TESTS[t].name)}: measuring circuit, test current and applied voltage">${principle(t)}</svg></div></div></details>`;

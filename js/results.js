@@ -1,20 +1,20 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr } from './data.js?v=20261226.1354';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1354';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1354';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1354';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1354';
-import { art } from './art.js?v=20261226.1354';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1354';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1354';
-import { dgaAnalysis } from './dga.js?v=20261226.1354';
-import { shareButtons, wireShare } from './report.js?v=20261226.1354';
-import { sapSection, sapChip } from './sap.js?v=20261226.1354';
-import { IC } from './icons.js?v=20261226.1354';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1354';
-import { resetOf } from './resets.js?v=20261226.1354';
+import { abbr } from './data.js?v=20261226.1358';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1358';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1358';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1358';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1358';
+import { art } from './art.js?v=20261226.1358';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1358';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1358';
+import { dgaAnalysis } from './dga.js?v=20261226.1358';
+import { shareButtons, wireShare } from './report.js?v=20261226.1358';
+import { sapSection, sapChip } from './sap.js?v=20261226.1358';
+import { IC } from './icons.js?v=20261226.1358';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1358';
+import { resetOf } from './resets.js?v=20261226.1358';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -652,7 +652,7 @@ function wireToggles(root) {
 function neverPanel(t, M) {
   const N = NOUN[t], holder = HOLDER[t].includes('bay') ? 'bays' : 'units';
   if (VIEW.tv === 5 && TANT.includes(t)) return '';
-  const blank = M.elements.filter(e => !e.done.length); if (!blank.length) return '';
+  const blank = M.elements.filter(e => !e.done.length); if (!blank.length || !M.elements.some(e => e.done.length)) return '';
   const blankUnits = M.units.filter(U => U.es.every(e => !e.done.length));
   const interval = t === 'la' ? 'first monsoon window' : t === 'ct' ? '12 / 24 months' : `${months(t, 'x')} months`;
   const tog = isAdmin() ? `<button class="tg-btn ${viewPref('blank') ? 'on' : ''}" data-btog title="Admin: show or hide ${holder} with no test at all in the results below"><span>Blank ${holder} ${viewPref('blank') ? 'shown' : 'hidden'} (${blankUnits.length})</span><i></i></button>`
@@ -800,13 +800,17 @@ function lastFyStrip(t, M, fy, pr) {
 }
 function progressTable(t, pr, fy) {
   const adm = isAdmin(), [, end] = fyRange(fy);
-  return `<div class="tbl-wrap"><table class="t prog"><thead><tr><th>${HOLDER[t].includes('bay') ? 'Bay' : 'Unit'}</th><th class="r">${NOUN[t][0].toUpperCase() === NOUN[t][0] ? NOUN[t][0] : NOUN[t][0][0].toUpperCase() + NOUN[t][0].slice(1)} population</th><th class="r">Target FY ${fy}</th><th class="r">Progress FY ${fy}</th><th style="min-width:140px">%</th><th class="r">Last tested</th><th class="r">Next due</th><th class="r">Pending</th></tr></thead><tbody>
-  ${pr.rows.map(r => `<tr><td><a href="#/eq/${r.u}?t=${t}"><b>${esc(unitName(r.u))}</b></a> <span class="dim">${esc(isTF(r.u) ? '' : bayTitle(r.u))}</span></td><td class="r">${r.pop}</td>
-    <td class="r">${adm ? `<input class="tgt" type="number" min="0" data-tgt="${t}|${fy}|${esc(r.u)}" value="${r.override ? r.target : ''}" placeholder="${r.auto}">` : `${r.target}${r.override ? ' <span class="tag ver" title="Set by admin">set</span>' : ''}`}</td>
-    <td class="r">${r.prog}${r.extra ? ` <span class="dim" title="Tested though not due">+${r.extra}</span>` : ''}</td>
-    <td>${r.pct == null ? '<span class="dim">not due</span>' : `<div class="pbar"><span style="width:${r.pct}%" class="${r.pct >= 100 ? 'full' : ''}"></span></div><span class="pnum">${r.pct}%</span>`}</td>
-    <td class="r ${r.last && inFY(r.last, fy) ? 'c-fy' : ''}">${r.last ? fmtDate(r.last) : '<span class="dim">never</span>'}</td><td class="r">${dueTxt(r.next)}${r.by && r.next && (!r.last || r.by.last !== r.last) ? `<div class="due-by">${esc(r.by.k)} · ${r.by.last ? 'last ' + fmtDate(r.by.last) : 'never tested'}</div>` : ''}</td><td class="r"><b>${Math.max(0, r.target - r.prog)}</b></td></tr>`).join('')}
-  </tbody><tfoot><tr><td><b>Total</b></td><td class="r"><b>${pr.T.pop}</b></td><td class="r">${adm ? `<input class="tgt" type="number" min="0" data-tgt="${t}|${fy}|*" value="${pr.T.override ? pr.T.target : ''}" placeholder="${pr.T.autoTarget}" title="Annual target (blank = policy ⌊N/2⌋+1${t === 'la' ? ', LA 100 %' : ''})">` : `<b>${pr.T.target}</b>`}</td><td class="r"><b>${pr.T.prog}</b></td><td>${pr.T.pct == null ? '' : `<div class="pbar big"><span style="width:${pr.T.pct}%"></span></div><span class="pnum"><b>${pr.T.pct}%</b></span>`}</td><td></td><td></td><td class="r"><b>${Math.max(0, pr.T.target - pr.T.prog)}</b></td></tr></tfoot></table></div>
+  const NN = NOUN[t][1];
+  const pt = (prog, target, pop, inp, extra) => `<div class="pg-pt"><b class="pg-p">${prog}</b><span class="pg-s">/</span>${inp || `<span class="pg-t">${target}</span>`}${extra || ''}</div><div class="pg-n">of ${pop} ${NN}</div>`;
+  const pm = (pct) => pct == null ? '' : `<div class="pg-pm">${pct} %</div>`;
+  const pc = (pct, full) => pct == null ? '<span class="dim">not due</span>' : `<div class="pg-pc"><span class="pnum">${pct} %</span><div class="pbar ${full ? 'big' : ''}"><span style="width:${pct}%" class="${pct >= 100 ? 'full' : ''}"></span></div></div>`;
+  const ld = (last, next, by) => `<div class="pg-ld"><span class="pg-l ${last && inFY(last, fy) ? 'c-fy' : ''}">${last ? fmtDate(last) : '<span class="dim">never tested</span>'}</span><span class="pg-nx">${dueTxt(next)}</span>${by || ''}</div>`;
+  return `<div class="tbl-wrap"><table class="t prog pg2"><thead><tr><th>${HOLDER[t].includes('bay') ? 'Bay' : 'Unit'}</th><th>Progress / target<small class="nm-l">FY ${fy} · population</small></th><th class="pg-pch" style="min-width:120px">%</th><th>Last tested<small>next due</small></th><th>Pending</th></tr></thead><tbody>
+  ${pr.rows.map(r => `<tr><td><a href="#/eq/${r.u}?t=${t}"><b class="nm-l">${esc(unitName(r.u))}</b><b class="nm-s">${esc(abbr(r.u))}</b></a>${isTF(r.u) ? '' : ` <span class="dim">${esc(bayTitle(r.u))}</span>`}</td>
+    <td class="pg-c">${pm(r.pct)}${pt(r.prog, r.target, r.pop, adm ? `<input class="tgt" type="number" min="0" data-tgt="${t}|${fy}|${esc(r.u)}" value="${r.override ? r.target : ''}" placeholder="${r.auto}" title="Admin: target (blank = calculated)">` : '', `${r.override && !adm ? ' <span class="tag ver" title="Set by admin">set</span>' : ''}${r.extra ? ` <span class="dim" title="Tested though not due">+${r.extra}</span>` : ''}`)}</td>
+    <td class="pg-pcc">${pc(r.pct)}</td>
+    <td class="pg-c">${ld(r.last, r.next, r.by && r.next && (!r.last || r.by.last !== r.last) ? `<div class="due-by">${esc(r.by.k)} · ${r.by.last ? 'last ' + fmtDate(r.by.last) : 'never tested'}</div>` : '')}</td><td class="pg-c"><b class="pg-pend">${Math.max(0, r.target - r.prog)}</b></td></tr>`).join('')}
+  </tbody><tfoot><tr><td><b>Total</b></td><td class="pg-c">${pm(pr.T.pct)}${pt(pr.T.prog, pr.T.target, pr.T.pop, adm ? `<input class="tgt" type="number" min="0" data-tgt="${t}|${fy}|*" value="${pr.T.override ? pr.T.target : ''}" placeholder="${pr.T.autoTarget}" title="Annual target (blank = policy ⌊N/2⌋+1${t === 'la' ? ', LA 100 %' : ''})">` : '')}</td><td class="pg-pcc">${pc(pr.T.pct, true)}</td><td></td><td class="pg-c"><b class="pg-pend">${Math.max(0, pr.T.target - pr.T.prog)}</b></td></tr></tfoot></table></div>
   <p class="note"><b>Target policy:</b> ${t === 'la' ? `all ${pr.T.pop} LAs every year (100 %) and half of them (${pr.T.h1Target}) by 30 Sep` : `one more than half of the population every year — ⌊${pr.T.pop} ÷ 2⌋ + 1 = <b>${pr.T.policy}</b>`}; per ${HOLDER[t].includes('bay') ? 'bay' : 'unit'} the calculated figure is what falls due under the circular (${pr.T.due} in total). </p>
   <p class="note">Next due: <b class="due due-red">overdue</b> <b class="due due-yel">within a month</b> <b class="due due-grn">not yet due</b> · <span class="lg c-fy">tested in FY ${fy}</span>. ${adm ? 'Type a number in "Target" to declare the annual target (leave blank for the calculated value).' : 'Admin can declare the annual target.'}</p>`;
 }
@@ -835,7 +839,7 @@ function rankChart(t, M, i, mount) {
   cv.parentElement.style.height = Math.max(160, 40 + rows.length * 19) + 'px';
   const c = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const col = { ok: c('--brand-2'), watch: c('--watch'), alert: c('--alert'), critical: c('--crit') };
-  new Chart(cv, { type: 'bar', data: { labels: rows.map(r => fullName(t, r.e.u, r.e.sub)), datasets: [{ data: rows.map(r => r.v), backgroundColor: rows.map(r => col[r.sev] + (r.sev === 'ok' ? '99' : '')), borderRadius: 4, barThickness: 13 }] },
+  new Chart(cv, { type: 'bar', data: { labels: rows.map(r => matchMedia('(max-width:640px)').matches ? (r.e.ph && r.e.ph !== '-' ? r.e.ph + ' · ' : '') + fullName(t, r.e.u, r.e.sub, false, true) : fullName(t, r.e.u, r.e.sub)), datasets: [{ data: rows.map(r => r.v), backgroundColor: rows.map(r => col[r.sev] + (r.sev === 'ok' ? '99' : '')), borderRadius: 4, barThickness: 13 }] },
     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (it) => `${fmt(it.raw, p.dp)} ${p.unit} · ${fmtDate(rows[it.dataIndex].e.L.date)}` } } },
       onClick: (_e, els) => { if (els[0]) { const r = rows[els[0].index]; openElement(t, r.e.u, r.e.sub); } },
       scales: { x: (() => { const ta = thirdsAxis(rows.map(r => r.v)); return { grid: { color: c('--line') }, ...ta, ticks: { color: c('--ink-3'), ...(ta.ticks || {}) }, title: { display: true, text: `${p.label} (${p.unit})`, color: c('--ink-3') } }; })(), y: { grid: { display: false }, ticks: { color: c('--ink-2'), font: { size: 11 } } } } } });

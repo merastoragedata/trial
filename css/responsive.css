@@ -442,3 +442,57 @@ html:root:root:root:root body .modal table.inf th{width:38%;font-weight:600;colo
 html:root:root:root:root body .modal table.inf td{text-align:left!important}
 html:root:root:root:root body .modal table.inf td .chip,html:root:root:root:root body .modal table.inf td a{white-space:normal!important;max-width:100%}
 html:root:root:root:root body .modal table.inf td *{white-space:normal!important;max-width:100%;box-sizing:border-box}
+
+/* ===== test page: two compact glance cards ===== */
+html:root body .glance.g2{display:grid!important;grid-template-columns:1fr 1.4fr;gap:12px}
+.glance.g2 .gl b em{font-style:normal;font-weight:500;color:var(--ink-3,#5b6878);font-size:.62em}
+.glance.g2 .gl-split{display:grid!important;grid-template-columns:1fr 1fr;gap:0;padding:0!important}
+.glance.g2 .gl-split>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px}
+.glance.g2 .gl-split>.gl-r{border-left:1px solid var(--tline,#c3ccd8)}
+.glance.g2 .gl-split span{font-size:13px;color:var(--ink-3,#5b6878);font-weight:600}
+.glance.g2 .gl-split b{font-size:26px;font-weight:700;line-height:1.1}
+.glance.g2 .gl-split b i{font-style:normal}
+.glance.g2 .gl-split small{font-size:12.5px;color:var(--ink-3,#5b6878)}
+.gl-bad{color:#b3261e}.gl-ok{color:#0f766e}
+@media (max-width:640px){html:root body .glance.g2{grid-template-columns:1fr}}
+/* ===== this-FY card, smaller ===== */
+html:root:root body .ly.ly1 .ly-g.cur{padding:6px 10px!important;gap:6px!important}
+html:root:root body .ly.ly1 .ly-c{padding:3px 10px!important;min-width:70px}
+html:root:root body .ly.ly1 .ly-c b{font-size:20px!important;line-height:1.1}
+html:root:root body .ly.ly1 .ly-c span,html:root:root body .ly.ly1 .ly-c small{font-size:11.5px!important}
+html:root:root body .ly.ly1 .ly-h{font-size:14px!important}
+html:root:root body .ly.ly1 .ly-nav{padding:4px 8px!important;font-size:12px!important}
+/* ===== yearly progress: merged cells ===== */
+table.pg2 th,table.pg2 td{text-align:center!important;vertical-align:middle}
+table.pg2 th:first-child,table.pg2 td:first-child{text-align:left!important}
+table.pg2 th small{display:block;font-weight:500;font-style:italic;font-size:.78em;color:var(--ink-3,#5b6878)}
+.pg-pt{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
+.pg-p{font-size:22px;font-weight:700;line-height:1.1}
+.pg-s{color:var(--ink-3,#5b6878)}
+.pg-t{font-size:15px;font-weight:600;color:var(--ink-2,#334155)}
+.pg-pt input.tgt{width:56px;text-align:center}
+.pg-n{font-size:12px;font-style:italic;color:var(--ink-3,#5b6878)}
+.pg-pc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:96px}
+.pg-pc .pnum{position:static!important;margin:0!important;font-weight:600;font-size:13px}
+.pg-pc .pbar{width:100%;max-width:140px;margin:0!important}
+.pg-ld{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pg-l{font-size:13px;color:var(--ink-2,#334155);padding:1px 6px;border-radius:4px}
+.pg-nx .due{font-size:15px!important}
+.pg-pend{font-size:18px}
+html:root:root:root:root body .pg-p{font-size:24px!important;font-weight:700!important}
+html:root:root:root:root body .pg-t{font-size:16px!important}
+html:root:root:root:root body .glance.g2 .gl b{font-size:28px!important;font-weight:700!important;line-height:1.1}
+html:root:root:root:root body .glance.g2 .gl b em{font-size:17px!important}
+html:root:root:root:root body .glance.g2 .gl-bad{color:#b3261e!important}
+html:root:root:root:root body .glance.g2 .gl-ok{color:#0f766e!important}
+.pg-pm{display:none}
+@media (max-width:640px){
+  html:root:root:root:root body table.pg2 :is(.pg-pch,.pg-pcc){display:none!important}
+  html:root:root:root:root body .pg-pm{display:block;font-size:12px;font-weight:600;color:var(--ink-2,#334155)}
+  html:root:root:root:root body table.pg2{table-layout:auto;width:100%!important;min-width:0!important}
+  html:root:root:root:root body table.pg2 :is(th,td){padding:6px 5px!important;white-space:normal!important}
+  html:root:root:root:root body .pg-nx .due{font-size:13.5px!important;white-space:nowrap}
+  html:root:root:root:root body .pg-n{white-space:nowrap}
+  html:root:root:root:root body .ly.ly1 .ly-nav{min-width:34px!important;padding:2px 4px!important}
+  html:root:root:root:root body .ly.ly1 .ly-nav span{display:none}
+}
