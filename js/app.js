@@ -1,32 +1,32 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.0810';
-import { startLive, onLive } from './live.js?v=20261226.0810';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.0810';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.0810';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.0810';
-import { IC, LOGO } from './icons.js?v=20261226.0810';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.0810';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.0810';
-import { art, skyline } from './art.js?v=20261226.0810';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.0810';
-import { testHeader } from './testviz.js?v=20261226.0810';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.0810';
-import { explorePage } from './explore.js?v=20261226.0810';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.0810';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.0810';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.0810';
-import { loadSap, sapSection } from './sap.js?v=20261226.0810';
-import { loadBushings, libraryPage } from './library.js?v=20261226.0810';
-import { casePage } from './casefile.js?v=20261226.0810';
-import { otherPage } from './othertests.js?v=20261226.0810';
-import { worksPage } from './works.js?v=20261226.0810';
-import { bayArt } from './bayart.js?v=20261226.0810';
-import { puCards, puPage } from './pu.js?v=20261226.0810';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.0810';
-import { downloadsPage } from './downloads.js?v=20261226.0810';
-import { initMotion, pageMotion } from './motion.js?v=20261226.0810';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.0810';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.0810';
-import { refresh } from './data.js?v=20261226.0810';
+import { entryPage, mountLiveChip } from './entry.js?v=20261226.0907';
+import { startLive, onLive } from './live.js?v=20261226.0907';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.0907';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.0907';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.0907';
+import { IC, LOGO } from './icons.js?v=20261226.0907';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.0907';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.0907';
+import { art, skyline } from './art.js?v=20261226.0907';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.0907';
+import { testHeader } from './testviz.js?v=20261226.0907';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.0907';
+import { explorePage } from './explore.js?v=20261226.0907';
+import { loadExtra, extraUnits } from './extra.js?v=20261226.0907';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.0907';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.0907';
+import { loadSap, sapSection } from './sap.js?v=20261226.0907';
+import { loadBushings, libraryPage } from './library.js?v=20261226.0907';
+import { casePage } from './casefile.js?v=20261226.0907';
+import { otherPage } from './othertests.js?v=20261226.0907';
+import { worksPage } from './works.js?v=20261226.0907';
+import { bayArt } from './bayart.js?v=20261226.0907';
+import { puCards, puPage } from './pu.js?v=20261226.0907';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.0907';
+import { downloadsPage } from './downloads.js?v=20261226.0907';
+import { initMotion, pageMotion } from './motion.js?v=20261226.0907';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.0907';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.0907';
+import { refresh } from './data.js?v=20261226.0907';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -621,7 +621,7 @@ function drawA11y() {
 // Frozen table headers: a table's header row slides down under the frozen section / bay headings while
 // the table scrolls past (works inside horizontally scrolling tables, where CSS sticky cannot).
 function stickHeads() {
-  const topBar = Math.max($('.top')?.getBoundingClientRect().bottom || 56, $('#pathbar')?.getBoundingClientRect().bottom || 0);
+  const topBar = Math.max(document.documentElement.dataset.thLayout === 'rail' ? 0 : ($('.top')?.getBoundingClientRect().bottom || 56), $('#pathbar')?.getBoundingClientRect().bottom || 0);
   for (const tb of $$('table.seq, table.prog, table.never-t, table.wl')) {
     const th = tb.tHead; if (!th) continue;
     const r = tb.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { if (th.style.transform) th.style.transform = ''; continue; }

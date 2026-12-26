@@ -57,6 +57,8 @@
   /* every part of the theme, each with its own options */
   const PARTS = [
     ['pal', 'Colour palette (60-30-10)', Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, v.label]))],
+    ['layout', 'Navigation', { top: 'Top bar', rail: 'Left rail (icons, opens on hover)' }],
+    ['thh', 'Table header height', { std: 'Standard (two lines)', compact: 'Compact (one line, units inline)' }],
     ['shell', 'Top bar', { dark: 'Dark, from the palette', white: 'White', glass: 'Frosted glass', brand: 'Palette colour, lighter' }],
     ['head', 'Heading font', { 'Fira Sans': 'Fira Sans', 'Inter': 'Inter', 'IBM Plex Sans': 'IBM Plex Sans', 'Barlow Semi Condensed': 'Barlow Semi Condensed', 'Manrope': 'Manrope', 'Space Grotesk': 'Space Grotesk', 'Lexend': 'Lexend', 'Public Sans': 'Public Sans', 'Roboto Slab': 'Roboto Slab (serif)' }],
     ['body', 'Text font', { 'Fira Sans': 'Fira Sans', 'Inter': 'Inter', 'IBM Plex Sans': 'IBM Plex Sans', 'Source Sans 3': 'Source Sans 3', 'Noto Sans': 'Noto Sans', 'Lato': 'Lato', 'Lexend': 'Lexend', 'Public Sans': 'Public Sans' }],
@@ -81,7 +83,7 @@
     ['motion', 'Motion', { auto: 'Full, unless the device asks for less', on: 'Full, always on (ignores the device setting)', calm: 'Calm (short and subtle)', none: 'None' }],
     ['toggle', 'Toggles and tabs', { liquid: 'Liquid glass (stretches, then settles)', glow: 'Glow line', pill: 'Expand pill', dot: 'Bounce dot', lens: 'Magnifier', plain: 'Plain (no moving marker)' }],
   ];
-  const DEF = { pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'auto', toggle: 'liquid', style: 'flat', anim: 'rise', hover: 'lift' };
+  const DEF = { pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'auto', toggle: 'liquid', layout: 'top', thh: 'std', style: 'flat', anim: 'rise', hover: 'lift' };
 
   const PRESETS = {
     control: ['Control room (current)', {}],
@@ -166,7 +168,7 @@
     set('--th-hl-size', { medium: '30px', large: '38px', xl: '48px' }[s.figs]);
     if (s.thead === 'dark') { set('--th-th-bg', P.sh[0]); set('--th-th-ink', '#FFFFFF'); set('--th-th-rule', P.sh[0]); }
     if (s.thead === 'line') { set('--th-th-bg', 'transparent'); set('--th-th-ink', 'var(--ink)'); set('--th-th-rule', 'var(--ink)'); }
-    ['shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover', 'toggle'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
+    ['shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover', 'toggle', 'layout', 'thh', 'stripe'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
   }
 
   const label = (k, v) => { const p = PARTS.find((x) => x[0] === k); return p ? p[2][v] || v : v; };
@@ -198,7 +200,7 @@
         <div class="th-f"><button type="button" class="btn" data-reset>Reset to current look</button><button type="button" class="btn pri" data-copy>Copy code</button></div>`;
     }
     draw();
-    const open = (o) => { pn.hidden = !o; b.setAttribute('aria-expanded', String(o)); if (o) { const r = b.getBoundingClientRect(); pn.style.top = (r.bottom + 10) + 'px'; pn.style.transformOrigin = `${Math.max(20, r.left + r.width / 2 - (window.innerWidth - 16 - pn.offsetWidth))}px 0`; pn.querySelector('select').focus(); } };
+    const open = (o) => { pn.hidden = !o; b.setAttribute('aria-expanded', String(o)); if (o) { const r = b.getBoundingClientRect(); if (root.dataset.thLayout === 'rail') { pn.style.right = 'auto'; pn.style.left = (r.right + 14) + 'px'; pn.style.top = Math.max(12, Math.min(r.top, innerHeight - pn.offsetHeight - 12)) + 'px'; } else { pn.style.left = ''; pn.style.right = ''; pn.style.top = (r.bottom + 10) + 'px'; } pn.style.transformOrigin = `${Math.max(20, r.left + r.width / 2 - (window.innerWidth - 16 - pn.offsetWidth))}px 0`; pn.querySelector('select').focus(); } };
     b.addEventListener('click', (e) => { e.stopPropagation(); open(pn.hidden); });
     document.addEventListener('click', (e) => { if (!pn.hidden && !pn.contains(e.target) && e.target !== b) open(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pn.hidden) { open(false); b.focus(); } });

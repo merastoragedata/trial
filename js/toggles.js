@@ -15,7 +15,9 @@
     return { x: r.left - a.left + c.scrollLeft - c.clientLeft, y: r.top - a.top + c.scrollTop - c.clientTop, w: r.width, h: r.height };
   }
   /* the marker's resting box for each style */
-  function box(g) {
+  function box(g, v) {
+    if (v && style === 'glow') return { x: g.x + 2, y: g.y + 8, w: 3, h: Math.max(12, g.h - 16) };
+    if (v && style === 'dot') return { x: g.x + 3, y: g.y + g.h / 2 - 3.5, w: 7, h: 7 };
     if (style === 'glow') return { x: g.x + 10, y: g.y + g.h - 3, w: Math.max(12, g.w - 20), h: 3 };
     if (style === 'dot') return { x: g.x + g.w / 2 - 3.5, y: g.y + g.h - 6, w: 7, h: 7 };
     if (style === 'lens') return { x: g.x - 3, y: g.y - 3, w: g.w + 6, h: g.h + 6 };
@@ -25,7 +27,20 @@
   const place = (m, b) => Object.assign(m.style, px(b));
 
   /* keyframes from box a to box b, per style */
+  /* a move that is mostly vertical (the left rail) runs the same choreography turned 90 degrees */
+  const T = (o) => ({ x: o.y, y: o.x, w: o.h, h: o.w });
   function frames(a, b) {
+    if (Math.abs(b.y - a.y) > Math.abs(b.x - a.x) + 2) {
+      const [k, o] = frames0(T(a), T(b));
+      const swap = { left: 'top', top: 'left', width: 'height', height: 'width' };
+      return [k.map((f) => { const n = {}; for (const [key, v] of Object.entries(f)) {
+        if (swap[key]) n[swap[key]] = v;
+        else if (key === 'transform') n.transform = v.replace(/scaleY\(/g, 'scaleX(').replace(/translate\(([^,]+),([^)]+)\)/, 'translate($2,$1)').replace(/scale\(([^,()]+),([^)]+)\)/, 'scale($2,$1)');
+        else n[key] = v; } return n; }), o];
+    }
+    return frames0(a, b);
+  }
+  function frames0(a, b) {
     const d = Math.sign(b.x - a.x) || 1;
     const L = (x, w, extra = {}) => ({ left: x + 'px', width: w + 'px', top: b.y + 'px', height: b.h + 'px', ...extra });
     if (style === 'liquid') {
@@ -80,7 +95,7 @@
     if (!g) { if (m) m.style.opacity = '0'; c._tgB = null; return; }
     if (!m) { m = document.createElement('span'); m.className = 'tg-ind'; m.setAttribute('aria-hidden', 'true'); c.appendChild(m); }
     if (!c.classList.contains('tg-on')) c.classList.add('tg-on'); if (c.dataset.tg !== style) c.dataset.tg = style; m.style.opacity = '1';
-    const k0 = key(c), mem = LAST.get(k0), now = performance.now(), b = box(g);
+    const k0 = key(c), mem = LAST.get(k0), now = performance.now(), b = box(g, root.dataset.thLayout === 'rail' && c.classList.contains('tnav'));
     const near = (p, q) => p && q && Math.abs(p.x - q.x) < 1 && Math.abs(p.w - q.w) < 1;
     let a = c._tgB, skip = 0;
     if (!a && mem && mem.el !== c && !mem.el.isConnected && Date.now() - lastInput < 1500) {
