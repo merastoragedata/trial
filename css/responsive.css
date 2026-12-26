@@ -345,3 +345,7 @@ html:root:root:root:root body .el-h{padding-top:6px!important;padding-bottom:6px
   html:root:root:root:root body .view table.seq-mt th{font-size:12px!important}
   html:root:root:root:root body .el-b,html:root:root:root:root body .el-tbl{padding-left:4px!important;padding-right:4px!important}
 }
+@media (max-width:640px){
+  html:root:root:root:root body .el-h .el-due:has(.held-rem){flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html:root:root:root:root body .el-h .held-rem{white-space:nowrap}
+}
