@@ -26,6 +26,33 @@
     copper: { label: 'Porcelain, steel, copper', bg: '#F4F5F7', panel: '#FFFFFF', p2: '#F8F9FA', p3: '#EDEFF2', ink: '#1A2330', ink2: '#344050', ink3: '#5A6676', brand: '#233142', link: '#2F5A85', soft: '#E9EEF4', acc: '#B4532A', accInk: '#FFFFFF', accH: '#97431F', sh: ['#1F2A38', '#2C3A4C', '#3B4C62'], th: '#EDF0F4' },
     contrast: { label: 'High contrast: white, black, yellow', bg: '#FFFFFF', panel: '#FFFFFF', p2: '#FFFFFF', p3: '#F2F2F2', ink: '#000000', ink2: '#000000', ink3: '#1A1A1A', brand: '#000000', link: '#0033CC', soft: '#F2F2F2', acc: '#FFD400', accInk: '#000000', accH: '#F0C400', sh: ['#000000', '#1A1A1A', '#333333'], th: '#F2F2F2' },
   };
+  /* more palettes across every hue family, each derived from a few base colours */
+  const mix = (a, b, pc) => `color-mix(in srgb,${a} ${pc}%,${b})`;
+  function mk(label, bg, panel, ink, brand, link, acc, accInk, shell, dark) {
+    return { label, bg, panel, p2: mix(panel, bg, 55), p3: mix(bg, brand, 92), ink, ink2: mix(ink, bg, 82), ink3: mix(ink, bg, 64), brand, link,
+      soft: mix(panel, link, 88), acc, accInk, accH: mix(acc, '#000', 84), sh: [shell, mix(shell, '#fff', 86), mix(shell, '#fff', 72)], th: mix(panel, brand, 90), dark };
+  }
+  Object.assign(PAL, {
+    maroon: mk('Ivory, maroon, gold', '#F7F2EF', '#FFFFFF', '#2A1215', '#7A1F2B', '#9E2A3A', '#E0A100', '#2A1A00', '#5A1620'),
+    clay: mk('Clay, rust, teal', '#F6EFE9', '#FFFDFB', '#2B1A12', '#8A3B1E', '#A9472A', '#127A7A', '#FFFFFF', '#5E2914'),
+    saffron: mk('Cream, saffron, berry', '#FFF8EC', '#FFFFFF', '#2A1E08', '#8A5A00', '#9C6400', '#B0185A', '#FFFFFF', '#5C3C00'),
+    olive: mk('Sage, olive, amber', '#F3F4EC', '#FFFFFF', '#1E2414', '#4B5A1E', '#5A6C22', '#D97706', '#FFFFFF', '#323D12'),
+    forest: mk('Mist, forest, coral', '#EEF4EE', '#FFFFFF', '#0F2416', '#1B4D2E', '#23683D', '#E5533A', '#FFFFFF', '#123620'),
+    teal: mk('Aqua, deep teal, marigold', '#ECF7F7', '#FFFFFF', '#08272A', '#0B5157', '#0E6F78', '#F59E0B', '#1A1200', '#073A3E'),
+    indigo: mk('Lavender, indigo, orange', '#F0F1FA', '#FFFFFF', '#141633', '#2E2F7A', '#3F43B0', '#EA6A10', '#FFFFFF', '#1E1F5C'),
+    violet: mk('Lilac, violet, emerald', '#F5F1FA', '#FFFFFF', '#1F1430', '#4C1D95', '#6526C4', '#0E9F6E', '#FFFFFF', '#33126A'),
+    plum: mk('Blush, plum, sea green', '#F8F0F5', '#FFFFFF', '#2B0F22', '#6B1D52', '#86276A', '#13877F', '#FFFFFF', '#4A1239'),
+    rose: mk('Rose, raspberry, navy', '#FDF2F4', '#FFFFFF', '#2E1018', '#9F1239', '#B4123A', '#14213D', '#FFFFFF', '#6E0D28'),
+    coffee: mk('Latte, coffee, leaf', '#F5EFE8', '#FFFDFA', '#2A1D14', '#5B3A24', '#74492B', '#2F855A', '#FFFFFF', '#3D2617'),
+    stone: mk('Stone, charcoal, orange', '#F4F2EF', '#FFFFFF', '#1C1917', '#44403C', '#57534E', '#EA580C', '#FFFFFF', '#292524'),
+    sand: mk('Sand, bronze, brick', '#F7F1E1', '#FFFDF6', '#2A2410', '#6B5520', '#7F6526', '#B42318', '#FFFFFF', '#463714'),
+    mono: mk('Paper, black, lime', '#F6F6F4', '#FFFFFF', '#111111', '#111111', '#333333', '#84CC16', '#111111', '#111111'),
+    nviolet: mk('Midnight violet, gold (dark)', '#15111F', '#1E1830', '#ECE6F7', '#ECE6F7', '#B9A7E8', '#F5B942', '#1A1200', '#0F0B18', true),
+    nforest: mk('Night forest, honey (dark)', '#0F1A14', '#16241C', '#E6F0E9', '#E6F0E9', '#9CCFAE', '#F2C14E', '#1A1200', '#0A130E', true),
+    espresso: mk('Espresso, copper (dark)', '#1B1512', '#241C17', '#F2E9E1', '#F2E9E1', '#D6B49A', '#E86A33', '#FFFFFF', '#120E0B', true),
+    wine: mk('Wine, aqua (dark)', '#1C0F14', '#26151C', '#F5E6EC', '#F5E6EC', '#E3A3B8', '#7DD3C0', '#0A1F1A', '#13090D', true),
+    carbon: mk('Carbon, flame (dark)', '#121212', '#1C1C1C', '#EDEDED', '#EDEDED', '#A3A3A3', '#FF5A36', '#FFFFFF', '#0A0A0A', true),
+  });
 
   /* every part of the theme, each with its own options */
   const PARTS = [
@@ -47,10 +74,13 @@
     ['rows', 'Table rows', { dotted: 'Dotted inner lines', zebra: 'Striped rows', lines: 'Solid lines', open: 'No inner lines' }],
     ['btn', 'Buttons', { outline: 'Outline', soft: 'Soft fill', pill: 'Pill outline', ink: 'Solid dark' }],
     ['figs', 'Headline figures', { large: 'Large', medium: 'Medium', xl: 'Extra large' }],
-    ['hero', 'Home banner', { art: 'Substation picture', solid: 'Solid colour', light: 'Light panel' }],
+    ['hero', 'Home banner', { art: 'Substation picture', tint: 'Picture tinted in the palette', solid: 'Solid colour', light: 'Light panel' }],
+    ['style', 'Overall style', { flat: 'Flat (clean sheets)', swiss: 'Swiss minimal (lines, no shadow)', soft: 'Soft UI (no borders, soft depth)', glass: 'Glass (translucent panels)', bento: 'Bento (raised tiles, wide gaps)', dense: 'Data-dense (tight, more on screen)' }],
+    ['anim', 'Page entrance', { rise: 'Rise in, one after another', fade: 'Fade in', scale: 'Settle in (slight zoom)', none: 'None' }],
+    ['hover', 'Hover and press', { lift: 'Lift on hover, press on click', glow: 'Accent outline on hover', none: 'None' }],
     ['motion', 'Motion', { on: 'Full', calm: 'Calm (short and subtle)', none: 'None' }],
   ];
-  const DEF = { pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'on' };
+  const DEF = { pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'on', style: 'flat', anim: 'rise', hover: 'lift' };
 
   const PRESETS = {
     control: ['Control room (current)', {}],
@@ -62,6 +92,25 @@
     office: ['Drawing office', { pal: 'office', shell: 'glass', head: 'Barlow Semi Condensed', body: 'Source Sans 3', num: 'Fira Code', radius: 'medium', shadow: 'lifted', bg: 'glow', stripe: 'accent', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'soft' }],
     copper: ['Porcelain and copper', { pal: 'copper', shell: 'dark', head: 'Public Sans', body: 'Public Sans', num: 'Fira Code', radius: 'small', shadow: 'soft', bg: 'dots', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', hero: 'art' }],
     contrast: ['High contrast', { pal: 'contrast', shell: 'dark', head: 'Lexend', body: 'Lexend', num: 'Roboto Mono', size: '18', weight: '800', radius: 'small', shadow: 'none', border: 'solid', bg: 'plain', stripe: 'ryb', thead: 'dark', rows: 'lines', btn: 'ink', figs: 'xl', motion: 'calm' }],
+    maroon: ['Maroon and gold', { pal: 'maroon', head: 'Roboto Slab', body: 'Source Sans 3', num: 'IBM Plex Mono', radius: 'small', stripe: 'accent', thead: 'dark', hero: 'tint', style: 'swiss', anim: 'fade' }],
+    clay: ['Clay works', { pal: 'clay', head: 'Space Grotesk', body: 'IBM Plex Sans', num: 'JetBrains Mono', radius: 'medium', bg: 'dots', stripe: 'accent', hero: 'tint', style: 'soft', btn: 'soft' }],
+    forest: ['Forest field', { pal: 'forest', head: 'Barlow Semi Condensed', body: 'Source Sans 3', num: 'Roboto Mono', weight: '600', bg: 'lines', hero: 'tint', style: 'bento', thead: 'dark', anim: 'scale' }],
+    teal: ['Deep teal', { pal: 'teal', head: 'Manrope', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'large', bg: 'glow', stripe: 'accent', hero: 'tint', style: 'glass', rows: 'zebra', btn: 'pill' }],
+    indigo: ['Indigo studio', { pal: 'indigo', head: 'Lexend', body: 'Inter', num: 'IBM Plex Mono', radius: 'large', bg: 'glow', stripe: 'accent', marker: 'dot', hero: 'tint', style: 'bento', btn: 'pill', hover: 'glow' }],
+    violet: ['Violet and emerald', { pal: 'violet', head: 'Space Grotesk', body: 'Inter', num: 'JetBrains Mono', radius: 'medium', bg: 'dots', stripe: 'accent', hero: 'solid', style: 'soft', rows: 'zebra' }],
+    plum: ['Plum', { pal: 'plum', head: 'Manrope', body: 'Lato', num: 'Roboto Mono', weight: '800', radius: 'large', stripe: 'accent', hero: 'tint', style: 'glass', bg: 'glow', btn: 'soft' }],
+    rose: ['Rose ledger', { pal: 'rose', head: 'Roboto Slab', body: 'Noto Sans', num: 'IBM Plex Mono', radius: 'small', stripe: 'accent', marker: 'none', hero: 'light', style: 'swiss', thead: 'line', rows: 'lines' }],
+    coffee: ['Coffee house', { pal: 'coffee', head: 'Public Sans', body: 'Public Sans', num: 'Fira Code', radius: 'medium', bg: 'plain', stripe: 'accent', hero: 'tint', style: 'soft', btn: 'ink' }],
+    stone: ['Stone and orange', { pal: 'stone', shell: 'white', head: 'Inter', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'small', bg: 'plain', stripe: 'accent', hero: 'light', style: 'dense', density: 'compact', thead: 'line', rows: 'lines' }],
+    olive: ['Olive drab', { pal: 'olive', head: 'Barlow Semi Condensed', body: 'IBM Plex Sans', num: 'IBM Plex Mono', weight: '600', radius: 'small', bg: 'grid', hero: 'tint', style: 'dense', thead: 'dark' }],
+    saffron: ['Saffron', { pal: 'saffron', head: 'Lexend', body: 'Noto Sans', num: 'Roboto Mono', radius: 'medium', bg: 'dots', stripe: 'accent', hero: 'tint', style: 'bento', btn: 'soft' }],
+    sand: ['Desert sand', { pal: 'sand', head: 'Space Grotesk', body: 'Source Sans 3', num: 'Space Mono', radius: 'small', bg: 'lines', stripe: 'accent', hero: 'tint', style: 'swiss', thead: 'line' }],
+    mono: ['Monochrome and lime', { pal: 'mono', shell: 'dark', head: 'Space Grotesk', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'square', shadow: 'none', border: 'solid', bg: 'plain', stripe: 'none', marker: 'none', thead: 'dark', rows: 'lines', btn: 'ink', figs: 'xl', hero: 'solid', style: 'swiss' }],
+    nviolet: ['Midnight violet', { pal: 'nviolet', head: 'Manrope', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'large', shadow: 'deep', bg: 'glow', stripe: 'accent', hero: 'solid', style: 'glass', hover: 'glow' }],
+    nforest: ['Night forest', { pal: 'nforest', head: 'Barlow Semi Condensed', body: 'Source Sans 3', num: 'Roboto Mono', bg: 'grid', stripe: 'ryb', hero: 'solid', style: 'bento', thead: 'dark' }],
+    espresso: ['Espresso', { pal: 'espresso', head: 'Roboto Slab', body: 'Lato', num: 'IBM Plex Mono', radius: 'medium', shadow: 'deep', bg: 'plain', stripe: 'accent', hero: 'solid', style: 'soft' }],
+    wine: ['Wine cellar', { pal: 'wine', head: 'Space Grotesk', body: 'Inter', num: 'JetBrains Mono', radius: 'large', bg: 'glow', stripe: 'accent', hero: 'solid', style: 'glass', btn: 'soft' }],
+    carbon: ['Carbon', { pal: 'carbon', head: 'Inter', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'small', shadow: 'none', border: 'solid', bg: 'plain', stripe: 'accent', hero: 'solid', style: 'dense', thead: 'line', rows: 'lines' }],
   };
 
   const root = document.documentElement;
@@ -108,7 +157,7 @@
     set('--th-hl-size', { medium: '30px', large: '38px', xl: '48px' }[s.figs]);
     if (s.thead === 'dark') { set('--th-th-bg', P.sh[0]); set('--th-th-ink', '#FFFFFF'); set('--th-th-rule', P.sh[0]); }
     if (s.thead === 'line') { set('--th-th-bg', 'transparent'); set('--th-th-ink', 'var(--ink)'); set('--th-th-rule', 'var(--ink)'); }
-    ['shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
+    ['shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
   }
 
   const label = (k, v) => { const p = PARTS.find((x) => x[0] === k); return p ? p[2][v] || v : v; };
@@ -128,12 +177,14 @@
     document.body.appendChild(pn);
     const opts = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${l}</option>`).join('');
     const match = () => Object.entries(PRESETS).find(([, [, o]]) => PARTS.every(([k]) => String({ ...DEF, ...o }[k]) === String(S[k])));
+    const palOpts = (v) => ['Light', 'Dark'].map((g) => `<optgroup label="${g}">${Object.entries(PAL).filter(([, p]) => !!p.dark === (g === 'Dark')).map(([k, p]) => `<option value="${k}"${k === v ? ' selected' : ''}>${p.label.replace(' (dark)', '')}</option>`).join('')}</optgroup>`).join('');
     function draw() {
       const m = match();
       pn.innerHTML = `<div class="th-h"><b>Theme</b><button type="button" class="th-x" aria-label="Close">×</button></div>
-        <label class="th-pre"><span>Whole theme</span><select data-pre>${m ? '' : '<option value="" selected>Custom mix</option>'}${Object.entries(PRESETS).map(([k, [l]]) => `<option value="${k}"${m && m[0] === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="th-pre"><span>Whole theme</span><select data-pre>${m ? '' : '<option value="" selected>Custom mix</option>'}${['Light', 'Dark'].map((g) => `<optgroup label="${g} themes">${Object.entries(PRESETS).filter(([, [, o]]) => !!(PAL[o.pal || 'control'] || {}).dark === (g === 'Dark')).map(([k, [l]]) => `<option value="${k}"${m && m[0] === k ? ' selected' : ''}>${l}</option>`).join('')}</optgroup>`).join('')}</select></label>
         <p class="th-note">Or change any part on its own:</p>
-        <div class="th-grid">${PARTS.map(([k, l, o]) => `<label><span>${l}</span><select data-k="${k}">${opts(o, S[k])}</select></label>`).join('')}</div>
+        <div class="th-sw" role="group" aria-label="Colour palettes">${Object.entries(PAL).map(([k, v]) => `<button type="button" data-pal="${k}" class="${S.pal === k ? 'on' : ''}" title="${v.label}" aria-label="${v.label}" aria-pressed="${S.pal === k}" style="--a:${v.bg};--b:${v.brand === v.ink ? v.sh[0] : v.brand};--c:${v.acc}"><i></i><i></i><i></i></button>`).join('')}</div>
+        <div class="th-grid">${PARTS.map(([k, l, o]) => `<label><span>${l}</span><select data-k="${k}">${k === 'pal' ? palOpts(S[k]) : opts(o, S[k])}</select></label>`).join('')}</div>
         <div class="th-code"><span>Your selection code: send this to have it made the site's look.</span><code>${code(S)}</code></div>
         <div class="th-f"><button type="button" class="btn" data-reset>Reset to current look</button><button type="button" class="btn pri" data-copy>Copy code</button></div>`;
     }
@@ -149,6 +200,7 @@
       save(S); apply(S); const k = t.dataset.k; draw(); const f = pn.querySelector(k ? `[data-k="${k}"]` : '[data-pre]'); if (f) f.focus();
     });
     pn.addEventListener('click', (e) => {
+      const sw = e.target.closest('[data-pal]'); if (sw) { S = { ...S, pal: sw.dataset.pal }; save(S); apply(S); draw(); const f = pn.querySelector(`[data-pal="${sw.dataset.pal}"]`); if (f) f.focus(); return; }
       if (e.target.closest('.th-x')) { open(false); b.focus(); }
       if (e.target.closest('[data-reset]')) { S = { ...DEF }; save(S); apply(S); draw(); }
       if (e.target.closest('[data-copy]')) {
