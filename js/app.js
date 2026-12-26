@@ -1,35 +1,35 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.1422';
-import { startLive, onLive } from './live.js?v=20261226.1422';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1422';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1422';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1422';
-import { IC, LOGO } from './icons.js?v=20261226.1422';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1422';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1422';
-import { art, skyline } from './art.js?v=20261226.1422';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1422';
-import { testHeader } from './testviz.js?v=20261226.1422';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1422';
-import { explorePage } from './explore.js?v=20261226.1422';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.1422';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1422';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1422';
-import { loadSap, sapSection } from './sap.js?v=20261226.1422';
-import { loadBushings, libraryPage } from './library.js?v=20261226.1422';
-import { casePage } from './casefile.js?v=20261226.1422';
-import { otherPage } from './othertests.js?v=20261226.1422';
-import { worksPage } from './works.js?v=20261226.1422';
-import { bayArt } from './bayart.js?v=20261226.1422';
-import { puCards, puPage } from './pu.js?v=20261226.1422';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1422';
-import { downloadsPage } from './downloads.js?v=20261226.1422';
-import { initMotion, pageMotion } from './motion.js?v=20261226.1422';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261226.1422';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1422';
-import { refresh } from './data.js?v=20261226.1422';
-import { initScenes } from './scenes.js?v=20261226.1422';
-import { initDock } from './dock.js?v=20261226.1422';
-import { initPickers } from './picker.js?v=20261226.1422';
+import { entryPage, mountLiveChip } from './entry.js?v=20261226.1559';
+import { startLive, onLive } from './live.js?v=20261226.1559';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1559';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1559';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1559';
+import { IC, LOGO } from './icons.js?v=20261226.1559';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1559';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1559';
+import { art, skyline } from './art.js?v=20261226.1559';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1559';
+import { testHeader } from './testviz.js?v=20261226.1559';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1559';
+import { explorePage } from './explore.js?v=20261226.1559';
+import { loadExtra, extraUnits } from './extra.js?v=20261226.1559';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1559';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1559';
+import { loadSap, sapSection } from './sap.js?v=20261226.1559';
+import { loadBushings, libraryPage } from './library.js?v=20261226.1559';
+import { casePage } from './casefile.js?v=20261226.1559';
+import { otherPage } from './othertests.js?v=20261226.1559';
+import { worksPage } from './works.js?v=20261226.1559';
+import { bayArt } from './bayart.js?v=20261226.1559';
+import { puCards, puPage } from './pu.js?v=20261226.1559';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1559';
+import { downloadsPage } from './downloads.js?v=20261226.1559';
+import { initMotion, pageMotion } from './motion.js?v=20261226.1559';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261226.1559';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1559';
+import { refresh } from './data.js?v=20261226.1559';
+import { initScenes } from './scenes.js?v=20261226.1559';
+import { initDock } from './dock.js?v=20261226.1559';
+import { initPickers } from './picker.js?v=20261226.1559';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -615,6 +615,7 @@ function a11yMenu() {
       if (act === 'health') { if (!isMaster()) return; setViewPref('health', !viewPref('health')); }
       if (act === 'mpin') { if (!isAdmin()) return; setMasterPin(); drawA11y(); return; }
       if (act === 'findings') { if (!isAdmin()) return; setViewPref('findings', !viewPref('findings')); drawA11y(); route({ keepScroll: true }); return; }
+      if (act === 'ranking') { if (!isAdmin()) return; setViewPref('ranking', !viewPref('ranking')); drawA11y(); route({ keepScroll: true }); return; }
       if (act === 'history') { if (!isAdmin()) return; setViewPref('history', !viewPref('history')); }
       if (act === 'show5') { if (!isAdmin()) return; setViewPref('show5', !viewPref('show5')); applyView(); drawA11y(); route({ keepScroll: true }); return; }
       if (act.startsWith('ts')) setViewPref('text', +act.slice(2));
@@ -632,6 +633,7 @@ function drawA11y() {
     ${isMaster() ? `<button class="a11y-i" data-a="health">${IC.equipment}<span><b>Health index</b><small>show or hide the health scores (0–100) across the portal · ${esc(roleName())} only</small></span>${sw(viewPref('health'))}</button>` : ''}
     ${adm ? `<button class="a11y-i" data-a="show5">${IC.equipment}<span><b>5 kV results</b><small>kept hidden; switch on only on special occasions (shows the 10 / 5 kV selector)</small></span>${sw(viewPref('show5'))}</button>
     <button class="a11y-i" data-a="findings">${IC.findings || IC.schedule}<span><b>Findings</b><small>show the findings (observations with recommended action) on test, equipment and Needs attention pages · off by default</small></span>${sw(viewPref('findings'))}</button>
+    <button class="a11y-i" data-a="ranking">${IC.standards}<span><b>Fleet ranking</b><small>show the Fleet ranking section on test pages</small></span>${sw(viewPref('ranking'))}</button>
     <button class="a11y-i" data-a="history">${IC.schedule}<span><b>Latest results: full comparison</b><small>off = Latest test results show only the latest test row; previous, first and change rows are hidden</small></span>${sw(viewPref('history'))}</button>
     <button class="a11y-i" data-a="mpin">${IC.settings || IC.equipment}<span><b>Substation master PIN</b><small>${hasMasterPin() ? 'set · click to change' : 'not set · click to set'} — the master can see and switch the health index</small></span></button>` : ''}
     <div class="a11y-i ts"><span class="ts-a">A</span><span><b>Text size</b><small>larger text for easier reading</small></span><span class="seg">${['A', 'A+', 'A++'].map((l, i) => `<button data-a="ts${i}" class="${viewPref('text') === i ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
