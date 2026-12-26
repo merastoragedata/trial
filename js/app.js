@@ -1,34 +1,34 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.1249';
-import { startLive, onLive } from './live.js?v=20261226.1249';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1249';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1249';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1249';
-import { IC, LOGO } from './icons.js?v=20261226.1249';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1249';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1249';
-import { art, skyline } from './art.js?v=20261226.1249';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1249';
-import { testHeader } from './testviz.js?v=20261226.1249';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1249';
-import { explorePage } from './explore.js?v=20261226.1249';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.1249';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1249';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1249';
-import { loadSap, sapSection } from './sap.js?v=20261226.1249';
-import { loadBushings, libraryPage } from './library.js?v=20261226.1249';
-import { casePage } from './casefile.js?v=20261226.1249';
-import { otherPage } from './othertests.js?v=20261226.1249';
-import { worksPage } from './works.js?v=20261226.1249';
-import { bayArt } from './bayart.js?v=20261226.1249';
-import { puCards, puPage } from './pu.js?v=20261226.1249';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1249';
-import { downloadsPage } from './downloads.js?v=20261226.1249';
-import { initMotion, pageMotion } from './motion.js?v=20261226.1249';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.1249';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1249';
-import { refresh } from './data.js?v=20261226.1249';
-import { initDock } from './dock.js?v=20261226.1249';
-import { initPickers } from './picker.js?v=20261226.1249';
+import { entryPage, mountLiveChip } from './entry.js?v=20261226.1259';
+import { startLive, onLive } from './live.js?v=20261226.1259';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1259';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1259';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1259';
+import { IC, LOGO } from './icons.js?v=20261226.1259';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1259';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1259';
+import { art, skyline } from './art.js?v=20261226.1259';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1259';
+import { testHeader } from './testviz.js?v=20261226.1259';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1259';
+import { explorePage } from './explore.js?v=20261226.1259';
+import { loadExtra, extraUnits } from './extra.js?v=20261226.1259';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1259';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1259';
+import { loadSap, sapSection } from './sap.js?v=20261226.1259';
+import { loadBushings, libraryPage } from './library.js?v=20261226.1259';
+import { casePage } from './casefile.js?v=20261226.1259';
+import { otherPage } from './othertests.js?v=20261226.1259';
+import { worksPage } from './works.js?v=20261226.1259';
+import { bayArt } from './bayart.js?v=20261226.1259';
+import { puCards, puPage } from './pu.js?v=20261226.1259';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1259';
+import { downloadsPage } from './downloads.js?v=20261226.1259';
+import { initMotion, pageMotion } from './motion.js?v=20261226.1259';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.1259';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1259';
+import { refresh } from './data.js?v=20261226.1259';
+import { initDock } from './dock.js?v=20261226.1259';
+import { initPickers } from './picker.js?v=20261226.1259';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -909,7 +909,7 @@ function adminBar() {
     run(); SCHED = schedule();
     bindRise((u) => findings().some(f => f.t === 'bushing' && f.unit === u && /rising/i.test(f.title)));
     afterLoad();
-    window.addEventListener('hashchange', () => route()); initPickers(); initDock();
+    window.addEventListener('hashchange', () => route()); initPickers(); initDock(); initRowSelect();
     route();
     // live link to the Google Sheet: results typed in the sheet, or added here, show at once
     mountLiveChip();
@@ -993,4 +993,15 @@ function tertiaryCard() {
   }
   return `<div class="kv-sec"><div class="kv-h"><span class="kv-tag lv">33 kV</span><h2>ICT tertiary (LV) level</h2><span class="note">LV bushings 3.1 / 3.2 of each single-phase unit · latest test</span></div>
     <div class="card"><div class="tbl-wrap"><table class="t prog"><thead><tr><th>LV bushing</th><th class="r">Latest test</th><th class="r">C (pF)</th><th class="r">Corr. tan δ % @20 °C</th><th>Status</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div></div>`;
+}
+
+// tap / click a result row to mark it; the mark uses the colour scheme's 10 % accent
+function initRowSelect() {
+  document.addEventListener('click', (ev) => {
+    const tr = ev.target.closest('.view table tbody tr');
+    if (!tr || ev.target.closest('a, button, input, select, textarea, td.ed, .xtoggle') || tr.querySelector('td[colspan]')) return;
+    const on = !tr.classList.contains('row-sel');
+    tr.closest('tbody').querySelectorAll('tr.row-sel').forEach(r => r.classList.remove('row-sel'));
+    tr.classList.toggle('row-sel', on);
+  });
 }
