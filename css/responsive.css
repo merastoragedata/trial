@@ -281,3 +281,67 @@ html:root:root:root:root body .el-h{padding-top:6px!important;padding-bottom:6px
   html:root:root:root:root body .view table.seq th{line-height:1.2!important;font-size:12.5px!important}
   html:root:root:root:root body .view table.seq td:first-child{font-size:12.5px!important}
 }
+
+/* ===== Colour key: hidden behind a small button (all widths); cell tooltips explain each colour ===== */
+.lg-key{display:inline-block;position:relative}
+.lg-key>summary{list-style:none;cursor:pointer;font-size:13px;color:var(--ink-3,#5a6776);padding:4px 10px;border:1px solid var(--line-2,#b9c4d2);border-radius:999px;background:var(--panel,#fff);white-space:nowrap}
+.lg-key>summary::-webkit-details-marker{display:none}
+.lg-key[open]>summary{border-color:var(--brand,#0b5394);color:var(--brand,#0b5394)}
+.lg-key[open] .legend{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lg-key:not([open]) .legend{display:none!important}
+
+/* ===== Names: full on desktop, short on phones ===== */
+.nm-s{display:none}
+/* compact phone table + its toggle exist only on phones */
+.seq-m,.seq-x{display:none}
+@media (max-width:640px){
+  html:root:root:root:root body .nm-l{display:none!important}
+  html:root:root:root:root body .nm-s{display:inline!important}
+  html:root:root:root:root body b.nm-s{font-size:16px!important}
+  /* element header: name, due, icons on one row */
+  html:root:root:root:root body .el-h{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px!important}
+  html:root:root:root:root body .el-h .el-dk{display:none}
+  html:root:root:root:root body .el-h .el-due{order:0;margin:0!important}
+  html:root:root:root:root body .el-h .el-meta{display:none;flex:1 1 100%;order:9;gap:6px;flex-wrap:wrap}
+  html:root:root:root:root body .el-h.mi-on .el-meta{display:flex}
+  html:root:root:root:root body .el-mi{display:inline-flex!important;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--line-2,#b9c4d2);border-radius:8px;background:var(--panel,#fff);font:600 15px/1 var(--mono,monospace);color:var(--ink-3,#5a6776);margin-left:auto;cursor:pointer}
+  html:root:root:root:root body .el-h.mi-on .el-mi{border-color:var(--brand,#0b5394);color:var(--brand,#0b5394)}
+  html:root:root:root:root body .el-h .gl-btn{font-size:0!important;width:30px;height:30px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+  html:root:root:root:root body .el-h .gl-btn svg{width:17px;height:17px}
+  html:root:root:root:root body .el-h .el-meta .fr-btn{font-size:12.5px!important}
+  html:root:root:root:root body .el-h .el-open{display:none}
+  /* main-results table by default; full table on request with sideways scroll */
+  html:root:root:root:root body .el-tbl:not(.full) .seq-fw:has(table.has-m),html:root:root:root:root body .el-tbl:not(.full) .seq-x2{display:none!important}
+  html:root:root:root:root body .el-tbl:not(.full) .seq-m{display:block}
+  html:root:root:root:root body .el-tbl.full .seq-m{display:none}
+  html:root:root:root:root body .el-tbl.full .seq-x2{display:inline-flex;margin-top:6px}
+  html:root:root:root:root body .seq-m .seq-x{display:inline-flex;margin-top:6px}
+  html:root:root:root:root body .el-tbl.full .seq-fw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html:root:root:root:root body .el-tbl.full table.seq{width:max-content!important;min-width:100%;table-layout:auto!important}
+  html:root:root:root:root body .el-tbl.full table.seq :is(td,th){white-space:nowrap}
+  html:root:root:root:root body table.seq-mt{width:100%;table-layout:auto}
+  html:root:root:root:root body table.seq-mt :is(td,th){padding:6px 6px!important;font-size:14px!important;white-space:nowrap}
+  html:root:root:root:root body table.seq-mt th{font-size:12.5px!important;line-height:1.2!important}
+  html:root:root:root:root body table.seq-mt td.dt{font-weight:600}
+  html:root:root:root:root body table.seq-mt td.tm{white-space:normal!important}
+  .tm-d{display:block;margin-bottom:4px}
+  .tm-g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .tm-i{display:flex;flex-direction:column;padding:3px 6px;border:1px dotted var(--line-2,#b9c4d2);border-radius:6px;font:600 14px/1.25 var(--mono,'Fira Code',monospace)}
+  .tm-i small{font:500 11.5px/1.2 var(--sans,'Fira Sans',sans-serif);color:var(--ink-3,#5a6776)}
+}
+@media (max-width:640px){
+  html:root:root:root:root body .view table.seq-mt :is(td,th),html:root:root:root:root body .view table.seq-mt td.dt{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
+  html:root:root:root:root body .view table.seq-mt td.tm{white-space:normal!important}
+  html:root:root:root:root body .el-h{flex-wrap:nowrap!important}
+  html:root:root:root:root body .el-h b.nm-s{font-size:15px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:root:root:root:root body .el-h .el-due{flex:none;white-space:nowrap}
+  html:root:root:root:root body .el-h .el-due :is(b,span,.due){font-size:12.5px!important;padding:1px 6px!important}
+  html:root:root:root:root body .el-h :is(.el-mi,.gl-btn){flex:none;width:28px!important;height:28px!important}
+  html:root:root:root:root body .el-h .gl-btn{margin-left:0!important}
+  html:root:root:root:root body .el-h.mi-on{flex-wrap:wrap!important}
+}
+@media (max-width:640px){
+  html:root:root:root:root body .view table.seq-mt :is(td,th){padding:6px 4px!important;font-size:13.5px!important}
+  html:root:root:root:root body .view table.seq-mt th{font-size:12px!important}
+  html:root:root:root:root body .el-b,html:root:root:root:root body .el-tbl{padding-left:4px!important;padding-right:4px!important}
+}

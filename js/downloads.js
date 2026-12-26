@@ -1,15 +1,15 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.1053';
-import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.1053';
-import { NOUN, remOn } from './results.js?v=20261226.1053';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1053';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1053';
-import { esc, $, $$ } from './ui.js?v=20261226.1053';
-import { blankXlsx } from './xtests.js?v=20261226.1053';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW, orientPicker, wireOrient } from './xport.js?v=20261226.1053';
-import { elemDue, lastRowDate } from './rules.js?v=20261226.1053';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.1118';
+import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.1118';
+import { NOUN, remOn } from './results.js?v=20261226.1118';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1118';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1118';
+import { esc, $, $$ } from './ui.js?v=20261226.1118';
+import { blankXlsx } from './xtests.js?v=20261226.1118';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW, orientPicker, wireOrient } from './xport.js?v=20261226.1118';
+import { elemDue, lastRowDate } from './rules.js?v=20261226.1118';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
@@ -24,13 +24,8 @@ function allUnits() {
   return [...set].sort(sortUnits);
 }
 // short bay / equipment name for the picker: "404 · Girawali 1", "ICT 1" (full name on hover and in the files)
-const TFA = { ICT1: 'ICT 1', ICT2: 'ICT 2', SPARE_ICT: 'Spare ICT', BUS_REACTOR: 'Bus Reactor' };
-export function abbr(u) {
-  if (isTF(u)) return TFA[u] || u;
-  let n = (bayLabel(u) || '').replace(/\((proposed)\)/i, '').replace(/\b(400|220|33)(\/220)? kV\b/g, '').replace(/\bKarjat\s*-\s*/i, '').replace(/\b\d+ MVAr?\b/g, '')
-    .replace(/Tie Bay (\d+)\s*\(.*?\)/i, 'Tie $1').replace(/Transfer Bus Coupler/i, 'TBC').replace(/Bus Coupler/i, 'BC').replace(/\bCkt\s*/g, '').replace(/\s*\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
-  return n ? `${u} · ${n}` : `Bay ${u}`;
-}
+export { abbr } from './data.js?v=20261226.1118';
+import { abbr } from './data.js?v=20261226.1118';
 const GROUP = (u) => isTF(u) ? 'tf' : String(u).startsWith('4') ? '400' : String(u).startsWith('2') ? '220' : 'oth';
 const GLABEL = { tf: 'Transformers & reactor', '400': '400 kV bays', '220': '220 kV bays', oth: 'Other equipment' };
 
