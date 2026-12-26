@@ -1,14 +1,15 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.0922';
-import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.0922';
-import { NOUN, remOn } from './results.js?v=20261226.0922';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261226.0922';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.0922';
-import { esc, $, $$ } from './ui.js?v=20261226.0922';
-import { blankXlsx } from './xtests.js?v=20261226.0922';
-import { elemDue, lastRowDate } from './rules.js?v=20261226.0922';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.0931';
+import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.0931';
+import { NOUN, remOn } from './results.js?v=20261226.0931';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261226.0931';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.0931';
+import { esc, $, $$ } from './ui.js?v=20261226.0931';
+import { blankXlsx } from './xtests.js?v=20261226.0931';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW } from './xport.js?v=20261226.0931';
+import { elemDue, lastRowDate } from './rules.js?v=20261226.0931';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
@@ -65,64 +66,40 @@ const head = (t) => ['Equipment', 'Element', 'Session', 'Date of test', ...COLS[
 
 // ------------------------------------------------------------------ Excel
 async function toExcel(data) {
-  await loadScript('vendor/xlsx.mini.min.js');
-  const X = window.XLSX, wb = X.utils.book_new(), site = DB.site.substation;
-  const idx = [[`${site.name} · ${site.org} — diagnostic test results`], [`Period: ${PLAB()}${SEL.latest ? ' · latest test of each element only' : ''}`], [`Generated ${fmtDate(iso(new Date()))} from the EHV Diagnostic Portal`], [],
-    ['Test', 'Sheet', 'Equipment', 'Rows']];
-  data.forEach(d => idx.push([TESTS[d.t].name, TESTS[d.t].short, d.units.length, d.n]));
-  const wi = X.utils.aoa_to_sheet(idx); wi['!cols'] = [{ wch: 34 }, { wch: 18 }, { wch: 12 }, { wch: 10 }];
-  X.utils.book_append_sheet(wb, wi, 'Index');
+  const X = await XL(), wb = X.utils.book_new(), site = DB.site.substation;
+  const I = [{ r: 'title', v: [`${site.name} · ${site.org} — diagnostic test results`] }, { r: 'sub', v: [`Period: ${PLAB()}${SEL.latest ? ' · latest test of each element only' : ''} · generated ${fmtDate(iso(new Date()))} from the EHV Diagnostic Portal`] }, { r: 'blank', v: [] },
+    { r: 'head', v: ['Test', 'Sheet', 'Bays / equipment', 'Rows'] }];
+  data.forEach(d => I.push({ r: 'body', v: [TESTS[d.t].name, TESTS[d.t].short, d.units.length, d.n], a: ['l', 'l', 'c', 'c'] }));
+  addSheet(X, wb, 'Index', zebra(I), { min: [34, 16, 14, 10] });
   for (const d of data) {
-    const cols = COLS[d.t], aoa = [head(d.t)];
-    for (const U of d.units) for (const { e, rows } of U.es) for (const r of rows)
-      aoa.push([unitName(U.u), fullName(d.t, U.u, e.sub, true), r.ses || '', new Date(r.date + 'T00:00:00'), ...cols.map(c => { const v = cellV(r, c); return v == null || v === '' ? '' : v; }), ...(remOn(d.t) ? [r.rem || ''] : [])]);
-    const ws = X.utils.aoa_to_sheet(aoa, { cellDates: true });
-    const rg = X.utils.decode_range(ws['!ref']);
-    for (let R = 1; R <= rg.e.r; R++) {
-      const dc = ws[X.utils.encode_cell({ r: R, c: 3 })]; if (dc) dc.z = 'dd-mmm-yyyy';
-      cols.forEach((c, i) => { const cell = ws[X.utils.encode_cell({ r: R, c: 4 + i })]; if (cell && cell.t === 'n') cell.z = c.dp ? '0.' + '0'.repeat(c.dp) : '0'; });
-    }
-    ws['!cols'] = [{ wch: 44 }, { wch: 26 }, { wch: 10 }, { wch: 13 }, ...cols.map(c => ({ wch: Math.max(9, Math.min(18, plain(c.label).length + 2)) })), { wch: 50 }];
-    ws['!autofilter'] = { ref: ws['!ref'] };
-    X.utils.book_append_sheet(wb, ws, TESTS[d.t].short.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31));
+    const cols = COLS[d.t], H = head(d.t), R = [{ r: 'title', v: [TESTS[d.t].name] }, { r: 'sub', v: [`${site.name} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`] }, { r: 'blank', v: [] }, { r: 'head', v: H.slice(1) }];
+    const z = ['', '', 'dd-mmm-yyyy', ...cols.map(c => c.txt ? '' : c.dp ? '0.' + '0'.repeat(c.dp) : '0'), ''];
+    for (const U of d.units) { R.push({ r: 'group', v: [unitName(U.u)] });
+      for (const { e, rows } of U.es) for (const r of rows)
+        R.push({ r: 'body', v: [fullName(d.t, U.u, e.sub, true), r.ses || '', new Date(r.date + 'T00:00:00'), ...cols.map(c => { const v = cellV(r, c); return v == null || v === '' ? '' : v; }), ...(remOn(d.t) ? [r.rem || ''] : [])], z, a: ['l', 'c', 'c', ...cols.map(() => 'c'), 'l'] }); }
+    addSheet(X, wb, TESTS[d.t].short, zebra(R), { min: [30, 10, 13, ...cols.map(() => 9), 30], max: [50, 12, 14, ...cols.map(() => 16), 60], filter: false });
   }
-  X.writeFile(wb, `Karjat_Diagnostic_Results_${iso(new Date())}.xlsx`);
+  saveBook(X, wb, `Karjat_Diagnostic_Results_${iso(new Date())}.xlsx`);
 }
 
 // ------------------------------------------------------------------ PDF
-let FONT = null;
-const b64 = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
-async function newPdf() {
-  await loadScript('vendor/jspdf.umd.min.js'); await loadScript('vendor/jspdf.plugin.autotable.min.js');
-  if (!FONT) FONT = await Promise.all(['DejaVuSansCondensed', 'DejaVuSansCondensed-Bold'].map(f => fetch(`vendor/fonts/${f}.ttf`).then(r => r.arrayBuffer()).then(b64)));
-  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
-  if (typeof pdf.autoTable !== 'function') { const AT = window.jspdf_autotable || window; if (AT && AT.applyPlugin) AT.applyPlugin(window.jspdf.jsPDF); const fn = AT && (AT.autoTable || AT.default); if (typeof pdf.autoTable !== 'function' && typeof fn === 'function') pdf.autoTable = (o) => fn(pdf, o); }
-  if (typeof pdf.autoTable !== 'function') throw new Error('the PDF table module did not load; please reload the page and try again');
-  pdf.addFileToVFS('dj.ttf', FONT[0]); pdf.addFont('dj.ttf', 'dj', 'normal'); pdf.addFileToVFS('djb.ttf', FONT[1]); pdf.addFont('djb.ttf', 'dj', 'bold'); pdf.setFont('dj', 'normal');
-  return pdf;
-}
-const BRAND = [11, 83, 148];
+const newPdf = () => pdfDoc('landscape');
 function resultsTable(pdf, d, title, sub, foot) {
-  const site = DB.site.substation;
-  pdf.setFont('dj', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...BRAND); pdf.text(title, 10, 13);
-  pdf.setFont('dj', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70); pdf.text(sub, 10, 19);
+  const y = heading(pdf, title, sub);
   const cols = COLS[d.t], H = head(d.t).slice(1), n = H.length, body = [];
   for (const U of d.units) {
-    body.push([{ content: unitName(U.u), colSpan: n, styles: { fillColor: [230, 239, 249], textColor: BRAND, fontStyle: 'bold', fontSize: 8.5, halign: 'left' } }]);
+    body.push(band(unitName(U.u), n));
     for (const { e, rows } of U.es) for (const r of rows) body.push([fullName(d.t, U.u, e.sub, true), r.ses || '', fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c); return c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp); }), ...(remOn(d.t) ? [r.rem || ''] : [])]);
   }
-  const colStyles = { 0: { cellWidth: 30, halign: 'left' }, 1: { cellWidth: 13 }, 2: { cellWidth: 19 } }; if (remOn(d.t)) colStyles[n - 1] = { cellWidth: Math.max(32, 277 - 60 - cols.length * 13), halign: 'left' };
-  pdf.autoTable({ head: [H], body, startY: 23, margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
-    styles: { font: 'dj', fontSize: cols.length > 12 ? 6.6 : 7.6, cellPadding: 1.1, halign: 'center', valign: 'middle', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44], overflow: 'linebreak' },
-    headStyles: { font: 'dj', fontStyle: 'bold', fillColor: BRAND, textColor: 255, halign: 'center', valign: 'middle' },
-    alternateRowStyles: { fillColor: [248, 250, 253] }, columnStyles: colStyles, didDrawPage: foot });
+  const colStyles = { 0: { cellWidth: 34, halign: 'left' }, 1: { cellWidth: 14 }, 2: { cellWidth: 20 } }; if (remOn(d.t)) colStyles[n - 1] = { cellWidth: Math.max(32, 277 - 68 - cols.length * 13), halign: 'left' };
+  table(pdf, { head: [H], body, startY: y, styles: { fontSize: cols.length > 12 ? 7.4 : 8.4 }, columnStyles: colStyles, didDrawPage: foot });
 }
-const footer = (pdf, txt) => () => { pdf.setFont('dj', 'normal'); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`${txt} · ${DB.site.substation.name}`, 10, 205); pdf.text(`Page ${pdf.getNumberOfPages()}`, 287, 205, { align: 'right' }); };
+const ftr = (pdf, txt) => footer(pdf, `${txt} · ${DB.site.substation.name}`);
 async function toPdf(data) {
   const pdf = await newPdf(), site = DB.site.substation;
   data.forEach((d, i) => {
     if (i) pdf.addPage();
-    resultsTable(pdf, d, TESTS[d.t].name, `${site.name} · ${site.org} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, footer(pdf, TESTS[d.t].short));
+    resultsTable(pdf, d, TESTS[d.t].name, `${site.name} · ${site.org} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, ftr(pdf, TESTS[d.t].short));
   });
   pdf.save(`Karjat_Diagnostic_Results_${iso(new Date())}.pdf`);
 }
@@ -131,30 +108,25 @@ async function toPdf(data) {
 // test results (period of step 3), then, only when ticked, the test results in this FY.
 function progressPage(pdf, t) {
   const fy = curFY(), pr = progress(t, model(t), fy), site = DB.site.substation, rows = pr.rows.filter(r => SEL.units.has(r.u));
-  pdf.setFont('dj', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...BRAND); pdf.text(`${TESTS[t].name} · progress in FY ${fy}`, 10, 13);
-  pdf.setFont('dj', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70);
-  pdf.text(`${site.name} · ${site.org} · whole-test target ${pr.T.target} of ${pr.T.pop} (${pr.T.override ? 'declared by admin' : 'one more than half the population'}) · tested ${pr.T.prog}${pr.T.pct != null ? ` · ${pr.T.pct} %` : ''}`, 10, 19);
+  const y = heading(pdf, `${TESTS[t].name} · progress in FY ${fy}`, `${site.name} · ${site.org} · whole-test target ${pr.T.target} of ${pr.T.pop} (${pr.T.override ? 'declared by admin' : 'one more than half the population'}) · tested ${pr.T.prog}${pr.T.pct != null ? ` · ${pr.T.pct} %` : ''}`);
   const tot = (k) => rows.reduce((a, r) => a + (r[k] || 0), 0), T = tot('target'), P = tot('prog');
   const body = rows.map(r => [unitName(r.u), r.pop, r.target, r.prog, r.pct == null ? '—' : `${r.pct} %`, r.last ? fmtDate(r.last) : 'never tested', r.next ? fmtDate(r.next) : '—']);
-  body.push([{ content: 'Total (selected bays & equipment)', styles: { fontStyle: 'bold', halign: 'left' } }, ...[tot('pop'), T, P, T ? `${Math.min(100, Math.round(P / T * 100))} %` : '—', '', ''].map(v => ({ content: v, styles: { fontStyle: 'bold' } }))]);
-  pdf.autoTable({ head: [['Bay / equipment', 'Population', 'Target this FY', 'Tested this FY', 'Progress', 'Last tested', 'Next due']], body, startY: 23,
-    margin: { left: 10, right: 10, top: 14, bottom: 12 }, theme: 'grid',
-    styles: { font: 'dj', fontSize: 8.4, cellPadding: 1.3, halign: 'center', valign: 'middle', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44] },
-    headStyles: { font: 'dj', fontStyle: 'bold', fillColor: BRAND, textColor: 255 }, alternateRowStyles: { fillColor: [248, 250, 253] },
-    columnStyles: { 0: { cellWidth: 105, halign: 'left' } }, didDrawPage: footer(pdf, `${TESTS[t].short} · progress`) });
+  body.push([{ content: 'Total (selected bays & equipment)', styles: { fontStyle: 'bold', halign: 'left', fillColor: BW.group } }, ...[tot('pop'), T, P, T ? `${Math.min(100, Math.round(P / T * 100))} %` : '—', '', ''].map(v => ({ content: v, styles: { fontStyle: 'bold', fillColor: BW.group } }))]);
+  table(pdf, { head: [['Bay / equipment', 'Population', 'Target this FY', 'Tested this FY', 'Progress', 'Last tested', 'Next due']], body, startY: y, styles: { fontSize: 9.4 },
+    columnStyles: { 0: { cellWidth: 105, halign: 'left' } }, didDrawPage: ftr(pdf, `${TESTS[t].short} · progress`) });
 }
 async function toFullPdf() {
   const pdf = await newPdf(), site = DB.site.substation, fy = curFY(), [a, b] = fyRange(fy);
   const det = collect(period(), SEL.latest), inFY = SEL.withFY ? collect([iso(a), iso(b)], false) : [];
-  const ts = TK().filter(t => SEL.tests.has(t)); let first = true, pages = 0;
+  const ts = TK().filter(t => SEL.tests.has(t)); let first = true;
   for (const t of ts) {
     if (!first) pdf.addPage(); first = false;
-    progressPage(pdf, t); pages++;
+    progressPage(pdf, t);
     const d = det.find(x => x.t === t);
-    if (d) { pdf.addPage(); resultsTable(pdf, d, `${TESTS[t].name} · detailed test results`, `${site.name} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, footer(pdf, `${TESTS[t].short} · detailed results`)); }
+    if (d) { pdf.addPage(); resultsTable(pdf, d, `${TESTS[t].name} · detailed test results`, `${site.name} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, ftr(pdf, `${TESTS[t].short} · detailed results`)); }
     const f = inFY.find(x => x.t === t);
-    if (SEL.withFY) { pdf.addPage(); if (f) resultsTable(pdf, f, `${TESTS[t].name} · test results in FY ${fy}`, `${site.name} · ${fmtDate(iso(a))} to ${fmtDate(iso(b))} · ${f.n} rows`, footer(pdf, `${TESTS[t].short} · FY ${fy}`));
-      else { pdf.setFont('dj', 'bold'); pdf.setFontSize(15); pdf.setTextColor(...BRAND); pdf.text(`${TESTS[t].name} · test results in FY ${fy}`, 10, 13); pdf.setFont('dj', 'normal'); pdf.setFontSize(11); pdf.setTextColor(70); pdf.text('No tests of the selected bays and equipment in this FY yet.', 10, 24); footer(pdf, `${TESTS[t].short} · FY ${fy}`)(); } }
+    if (SEL.withFY) { pdf.addPage(); if (f) resultsTable(pdf, f, `${TESTS[t].name} · test results in FY ${fy}`, `${site.name} · ${fmtDate(iso(a))} to ${fmtDate(iso(b))} · ${f.n} rows`, ftr(pdf, `${TESTS[t].short} · FY ${fy}`));
+      else { const y = heading(pdf, `${TESTS[t].name} · test results in FY ${fy}`, site.name); say(pdf, 'No tests of the selected bays and equipment in this FY yet.', 10, y + 6, { size: 11 }); ftr(pdf, `${TESTS[t].short} · FY ${fy}`)(); } }
   }
   pdf.save(`Karjat_Complete_Test_Report_${iso(new Date())}.pdf`);
   return ts.length;
@@ -283,26 +255,19 @@ function upcomingModel(o) {
 }
 export async function upcomingFile(kind, o) { return kind === 'pdf' ? upcomingPdf(o) : upcomingXlsx(o); }
 async function upcomingPdf(o) {
-  const M = upcomingModel(o), pdf = await newPdf(), PW = 297;
-  let y = 12;
-  pdf.setFont('dj', 'normal'); pdf.setFontSize(9); pdf.setTextColor(...BRAND); pdf.text(M.eyebrow, 10, y); y += 7;
-  pdf.setFont('dj', 'bold'); pdf.setFontSize(17); pdf.setTextColor(20, 32, 50); pdf.text(M.title, 10, y); y += 5;
-  pdf.setFont('dj', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70); const intro = pdf.splitTextToSize(PEND_INTRO, PW - 20); pdf.text(intro, 10, y + 1); y += intro.length * 4.2 + 2;
-  pdf.text(M.sub, 10, y); y += 6;
-  pdf.setFont('dj', 'bold'); pdf.setFontSize(10.5); pdf.setTextColor(25, 32, 44); pdf.text(M.sum, 10, y); y += 3;
-  // test cards row as a compact table
-  pdf.autoTable({ startY: y + 1, theme: 'grid', margin: { left: 10, right: 10, top: 14, bottom: 12 }, head: [o.tests.map(t => TESTS[t].name)],
-    body: [o.tests.map(t => { const s = M.P.sections.find(z => z.t === t); return `${s.L.length}  ·  ${s.od ? s.od + ' overdue' : 'none overdue'}`; })],
-    styles: { font: 'dj', fontSize: 8.8, halign: 'center', valign: 'middle', cellPadding: 1.6, lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44] },
-    headStyles: { font: 'dj', fontStyle: 'bold', fillColor: [230, 239, 249], textColor: BRAND },
-    didParseCell: (d) => { if (d.section === 'body' && /\d+ overdue/.test(d.cell.raw)) d.cell.styles.textColor = [163, 20, 26]; } });
-  y = pdf.lastAutoTable.finalY + 6;
+  const M = upcomingModel(o), pdf = await newPdf();
+  let y = heading(pdf, `${M.title}`, `${PEND_INTRO} ${M.sub}`);
+  say(pdf, M.sum, 10, y + 2, { size: 11, bold: true }); y += 4;
+  table(pdf, { startY: y + 1, head: [o.tests.map(t => TESTS[t].name)],
+    body: [o.tests.map(t => { const s = M.P.sections.find(z => z.t === t); return `${s.L.length} pending · ${s.od ? s.od + ' overdue' : 'none overdue'}`; })],
+    styles: { fontSize: 9.4 }, didParseCell: (d) => { if (d.section === 'body' && /\d+ overdue/.test(d.cell.raw)) d.cell.styles.fontStyle = 'bold'; } });
+  y = pdf.lastAutoTable.finalY + 7;
   for (const s of M.secs) {
-    if (y > 180) { pdf.addPage(); y = 16; }
-    pdf.setFont('dj', 'bold'); pdf.setFontSize(12); pdf.setTextColor(...BRAND); pdf.text(s.head, 10, y); const hw = pdf.getTextWidth(s.head);
-    pdf.setFont('dj', 'normal'); pdf.setFontSize(9.5); pdf.setTextColor(90); pdf.text(s.meta, 10 + hw + 4, y);
+    if (y > 178) { pdf.addPage(); y = 16; }
+    say(pdf, s.head, 10, y, { size: 12.5, bold: true }); pdf.setFontSize(12.5); const hw = pdf.getTextWidth(s.head);
+    say(pdf, s.meta, 10 + hw + 4, y, { size: 9.8, color: BW.soft });
     y += 2;
-    if (s.t === 'dga' && s.L.some(x => oltcHeld('dga', x.e.sub))) { pdf.setFontSize(8.8); pdf.setTextColor(120, 80, 0); const r = pdf.splitTextToSize('OLTC DGA: ' + oltcRemark(), PW - 20); pdf.text(r, 10, y + 4); y += r.length * 3.8 + 2; }
+    if (s.t === 'dga' && s.L.some(x => oltcHeld('dga', x.e.sub))) { pdf.setFont('dj', 'normal'); pdf.setFontSize(9); pdf.setTextColor(...BW.soft); const r = pdf.splitTextToSize('Note — OLTC DGA: ' + oltcRemark(), pdf.PW - 20); pdf.text(r, 10, y + 4); y += r.length * 3.9 + 2; }
     const body = [];
     for (const [u, xs] of s.byU) xs.forEach((x, i) => {
       const row = [];
@@ -310,34 +275,29 @@ async function upcomingPdf(o) {
       row.push({ content: fullName(s.t, u, x.e.sub, true), styles: { halign: 'left' } }, x.e.L ? fmtDate(x.e.L.date) : 'never tested', keyText(s.t, x.e.L), pDue(x), pDays(x));
       body.push(row);
     });
-    pdf.autoTable({ startY: y + 1, theme: 'grid', margin: { left: 10, right: 10, top: 14, bottom: 12 }, head: [s.cols], body,
-      styles: { font: 'dj', fontSize: 8.6, cellPadding: 1.4, valign: 'middle', halign: 'center', lineColor: [190, 200, 212], lineWidth: 0.15, textColor: [25, 32, 44] },
-      headStyles: { font: 'dj', fontStyle: 'bold', fillColor: BRAND, textColor: 255 },
+    table(pdf, { startY: y + 1, head: [s.cols], body, alternateRowStyles: { fillColor: [255, 255, 255] },
       columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 70 }, 2: { cellWidth: 26 }, 3: { cellWidth: 62 }, 4: { cellWidth: 26 }, 5: { cellWidth: 31 } },
-      didParseCell: (d) => { if (d.section === 'body' && /overdue/.test(d.cell.raw)) { d.cell.styles.textColor = [163, 20, 26]; d.cell.styles.fontStyle = 'bold'; } },
-      didDrawPage: footer(pdf, 'Pending tests') });
+      didParseCell: (d) => { if (d.section === 'body' && /overdue/.test(d.cell.raw)) d.cell.styles.fontStyle = 'bold'; },
+      didDrawPage: ftr(pdf, 'Pending tests') });
     y = pdf.lastAutoTable.finalY + 8;
   }
-  if (!M.secs.length) { pdf.setFontSize(11); pdf.setTextColor(70); pdf.text('Nothing pending up to this date.', 10, y + 4); }
+  if (!M.secs.length) say(pdf, 'Nothing pending up to this date.', 10, y + 4, { size: 11 });
   pdf.save(`Karjat_Pending_Tests_${iso(new Date())}.pdf`);
 }
 async function upcomingXlsx(o) {
-  await loadScript('vendor/xlsx.mini.min.js');
-  const X = window.XLSX, M = upcomingModel(o), A = [], merges = [];
-  A.push([M.eyebrow], [M.title], [PEND_INTRO], [M.sub], [], [M.sum], [], ['Test', 'Pending', 'Overdue']);
-  o.tests.forEach(t => { const s = M.P.sections.find(z => z.t === t); A.push([TESTS[t].name, s.L.length, s.od]); });
+  const X = await XL(), M = upcomingModel(o), R = [];
+  R.push({ r: 'title', v: [M.title] }, { r: 'note', v: [PEND_INTRO] }, { r: 'sub', v: [M.sub] }, { r: 'section', v: [M.sum] }, { r: 'blank', v: [] },
+    { r: 'head', v: ['Test', 'Pending', 'Overdue'] });
+  o.tests.forEach(t => { const s = M.P.sections.find(z => z.t === t); R.push({ r: 'body', v: [TESTS[t].name, s.L.length, s.od], b: [false, false, s.od > 0], a: ['l', 'c', 'c'] }); });
   for (const s of M.secs) {
-    A.push([]); A.push([`${s.head} — ${s.meta}`]);
-    if (s.t === 'dga' && s.L.some(x => oltcHeld('dga', x.e.sub))) A.push(['OLTC DGA: ' + oltcRemark()]);
-    A.push(s.cols);
-    for (const [u, xs] of s.byU) { const r0 = A.length;
-      xs.forEach((x, i) => A.push([i === 0 ? `${unitName(u)} — ${unitSub(u)}` : '', fullName(s.t, u, x.e.sub, true), x.e.L ? fmtDate(x.e.L.date) : 'never tested', keyText(s.t, x.e.L), pDue(x), pDays(x)]));
-      if (xs.length > 1) merges.push({ s: { r: r0, c: 0 }, e: { r: r0 + xs.length - 1, c: 0 } }); }
+    R.push({ r: 'blank', v: [] }, { r: 'section', v: [`${s.head} — ${s.meta}`] });
+    if (s.t === 'dga' && s.L.some(x => oltcHeld('dga', x.e.sub))) R.push({ r: 'note', v: ['OLTC DGA: ' + oltcRemark()] });
+    R.push({ r: 'head', v: s.cols });
+    for (const [u, xs] of s.byU) xs.forEach((x, i) => R.push({ r: 'body', v: [`${unitName(u)} — ${unitSub(u)}`, fullName(s.t, u, x.e.sub, true), x.e.L ? fmtDate(x.e.L.date) : 'never tested', keyText(s.t, x.e.L), pDue(x), pDays(x)],
+      b: [i === 0, false, false, false, /overdue/.test(pDays(x)), /overdue/.test(pDays(x))], a: ['l', 'l', 'c', 'l', 'c', 'c'] }));
   }
-  const ws = X.utils.aoa_to_sheet(A); ws['!merges'] = merges;
-  ws['!cols'] = [{ wch: 46 }, { wch: 40 }, { wch: 14 }, { wch: 40 }, { wch: 14 }, { wch: 22 }];
-  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Pending tests');
-  X.writeFile(wb, `Karjat_Pending_Tests_${iso(new Date())}.xlsx`);
+  const wb = X.utils.book_new(); addSheet(X, wb, 'Pending tests', zebra(R), { min: [34, 34, 13, 30, 13, 16], max: [46, 46, 14, 42, 16, 22] });
+  saveBook(X, wb, `Karjat_Pending_Tests_${iso(new Date())}.xlsx`);
 }
 /** Outage-list block: horizon, in-service toggle, preview and the two download buttons. */
 export function outageBlock(opts = {}) {

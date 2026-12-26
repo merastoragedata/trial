@@ -3,11 +3,11 @@
 // industry-format record (common header, test-specific fields, results table, verdict) and a
 // mandatory signed report file; files go to the test's own folder in the store (xstore.js).
 // Which tests are shown at a substation is decided by the substation master or the admin.
-import { DB, unitName, fmtDate, fmt } from './data.js?v=20261226.0922';
-import { esc, $, $$ } from './ui.js?v=20261226.0922';
-import { IC } from './icons.js?v=20261226.0922';
-import { isAdmin, isMaster, roleName } from './edit.js?v=20261226.0922';
-import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261226.0922';
+import { DB, unitName, fmtDate, fmt } from './data.js?v=20261226.0931';
+import { esc, $, $$ } from './ui.js?v=20261226.0931';
+import { IC } from './icons.js?v=20261226.0931';
+import { isAdmin, isMaster, roleName } from './edit.js?v=20261226.0931';
+import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261226.0931';
 
 let X = null;
 export async function loadX() { if (!X) X = await fetch(`data/xtests.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => null); return X; }
@@ -151,20 +151,25 @@ function wireForm(t, mount, eqs) {
 const loadScript = (src) => ((window.__ls ||= {})[src] ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete window.__ls[src]; s.remove(); rej(new Error('Could not load ' + src)); }; document.head.appendChild(s); }));
 export async function blankXlsx(tests) {
   await loadX(); tests = tests || xShown();
-  await loadScript('vendor/xlsx.mini.min.js'); const XL = window.XLSX, wb = XL.utils.book_new(), site = DB.site.substation;
+  const { XL: getX, addSheet, saveBook } = await import('./xport.js?v=20261226.0922');
+  const XLb = await getX(), wb = XLb.utils.book_new(), site = DB.site.substation;
   for (const t of tests) {
-    const A = [[`${site.org} · ${site.name}`], [`${t.name} — test record`], [`Standards: ${t.std.join(', ')}`, '', '', `Frequency: ${t.freq}`], [], ['TEST DETAILS']];
-    const pair = (fs) => { for (let i = 0; i < fs.length; i += 2) { const a = fs[i], b = fs[i + 1]; A.push([a.label + (a.unit ? ` (${a.unit})` : '') + (a.req ? ' *' : ''), a.type === 'eq' ? `(one of: ${eqList(t).map(eqName).slice(0, 4).join('; ')}…)` : a.type === 'select' ? `(${a.opts.join(' / ')})` : '', '', b ? b.label + (b.unit ? ` (${b.unit})` : '') + (b.req ? ' *' : '') : '', b && b.type === 'select' ? `(${b.opts.join(' / ')})` : '']); } };
-    pair(X.common); A.push([], [t.short.toUpperCase() + ' DETAILS']); pair(t.head.map(f => f.type === 'calc' ? { ...f, label: f.label + ' = ' + f.f } : f));
-    A.push([], ['RESULTS']); const cols = t.table.cols;
-    A.push([...(t.table.free ? [] : [t.table.rowLabel]), ...cols.map(c => c.label + (c.unit ? ` (${c.unit})` : '') + (c.type === 'calc' ? ` = ${c.f}` : ''))]);
-    (t.table.free ? Array(10).fill('') : t.table.rows).forEach(r => A.push(t.table.free ? [] : [r]));
-    A.push([], ['FILES TO ATTACH']); t.files.forEach(f => A.push([f.label, f.req ? 'MANDATORY' : 'optional']));
-    A.push([`Store in: ${X.folder.replace('{ss}', SS()).replace('{test}', t.id)}`]);
-    A.push([], ['GUIDE VALUES']); t.guide.forEach(g => A.push([g])); A.push([X.note]);
-    A.push([], ['Result * (Satisfactory / Monitor / Planned action / Priority action)'], ['Remarks / observations'], [], ['Tested by (name & signature)', '', '', 'Witnessed by (name & signature)']);
-    const ws = XL.utils.aoa_to_sheet(A); ws['!cols'] = [{ wch: 34 }, ...Array(9).fill({ wch: 18 })];
-    XL.utils.book_append_sheet(wb, ws, t.short.replace(/[\\/?*[\]:]/g, '').slice(0, 31));
+    const R = [{ r: 'title', v: [`${t.name} — test record`] }, { r: 'sub', v: [`${site.org} · ${site.name} · Standards: ${t.std.join(', ')} · Frequency: ${t.freq}`] }, { r: 'blank', v: [] }];
+    const lab = (a) => a.label + (a.unit ? ` (${a.unit})` : '') + (a.req ? ' *' : '');
+    const hint = (a) => a.type === 'eq' ? `one of: ${eqList(t).map(eqName).slice(0, 4).join('; ')}…` : a.type === 'select' ? a.opts.join(' / ') : '';
+    const pair = (fs) => { R.push({ r: 'head', v: ['Field', 'Entry', 'Field', 'Entry'] }); for (let i = 0; i < fs.length; i += 2) { const a = fs[i], b = fs[i + 1]; R.push({ r: 'body', v: [lab(a), hint(a), b ? lab(b) : '', b ? hint(b) : ''], b: [true, false, true, false], a: ['l', 'l', 'l', 'l'] }); } };
+    R.push({ r: 'section', v: ['Test details'] }); pair(X.common);
+    R.push({ r: 'blank', v: [] }, { r: 'section', v: [t.short + ' details'] }); pair(t.head.map(f => f.type === 'calc' ? { ...f, label: f.label + ' = ' + f.f } : f));
+    R.push({ r: 'blank', v: [] }, { r: 'section', v: ['Results'] });
+    const cols = t.table.cols, H = [...(t.table.free ? [] : [t.table.rowLabel]), ...cols.map(c => c.label + (c.unit ? ` (${c.unit})` : '') + (c.type === 'calc' ? ` = ${c.f}` : ''))];
+    R.push({ r: 'head', v: H }); (t.table.free ? Array(10).fill('') : t.table.rows).forEach(r => R.push({ r: 'body', v: [t.table.free ? '' : r, ...cols.map(() => '')], b: [true], a: ['l'] }));
+    R.push({ r: 'blank', v: [] }, { r: 'section', v: ['Files to attach'] }); t.files.forEach(f => R.push({ r: 'body', v: [f.label, f.req ? 'Mandatory' : 'Optional'], a: ['l', 'c'], b: [false, !!f.req] }));
+    R.push({ r: 'note', v: [`Store in: ${X.folder.replace('{ss}', SS()).replace('{test}', t.id)}`] });
+    R.push({ r: 'blank', v: [] }, { r: 'section', v: ['Guide values'] }); t.guide.forEach(g => R.push({ r: 'note', v: [g] })); R.push({ r: 'note', v: [X.note] });
+    R.push({ r: 'blank', v: [] }, { r: 'head', v: ['Result * (Satisfactory / Monitor / Planned action / Priority action)', 'Entry'] }, { r: 'body', v: ['', ''] }, { r: 'head', v: ['Remarks / observations', 'Entry'] }, { r: 'body', v: ['', ''] },
+      { r: 'blank', v: [] }, { r: 'head', v: ['Tested by (name & signature)', '', 'Witnessed by (name & signature)', ''] }, { r: 'body', v: ['\n\n', '', '\n\n', ''] });
+    addSheet(XLb, wb, t.short, R, { cols: Math.max(4, H.length), min: Array(Math.max(4, H.length)).fill(16).map((v, i) => i === 0 ? 30 : v), max: Array(Math.max(4, H.length)).fill(34) });
   }
-  XL.writeFile(wb, `Karjat_Additional_Test_Formats${tests.length === 1 ? '_' + tests[0].id : ''}.xlsx`);
+  saveBook(XLb, wb, `Karjat_Additional_Test_Formats${tests.length === 1 ? '_' + tests[0].id : ''}.xlsx`);
 }
+

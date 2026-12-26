@@ -1,9 +1,10 @@
 // Shareable test results of one phase unit / bay (or one phase of a bay) in the portal's own sheet
 // format, exported as PNG (image) or PDF; on phones the system share sheet is offered.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261226.0922';
-import { findingsFor, SEV, elemDue, lastRowDate, worst, statusOf } from './rules.js?v=20261226.0922';
-import { model, fullName, cellSev, COLS, remOn } from './results.js?v=20261226.0922';
-import { esc } from './ui.js?v=20261226.0922';
+import { bwPrep } from './bw.js?v=20261226.0931';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20261226.0931';
+import { findingsFor, SEV, elemDue, lastRowDate, worst, statusOf } from './rules.js?v=20261226.0931';
+import { model, fullName, cellSev, COLS, remOn } from './results.js?v=20261226.0931';
+import { esc } from './ui.js?v=20261226.0931';
 
 const SEVTXT = { ok: 'Healthy', watch: 'Monitor', alert: 'Planned action', critical: 'Priority action', none: 'Healthy' };
 
@@ -28,7 +29,7 @@ function section(t, S, n) {
     const body = rows.map(r => `<tr><td>${esc(r.ses || '')}</td><td>${fmtDate(r.date)}</td>${cols.map(c => {
       const v = c.k === 'mode' ? (r.mode || 'UST') : c.k === 'season' ? (r.season || '') : c.k === 'pos' ? (r.pos || '') : r.v[c.k];
       const s = c.txt ? '' : cellSev(t, c.k, v, r);
-      return `<td class="${s ? 'c-' + s : ''}">${c.txt ? esc(v || '') : fmt(v, c.dp)}</td>`; }).join('')}${remOn(t) ? `<td class="l">${esc(r.rem || '')}</td>` : ''}</tr>`).join('')
+      return `<td class="${s ? 'c-' + s : ''}">${c.txt ? esc(v || '') : fmt(v, c.dp)}${({ watch: '<sup class="rmk">W</sup>', alert: '<sup class="rmk">B</sup>', critical: '<sup class="rmk">C</sup>' })[s] || ''}</td>`; }).join('')}${remOn(t) ? `<td class="l">${esc(r.rem || '')}</td>` : ''}</tr>`).join('')
       || `<tr><td colspan="${cols.length + 3}"><i>No test on record</i></td></tr>`;
     return `<div class="rel"><h3>${esc(fullName(t, S.u, e.sub))}</h3><table class="rt">${head}<tbody>${body}</tbody></table></div>`;
   }).join('');
@@ -59,7 +60,7 @@ export function buildReport(S, withFindings = !!document.querySelector('details.
   const fs = S.tests.flatMap(t => findingsFor({ t, unit: S.u })).filter(f => !S.ph || !f.ph || f.ph === S.ph || f.ph === '-').sort((a, b) => (SEV[b.sev] ?? 0) - (SEV[a.sev] ?? 0));
   return `<div class="rpt">
     <header class="rblk rhead"><div class="rorg">${esc(DB.site.substation.org)} · ${esc(DB.site.substation.name)}</div><h1>Diagnostic test results</h1><div class="rsub">${esc(S.title)}</div>
-      <p class="rnote" style="text-align:center">Colours: green within limit · yellow watch · orange beyond circular · red critical — MSETCL circular 06961 (18 Oct 2024) and industry practice. Generated ${fmtDate(new Date())}.</p></header>
+      <p class="rnote" style="text-align:center">Marks after a value: <b>W</b> watch · <b>B</b> beyond circular limit · <b>C</b> critical; unmarked values are within limit — MSETCL circular 06961 (18 Oct 2024) and industry practice. Generated ${fmtDate(new Date())}.</p></header>
     ${facts(S, secs, fs)}
     ${secs.map(s => s.html).join('')}
     ${verdict(fs, n)}
@@ -86,7 +87,7 @@ export async function shareReport(S, kind, btn) {
   let host;
   try {
     await loadScript('vendor/html2canvas.min.js');
-    host = stage(S); await document.fonts?.ready;
+    host = stage(S); await document.fonts?.ready; await bwPrep(host);
     const shot = (el) => window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
     if (kind === 'png') {
       const c = await shot(host.firstElementChild);
@@ -95,7 +96,7 @@ export async function shareReport(S, kind, btn) {
       await loadScript('vendor/jspdf.umd.min.js');
       const land = kind === 'pdf-l', pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: land ? 'landscape' : 'portrait' }), PW = land ? 297 : 210, PH = land ? 210 : 297, M = 10, W = PW - 2 * M;
       let y = M, page = 1;
-      const foot = () => { pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`${S.title} · consolidated test report · page ${page}`, M, PH - 5); };
+      const foot = () => { pdf.setFontSize(8); pdf.setTextColor(60); pdf.text(`${S.title} · consolidated test report · page ${page}`, M, PH - 5); };
       for (const blk of host.querySelectorAll('.rblk')) {
         const c = await shot(blk); const h = c.height * W / c.width;
         if (y + h > PH - 12 && y > M) { foot(); pdf.addPage(); page++; y = M; }
@@ -186,7 +187,7 @@ async function exportPage(title, kind, btn) {
       // canvases lose their pixels when imported: draw them again
       const src = [parts[k], ...parts[k].querySelectorAll('canvas')].filter(c => c.tagName === 'CANVAS'), dst = [...box.querySelectorAll('canvas')];
       src.forEach((c, j) => { const t = dst[j]; if (!t) return; t.width = c.width; t.height = c.height; try { t.getContext('2d').drawImage(c, 0, 0); } catch (e) { } });
-      resolveVars(box);
+      resolveVars(box); await bwPrep(box);
       canv.push(trim(await window.html2canvas(box, { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1280 })));
     }
     const S = { title: title.replace(/<[^>]+>/g, '') };
@@ -201,7 +202,7 @@ async function exportPage(title, kind, btn) {
       await loadScript('vendor/jspdf.umd.min.js');
       const land = kind === 'pdf-l', pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: land ? 'landscape' : 'portrait' }), PW = land ? 297 : 210, PH = land ? 210 : 297, M = 10, W = PW - 2 * M;
       let y = M, page = 1;
-      const foot = () => { pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`${S.title} · page ${page}`, M, PH - 5); };
+      const foot = () => { pdf.setFontSize(8); pdf.setTextColor(60); pdf.text(`${S.title} · page ${page}`, M, PH - 5); };
       for (const c of canv) {
         const h = c.height * W / c.width;
         if (y + h > PH - 12 && y > M) { foot(); pdf.addPage(); page++; y = M; }

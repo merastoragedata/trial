@@ -1,0 +1,158 @@
+// Shared download kit. Every Excel and PDF the portal makes goes through here, so all files
+// look alike and print clearly in black and white: black text, grey header bands, grey rules,
+// no meaning carried by colour alone (overdue and flagged values are bold and say so in words).
+// Excel: cells wrap, columns are sized to their content, rows are tall enough for their text.
+// PDF: Oswald (narrow) for tables, DejaVu Sans Condensed for any character Oswald lacks (δ, Ω, ≤ …).
+
+export const loadScript = (src) => ((window.__ls ||= {})[src] ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete window.__ls[src]; s.remove(); rej(new Error('Could not load ' + src)); }; document.head.appendChild(s); }));
+export const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+export const plain = (s) => String(s ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+
+// ------------------------------------------------------------------ Excel
+export async function XL() { await loadScript('vendor/xlsx-style.min.js'); return window.XLSX; }
+const LINE = { style: 'thin', color: { rgb: '8C8C8C' } }, BOX = { top: LINE, bottom: LINE, left: LINE, right: LINE };
+const FONT = 'Calibri';
+const ST = {
+  title: { font: { name: FONT, sz: 15, bold: true, color: { rgb: '000000' } }, alignment: { vertical: 'center', wrapText: true } },
+  sub: { font: { name: FONT, sz: 10.5, color: { rgb: '333333' } }, alignment: { vertical: 'center', wrapText: true } },
+  note: { font: { name: FONT, sz: 10.5, italic: true, color: { rgb: '333333' } }, alignment: { vertical: 'top', wrapText: true } },
+  section: { font: { name: FONT, sz: 12.5, bold: true, color: { rgb: '000000' } }, alignment: { vertical: 'center', wrapText: true }, border: { bottom: { style: 'medium', color: { rgb: '000000' } } } },
+  head: { font: { name: FONT, sz: 11, bold: true, color: { rgb: '000000' } }, fill: { patternType: 'solid', fgColor: { rgb: 'D9D9D9' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: { ...BOX, bottom: { style: 'medium', color: { rgb: '000000' } } } },
+  group: { font: { name: FONT, sz: 11, bold: true, color: { rgb: '000000' } }, fill: { patternType: 'solid', fgColor: { rgb: 'F0F0F0' } }, alignment: { vertical: 'center', wrapText: true }, border: BOX },
+  body: { font: { name: FONT, sz: 11, color: { rgb: '000000' } }, alignment: { vertical: 'center', wrapText: true }, border: BOX },
+};
+const LH = { title: 20, section: 17, sub: 14, note: 14, head: 15, group: 15, body: 15 };
+const textOf = (v, z) => v == null ? '' : v instanceof Date ? 'dd-mmm-yyyy' : typeof v === 'number' ? (z && /0\.(0+)/.test(z) ? v.toFixed(z.match(/0\.(0+)/)[1].length) : String(v)) : String(v);
+const linesIn = (s, w, k = 1) => String(s).split('\n').reduce((a, p) => a + Math.max(1, Math.ceil(p.length * k / Math.max(1, w - 1.5))), 0);
+
+/**
+ * Add one sheet. rows: [{ r: 'title'|'sub'|'note'|'section'|'head'|'group'|'body'|'blank', v: [...], z: [...formats], b: [...bold flags], a: [...'l'|'c'] }].
+ * title / sub / note / section / group rows are merged across the table width.
+ * opt: { cols: number, min: [..], max: [..], fixed: [..widths], filter: bool }.
+ */
+export function addSheet(X, wb, name, rows, opt = {}) {
+  const n = opt.cols || Math.max(...rows.filter(r => r.r === 'head' || r.r === 'body').map(r => r.v.length), 1);
+  // column widths from the header words and body content
+  const W = Array.from({ length: n }, (_, c) => {
+    if (opt.fixed?.[c]) return opt.fixed[c];
+    let w = 6;
+    for (const r of rows) {
+      if (r.r === 'body') w = Math.max(w, Math.min(opt.max?.[c] ?? 46, textOf(r.v[c], r.z?.[c]).split('\n').reduce((m, p) => Math.max(m, p.length), 0) + 2));
+      if (r.r === 'head') w = Math.max(w, ...String(r.v[c] ?? '').split(/\s+/).map(x => x.length * 1.1 + 2));
+    }
+    return Math.max(opt.min?.[c] ?? 8, Math.round(w));
+  });
+  const total = W.reduce((a, b) => a + b, 0), ws = {}, merges = [], hts = [];
+  rows.forEach((row, R) => {
+    const role = row.r, wide = ['title', 'sub', 'note', 'section', 'group'].includes(role);
+    if (role === 'blank') { hts[R] = { hpt: 8 }; return; }
+    let lines = 1;
+    const cells = wide ? [row.v[0]] : row.v;
+    for (let c = 0; c < (wide ? n : n); c++) {
+      if (!wide && c >= row.v.length) continue;
+      const v = wide ? (c === 0 ? row.v[0] : '') : row.v[c];
+      const cell = v instanceof Date ? { t: 'd', v } : typeof v === 'number' ? { t: 'n', v } : { t: 's', v: v == null ? '' : String(v) };
+      const z = row.z?.[c]; if (z) cell.z = z; if (v instanceof Date) cell.z = z || 'dd-mmm-yyyy';
+      const s = JSON.parse(JSON.stringify(ST[role] || ST.body));
+      if (role === 'body' || role === 'head') {
+        const al = row.a?.[c] || (role === 'head' || typeof v === 'number' || v instanceof Date || /^[\d.,−\-–+% ]{1,14}$|^—$/.test(String(v ?? '')) ? 'c' : 'l');
+        s.alignment.horizontal = al === 'c' ? 'center' : 'left';
+        if (row.b?.[c]) s.font.bold = true;
+        if (role === 'body' && opt.zebra !== false && row.zebra) s.fill = { patternType: 'solid', fgColor: { rgb: 'F7F7F7' } };
+      }
+      if (wide && role !== 'title' && role !== 'sub' && role !== 'note') s.border = s.border || {};
+      cell.s = s; ws[X.utils.encode_cell({ r: R, c })] = cell;
+      if (!wide) lines = Math.max(lines, linesIn(textOf(v, z), W[c], role === 'head' ? 1.12 : 1));
+    }
+    if (wide) { merges.push({ s: { r: R, c: 0 }, e: { r: R, c: n - 1 } }); lines = linesIn(cells[0] ?? '', total * (role === 'title' ? 0.72 : 0.92)); }
+    hts[R] = { hpt: Math.ceil(lines * LH[role] + 5) };
+  });
+  ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(0, rows.length - 1), c: n - 1 } });
+  ws['!cols'] = W.map(wch => ({ wch })); ws['!rows'] = hts; ws['!merges'] = merges;
+  ws['!margins'] = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
+  const h = rows.findIndex(r => r.r === 'head');
+  if (opt.filter && h >= 0) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: h, c: 0 }, e: { r: rows.length - 1, c: n - 1 } }) };
+  ws.__head = h; ws.__title = String(name);
+  X.utils.book_append_sheet(wb, ws, String(name).replace(/[\\/?*[\]:]/g, ' ').slice(0, 31));
+  return ws;
+}
+/**
+ * Save the workbook with print settings SheetJS cannot write: A4 landscape, all columns on one
+ * page width, the header row repeated on every printed page and frozen on screen, page numbers.
+ */
+export function saveBook(X, wb, filename) {
+  const z = X.CFB.read(new Uint8Array(X.write(wb, { type: 'array', bookType: 'xlsx' })), { type: 'array' });
+  const get = (p) => { const f = X.CFB.find(z, '/' + p); return f ? new TextDecoder().decode(f.content) : null; };
+  const put = (p, t) => { const f = X.CFB.find(z, '/' + p); f.content = new TextEncoder().encode(t); f.size = f.content.length; };
+  const xesc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const names = [];
+  wb.SheetNames.forEach((nm, i) => {
+    const path = `xl/worksheets/sheet${i + 1}.xml`; let x = get(path); if (!x) return;
+    const ws = wb.Sheets[nm], h = ws.__head ?? -1;
+    x = x.replace(/<sheetPr[^>]*\/>|<sheetPr[^>]*>[\s\S]*?<\/sheetPr>/, '');
+    x = x.replace(/(<worksheet[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+    const view = h >= 0 ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${h + 1}" topLeftCell="A${h + 2}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${h + 2}" sqref="A${h + 2}"/></sheetView></sheetViews>` : '<sheetViews><sheetView workbookViewId="0"/></sheetViews>';
+    const reV = /<sheetViews[\s\S]*?<\/sheetViews>|<sheetViews\/>/;
+    x = reV.test(x) ? x.replace(reV, view) : x.replace(/(<dimension[^>]*\/>)/, '$1' + view);
+    x = x.replace(/<pageSetup[^>]*\/>/, '').replace(/<headerFooter[\s\S]*?<\/headerFooter>/, '');
+    const ps = `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L&amp;8${xesc(ws.__title || nm)}&amp;R&amp;8Page &amp;P of &amp;N</oddFooter></headerFooter>`;
+    x = /<pageMargins[^>]*\/>/.test(x) ? x.replace(/(<pageMargins[^>]*\/>)/, '$1' + ps) : x.replace('</worksheet>', '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/>' + ps + '</worksheet>');
+    put(path, x);
+    if (h >= 0) names.push(`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xesc(nm.replace(/'/g, "''"))}'!$${h + 1}:$${h + 1}</definedName>`);
+  });
+  if (names.length) {
+    let w = get('xl/workbook.xml');
+    w = /<definedNames>/.test(w) ? w.replace('<definedNames>', '<definedNames>' + names.join('')) : w.replace('</sheets>', '</sheets><definedNames>' + names.join('') + '</definedNames>');
+    put('xl/workbook.xml', w);
+  }
+  const out = X.CFB.write(z, { type: 'array', fileType: 'zip', compression: true });
+  const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = filename;
+  document.body.appendChild(link); link.click();
+  setTimeout(() => { URL.revokeObjectURL(link.href); link.parentNode && link.parentNode.removeChild(link); }, 2000);
+}
+
+/** Mark alternate body rows (call after building the rows). */
+export const zebra = (rows) => { let i = 0; rows.forEach(r => { if (r.r === 'body') r.zebra = (i++ % 2) === 1; else if (r.r !== 'blank') i = 0; }); return rows; };
+
+// ------------------------------------------------------------------ PDF
+const OSW = /^[\n\u000d\u0020-\u007e\u00a0-\u00ac\u00ae-\u00ff\u0102\u0131\u0152-\u0153\u02bb-\u02bc\u02c6\u02da\u02dc\u0300-\u0301\u0303-\u0304\u0308-\u0309\u0323\u2013-\u2014\u2018-\u201a\u201c-\u201e\u2022\u2026\u2032-\u2033\u2039-\u203a\u2044\u20ac\u2122\u2212\u2215]*$/;
+export const BW = { text: [0, 0, 0], soft: [60, 60, 60], rule: [120, 120, 120], head: [217, 217, 217], group: [238, 238, 238], zebra: [247, 247, 247] };
+let FONTS = null;
+const b64 = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+export async function pdfDoc(orientation = 'landscape') {
+  await loadScript('vendor/jspdf.umd.min.js'); await loadScript('vendor/jspdf.plugin.autotable.min.js');
+  if (!FONTS) FONTS = await Promise.all(['DejaVuSansCondensed', 'DejaVuSansCondensed-Bold', 'Oswald-Regular', 'Oswald-SemiBold'].map(f => fetch(`vendor/fonts/${f}.ttf`).then(r => { if (!r.ok) throw new Error('font ' + f + ' missing'); return r.arrayBuffer(); }).then(b64)));
+  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation });
+  if (typeof pdf.autoTable !== 'function') { const AT = window.jspdf_autotable || window; if (AT && AT.applyPlugin) AT.applyPlugin(window.jspdf.jsPDF); const fn = AT && (AT.autoTable || AT.default); if (typeof pdf.autoTable !== 'function' && typeof fn === 'function') pdf.autoTable = (o) => fn(pdf, o); }
+  if (typeof pdf.autoTable !== 'function') throw new Error('the PDF table module did not load; please reload the page and try again');
+  [['dj.ttf', 'dj', 'normal', 0], ['djb.ttf', 'dj', 'bold', 1], ['os.ttf', 'os', 'normal', 2], ['osb.ttf', 'os', 'bold', 3]].forEach(([f, n, s, i]) => { pdf.addFileToVFS(f, FONTS[i]); pdf.addFont(f, n, s); });
+  pdf.setFont('os', 'normal'); pdf.setTextColor(0);
+  pdf.PW = orientation === 'landscape' ? 297 : 210; pdf.PH = orientation === 'landscape' ? 210 : 297;
+  return pdf;
+}
+export const fontFor = (s) => OSW.test(String(s ?? '')) ? 'os' : 'dj';
+/** Text in Oswald, or DejaVu when the text has a character Oswald lacks. */
+export function say(pdf, s, x, y, { size = 10, bold = false, color = BW.text, ...o } = {}) {
+  pdf.setFont(fontFor(s), bold ? 'bold' : 'normal'); pdf.setFontSize(size); pdf.setTextColor(...color); pdf.text(s, x, y, o);
+}
+/** Page heading: title, one line of context; returns the y below it. */
+export function heading(pdf, title, sub, y = 13) {
+  say(pdf, title, 10, y, { size: 16, bold: true });
+  let yy = y + 6;
+  if (sub) { pdf.setFont(fontFor(sub), 'normal'); pdf.setFontSize(9.5); const L = pdf.splitTextToSize(sub, pdf.PW - 20); pdf.setTextColor(...BW.soft); pdf.text(L, 10, yy); yy += L.length * 4.2; }
+  pdf.setDrawColor(0); pdf.setLineWidth(0.5); pdf.line(10, yy - 1.6, pdf.PW - 10, yy - 1.6);
+  return yy + 2;
+}
+export const footer = (pdf, txt) => () => { say(pdf, txt, 10, pdf.PH - 5, { size: 8, color: BW.soft }); say(pdf, `Page ${pdf.getNumberOfPages()}`, pdf.PW - 10, pdf.PH - 5, { size: 8, color: BW.soft, align: 'right' }); };
+/** autoTable with the black-and-white house style and per-cell font fallback. */
+export function table(pdf, o) {
+  const user = o.didParseCell;
+  return pdf.autoTable({ theme: 'grid', margin: { left: 10, right: 10, top: 14, bottom: 12 }, ...o,
+    styles: { font: 'os', fontSize: 8.6, cellPadding: { top: 1.1, bottom: 1.1, left: 1.4, right: 1.4 }, halign: 'center', valign: 'middle', lineColor: BW.rule, lineWidth: 0.18, textColor: BW.text, overflow: 'linebreak', ...(o.styles || {}) },
+    headStyles: { font: 'os', fontStyle: 'bold', fillColor: BW.head, textColor: BW.text, halign: 'center', valign: 'middle', lineColor: [0, 0, 0], lineWidth: 0.25, ...(o.headStyles || {}) },
+    alternateRowStyles: { fillColor: BW.zebra, ...(o.alternateRowStyles || {}) },
+    didParseCell: (d) => { if (user) user(d); if (fontFor(d.cell.text.join(' ')) === 'dj') d.cell.styles.font = 'dj'; } });
+}
+/** Group band row spanning n columns. */
+export const band = (txt, n) => [{ content: txt, colSpan: n, styles: { fillColor: BW.group, fontStyle: 'bold', halign: 'left', fontSize: 9.4, textColor: BW.text } }];
