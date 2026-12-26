@@ -23,12 +23,13 @@ const ST = {
   sub: { font: { name: FONT, sz: 10.5, color: { rgb: '333333' } }, alignment: { vertical: 'center', wrapText: true } },
   note: { font: { name: FONT, sz: 10.5, italic: true, color: { rgb: '333333' } }, alignment: { vertical: 'top', wrapText: true } },
   section: { font: { name: FONT, sz: 12.5, bold: true, color: { rgb: '183A63' } }, alignment: { vertical: 'center', wrapText: true }, border: { bottom: { style: 'medium', color: { rgb: '183A63' } } } },
-  head: { font: { name: FONT, sz: 11, bold: true, color: { rgb: 'FFFFFF' } }, fill: { patternType: 'solid', fgColor: { rgb: '183A63' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: { ...BOX, bottom: { style: 'medium', color: { rgb: '000000' } } } },
+  head: { font: { name: FONT, sz: 11, bold: true, color: { rgb: 'FFFFFF' } }, fill: { patternType: 'solid', fgColor: { rgb: '1E6F8A' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: { ...BOX, bottom: { style: 'medium', color: { rgb: '000000' } } } },
   group: { font: { name: FONT, sz: 11.5, bold: true, color: { rgb: '10284A' } }, fill: { patternType: 'solid', fgColor: { rgb: 'DCE6F3' } }, alignment: { vertical: 'center', wrapText: true }, border: BOX },
   part: { font: { name: FONT, sz: 11, bold: true, color: { rgb: '1F3550' } }, fill: { patternType: 'solid', fgColor: { rgb: 'EFF4FA' } }, alignment: { vertical: 'center', wrapText: true, indent: 1 }, border: BOX },
   body: { font: { name: FONT, sz: 11, color: { rgb: '000000' } }, alignment: { vertical: 'center', wrapText: true }, border: BOX },
 };
 const LH = { title: 20, section: 17, sub: 14, note: 14, head: 15, group: 15, part: 15, body: 15 };
+const XPH = { R: 'F2C4BC', Y: 'F3DE97', B: 'BCD3F0', N: 'D8D8D8' };   // phase heading fills (stronger than the cell tints)
 // pale phase tints (R / Y / B) and flag fills, for Excel cells
 export const XFILL = { R: 'F9DED9', Y: 'FBF0C8', B: 'DAE7F7', N: 'E8E8E8', alert: 'FCE0D8', critical: 'F7C9BE', watch: 'FFF1CC' };
 const textOf = (v, z) => v == null ? '' : v instanceof Date ? 'dd-mmm-yyyy' : typeof v === 'number' ? (z && /0\.(0+)/.test(z) ? v.toFixed(z.match(/0\.(0+)/)[1].length) : String(v)) : String(v);
@@ -70,6 +71,7 @@ export function addSheet(X, wb, name, rows, opt = {}) {
         if (role === 'body' && opt.zebra !== false && row.zebra) s.fill = { patternType: 'solid', fgColor: { rgb: 'F7F9FC' } };
         if (role === 'body' && row.f?.[c]) s.fill = { patternType: 'solid', fgColor: { rgb: row.f[c] } };
       }
+      if (role === 'part' && row.ph && XPH[row.ph]) s.fill = { patternType: 'solid', fgColor: { rgb: XPH[row.ph] } };
       if (wide && role !== 'title' && role !== 'sub' && role !== 'note') s.border = s.border || {};
       cell.s = s; ws[X.utils.encode_cell({ r: R, c })] = cell;
       if (!wide) lines = Math.max(lines, linesIn(textOf(v, z), W[c], role === 'head' ? 1.12 : 1));
@@ -127,8 +129,8 @@ export const zebra = (rows) => { let i = 0; rows.forEach(r => { if (r.r === 'bod
 
 // ------------------------------------------------------------------ PDF
 const OSW = /^[\n\u000d\u0020-\u007e\u00a0-\u00ac\u00ae-\u00ff\u0102\u0131\u0152-\u0153\u02bb-\u02bc\u02c6\u02da\u02dc\u0300-\u0301\u0303-\u0304\u0308-\u0309\u0323\u2013-\u2014\u2018-\u201a\u201c-\u201e\u2022\u2026\u2032-\u2033\u2039-\u203a\u2044\u20ac\u2122\u2212\u2215]*$/;
-export const BW = { text: [0, 0, 0], soft: [70, 82, 98], rule: [168, 178, 192], head: [24, 58, 99], headInk: [255, 255, 255], navy: [24, 58, 99], group: [220, 230, 243], groupInk: [16, 40, 74], part: [239, 244, 250], zebra: [248, 250, 253],
-  ph: { R: [249, 222, 217], Y: [251, 240, 200], B: [218, 231, 247], N: [232, 232, 232] }, flag: { alert: [252, 224, 216], critical: [247, 201, 190], watch: [255, 241, 204] }, bad: [140, 28, 16] };
+export const BW = { text: [0, 0, 0], soft: [70, 82, 98], rule: [168, 178, 192], head: [30, 111, 138], headInk: [255, 255, 255], navy: [24, 58, 99], group: [220, 230, 243], groupInk: [16, 40, 74], part: [239, 244, 250], zebra: [248, 250, 253],
+  ph: { R: [249, 222, 217], Y: [251, 240, 200], B: [218, 231, 247], N: [232, 232, 232] }, phH: { R: [242, 196, 188], Y: [243, 222, 151], B: [188, 211, 240], N: [216, 216, 216] }, line: { R: [190, 40, 40], Y: [176, 120, 0], B: [31, 90, 184], N: [70, 70, 70] }, flag: { alert: [252, 224, 216], critical: [247, 201, 190], watch: [255, 241, 204] }, bad: [140, 28, 16] };
 let FONTS = null;
 const b64 = (buf) => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
 export async function pdfDoc(orientation = PAGE.orient) {
@@ -166,7 +168,7 @@ export function table(pdf, o) {
   }
   return pdf.autoTable({ theme: 'grid', margin: { left: 10, right: 10, top: 14, bottom: 12 }, ...o,
     styles: { font: 'os', fontSize: 8.6, cellPadding: { top: 1.1, bottom: 1.1, left: 1.4, right: 1.4 }, halign: 'center', valign: 'middle', lineColor: BW.rule, lineWidth: 0.18, textColor: BW.text, overflow: 'linebreak', ...(o.styles || {}) },
-    headStyles: { font: 'os', fontStyle: 'bold', fillColor: BW.head, textColor: BW.headInk, halign: 'center', valign: 'middle', lineColor: BW.navy, lineWidth: 0.25, ...(o.headStyles || {}) },
+    headStyles: { font: 'os', fontStyle: 'bold', fillColor: BW.head, textColor: BW.headInk, halign: 'center', valign: 'middle', lineColor: BW.head, lineWidth: 0.25, ...(o.headStyles || {}) },
     alternateRowStyles: { fillColor: BW.zebra, ...(o.alternateRowStyles || {}) },
     didParseCell: (d) => { if (user) user(d); if (fontFor(d.cell.text.join(' ')) === 'dj') d.cell.styles.font = 'dj'; } });
 }
@@ -174,6 +176,8 @@ export function table(pdf, o) {
 export const band = (txt, n) => [{ content: txt, colSpan: n, styles: { fillColor: BW.group, fontStyle: 'bold', halign: 'left', fontSize: 9.6, textColor: BW.groupInk } }];
 /** Lighter sub-band (a part of the equipment: HV bushings, IV bushings …). */
 export const part = (txt, n) => [{ content: txt, colSpan: n, styles: { fillColor: BW.part, fontStyle: 'bold', halign: 'left', fontSize: 8.8, textColor: BW.groupInk, cellPadding: { top: 0.9, bottom: 0.9, left: 4, right: 1.4 } } }];
+/** Heading of one phase of an element: stronger R / Y / B tint across the table. */
+export const phBand = (txt, p, n) => [{ content: txt, colSpan: n, styles: { fillColor: BW.phH[p] || BW.part, fontStyle: 'bold', halign: 'left', fontSize: 9, textColor: [20, 20, 20], cellPadding: { top: 1.1, bottom: 1.1, left: 4, right: 1.4 } } }];
 /** Phase cell: pale R / Y / B tint, bold letter. */
 export const phCell = (p) => ({ content: p === 'N' ? 'N' : p || '—', styles: { fillColor: BW.ph[p] || undefined, fontStyle: 'bold' } });
 

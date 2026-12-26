@@ -1139,3 +1139,5 @@ html[data-theme="dark"]:root body>.scene-band::after{background:linear-gradient(
 html.no-findings:not(#_):not(#__):not(#___) body a[href^="#/findings"]{display:none!important}
 @media (max-width:760px){html:not(#_) body .pg2-hd{flex-wrap:wrap}html:not(#_) body .xc-nav{box-sizing:border-box;max-width:100%;min-width:0}html:not(#_) body .xc-nav a{min-width:0;padding:8px 6px}}
 @media (max-width:760px){html:not(#_):not(#__) body .pg2-hd{display:block}html:not(#_):not(#__) body .xc-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin-top:12px}}
+/* phone bottom bar: hidden items (Needs attention when off) leave no gap; the rest share the width */
+@media (max-width:1024px){html:not(#_):not(#__) body .tnav{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}}
