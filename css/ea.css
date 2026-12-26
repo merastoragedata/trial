@@ -30,7 +30,7 @@ html:root:root:root :is(h1,.hero h1,.page-h h1,.th2-mid h1){font-family:var(--di
 html:root:root:root :is(h2,.card-h h2,.dl-h h2,.ot-h){font-family:var(--display)!important;font-size:20px!important;line-height:1.25!important;font-weight:600!important;letter-spacing:-.005em!important}
 html:root:root:root :is(h3,.card-h h3,.sec-t,.ex-t h3,.ot-g){font-family:var(--display)!important;font-size:16.5px!important;line-height:1.3!important;font-weight:600!important}
 html:root:root:root :is(p,.lede,li,.note,.tc-what,.ot-sub,.wk-w){font-size:16px!important;line-height:1.55!important}
-html:root:root:root :is(.eyebrow){font-family:var(--sans)!important;font-size:13px!important;font-weight:500!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:var(--ink-3)!important}
+html:root:root:root :is(.eyebrow){font-family:var(--sans)!important;font-size:13px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink-3)!important}
 html:root:root:root :is(small,.dim,.sub,.card-h .sub,.ot-note,.tc-eq){font-size:14px!important}
 html:root:root:root :is(.sub,.card-h .sub,.dl-fsub,.wk-w,.ot-sub){font-style:italic}
 

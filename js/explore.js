@@ -1,15 +1,15 @@
 // Explore results: the latest result of every element, grouped the way you choose.
 // Inside a group: one table per test, the bay named once, then its R / Y / B rows, then the next bay.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, sortUnits } from './data.js?v=20261226.1716';
-import { statusOf, elemDue, lastRowDate } from './rules.js?v=20261226.1716';
-import { model, fullName, elHref, dueTxt, COLS, miniCell, fullCell, plainVal, dt2 } from './results.js?v=20261226.1716';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261226.1716';
-import { esc, phase, modal } from './ui.js?v=20261226.1716';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261226.1716';
-import { abbr } from './downloads.js?v=20261226.1716';
-import { bay2 } from './data.js?v=20261226.1716';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, sortUnits } from './data.js?v=20261226.1843';
+import { statusOf, elemDue, lastRowDate } from './rules.js?v=20261226.1843';
+import { model, fullName, elHref, dueTxt, COLS, miniCell, fullCell, plainVal, dt2, cellSev } from './results.js?v=20261226.1843';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261226.1843';
+import { esc, phase, modal } from './ui.js?v=20261226.1843';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, say, BW, phCell, XFILL, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261226.1843';
+import { abbr } from './downloads.js?v=20261226.1843';
+import { bay2 } from './data.js?v=20261226.1843';
 
-export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['phase', 'Phase'], ['make', 'Make'], ['ses', 'Test session (FY)'], ['date', 'Date of test']];
+export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['ses', 'Test session (FY)']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', sf6: 'Circuit breakers', la: 'Lightning arresters' };
 // main results on phones (limited view); the expanded view and every export carry all columns
 const LIMITED = { bushing: ['mode', 'C', 'tand20'], ct: ['mode', 'C', 'tand20'], winding: ['C', 'tand20'], cb_crm: ['R'], sf6: ['dp', 'ppm'], la: ['season', 'Icorr', 'Itotal'], dga: ['pos', 'TDCG', 'H2', 'C2H2', 'BDV'], cb_timing: ['open1', 'open2', 'close'] };
@@ -54,7 +54,7 @@ function testTable(t, rs, by) {
     const cells = cols.map(c => { if (!r.L) return `<td class="${cls(c)} dim">—</td>`;
       const full = fullCell(t, r.L, c, r.prev).replace(/^<td class="/, `<td class="xf `), mini = miniCell(t, r.L, c, r.prev);
       return lim.has(c.k) ? full.replace(/^<td class="xf /, '<td class="xf-only xf ') + mini.replace(/^<td class="/, '<td class="xl-only xl ') : full; }).join('');
-    body += `<tr class="${r.L ? '' : 'nd'}"><td class="xe"><a href="${elHref(r.t, r.u, r.e.sub)}" title="${esc(r.name)}">${r.ph !== '—' ? phase(r.ph) + ' ' : ''}${esc(r.own)}</a></td><td class="xd">${r.date ? `${dt2(r.date)}<i class="s2">${esc(r.ses)}</i>` : '<span class="dim">never tested</span>'}</td>${cells}<td class="xn">${dueTxt(r.due)}</td></tr>`;
+    body += `<tr class="${r.L ? '' : 'nd'}" data-ph="${r.ph === '—' ? '' : r.ph}"><td class="xe"><a href="${elHref(r.t, r.u, r.e.sub)}" title="${esc(r.name)}">${r.ph !== '—' ? phase(r.ph) + ' ' : ''}${esc(r.own)}</a></td><td class="xd">${r.date ? `${dt2(r.date)}<i class="s2">${esc(r.ses)}</i>` : '<span class="dim">never tested</span>'}</td>${cells}<td class="xn">${dueTxt(r.due)}</td></tr>`;
   }
   return `<div class="xp-tst"><h4 class="xp-th">${esc(TESTS[t].name)}<span class="dim">${rs.length} ${rs.length === 1 ? 'element' : 'elements'}</span></h4><div class="xp-sc"><table class="t xp-t2">${'<thead>' + head + '</thead>'}<tbody>${body}</tbody></table></div></div>`;
 }
@@ -84,11 +84,10 @@ export function explorePage(mount, q) {
   mount.innerHTML = `<header class="xp-hd2"><div><div class="eyebrow">Test results</div><h1>Explore results</h1><p class="xp-lede">The latest result of every element, grouped the way you choose. Open a group to see its tables.</p></div>
       <div class="xp-stat"><b>${list.length}</b><span>elements</span><b>${groups.length}</b><span>groups</span></div></header>
     <form class="xp-tb card" data-xf role="search">
-      <label class="xp-q">${IC.search}<input name="q" type="search" placeholder="Search an element, bay or make" value="${esc(f.text)}" aria-label="Search element, bay or make"><button type="submit" class="btn sm">Search</button></label>
+      <label class="xp-q">${IC.search}<input name="q" type="search" placeholder="Search an element or bay" value="${esc(f.text)}" aria-label="Search element or bay"><button type="submit" class="btn sm">Search</button></label>
       <div class="xp-fl">
         <label><span>Group by</span><select name="by">${BY.map(([k, l]) => `<option value="${k}" ${k === by ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
         <label><span>Test</span><select name="test">${opts(Object.values(TESTS).map(x => x.name), f.test, 'All tests')}</select></label>
-        <label><span>Phase</span><select name="ph">${opts(['R', 'Y', 'B'], f.ph, 'All phases')}</select></label>
         <label class="xp-flb"><span>Bay / equipment</span><select name="bay">${opts(all.slice().sort((a, b) => sortUnits(a.u, b.u)).map(r => r.bay), f.bay, 'All bays and equipment')}</select></label>
       </div>
       ${chips.length ? `<div class="xp-chips"><span class="dim">Filtered by</span>${chips.map(([k, v]) => `<a class="xp-chip" href="${clr(k)}" aria-label="Remove filter ${esc(v)}">${esc(v)}<b aria-hidden="true">×</b></a>`).join('')}<a class="xp-clr" href="#/explore?by=${by}">Clear all</a></div>` : ''}
@@ -139,37 +138,37 @@ export function explorePage(mount, q) {
 }
 
 // ------------------------------------------------------------------ export data: expanded groups only, desktop layout, values only
-const HEADS = (t) => ['Element', 'Date of test / session', ...COLS[t].map(c => strip(c.label)), 'Next due'];
-const lineOf = (t, r) => [`${r.ph !== '—' ? r.ph + 'ph · ' : ''}${r.own}`, r.date ? `${fmtDate(r.date)}\n${r.ses}` : 'never tested', ...COLS[t].map(c => r.L ? plainVal(r.L, c) : '—'), dueWords(r.due)];
+const HEADS = (t) => ['Phase', 'Element', 'Date of test', ...COLS[t].map(c => strip(c.label)), 'Next due'];
+const lineOf = (t, r) => [r.ph, r.own, r.date ? `${fmtDate(r.date)}\n${r.ses}` : 'never tested', ...COLS[t].map(c => r.L ? plainVal(r.L, c) : '—'), dueWords(r.due)];
 // blocks: per test, the expanded groups (and bays) in order
 function blocks(o) {
   return TORD.map(t => ({ t, parts: o.groups.map(([k, rs]) => { const xs = order(rs.filter(r => r.t === t)); if (!xs.length) return null;
     const bays = []; for (const r of xs) { if (!bays.length || bays.at(-1).u !== r.u) bays.push({ u: r.u, name: r.bay, rs: [] }); bays.at(-1).rs.push(r); }
     return { g: o.gText(k), bays }; }).filter(Boolean) })).filter(b => b.parts.length);
 }
-const subOf = (o) => { const s = DB.site.substation; return `${s.name} · ${s.org} · grouped by ${o.by.toLowerCase()} · expanded groups only: ${o.groups.length} group${o.groups.length === 1 ? '' : 's'}, ${o.n} elements · ${o.filt.length ? 'filtered by ' + o.filt.join(', ') : 'no filters'} · generated ${fmtDate(iso(new Date()))}`; };
+const subOf = (o) => { const s = DB.site.substation; return `${s.name} · ${s.org}${o.filt.length ? ' · ' + o.filt.join(', ') : ''} · as on ${fmtDate(iso(new Date()))}`; };
 async function preview(o) { const pdf = await buildPdf(o); pdfPreview(pdf, 'Preview · Explore results', `Karjat_Explore_Results_${iso(new Date())}.pdf`, modal); }
 async function exploreXlsx(o) {
   const X = await XL(), wb = X.utils.book_new();
   for (const b of blocks(o)) {
-    const H = HEADS(b.t), R = [{ r: 'title', v: [`Explore results — ${TESTS[b.t].name}`] }, { r: 'sub', v: [subOf(o)] }, { r: 'blank', v: [] }, { r: 'head', v: H }];
-    for (const p of b.parts) { if (o.byKey !== 'bay') R.push({ r: 'group', v: [p.g] }); for (const y of p.bays) { R.push({ r: 'group', v: [y.name] }); y.rs.forEach(r => R.push({ r: 'body', v: lineOf(b.t, r), a: H.map((_, i) => i === 0 ? 'l' : 'c'), b: H.map((_, i) => i === H.length - 1 && r.due && r.due < DB.today) })); } }
-    addSheet(X, wb, TESTS[b.t].short.slice(0, 31), zebra(R), { min: [22, 14, ...COLS[b.t].map(() => 9), 14], max: [40, 18, ...COLS[b.t].map(() => 16), 22] });
+    const H = HEADS(b.t), R = [{ r: 'title', v: [`Latest test results — ${TESTS[b.t].name}`] }, { r: 'sub', v: [subOf(o)] }, { r: 'blank', v: [] }, { r: 'head', v: H }];
+    for (const p of b.parts) { if (o.byKey !== 'bay') R.push({ r: 'group', v: [p.g] }); for (const y of p.bays) { R.push({ r: 'group', v: [y.name] }); y.rs.forEach(r => R.push({ r: 'body', v: lineOf(b.t, r), a: H.map((_, i) => i === 1 ? 'l' : 'c'), b: H.map((_, i) => i === 0 || (i === H.length - 1 && r.due && r.due < DB.today)), f: [XFILL[r.ph] || ''] })); } }
+    addSheet(X, wb, TESTS[b.t].short.slice(0, 31), zebra(R), { min: [7, 20, 14, ...COLS[b.t].map(() => 9), 14], max: [8, 34, 18, ...COLS[b.t].map(() => 16), 22] });
   }
   saveBook(X, wb, `Karjat_Explore_Results_${iso(new Date())}.xlsx`);
 }
 async function explorePdf(o) { (await buildPdf(o)).save(`Karjat_Explore_Results_${iso(new Date())}.pdf`); }
 async function buildPdf(o) {
-  const pdf = await pdfDoc(); let y = heading(pdf, 'Explore results — latest result of every element', subOf(o));
+  const pdf = await pdfDoc(); let y = heading(pdf, 'Latest test results', subOf(o));
   for (const b of blocks(o)) {
-    const H = HEADS(b.t), nC = COLS[b.t].length, wEl = 46, wDt = 22, wDue = 26, wc = Math.max(10, (277 - wEl - wDt - wDue) / nC);
+    const H = HEADS(b.t), nC = COLS[b.t].length, wEl = 34, wDt = 22, wDue = 26, wc = Math.max(10, (277 - wEl - wDt - wDue) / nC);
     if (y > pdf.internal.pageSize.getHeight() - 40) { pdf.addPage(); y = 16; }
-    pdf.setFont('os', 'bold'); pdf.setFontSize(11.5); pdf.text(TESTS[b.t].name, 10, y + 4); y += 7;
+    say(pdf, TESTS[b.t].name, 10, y + 4, { size: 12, bold: true, color: BW.navy }); y += 7;
     const body = [];
-    for (const p of b.parts) { if (o.byKey !== 'bay') body.push(band(p.g, H.length)); for (const yy of p.bays) { body.push(band(yy.name, H.length)); yy.rs.forEach(r => body.push(lineOf(b.t, r))); } }
-    table(pdf, { head: [H], body, startY: y, styles: { fontSize: nC > 10 ? 7.2 : 8.4 }, columnStyles: { 0: { cellWidth: wEl, halign: 'left' }, 1: { cellWidth: wDt }, ...Object.fromEntries(COLS[b.t].map((_, i) => [i + 2, { cellWidth: wc }])), [H.length - 1]: { cellWidth: wDue } },
+    for (const p of b.parts) { if (o.byKey !== 'bay') body.push(band(p.g, H.length)); for (const yy of p.bays) { body.push(band(yy.name, H.length)); yy.rs.forEach(r => { const L = lineOf(b.t, r); L[0] = phCell(r.ph === '—' ? '' : r.ph); COLS[b.t].forEach((c, i) => { const sv = r.L && !c.txt ? cellSev(b.t, c.k, r.L.v?.[c.k], r.L) : ''; if (sv && BW.flag[sv]) L[i + 3] = { content: L[i + 3], styles: { fillColor: BW.flag[sv], fontStyle: 'bold', textColor: BW.bad } }; }); body.push(L); }); } }
+    table(pdf, { head: [H], body, startY: y, styles: { fontSize: nC > 10 ? 7.2 : 8.4 }, columnStyles: { 0: { cellWidth: 11 }, 1: { cellWidth: wEl - 11 + 12, halign: 'left' }, 2: { cellWidth: wDt }, ...Object.fromEntries(COLS[b.t].map((_, i) => [i + 3, { cellWidth: wc - 12 / nC }])), [H.length - 1]: { cellWidth: wDue } },
       didParseCell: (d) => { if (d.section === 'body' && d.column.index === H.length - 1 && /overdue/.test(d.cell.raw)) d.cell.styles.fontStyle = 'bold'; },
-      didDrawPage: footer(pdf, 'Explore results · ' + DB.site.substation.name) });
+      didDrawPage: footer(pdf, 'Latest test results · ' + DB.site.substation.name) });
     y = pdf.lastAutoTable.finalY + 8;
   }
   return pdf;

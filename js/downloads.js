@@ -1,18 +1,18 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.1716';
-import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20261226.1716';
-import { NOUN, remOn } from './results.js?v=20261226.1716';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1716';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1716';
-import { esc, $, $$, modal } from './ui.js?v=20261226.1716';
-import { blankXlsx } from './xtests.js?v=20261226.1716';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261226.1716';
-import { elemDue, lastRowDate } from './rules.js?v=20261226.1716';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done, bay2 } from './data.js?v=20261226.1843';
+import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20261226.1843';
+import { NOUN, remOn, cellSev } from './results.js?v=20261226.1843';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1843';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1843';
+import { esc, $, $$, modal } from './ui.js?v=20261226.1843';
+import { blankXlsx } from './xtests.js?v=20261226.1843';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, part, phCell, XFILL, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261226.1843';
+import { elemDue, lastRowDate } from './rules.js?v=20261226.1843';
 
 const TK = () => Object.keys(TESTS);
-const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
+const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false, prog: true, det: true };
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const loadScript = (src) => ((window.__ls ||= {})[src] ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete window.__ls[src]; s.remove(); rej(new Error('Could not load ' + src)); }; document.head.appendChild(s); }));
@@ -24,8 +24,8 @@ function allUnits() {
   return [...set].sort(sortUnits);
 }
 // short bay / equipment name for the picker: "404 · Girawali 1", "ICT 1" (full name on hover and in the files)
-export { abbr } from './data.js?v=20261226.1716';
-import { abbr } from './data.js?v=20261226.1716';
+export { abbr } from './data.js?v=20261226.1843';
+import { abbr } from './data.js?v=20261226.1843';
 const GROUP = (u) => isTF(u) ? 'tf' : String(u).startsWith('4') ? '400' : String(u).startsWith('2') ? '220' : 'oth';
 const GLABEL = { tf: 'Transformers & reactor', '400': '400 kV bays', '220': '220 kV bays', oth: 'Other equipment' };
 
@@ -57,7 +57,22 @@ function collect(rng, latest = SEL.latest) {
   return out;
 }
 const cellV = (r, c) => c.k === 'mode' ? (r.mode || 'UST') : c.k === 'season' ? (r.season || '') : c.k === 'pos' ? (r.pos || '') : r.v[c.k];
-const head = (t) => ['Equipment', 'Element', 'Session', 'Date of test', ...COLS[t].map(c => plain(c.label)), ...(remOn(t) ? ['Remarks'] : [])];
+// Only the columns that hold a value somewhere in this report: blank instrument columns are left out.
+const usedCols = (d) => COLS[d.t].filter(c => d.units.some(U => U.es.some(e => e.rows.some(r => { const v = cellV(r, c); return v != null && v !== ''; }))));
+const head = (t, cols = COLS[t]) => ['Phase', 'Date of test', ...cols.map(c => plain(c.label)), ...(remOn(t) ? ['Remarks'] : [])];
+// one equipment's rows, the way an engineer reads them: part by part (HV, IV, LV bushings …), then R / Y / B
+const PHO = { R: 0, Y: 1, B: 2, N: 3 };
+function parts(t, U) {
+  const m = new Map();
+  for (const { e, rows } of U.es) {
+    const a = e.sub.split('|')[0], ph = /^[RYBN]$/.test(a) ? a : '', nm = fullName(t, U.u, e.sub, true).replace(/^[RYB]ph,\s*/, '');
+    if (!m.has(nm)) m.set(nm, []);
+    for (const r of rows) m.get(nm).push({ ph, r });
+  }
+  return [...m].map(([nm, L]) => [nm, L.sort((x, y) => (PHO[x.ph] ?? 4) - (PHO[y.ph] ?? 4) || x.r.date.localeCompare(y.r.date))]);
+}
+const unitHead = (u, P) => isTF(u) || P.length > 1 ? unitName(u) : `${unitName(u)} — ${P[0][0]}`;
+const SUBT = () => `${DB.site.substation.name} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''}`;
 
 // ------------------------------------------------------------------ Excel
 const DLI = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ic-eye"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>';
@@ -65,17 +80,19 @@ const DLI = '<svg viewBox="0 0 24 24" aria-hidden="true" class="ic-eye"><path d=
 const finish = (pdf, name, pv) => pv ? pdfPreview(pdf, pv, name, modal) : pdf.save(name);
 async function toExcel(data) {
   const X = await XL(), wb = X.utils.book_new(), site = DB.site.substation;
-  const I = [{ r: 'title', v: [`${site.name} · ${site.org} — diagnostic test results`] }, { r: 'sub', v: [`Period: ${PLAB()}${SEL.latest ? ' · latest test of each element only' : ''} · generated ${fmtDate(iso(new Date()))} from the EHV Diagnostic Portal`] }, { r: 'blank', v: [] },
-    { r: 'head', v: ['Test', 'Sheet', 'Bays / equipment', 'Rows'] }];
-  data.forEach(d => I.push({ r: 'body', v: [TESTS[d.t].name, TESTS[d.t].short, d.units.length, d.n], a: ['l', 'l', 'c', 'c'] }));
-  addSheet(X, wb, 'Index', zebra(I), { min: [34, 16, 14, 10] });
+  const I = [{ r: 'title', v: [`${site.name} · ${site.org} — diagnostic test results`] }, { r: 'sub', v: [`${PLAB()}${SEL.latest ? ' · latest test of each element only' : ''} · ${fmtDate(iso(new Date()))}`] }, { r: 'blank', v: [] },
+    { r: 'head', v: ['Test', 'Sheet', 'Bays / equipment'] }];
+  data.forEach(d => I.push({ r: 'body', v: [TESTS[d.t].name, TESTS[d.t].short, d.units.map(U => isTF(U.u) ? unitName(U.u) : abbr(U.u)).join(', ')], a: ['l', 'l', 'l'] }));
+  addSheet(X, wb, 'Contents', zebra(I), { min: [30, 14, 40], max: [40, 16, 90] });
   for (const d of data) {
-    const cols = COLS[d.t], H = head(d.t), R = [{ r: 'title', v: [TESTS[d.t].name] }, { r: 'sub', v: [`${site.name} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`] }, { r: 'blank', v: [] }, { r: 'head', v: H.slice(1) }];
-    const z = ['', '', 'dd-mmm-yyyy', ...cols.map(c => c.txt ? '' : c.dp ? '0.' + '0'.repeat(c.dp) : '0'), ''];
-    for (const U of d.units) { R.push({ r: 'group', v: [unitName(U.u)] });
-      for (const { e, rows } of U.es) for (const r of rows)
-        R.push({ r: 'body', v: [fullName(d.t, U.u, e.sub, true), r.ses || '', new Date(r.date + 'T00:00:00'), ...cols.map(c => { const v = cellV(r, c); return v == null || v === '' ? '' : v; }), ...(remOn(d.t) ? [r.rem || ''] : [])], z, a: ['l', 'c', 'c', ...cols.map(() => 'c'), 'l'] }); }
-    addSheet(X, wb, TESTS[d.t].short, zebra(R), { min: [30, 10, 13, ...cols.map(() => 9), 30], max: [50, 12, 14, ...cols.map(() => 16), 60], filter: false });
+    const cols = usedCols(d), H = head(d.t, cols), n = H.length, R = [{ r: 'title', v: [TESTS[d.t].name] }, { r: 'sub', v: [SUBT()] }, { r: 'blank', v: [] }, { r: 'head', v: H }];
+    const z = ['', 'dd-mmm-yyyy', ...cols.map(c => c.txt ? '' : c.dp ? '0.' + '0'.repeat(c.dp) : '0'), ''];
+    for (const U of d.units) { const P = parts(d.t, U); R.push({ r: 'group', v: [unitHead(U.u, P)] });
+      for (const [nm, L] of P) { if (P.length > 1 || isTF(U.u)) R.push({ r: 'part', v: [nm] });
+        for (const { ph, r } of L) { const sv = cols.map(c => c.txt ? '' : cellSev(d.t, c.k, cellV(r, c), r));
+          R.push({ r: 'body', v: [ph || '—', new Date(r.date + 'T00:00:00'), ...cols.map(c => { const v = cellV(r, c); return v == null || v === '' ? '' : v; }), ...(remOn(d.t) ? [r.rem || ''] : [])], z,
+            a: ['c', 'c', ...cols.map(c => c.txt ? 'l' : 'c'), 'l'], b: [true, false, ...sv.map(Boolean)], f: [XFILL[ph], '', ...sv.map(v => XFILL[v] || '')] }); } } }
+    addSheet(X, wb, TESTS[d.t].short, zebra(R), { cols: n, min: [7, 13, ...cols.map(() => 9), 30], max: [8, 14, ...cols.map(() => 16), 60], filter: false });
   }
   saveBook(X, wb, `Karjat_Diagnostic_Results_${iso(new Date())}.xlsx`);
 }
@@ -84,20 +101,24 @@ async function toExcel(data) {
 const newPdf = () => pdfDoc();
 function resultsTable(pdf, d, title, sub, foot) {
   const y = heading(pdf, title, sub);
-  const cols = COLS[d.t], H = head(d.t).slice(1), n = H.length, body = [];
+  const cols = usedCols(d), H = head(d.t, cols), n = H.length, body = [];
   for (const U of d.units) {
-    body.push(band(unitName(U.u), n));
-    for (const { e, rows } of U.es) for (const r of rows) body.push([fullName(d.t, U.u, e.sub, true), r.ses || '', fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c); return c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp); }), ...(remOn(d.t) ? [r.rem || ''] : [])]);
+    const P = parts(d.t, U); body.push(band(unitHead(U.u, P), n));
+    for (const [nm, L] of P) {
+      if (P.length > 1 || isTF(U.u)) body.push(part(nm, n));
+      for (const { ph, r } of L) body.push([phCell(ph), r.ses ? `${fmtDate(r.date)}\n${r.ses}` : fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c), tx = c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp), sv = c.txt ? '' : cellSev(d.t, c.k, v, r);
+        return sv && BW.flag[sv] ? { content: tx, styles: { fillColor: BW.flag[sv], fontStyle: 'bold', textColor: BW.bad } } : tx; }), ...(remOn(d.t) ? [{ content: r.rem || '', styles: { halign: 'left', fontSize: 7.4 } }] : [])]);
+    }
   }
-  const colStyles = { 0: { cellWidth: 34, halign: 'left' }, 1: { cellWidth: 14 }, 2: { cellWidth: 20 } }; if (remOn(d.t)) colStyles[n - 1] = { cellWidth: Math.max(32, 277 - 68 - cols.length * 13), halign: 'left' };
-  table(pdf, { head: [H], body, startY: y, styles: { fontSize: cols.length > 12 ? 7.4 : 8.4 }, columnStyles: colStyles, didDrawPage: foot });
+  const colStyles = { 0: { cellWidth: 12 }, 1: { cellWidth: 21 } }; if (remOn(d.t)) colStyles[n - 1] = { cellWidth: Math.max(34, 277 - 33 - cols.length * 14), halign: 'left' };
+  table(pdf, { head: [H], body, startY: y, styles: { fontSize: cols.length > 12 ? 7.6 : 8.6 }, columnStyles: colStyles, didDrawPage: foot });
 }
 const ftr = (pdf, txt) => footer(pdf, `${txt} · ${DB.site.substation.name}`);
 async function toPdf(data, pv) {
   const pdf = await newPdf(), site = DB.site.substation;
   data.forEach((d, i) => {
     if (i) pdf.addPage();
-    resultsTable(pdf, d, TESTS[d.t].name, `${site.name} · ${site.org} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, ftr(pdf, TESTS[d.t].short));
+    resultsTable(pdf, d, TESTS[d.t].name, SUBT(), ftr(pdf, TESTS[d.t].short));
   });
   finish(pdf, `Karjat_Diagnostic_Results_${iso(new Date())}.pdf`, pv);
 }
@@ -115,15 +136,15 @@ function progressPage(pdf, t) {
 }
 async function toFullPdf(pv) {
   const pdf = await newPdf(), site = DB.site.substation, fy = curFY(), [a, b] = fyRange(fy);
-  const det = collect(period(), SEL.latest), inFY = SEL.withFY ? collect([iso(a), iso(b)], false) : [];
+  const det = SEL.det ? collect(period(), SEL.latest) : [], inFY = SEL.withFY ? collect([iso(a), iso(b)], false) : [];
   const ts = TK().filter(t => SEL.tests.has(t)); let first = true;
   for (const t of ts) {
-    if (!first) pdf.addPage(); first = false;
-    progressPage(pdf, t);
+    const add = () => { if (!first) pdf.addPage(); first = false; };
+    if (SEL.prog) { add(); progressPage(pdf, t); }
     const d = det.find(x => x.t === t);
-    if (d) { pdf.addPage(); resultsTable(pdf, d, `${TESTS[t].name} · detailed test results`, `${site.name} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''} · ${d.n} rows`, ftr(pdf, `${TESTS[t].short} · detailed results`)); }
+    if (d) { add(); resultsTable(pdf, d, `${TESTS[t].name} · detailed test results`, SUBT(), ftr(pdf, `${TESTS[t].short} · detailed results`)); }
     const f = inFY.find(x => x.t === t);
-    if (SEL.withFY) { pdf.addPage(); if (f) resultsTable(pdf, f, `${TESTS[t].name} · test results in FY ${fy}`, `${site.name} · ${fmtDate(iso(a))} to ${fmtDate(iso(b))} · ${f.n} rows`, ftr(pdf, `${TESTS[t].short} · FY ${fy}`));
+    if (SEL.withFY) { add(); if (f) resultsTable(pdf, f, `${TESTS[t].name} · test results in FY ${fy}`, `${site.name} · ${fmtDate(iso(a))} to ${fmtDate(iso(b))}`, ftr(pdf, `${TESTS[t].short} · FY ${fy}`));
       else { const y = heading(pdf, `${TESTS[t].name} · test results in FY ${fy}`, site.name); say(pdf, 'No tests of the selected bays and equipment in this FY yet.', 10, y + 6, { size: 11 }); ftr(pdf, `${TESTS[t].short} · FY ${fy}`)(); } }
   }
   finish(pdf, `Karjat_Complete_Test_Report_${iso(new Date())}.pdf`, pv);
@@ -160,21 +181,20 @@ export function downloadsPage(mount, headFn) {
       <div class="dl2-btns"><button class="btn" data-go="pv">${EYE}Preview PDF</button><button class="btn" data-go="xlsx">${DLI}Excel</button><button class="btn pri" data-go="pdf">${DLI}PDF</button></div>
       <div class="dl-msg" id="dlMsg" role="status" aria-live="polite"></div></section>
     <section class="card dl-go dl-full"><div class="dl-fh"><h2>Complete test report <span class="fi-tag">PDF</span></h2>
-      <p class="dl-fsub">All test results in one PDF, using the tests and bays chosen above. For each test, in this order:</p>
-      <ol class="dl-order"><li><b>Progress page</b> · FY ${curFY()} target, tested and progress per bay / equipment</li><li><b>Detailed test results</b> · period chosen in step 3</li><li class="${SEL.withFY ? '' : 'off'}" id="dlFyLi"><b>Test results in this FY</b> · included only when ticked below</li></ol>
-      <label class="dl-chk ${SEL.withFY ? 'on' : ''}"><input type="checkbox" data-withfy ${SEL.withFY ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Include test results in this FY (${curFY()})</b><small>adds a third part for each test</small></span></label></div>
+      <p class="dl-fsub">One PDF for the tests and bays chosen on the left. Pick what goes in, in this order, for each test:</p>
+      <div class="dl-parts">${[['prog', `Progress in FY ${curFY()}`, 'target, tested and progress per bay / equipment'], ['det', 'Detailed test results', 'for the period chosen in step 3'], ['withFY', `Test results in FY ${curFY()}`, 'every test done this FY']].map(([k, l, h], i) => `<label class="dl-chk ${SEL[k] ? 'on' : ''}"><input type="checkbox" data-part="${k}" ${SEL[k] ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>${i + 1}. ${l}</b><small>${h}</small></span></label>`).join('')}</div></div>
       <div class="dl2-btns"><button class="btn" data-full="pv">${EYE}Preview</button><button class="btn" data-full="pdf">${DLI}Download complete report</button></div>
       <div class="dl-msg" id="dlMsg2" role="status" aria-live="polite"></div></section>
     </aside></div>
     <div class="dl2-p" data-panel="reg" ${tab === 'reg' ? '' : 'hidden'}>
     <section class="card dl-go dl-full"><div class="dl-fh"><h2>Equipment registers and record formats</h2>
-      <ul class="dl-reg"><li><a class="btn" href="docs/Karjat_Bushing_Details.xlsx" download>⬇ Bushing details (no test results)</a><small>every ICT and reactor bushing: position, serial number (corrected from the factory reports), make, type and ratings</small></li>
-      <li><button class="btn" data-blankx>⬇ Blank formats · additional tests (Excel)</button><small>one sheet per test shown at this substation: CVT / PT tan δ, CB DCRM, battery capacity, earth resistance, OLTC continuity, DFR, excitation current, IR / PI</small></li></ul></div></section>
+      <ul class="dl-reg dl2-reg"><li><a class="btn" href="docs/Karjat_Bushing_Details.xlsx" download>${DLI}Bushing details</a><small>every ICT and reactor bushing: position, serial number (corrected from the factory reports), make, type and ratings</small></li>
+      <li><button class="btn" data-blankx>${DLI}Blank formats for additional tests</button><small>one sheet per test shown at this substation: CVT / PT tan δ, CB DCRM, battery capacity, earth resistance, OLTC continuity, DFR, excitation current, IR / PI</small></li></ul></div></section>
   </div></div>`;
   const sum = () => {
     const d = collect(), n = d.reduce((a, x) => a + x.n, 0);
     $('#dlSum', mount).innerHTML = `<div><span>Tests</span><b>${SEL.tests.size} / ${TK().length}</b></div><div><span>Bays &amp; equipment</span><b>${SEL.units.size} / ${units.length}</b></div><div><span>Period</span><b>${esc(PLAB())}</b></div><div><span>Rows to download</span><b class="num">${n.toLocaleString('en-IN')}</b></div>`;
-    $$('[data-go]', mount).forEach(b => b.disabled = !n); const fb = $('[data-full]', mount); if (fb) fb.disabled = !SEL.tests.size || !SEL.units.size;
+    $$('[data-go]', mount).forEach(b => b.disabled = !n); const fb = $('[data-full]', mount); if (fb) fb.disabled = !SEL.tests.size || !SEL.units.size; $$('[data-full]', mount).forEach(x => x.disabled = !SEL.tests.size || !SEL.units.size || !(SEL.prog || SEL.det || SEL.withFY));
     return d;
   };
   const sync = () => { $$('.dl-chk', mount).forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); groups.forEach(([g, us]) => { const b = $(`[data-grp="${g}"]`, mount); if (b) b.textContent = us.every(u => SEL.units.has(u)) ? 'Clear group' : 'Select group'; }); sum(); };
@@ -184,7 +204,7 @@ export function downloadsPage(mount, headFn) {
     if (i.dataset.t) i.checked ? SEL.tests.add(i.dataset.t) : SEL.tests.delete(i.dataset.t);
     else if (i.dataset.u) i.checked ? SEL.units.add(i.dataset.u) : SEL.units.delete(i.dataset.u);
     else if ('latest' in i.dataset) SEL.latest = i.checked;
-    else if ('withfy' in i.dataset) { SEL.withFY = i.checked; $('#dlFyLi', mount).classList.toggle('off', !i.checked); }
+    else if (i.dataset.part) SEL[i.dataset.part] = i.checked;
     else if ('from' in i.dataset) SEL.from = i.value;
     else if ('to' in i.dataset) SEL.to = i.value;
     sync();
@@ -254,14 +274,14 @@ const pDue = (x) => x.due ? fmtDate(dISO(x.due)) : 'Not scheduled';
 function upcomingModel(o) {
   const P = pendingData(o.tests, o.horizon), site = DB.site.substation;
   const sum = `${P.all.length} pending up to ${fmtDate(dISO(o.horizon))} · ${P.od} overdue · ${P.falling} falling due${P.held ? ` · ${P.held} OLTC not scheduled` : ''}`;
-  return { P, site, title: 'Pending tests', eyebrow: 'Planning', sub: `${site.name} · ${site.org} · due ${o.hLabel} · generated ${fmtDate(iso(new Date()))}`, sum,
+  return { P, site, title: o.title || 'Upcoming tests', eyebrow: 'Planning', sub: `${site.name} · ${site.org} · due ${o.hLabel} · as on ${fmtDate(iso(new Date()))}`, sum,
     secs: P.sections.filter(s => s.L.length).map(s => ({ ...s, head: `${TESTS[s.t].name}`, meta: `${s.L.length} ${NOUN[s.t][s.L.length === 1 ? 0 : 1]} in ${s.byU.size} ${s.byU.size === 1 ? 'bay / unit' : 'bays / units'} · ${s.od} overdue`,
-      cols: ['Bay / unit', cap(NOUN[s.t][0]), 'Last tested', 'Last result', 'Next due', 'Days'] })) };
+      cols: ['Phase', cap(NOUN[s.t][0]), 'Last tested', 'Last result', 'Next due', 'Status'] })) };
 }
 export async function upcomingFile(kind, o) { return kind === 'pdf' || kind === 'pv' ? upcomingPdf(kind === 'pv' ? { ...o, preview: 'Preview · ' + (o.title || 'Upcoming tests') } : o) : upcomingXlsx(o); }
 async function upcomingPdf(o) {
   const M = upcomingModel(o), pdf = await newPdf();
-  let y = heading(pdf, `${M.title}`, `${PEND_INTRO} ${M.sub}`);
+  let y = heading(pdf, `${M.title}`, M.sub);
   say(pdf, M.sum, 10, y + 2, { size: 11, bold: true }); y += 4;
   table(pdf, { startY: y + 1, head: [o.tests.map(t => TESTS[t].name)],
     body: [o.tests.map(t => { const s = M.P.sections.find(z => z.t === t); return `${s.L.length} pending · ${s.od ? s.od + ' overdue' : 'none overdue'}`; })],
@@ -269,47 +289,48 @@ async function upcomingPdf(o) {
   y = pdf.lastAutoTable.finalY + 7;
   for (const s of M.secs) {
     if (y > pdf.PH - 32) { pdf.addPage(); y = 16; }
-    say(pdf, s.head, 10, y, { size: 12.5, bold: true }); pdf.setFontSize(12.5); const hw = pdf.getTextWidth(s.head);
+    say(pdf, s.head, 10, y, { size: 12.5, bold: true, color: BW.navy }); pdf.setFontSize(12.5); const hw = pdf.getTextWidth(s.head);
     say(pdf, s.meta, 10 + hw + 4, y, { size: 9.8, color: BW.soft });
     y += 2;
     if (s.t === 'dga' && s.L.some(x => oltcHeld('dga', x.e.sub))) { pdf.setFont('dj', 'normal'); pdf.setFontSize(9); pdf.setTextColor(...BW.soft); const r = pdf.splitTextToSize('Note — OLTC DGA: ' + oltcRemark(), pdf.PW - 20); pdf.text(r, 10, y + 4); y += r.length * 3.9 + 2; }
     const body = [];
-    for (const [u, xs] of s.byU) xs.forEach((x, i) => {
-      const row = [];
-      if (i === 0) row.push({ content: `${unitName(u)}\n${unitSub(u)}`, rowSpan: xs.length, styles: { halign: 'left', valign: 'top', fontStyle: 'bold' } });
-      row.push({ content: fullName(s.t, u, x.e.sub, true), styles: { halign: 'left' } }, x.e.L ? fmtDate(x.e.L.date) : 'never tested', keyText(s.t, x.e.L), pDue(x), pDays(x));
-      body.push(row);
-    });
-    table(pdf, { startY: y + 1, head: [s.cols], body, alternateRowStyles: { fillColor: [255, 255, 255] },
-      columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 70 }, 2: { cellWidth: 26 }, 3: { cellWidth: 62 }, 4: { cellWidth: 26 }, 5: { cellWidth: 31 } },
-      didParseCell: (d) => { if (d.section === 'body' && /overdue/.test(d.cell.raw)) d.cell.styles.fontStyle = 'bold'; },
-      didDrawPage: ftr(pdf, 'Pending tests') });
+    for (const [u, xs] of s.byU) {
+      body.push(band(`${unitName(u)}${unitSub(u) ? ' · ' + unitSub(u) : ''}`, 6));
+      [...xs].sort((a, b) => (a.due || 9e15) - (b.due || 9e15) || (PHO[a.e.ph] ?? 4) - (PHO[b.e.ph] ?? 4)).forEach(x => { const od = x.due && x.due < DB.today;
+        body.push([phCell(/^[RYBN]$/.test(x.e.ph) ? x.e.ph : ''), { content: fullName(s.t, u, x.e.sub, true).replace(/^[RYB]ph,\s*/, ''), styles: { halign: 'left' } }, x.e.L ? fmtDate(x.e.L.date) : 'never tested', { content: keyText(s.t, x.e.L), styles: { halign: 'left' } }, pDue(x),
+          od ? { content: pDays(x), styles: { fillColor: BW.flag.alert, fontStyle: 'bold', textColor: BW.bad } } : pDays(x)]); });
+    }
+    table(pdf, { startY: y + 1, head: [s.cols], body,
+      columnStyles: { 0: { cellWidth: 13 }, 1: { cellWidth: 70 }, 2: { cellWidth: 28 }, 3: { cellWidth: 92 }, 4: { cellWidth: 34 }, 5: { cellWidth: 40 } },
+      didDrawPage: ftr(pdf, M.title) });
     y = pdf.lastAutoTable.finalY + 8;
   }
   if (!M.secs.length) say(pdf, 'Nothing pending up to this date.', 10, y + 4, { size: 11 });
-  finish(pdf, `Karjat_Pending_Tests_${iso(new Date())}.pdf`, o.preview);
+  finish(pdf, `Karjat_${(o.title || 'Upcoming tests').replace(/\s+/g, '_')}_${iso(new Date())}.pdf`, o.preview);
 }
 async function upcomingXlsx(o) {
   const X = await XL(), M = upcomingModel(o), R = [];
-  R.push({ r: 'title', v: [M.title] }, { r: 'note', v: [PEND_INTRO] }, { r: 'sub', v: [M.sub] }, { r: 'section', v: [M.sum] }, { r: 'blank', v: [] },
+  R.push({ r: 'title', v: [M.title] }, { r: 'sub', v: [M.sub] }, { r: 'section', v: [M.sum] }, { r: 'blank', v: [] },
     { r: 'head', v: ['Test', 'Pending', 'Overdue'] });
   o.tests.forEach(t => { const s = M.P.sections.find(z => z.t === t); R.push({ r: 'body', v: [TESTS[t].name, s.L.length, s.od], b: [false, false, s.od > 0], a: ['l', 'c', 'c'] }); });
   for (const s of M.secs) {
     R.push({ r: 'blank', v: [] }, { r: 'section', v: [`${s.head} — ${s.meta}`] });
     if (s.t === 'dga' && s.L.some(x => oltcHeld('dga', x.e.sub))) R.push({ r: 'note', v: ['OLTC DGA: ' + oltcRemark()] });
     R.push({ r: 'head', v: s.cols });
-    for (const [u, xs] of s.byU) xs.forEach((x, i) => R.push({ r: 'body', v: [`${unitName(u)} — ${unitSub(u)}`, fullName(s.t, u, x.e.sub, true), x.e.L ? fmtDate(x.e.L.date) : 'never tested', keyText(s.t, x.e.L), pDue(x), pDays(x)],
-      b: [i === 0, false, false, false, /overdue/.test(pDays(x)), /overdue/.test(pDays(x))], a: ['l', 'l', 'c', 'l', 'c', 'c'] }));
+    for (const [u, xs] of s.byU) { R.push({ r: 'group', v: [`${unitName(u)}${unitSub(u) ? ' · ' + unitSub(u) : ''}`] });
+      [...xs].sort((a, b) => (a.due || 9e15) - (b.due || 9e15) || (PHO[a.e.ph] ?? 4) - (PHO[b.e.ph] ?? 4)).forEach(x => { const ph = /^[RYBN]$/.test(x.e.ph) ? x.e.ph : '', od = /overdue/.test(pDays(x));
+        R.push({ r: 'body', v: [ph || '—', fullName(s.t, u, x.e.sub, true).replace(/^[RYB]ph,\s*/, ''), x.e.L ? fmtDate(x.e.L.date) : 'never tested', keyText(s.t, x.e.L), pDue(x), pDays(x)],
+          b: [true, false, false, false, od, od], a: ['c', 'l', 'c', 'l', 'c', 'c'], f: [XFILL[ph] || '', '', '', '', '', od ? XFILL.alert : ''] }); }); }
   }
-  const wb = X.utils.book_new(); addSheet(X, wb, 'Pending tests', zebra(R), { min: [34, 34, 13, 30, 13, 16], max: [46, 46, 14, 42, 16, 22] });
-  saveBook(X, wb, `Karjat_Pending_Tests_${iso(new Date())}.xlsx`);
+  const wb = X.utils.book_new(); addSheet(X, wb, 'Upcoming tests', zebra(R), { min: [8, 26, 13, 34, 13, 16], max: [8, 40, 14, 46, 16, 22] });
+  saveBook(X, wb, `Karjat_${(o.title || 'Upcoming tests').replace(/\s+/g, '_')}_${iso(new Date())}.xlsx`);
 }
 /** Outage-list block: horizon, in-service toggle, preview and the two download buttons. */
 export function outageBlock(opts = {}) {
   if (opts.h) OUT.h = opts.h; if (opts.to) OUT.to = opts.to;
-  return `<section class="card ob" id="outages"><div class="ob-h"><div><h2>Upcoming outages</h2><p class="dim">Bays and equipment that need a shutdown for a diagnostic test, earliest first. One line per bay, with every test due in it, so a single outage can cover them all.</p></div></div>
-    <div class="ob-ctl"><div class="seg" role="group" aria-label="Due within">${[['30', 'Next 30 days'], ['60', 'Next 60 days'], ['90', 'Next 90 days'], ['fy', 'This FY'], ['nfy', `Till end of FY ${nextFY()}`], ['date', 'Up to a date']].map(([k, l]) => `<button class="${OUT.h === k ? 'on' : ''}" data-oh="${k}">${l}</button>`).join('')}</div>
-      <label class="ob-date ${OUT.h === 'date' ? '' : 'hide'}">Up to <input type="date" data-oto value="${OUT.to}"></label>
+  return `<section class="card ob ob2" id="outages"><header class="ob2-h"><h2>Upcoming outages</h2><p>Bays and equipment that need a shutdown for a diagnostic test, earliest first. One line per bay with every test due in it, so a single outage can cover them all.</p></header>
+    <div class="ob2-ctl"><span class="pg2-k">Due within</span><div class="xp-seg ob2-seg" role="group" aria-label="Due within">${[['30', '30 days'], ['60', '60 days'], ['90', '90 days'], ['fy', 'This FY'], ['nfy', `To end of FY ${nextFY()}`], ['date', 'Up to a date']].map(([k, l]) => `<button type="button" data-oh="${k}" aria-pressed="${OUT.h === k}">${l}</button>`).join('')}</div>
+      <label class="pg2-date ob-date ${OUT.h === 'date' ? 'on' : 'hide'}"><span>Up to</span><input type="date" data-oto value="${OUT.to}"></label>
       <label class="dl-chk ob-on ${OUT.online ? 'on' : ''}"><input type="checkbox" data-oon ${OUT.online ? 'checked' : ''}><span class="box" aria-hidden="true"></span><span class="lb"><b>Include in-service tests</b><small>LA leakage current and DGA oil samples</small></span></label></div>
     <div class="ob-prev" id="obPrev"></div>
     <div class="xp-bar2 ob-bar">${orientPicker()}<div class="dl2-btns"><button class="btn" data-og="pv">${EYE}Preview PDF</button><button class="btn" data-og="xlsx">${DLI}Excel</button><button class="btn pri" data-og="pdf">${DLI}PDF</button></div><span class="ob-msg" id="obMsg" role="status" aria-live="polite"></span></div></section>`;
@@ -317,13 +338,15 @@ export function outageBlock(opts = {}) {
 export function wireOutages(root) {
   const box = $('#outages', root); if (!box) return; wireOrient(box);
   const prev = () => { const L = outageList(), od = L.filter(o => o.due < DB.today).length;
-    $('#obPrev', box).innerHTML = L.length ? `<p class="ob-sum"><b>${L.length}</b> bays / units due ${esc(HLAB())}${od ? `, <b class="due due-red">${od} already overdue</b>` : ''}.</p>
-      <ol class="ob-list">${L.slice(0, 8).map(o => `<li class="${o.due < DB.today ? 'od' : ''}"><span class="ob-n">${esc(abbr(o.u))}</span><span class="ob-t">${esc(testsTxt(o.xs))}</span><span class="ob-d">${fmtDate(dISO(o.due))}</span></li>`).join('')}</ol>${L.length > 8 ? `<p class="dim">and ${L.length - 8} more in the file.</p>` : ''}`
+    const chips = (xs) => { const c = new Map(); xs.forEach(x => c.set(x.t, (c.get(x.t) || 0) + 1)); return [...c].map(([t, n]) => `<span class="ob2-c">${esc(TESTS[t].short)} <b>${n}</b></span>`).join(''); };
+    $('#obPrev', box).innerHTML = L.length ? `<div class="ob2-sum"><div><b>${L.length}</b><span>bays / units due ${esc(HLAB())}</span></div>${od ? `<div class="od"><b>${od}</b><span>already overdue</span></div>` : ''}</div>
+      <div class="ob2-t" role="table"><div class="ob2-r ob2-hd" role="row"><span>#</span><span>Bay / equipment</span><span>Tests due (elements)</span><span>Earliest due</span></div>
+      ${L.map((o, i) => `<div class="ob2-r ${o.due < DB.today ? 'od' : ''}" role="row"><span class="ob2-i">${i + 1}</span><span class="ob2-n">${bay2(o.u)}</span><span class="ob2-cs">${chips(o.xs)}</span><span class="ob2-d"><b>${fmtDate(dISO(o.due))}</b><small>${esc(stTxt(o.due))}</small></span></div>`).join('')}</div>`
       : '<p class="ob-sum">No outage is needed in this period.</p>';
     $$('[data-og]', box).forEach(b => b.disabled = !L.length); return L; };
   box.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.oh) { OUT.h = b.dataset.oh; $$('[data-oh]', box).forEach(x => x.classList.toggle('on', x === b)); $('.ob-date', box).classList.toggle('hide', OUT.h !== 'date'); prev(); }
+    if (b.dataset.oh) { OUT.h = b.dataset.oh; $$('[data-oh]', box).forEach(x => x.setAttribute('aria-pressed', x === b)); $('.ob-date', box).classList.toggle('hide', OUT.h !== 'date'); $('.ob-date', box).classList.toggle('on', OUT.h === 'date'); prev(); }
     else if (b.dataset.og) { const L = prev(); if (!L.length) return; const m = $('#obMsg', box); b.classList.add('busy'); m.textContent = 'Preparing…';
       try { const tests = TK().filter(k => OUTAGE_T.includes(k) || (OUT.online && ONLINE_T.includes(k))); await upcomingFile(b.dataset.og, { tests, horizon: horizon(), hLabel: HLAB(), title: 'Upcoming outages' }); m.textContent = b.dataset.og === 'pv' ? '' : 'Saved — in the Upcoming tests page layout.'; } catch (e) { m.textContent = 'Could not create the file: ' + e.message; }
       b.classList.remove('busy'); }

@@ -3,11 +3,11 @@
 // industry-format record (common header, test-specific fields, results table, verdict) and a
 // mandatory signed report file; files go to the test's own folder in the store (xstore.js).
 // Which tests are shown at a substation is decided by the substation master or the admin.
-import { DB, unitName, fmtDate, fmt } from './data.js?v=20261226.1716';
-import { esc, $, $$ } from './ui.js?v=20261226.1716';
-import { IC } from './icons.js?v=20261226.1716';
-import { isAdmin, isMaster, roleName } from './edit.js?v=20261226.1716';
-import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261226.1716';
+import { DB, unitName, fmtDate, fmt } from './data.js?v=20261226.1843';
+import { esc, $, $$ } from './ui.js?v=20261226.1843';
+import { IC } from './icons.js?v=20261226.1843';
+import { isAdmin, isMaster, roleName } from './edit.js?v=20261226.1843';
+import { listRecords, saveRecord, getFile, deleteRecord, countAll, folderOf } from './xstore.js?v=20261226.1843';
 
 let X = null;
 export async function loadX() { if (!X) X = await fetch(`data/xtests.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => null); return X; }
@@ -87,7 +87,7 @@ function recCard(t, r, M) {
     <div class="tbl-wrap"><table class="t seq"><thead><tr>${t.table.free ? '' : `<th>${esc(t.table.rowLabel)}</th>`}${cols.map(c => `<th class="r">${esc(c.label)}${unitTxt(c)}</th>`).join('')}</tr></thead><tbody>
       ${rows.map(x => `<tr>${t.table.free ? '' : `<td>${esc(x._r)}</td>`}${cols.map(c => `<td class="${c.type === 'text' || c.type === 'select' ? '' : 'r'}">${showV(c, x[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${r.tail?.rem ? `<p class="xt-rem"><b>Remarks:</b> ${esc(r.tail.rem)}</p>` : ''}
-    <div class="xt-files">${r.files.map(f => `<button class="btn sm" data-file="${esc(f.path)}" data-name="${esc(f.name)}">⬇ ${esc(f.name)}</button>`).join('')}<code class="xt-path">${esc(r.folder)}</code>${isAdmin() ? `<button class="btn sm ghost" data-del="${r.id}">Delete</button>` : ''}</div></details>`;
+    <div class="xt-files">${r.files.map(f => `<button class="btn sm" data-file="${esc(f.path)}" data-name="${esc(f.name)}">${esc(f.name)}</button>`).join('')}<code class="xt-path">${esc(r.folder)}</code>${isAdmin() ? `<button class="btn sm ghost" data-del="${r.id}">Delete</button>` : ''}</div></details>`;
 }
 
 // ---- entry form
