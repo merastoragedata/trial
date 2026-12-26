@@ -698,3 +698,29 @@ td.rem2{font-size:12.5px;font-style:italic;color:var(--ink-2,#334155);white-spac
  html:root:root:root:root body .el>.el-h .nm-s{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;flex:1 1 70px!important;min-width:60px!important;line-height:1.15;font-size:14px!important}
  html:root:root:root:root body .el>.el-h .el-due .due{font-size:12.5px!important;padding:1px 5px!important}
 }
+
+/* ===== round 21 D: DGA top / bottom apart ===== */
+i.gn{display:block;font-size:10.5px;font-style:italic;font-weight:400;color:var(--ink-3,#5b6878);text-transform:lowercase;line-height:1.1;letter-spacing:0}
+.dg-split{display:flex;flex-direction:column;gap:8px}
+.dg-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:4px 2px}
+.dg-sh b{font-size:15px}
+.dg-sh .dim{font-size:12.5px}
+i.s2.bt{display:block;font-size:11px;font-style:italic;color:#7c5a12;font-weight:500}
+.dg-split:has(details.dg-bot[open]) i.bt{display:none}
+.dg-split details{border:1px solid var(--tline,#c3ccd8);border-radius:10px;background:var(--panel,#fff)}
+.dg-split details>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:9px 12px;cursor:pointer;list-style:none}
+.dg-split details>summary::-webkit-details-marker{display:none}
+.dg-split details>summary .caret{margin-left:auto;transition:transform .2s}
+.dg-split details[open]>summary .caret{transform:rotate(180deg)}
+.dg-split details>summary .dim{font-size:12.5px}
+.dg-st{font-weight:700;font-size:14.5px}
+details.dg-bot{border-left:4px solid #a16207}
+details.dg-bot[open]{padding-bottom:8px}
+details.dg-bot>*:not(summary){margin:0 8px}
+.dg-pre2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.dg-pre2 details[open]{grid-column:1 / -1}
+details.dg-pre{border-left:4px solid var(--ink-3,#5b6878)}
+details.dg-why{border-left:4px solid #1e40af}
+details.dg-pre>*:not(summary),details.dg-why>*:not(summary){margin:0 8px 8px}
+.dg-why-b p{margin:0 0 8px;font-size:14.5px;line-height:1.55}
+@media (max-width:640px){.dg-pre2{grid-template-columns:1fr}}

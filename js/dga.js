@@ -1,14 +1,16 @@
 // DGA analysis report for one tank (an ICT phase unit's main tank, the spare ICT or the reactor):
 // every recognised interpretation method applied to the samples on record, oil quality, paper
 // condition, top/bottom and OLTC cross-checks, and correlation with the same unit's electrical tests.
-import { DB, recs, fmt, fmtDate, toDate, done, unitName } from './data.js?v=20261226.1559';
-import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261226.1559';
-import { duvalSVG, esc, chem } from './ui.js?v=20261226.1559';
-import { IC } from './icons.js?v=20261226.1559';
-import { svgChart } from './results.js?v=20261226.1559';
-import { resetOf } from './resets.js?v=20261226.1559';
+import { DB, recs, fmt, fmtDate, toDate, done, unitName, codOf } from './data.js?v=20261226.1605';
+import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261226.1605';
+import { duvalSVG, esc, chem } from './ui.js?v=20261226.1605';
+import { IC } from './icons.js?v=20261226.1605';
+import { svgChart } from './results.js?v=20261226.1605';
+import { WORKS } from './works.js?v=20261226.1605';
+import { resetOf } from './resets.js?v=20261226.1605';
 
 const GASES = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
+const GN = { H2: 'hydrogen', CH4: 'methane', C2H6: 'ethane', C2H4: 'ethylene', C2H2: 'acetylene', CO: 'carbon monoxide', CO2: 'carbon dioxide' };
 const GC = { H2: '#2f6fd0', CH4: '#0f766e', C2H4: '#c2410c', C2H6: '#7c3aed', C2H2: '#c4161c', CO: '#a16207', CO2: '#64748b', TDCG: '#0b3d6e' };
 const C1 = { H2: 100, CH4: 120, C2H6: 65, C2H4: 50, C2H2: 1, CO: 350, CO2: 2500 };                 // IEEE C57.104 Condition 1
 const C2 = { H2: 700, CH4: 400, C2H6: 100, C2H4: 100, C2H2: 9, CO: 570, CO2: 4000 };                // IEEE C57.104 Condition 2 upper
@@ -17,10 +19,12 @@ const SEVW = { ok: 0, watch: 1, alert: 2, critical: 3 };
 const tag = (s, t) => `<span class="dg-t dg-${s}">${t}</span>`;
 const worse = (a, b) => SEVW[a] >= SEVW[b] ? a : b;
 
-/** Samples of one tank merged per date: top & bottom together (worst gas, lowest BDV). */
-function tankSamples(u, ph) {
+/** Samples of one tank per date — the top sample (the main series; bottom used only where no top exists). */
+function tankSamples(u, ph, pos) {
   const RS = resetOf('dga', u, ph);   // after oil filtration only the new series counts (rates, Duval path)
-  const rs = recs('dga', { unit: u }).filter(r => r.ph === ph && r.pos !== 'OLTC' && done(r) && !r.excluded && (!RS || r.date >= RS.date));
+  const all = recs('dga', { unit: u }).filter(r => r.ph === ph && r.pos !== 'OLTC' && done(r) && !r.excluded && (!RS || r.date >= RS.date));
+  const want = pos || (all.some(r => r.pos === 'Top') ? 'Top' : null);
+  const rs = want ? all.filter(r => r.pos === want) : all;
   const by = new Map(); for (const r of rs) { if (!by.has(r.date)) by.set(r.date, []); by.get(r.date).push(r); }
   return [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([d, xs]) => {
     const v = {}, mx = (k) => { const a = xs.map(r => r.v[k]).filter(x => x != null); return a.length ? Math.max(...a) : null; };
@@ -47,10 +51,24 @@ function iecRatios(v) {
 }
 const DUVALTXT = { PD: 'partial discharges', T1: 'thermal fault below 300 °C', T2: 'thermal fault 300–700 °C', T3: 'thermal fault above 700 °C', D1: 'low-energy discharges (sparking)', D2: 'high-energy discharges (arcing)', DT: 'mixture of thermal and electrical faults' };
 
+// everything else known about this unit, so the gas reading is judged against its whole record
+function historyList(u, ph, S) {
+  const L = [], RS = resetOf('dga', u, ph), cod = codOf(u);
+  if (cod) L.push(`Commissioned ${fmtDate(cod)} — about ${fmt((toDate(DB.today) - toDate(cod)) / 3.156e10, 1)} years in service.`);
+  const all = recs('dga', { unit: u }).filter(r => r.ph === ph && r.pos !== 'OLTC' && done(r) && !r.excluded);
+  if (all.length) L.push(`${new Set(all.map(r => r.date)).size} main-tank sample dates on record in all (${fmtDate(all.map(r => r.date).sort()[0])} onwards); this report uses ${S.length} of them (top sample${RS ? ', after the filtration' : ''}).`);
+  if (RS) { const pre = all.filter(r => r.date < RS.date), mx = (g) => Math.max(...pre.map(r => r.v[g] ?? 0));
+    L.push(`${RS.when}: ${esc(RS.what.toLowerCase())}. Before that the gases peaked at CH₄ ${fmt(mx('CH4'), 0)}, C₂H₄ ${fmt(mx('C2H4'), 0)}, C₂H₆ ${fmt(mx('C2H6'), 0)} ppm — a thermal pattern; a return of the same gases at a similar rate would mean the heating source is still active.`); }
+  WORKS.filter(w => w.eqHref && (w.eqHref.includes(`/${u}/${ph}`) || w.eqHref.endsWith(`/${u}`))).forEach(w => L.push(`Major work: ${esc(w.title)} (${esc(w.period)}) — ${esc(w.work)} Status: ${esc(w.status)}${w.statusNote ? ' — ' + esc(w.statusNote) : ''}. <a href="${w.report}">Case report</a>`));
+  const last = (t) => recs(t, { unit: u }).filter(r => (ph === '-' || r.ph === ph) && done(r)).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const lw = last('winding'), lb = last('bushing'), lo = recs('dga', { unit: u }).filter(r => r.ph === ph && r.pos === 'OLTC' && done(r)).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  L.push(`Latest of the other tests: ${[lw ? `winding tan δ ${fmtDate(lw.date)}` : 'winding tan δ — none', lb ? `bushing tan δ ${fmtDate(lb.date)}` : 'bushing tan δ — none', lo ? `OLTC oil ${fmtDate(lo.date)}` : ''].filter(Boolean).join(' · ')} (results in sections 7 and 8).`);
+  return `<ul class="dg-ul">${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
+}
 /** Full analysis report of a tank as a collapsed section. */
 export function dgaAnalysis(u, ph = '-') {
   const S = tankSamples(u, ph); if (!S.length) return '';
-  const L = S.at(-1), P = S.at(-2), v = L.v;
+  const L = S.at(-1), P = S.at(-2), v = L.v, SB = tankSamples(u, ph, 'Bottom'), LB = SB.find(s => s.d === L.d) || null;
   const name = `${unitName(u)}${ph !== '-' ? `, ${ph}-phase unit` : ''} — main tank`;
   // 1 · gas levels vs IEEE C57.104 Condition 1
   const gasRows = GASES.map(g => { const x = v[g]; const s = x == null ? '' : x > C2[g] ? 'alert' : x > C1[g] ? 'watch' : 'ok';
@@ -98,7 +116,7 @@ export function dgaAnalysis(u, ph = '-') {
   // conclusion
   const VERD = { ok: 'Normal', watch: 'Caution — closer monitoring', alert: 'Abnormal — investigate' };
   const reco = sev === 'alert' ? 'Re-sample within one month (top and bottom, with the OLTC on the same day), confirm the gas generation rate, and plan further diagnostics (DFR, winding resistance, SFRA as indicated by the fault type).' : sev === 'watch' ? 'Re-sample within three months and watch the rate of the gases above Condition 1; keep sampling top and bottom together with the OLTC.' : 'Continue routine half-yearly sampling as per the circular.';
-  const facts = [`${S.length} sample date${S.length > 1 ? 's' : ''} on record (${fmtDate(S[0].d)} to ${fmtDate(L.d)}); latest ${fmtDate(L.d)} from ${L.pos.toLowerCase()} sample${L.n > 1 ? 's' : ''}.`,
+  const facts = [`${S.length} sample date${S.length > 1 ? 's' : ''} on record (${fmtDate(S[0].d)} to ${fmtDate(L.d)}); latest ${fmtDate(L.d)} from the top sample${LB ? ' (bottom sample shown separately)' : ''}.`,
     `TDCG ${fmt(v.TDCG, 0)} ppm — IEEE C57.104 ${tc[2]}.`,
     over.length ? `Above Condition 1: ${over.map(r => `${chem(r.g)} ${fmt(r.x, 1)} ppm (limit ${C1[r.g]})`).join(', ')}.` : 'Every gas is within the IEEE C57.104 Condition 1 values.',
     tr == null ? 'Only one sample — no generation rate yet.' : `TDCG changed by ${fmt(tr * 30, 1)} ppm per month since ${fmtDate(P.d)} (${days} days).`,
@@ -115,10 +133,10 @@ export function dgaAnalysis(u, ph = '-') {
     <div class="dg-verdict dg-v-${sev}"><div class="dg-vh"><span>Overall assessment</span><b>${VERD[sev]}</b></div><ul>${facts.map(f => `<li>${f}</li>`).join('')}</ul><div class="dg-reco"><b>Recommendation.</b> ${reco}</div></div>
 
     <h4>1 · Gas concentrations against IEEE C57.104 limits</h4>
-    <p class="dg-p">Each dissolved gas of the latest sample (top and bottom merged, the higher value taken) is compared with the IEEE C57.104 Condition-1 value — the level below which a transformer is considered to be operating normally — and with the Condition-2 ceiling. Values in ppm (µL/L).</p>
-    <div class="dg-grid"><table class="t dg-t2"><thead><tr><th>Gas</th><th>Latest ${fmtDate(L.d)}</th>${P ? `<th>Previous ${fmtDate(P.d)}</th>` : ''}<th>Condition 1</th><th>% of Condition 1</th><th>Assessment</th></tr></thead><tbody>
-      ${gasRows.map(r => `<tr><td><b>${chem(r.g)}</b></td><td class="r c-${r.s}">${fmt(r.x, 1)}</td>${P ? `<td class="r">${fmt(P.v[r.g], 1)}</td>` : ''}<td class="r">${C1[r.g]}</td><td><div class="dg-pb"><span style="width:${Math.min(100, r.pct ?? 0)}%" class="${r.s}"></span></div><small>${r.pct == null ? '—' : fmt(r.pct, 0) + ' %'}</small></td><td>${r.s ? tag(r.s, r.s === 'ok' ? 'normal' : r.s === 'watch' ? 'above Condition 1' : 'above Condition 2') : '—'}</td></tr>`).join('')}
-      <tr class="dg-tot"><td><b>TDCG</b></td><td class="r"><b>${fmt(v.TDCG, 0)}</b></td>${P ? `<td class="r">${fmt(P.v.TDCG, 0)}</td>` : ''}<td class="r">720</td><td><div class="dg-pb"><span style="width:${Math.min(100, (v.TDCG ?? 0) / 7.2)}%" class="${tc[1] > 1 ? 'watch' : 'ok'}"></span></div></td><td>${tag(tc[1] > 2 ? 'alert' : tc[1] > 1 ? 'watch' : 'ok', tc[2])}</td></tr></tbody></table>
+    <p class="dg-p">Each dissolved gas of the latest top sample (the main series; the bottom sample of the same date is shown beside it, not merged) is compared with the IEEE C57.104 Condition-1 value — the level below which a transformer is considered to be operating normally — and with the Condition-2 ceiling. Values in ppm (µL/L).</p>
+    <div class="dg-grid"><table class="t dg-t2"><thead><tr><th>Gas</th><th>Latest ${fmtDate(L.d)}<i class="gn">top sample</i></th>${LB ? `<th>Bottom<i class="gn">same date</i></th>` : ''}${P ? `<th>Previous ${fmtDate(P.d)}<i class="gn">top sample</i></th>` : ''}<th>Condition 1</th><th>% of Condition 1</th><th>Assessment</th></tr></thead><tbody>
+      ${gasRows.map(r => `<tr><td><b>${chem(r.g)}</b><i class="gn">${GN[r.g] || ''}</i></td><td class="r c-${r.s}">${fmt(r.x, 1)}</td>${LB ? `<td class="r">${fmt(LB.v[r.g], 1)}</td>` : ''}${P ? `<td class="r">${fmt(P.v[r.g], 1)}</td>` : ''}<td class="r">${C1[r.g]}</td><td><div class="dg-pb"><span style="width:${Math.min(100, r.pct ?? 0)}%" class="${r.s}"></span></div><small>${r.pct == null ? '—' : fmt(r.pct, 0) + ' %'}</small></td><td>${r.s ? tag(r.s, r.s === 'ok' ? 'normal' : r.s === 'watch' ? 'above Condition 1' : 'above Condition 2') : '—'}</td></tr>`).join('')}
+      <tr class="dg-tot"><td><b>TDCG</b><i class="gn">total combustible</i></td><td class="r"><b>${fmt(v.TDCG, 0)}</b></td>${LB ? `<td class="r">${fmt(LB.v.TDCG, 0)}</td>` : ''}${P ? `<td class="r">${fmt(P.v.TDCG, 0)}</td>` : ''}<td class="r">720</td><td><div class="dg-pb"><span style="width:${Math.min(100, (v.TDCG ?? 0) / 7.2)}%" class="${tc[1] > 1 ? 'watch' : 'ok'}"></span></div></td><td>${tag(tc[1] > 2 ? 'alert' : tc[1] > 1 ? 'watch' : 'ok', tc[2])}</td></tr></tbody></table>
       <div class="dg-ch"><div class="dg-ch-t">Combustible gases — every sample</div>${svgChart(gasSeries, { dp: 1, w: 560, h: 240, zero: true })}</div></div>
 
     <h4>2 · Rate of gas generation</h4>
@@ -150,13 +168,16 @@ export function dgaAnalysis(u, ph = '-') {
       <tr><td>O₂ / N₂ ratio</td><td class="r">${r2(o2n2)}</td>${P ? `<td class="r">${r2(P.v.O2 != null && P.v.N2 > 0 ? P.v.O2 / P.v.N2 : null)}</td>` : ''}<td>≈ 0.5 free-breathing · &lt; 0.3 sealed / O₂ consumed</td><td>${o2n2 == null ? '—' : o2n2 < 0.3 ? 'oxygen consumed (sealed / oxidation) — note when reading CO, CO₂' : 'air-saturated oil, normal for a conservator unit'}</td></tr></tbody></table>
 
     <h4>7 · Same tank, other compartments</h4>
-    <ul class="dg-ul"><li><b>Top vs bottom sample.</b> ${L.n > 1 ? 'Both sampling points were drawn on the latest date and merged above; the per-gas comparison is in the table "Main tank · top vs bottom sample" — they should agree, a large gap means a sampling issue or a localised fault near one valve (IEC 60567).' : `Only the ${L.pos.toLowerCase()} sample is available for the latest date — draw both next time.`}</li>
+    <ul class="dg-ul"><li><b>Top vs bottom sample.</b> ${LB ? `Both sampling points were drawn on ${fmtDate(L.d)}; they are kept separate (this report reads the top sample, the bottom one is shown beside it in section 1 and in the table "Main tank · top vs bottom sample"). They should agree; a large gap means a sampling issue or a localised fault near one valve (IEC 60567).` : 'Only the top sample was drawn on the latest date — no bottom sample to compare.'}</li>
       ${oc ? `<li><b>OLTC compartment.</b> ${esc(oc.text)}${oc.lag ? ' ' + esc(oc.lag) : ''}</li>` : ''}</ul>
 
     <h4>8 · Correlation with the electrical tests of this unit</h4>
     ${elec.length ? `<ul class="dg-ul">${elec.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p class="dg-p">No winding or bushing tan δ result is on record for this unit.</p>'}
 
-    <h4>9 · Conclusion</h4>
+    <h4>9 · Equipment history and the other results of this unit</h4>
+    ${historyList(u, ph, S)}
+
+    <h4>10 · Conclusion</h4>
     <p class="dg-p"><b>${VERD[sev]}.</b> ${sev === 'ok' ? 'Gas levels, generation rate, paper indicators and oil quality are all within their normal ranges; no incipient fault is indicated.' : sev === 'watch' ? `Some indicators are above their normal values (${[...over.map(r => chem(r.g)), trS === 'watch' ? 'TDCG rate' : '', coS !== 'ok' ? 'CO₂/CO' : ''].filter(Boolean).join(', ') || 'see above'}), but none shows an active fault; the trend decides.` : `The analysis indicates an active fault process (${[...over.filter(r => r.s === 'alert').map(r => chem(r.g)), tc[1] >= 3 ? 'TDCG' : '', trS === 'alert' ? 'TDCG rate' : ''].filter(Boolean).join(', ')}).`} ${reco}</p>
     <p class="dg-src">Methods: IEEE C57.104 (gas limits, TDCG conditions and rates) · IEC 60599 (key gas, gas ratios, Duval Triangle 1) · IEC 60567 (sampling) · IS 1866 (oil in service). Values exactly as recorded in the DGA sheets; copied template rows not in the PDF are left out.</p>
   </div></details>`;

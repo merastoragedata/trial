@@ -1,21 +1,21 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr } from './data.js?v=20261226.1559';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1559';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1559';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1559';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1559';
-import { art } from './art.js?v=20261226.1559';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1559';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1559';
-import { dgaAnalysis } from './dga.js?v=20261226.1559';
-import { shareButtons, wireShare } from './report.js?v=20261226.1559';
-import { sapSection, sapChip } from './sap.js?v=20261226.1559';
-import { IC } from './icons.js?v=20261226.1559';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1559';
-import { literature, wireLiterature } from './litbook.js?v=20261226.1559';
-import { resetOf } from './resets.js?v=20261226.1559';
+import { abbr } from './data.js?v=20261226.1605';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1605';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1605';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1605';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1605';
+import { art } from './art.js?v=20261226.1605';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1605';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1605';
+import { dgaAnalysis } from './dga.js?v=20261226.1605';
+import { shareButtons, wireShare } from './report.js?v=20261226.1605';
+import { sapSection, sapChip } from './sap.js?v=20261226.1605';
+import { IC } from './icons.js?v=20261226.1605';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1605';
+import { literature, wireLiterature } from './litbook.js?v=20261226.1605';
+import { resetOf } from './resets.js?v=20261226.1605';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -106,6 +106,9 @@ export const COLS = {
   la: [C('season', 'Season', 0, { txt: 1 }), C('Ith', 'Ith (µA)', 1), C('Icorr', 'Icorr (µA)', 1), C('Itotal', 'Itotal (µA)', 1), C('IRt', 'IR top MΩ', 0), C('IRm', 'IR mid MΩ', 0), C('IRb', 'IR bottom MΩ', 0), C('IRtot', 'IR total MΩ', 0)],
   dga: [C('pos', 'Sample', 0, { txt: 1 })].concat(['H2', 'CH4', 'CO', 'CO2', 'C2H4', 'C2H6', 'C2H2'].map(x => C(x, `${chem(x)}${LIM.dga[x] ? ` (<${LIM.dga[x]})` : ''}`, 1)).concat([C('O2', 'O₂', 0), C('N2', 'N₂', 0), C('TDCG', 'TDCG (<720)', 1, { f: 1 }), C('BDV', 'BDV (>50 kV)', 0), C('H2O', 'Water ppm', 1), C('acidity', 'Acidity', 4), C('DDF', 'DDF @90 °C', 5), C('resistivity', 'Resistivity', 1)])),
 };
+// gas names in small letters below the formula (table headers only; exports keep the plain label)
+export const GASN = { H2: 'hydrogen', CH4: 'methane', CO: 'carbon monoxide', CO2: 'carbon dioxide', C2H4: 'ethylene', C2H6: 'ethane', C2H2: 'acetylene', O2: 'oxygen', N2: 'nitrogen', TDCG: 'total combustible', H2O: 'moisture', BDV: 'breakdown voltage' };
+const hd = (t, c) => (c.h || c.label) + (t === 'dga' && GASN[c.k] ? `<i class="gn">${GASN[c.k]}</i>` : '');
 const cellVal = (r, c) => c.k === 'mode' ? (r.mode || 'UST') : c.k === 'season' ? (r.season || '') : c.k === 'pos' ? (r.pos || '') : r.v[c.k];
 
 // ------------------------------------------------------------------ ranking parameters (circular-relevant)
@@ -395,7 +398,7 @@ function tankSection(u, ph) {
   const P = tankPair(u, ph); if (!P.length) return ''; const RS = resetOf('dga', u, ph);
   const id = 'tk' + Math.random().toString(36).slice(2, 7);
   return `<div class="card mt tank-card" data-tank="${id}"><div class="card-h"><h3>Main tank · top vs bottom sample${ph !== '-' ? ` · ${ph}-phase unit` : ''}</h3><span class="sub">both points sample one tank, so they should agree — a large gap means a sampling issue or a localised fault near one valve (IEC 60567)</span></div>
-    <div class="card-b"><div class="tbl-wrap"><table class="t seq"><thead><tr><th>Date</th>${TANKG.map(g => `<th class="r">${chem(g)} T / B</th>`).join('')}</tr></thead><tbody>
+    <div class="card-b"><div class="tbl-wrap"><table class="t seq"><thead><tr><th>Date</th>${TANKG.map(g => `<th class="r">${chem(g)} T / B<i class="gn">${GASN[g] || ''}</i></th>`).join('')}</tr></thead><tbody>
     ${P.slice().reverse().map((p, i, A) => (RS && i > 0 && (A[i - 1].d >= RS.date) !== (p.d >= RS.date) ? resetRow(RS, TANKG.length + 1) : '') + `<tr><td>${fmtDate(p.d)}</td>${TANKG.map(g => { const sv = diffSev(g, p.T.v[g], p.B.v[g]); return `<td class="r ${sv ? 'c-' + sv : ''}">${fmt(p.T.v[g], 1)} / ${fmt(p.B.v[g], 1)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="g-fold"><button class="gf-btn" type="button" data-gf>${IC.trend} Show graph</button><div class="gf-body"><div class="mc-chips mt" data-tchips="${id}">${TANKG.map((g, i) => `<button class="${i ? '' : 'on'}" data-g="${g}">${chem(g)}</button>`).join('')}</div>
     <div class="chart-box" style="height:260px"><canvas data-tcv="${id}"></canvas></div></div></div></div></div>`;
@@ -485,7 +488,7 @@ function seqMini(t, e, rows, prevOf) {
     body = shown.map(r => `<tr><td class="tm"><b class="tm-d">${dt2(r.date)}</b><span class="tm-g">${Object.keys(L).map(k => { const c = COLS[t].find(x => x.k === k), v = r.v[k], sv = v == null ? '' : cellSev(t, k, v, r); return `<span class="tm-i c-${sv}"><small>${L[k]}</small>${fmt(v, c.dp)}</span>`; }).join('')}</span></td></tr>`).join('');
   } else if (t === 'dga') {
     const cols = COLS.dga.filter(c => !c.txt && shown.some(r => { const v = r.v[c.k]; const sv = v == null ? '' : cellSev(t, c.k, v, r); return sv && sv !== 'ok'; }));
-    head = `<th>Date</th><th>Sample</th>${cols.length ? cols.map(c => `<th class="r">${c.label.replace(/\s*\(.*\)/, '')}</th>`).join('') : '<th>Gases</th>'}`;
+    head = `<th>Date</th><th>Sample</th>${cols.length ? cols.map(c => `<th class="r">${c.label.replace(/\s*\(.*\)/, '')}${GASN[c.k] ? `<i class="gn">${GASN[c.k]}</i>` : ''}</th>`).join('') : '<th>Gases</th>'}`;
     body = shown.map(r => `<tr>${dt(r)}<td>${esc(r.pos || '')}</td>${cols.length ? cols.map(c => cellHtml(t, r, c, prevOf(r))).join('') : `<td class="dim">OK · TDCG ${fmt(r.v.TDCG, 0)}</td>`}</tr>`).join('');
   } else if (t === 'cb_crm') {
     const rem = (r) => (r.rem && !/^No reading recorded/i.test(r.rem) && !/^[\d.]+$/.test(r.rem)) ? r.rem : '';
@@ -504,7 +507,7 @@ function seqMini(t, e, rows, prevOf) {
 }
 function seqTable(t, e, latestOnly) {
   const cols = COLS[t], rows = latestOnly ? (e.L ? [e.L] : []) : [...e.rows].sort((x, y) => y.date.localeCompare(x.date));   // newest test first
-  const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" data-dir="desc" style="min-width:112px" title="Newest first · click to reverse">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>` : ''}${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
+  const head = `<thead><tr><th data-sort="ses" style="min-width:70px">Session</th><th data-sort="date" data-dir="desc" style="min-width:112px" title="Newest first · click to reverse">Date of test <span class="srt">▾</span></th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" data-sort="${c.k}" style="min-width:${colW(c)}px">${hd(t, c)}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW(rows)}px">Remarks</th>` : ''}${isAdmin() && !latestOnly ? '<th></th>' : ''}</tr></thead>`;
   // the latest two tests stay visible; the admin may fold older history away (accessibility menu)
   const ds = [...new Set(e.done.map(r => r.date))], cut = ds.length > 2 ? ds.at(-2) : '';   // latest two tests + any later attempt stay
   const keep = { has: (d) => d >= cut };
@@ -539,7 +542,7 @@ function latestTable(t, e) {
       const d = pct ? (y ? (x - y) / Math.abs(y) * 100 : null) : x - y;
       const sv = !pct && c.k === 'tand20' ? cellSev(t, 'dTand', d, a) : pct && c.k === 'C' ? cellSev(t, 'dC', d, a) : pct && (NONORM[t] || []).includes(c.k) && d != null && Math.abs(d) > 5 ? 'watch' : '';
       return `<td class="r ${sv ? 'c-' + sv : ''}">${d == null ? '—' : (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d), pct ? 2 : Math.max(c.dp, 1))}${pct && d != null ? ' %' : ''}</td>`; }).join('')}${remOn(t) ? '<td></td>' : ''}</tr>`;
-  const head = `<thead><tr><th style="min-width:128px">Row</th><th style="min-width:116px">Date of test</th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" style="min-width:${colW(c)}px">${c.h || c.label}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW([...L, ...P, ...F])}px">Remarks</th>` : ''}</tr></thead>`;
+  const head = `<thead><tr><th style="min-width:128px">Row</th><th style="min-width:116px">Date of test</th>${cols.map(c => `<th class="r ${['dTand', 'dC'].includes(c.k) ? 'chgc' : ''} ${c.h ? 'calc' : ''}" style="min-width:${colW(c)}px">${hd(t, c)}</th>`).join('')}${remOn(t) ? `<th class="remh" style="min-width:${remW([...L, ...P, ...F])}px">Remarks</th>` : ''}</tr></thead>`;
   const body = L.map(r => row('lt-l', 'Latest test', r)).join('')
     + P.map(r => row('lt-p', 'Previous test', r)).join('')
     + L.map(r => diff('Change since previous', r, twin(r, P), false)).join('')
@@ -553,6 +556,41 @@ function latestBlock(t, e) {
   const prevOf = (r) => { const i = e.done.indexOf(r); return i > 0 ? e.done.slice(0, i).reverse().find(x => (x.pos || '') === (r.pos || '')) : null; };
   const mini = rows.length ? seqMini(t, e, rows, prevOf) : '';
   return `${mini}<div class="seq-fw">${latestTable(t, e).replace('class="t seq lt"', `class="t seq lt ${mini ? 'has-m' : ''}"`)}</div>${mini ? '<div class="ent-addw"><button type="button" class="btn sm ghost seq-x seq-x1" data-seqx>⇔ Full comparison</button><button type="button" class="btn sm ghost seq-x seq-x2" data-seqx>⇔ Main results only</button></div>' : ''}`;
+}
+// ------------------------------------------------------------------ DGA main tank: top and bottom kept apart
+// Top sample = the main series. Bottom sample = its own collapsed section; until it is opened, each top value
+// carries the bottom value of the same date in small type. After an oil filtration the post-filtration
+// series is the new normal; the pre-filtration history and the reason for the restart sit in two folds.
+const subEl = (e, f) => { const rows = e.rows.filter(f), dn = e.done.filter(f); return { ...e, rows, done: dn, L: dn.at(-1) || null }; };
+const noAdd = (h) => h.replace(/<div class="ent-addw">[\s\S]*<\/div>$/, '');
+function withBottom(html, bot) {
+  const by = new Map(bot.map(r => [r.date, r]));
+  return html.replace(/<tr ([^>]*)data-date="([\d-]+)"([\s\S]*?)<\/tr>/g, (tr, a, d) => { const b = by.get(d); if (!b) return tr;
+    return tr.replace(/(<td [^>]*data-k="(\w+)"[^>]*>)([\s\S]*?)<\/td>/g, (m, open, k, inner) => { if (k === 'pos') return `${open}${inner}<i class="s2 bt">bottom ↓</i></td>`;
+      const c = COLS.dga.find(x => x.k === k), v = b.v[k]; return v == null || !c ? m : `${open}${inner}<i class="s2 bt" title="Bottom sample, same date">${fmt(v, c.dp)}</i></td>`; }); });
+}
+function dgaSplit(t, e, latestOnly) {
+  if (t !== 'dga' || e.sub.endsWith('OLTC')) return '';
+  const ph = e.sub.split('|')[0], RS = resetOf('dga', e.u, ph);
+  const hasB = e.rows.some(r => r.pos === 'Bottom'); if (!hasB && !RS) return '';
+  const post = (r) => !RS || r.date >= RS.date;
+  const top = subEl(e, r => r.pos !== 'Bottom' && post(r)), bot = subEl(e, r => r.pos === 'Bottom' && post(r)), pre = RS ? subEl(e, r => r.date < RS.date) : null;
+  const tb = (x) => latestOnly ? latestBlock(t, x) : seqTable(t, x, false);
+  const nT = (x) => new Set(x.done.map(r => r.date)).size;
+  let h = `<div class="dg-split"><div class="dg-sh"><b>Top sample</b><span class="dim">${nT(top)} test${nT(top) === 1 ? '' : 's'}${RS ? ` since the ${RS.when} filtration — the new normal` : ''}<span class="nm-l"> · small figures below each value = bottom sample of the same date</span></span></div>`;
+  h += withBottom(tb(top), bot.done);
+  if (bot.rows.length) h += `<details class="dg-bot"><summary><span class="dg-st">Bottom sample</span><span class="dim">${nT(bot)} test${nT(bot) === 1 ? '' : 's'}${bot.L ? ` · latest ${fmtDate(bot.L.date)}` : ''}<span class="nm-l"> · its own results, kept separate from the top sample</span></span><span class="caret">▾</span></summary>${noAdd(tb(bot))}</details>`;
+  if (RS && pre.rows.length) {
+    const pk = (g) => { const xs = pre.done.filter(r => r.v[g] != null); if (!xs.length) return ''; const m = xs.reduce((a, r) => r.v[g] > a.v[g] ? r : a); return `${chem(g)} ${fmt(m.v[g], 0)} ppm (${fmtDate(m.date)}, ${m.pos.toLowerCase()})`; };
+    h += `<div class="dg-pre2"><details class="dg-pre"><summary><span class="dg-st">Pre-filtration history</span><span class="dim">${nT(pre)} sample date${nT(pre) === 1 ? '' : 's'} before ${RS.when} · top and bottom · kept for reference</span><span class="caret">▾</span></summary>${noAdd(seqTable(t, pre, false))}</details>
+      <details class="dg-why"><summary><span class="dg-st">Why the results restart in ${RS.when}</span><span class="dim">what was done, what the portal uses now, and when the old results matter again</span><span class="caret">▾</span></summary><div class="dg-why-b">
+        <p><b>What was done.</b> ${esc(RS.what)} (${RS.when}). Filtering and degassing the oil removes the dissolved gases, so the gas levels drop to near zero and start building up again from the baseline sample of ${fmtDate(RS.date)}.</p>
+        <p><b>What the portal shows now.</b> The post-filtration samples are the new normal: the tables above, the limits, the generation rates, the Duval triangle path and the analysis report use only samples from ${fmtDate(RS.date)} onwards. Comparing a new sample with a pre-filtration one would show a false "improvement".</p>
+        <p><b>Before filtration (highest values).</b> ${['CH4', 'C2H4', 'C2H6', 'H2', 'TDCG'].map(pk).filter(Boolean).join(' · ')}.</p>
+        <p><b>When the old results matter again.</b> If the same gases (here mainly CH₄, C₂H₄, C₂H₆ — a thermal pattern) climb back, compare the new rate of rise with the rate before the repair: a similar rate means the heating source is still active. The pre-filtration history also sets the gas pattern to watch for.</p>
+        ${RS.caseHref ? `<p><a class="btn sm" href="${RS.caseHref}">Open the full case history ${IC.arrow}</a></p>` : ''}</div></details></div>`;
+  }
+  return h + '</div>';
 }
 // latest values of sister phases side by side (same bay / unit, same design) — a cross-check, not a pass/fail rule
 const PCP = { ct: ['tand20', 'C'], bushing: ['tand20', 'C'], winding: ['tand20', 'C'], cb_crm: ['R'], cb_timing: ['open1', 'open2', 'close'], sf6: ['ppm', 'dp'], la: ['Icorr', 'Ith', 'Itotal'], dga: ['TDCG', 'H2', 'C2H2', 'CO', 'H2O', 'BDV'] };
@@ -579,7 +617,7 @@ function elInfo(t, e, sch) {
     ${kv('Serial / factory test', t === 'bushing' ? bushingSrChip(e.u, e.sub, mk) : '')}${kv('SAP / nameplate', ['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, e.u, e.ph) : '')}
     ${kv('Commissioned', codOf(e.u) ? fmtDate(codOf(e.u)) : '')}${kv('Tests on record', String(new Set(e.done.map(r => r.date)).size))}${kv('Last test', L ? fmtDate(L.date) : 'Never tested')}${kv('Next due', oltcHeld(t, e.sub) ? heldTxt() : dueTxt(sch))}</tbody></table>`;
   const cols = COLS[t].filter(c => L && cellVal(L, c) != null && cellVal(L, c) !== '');
-  const last = L ? `<h4 class="inf-h">Latest test · ${fmtDate(L.date)} — all readings</h4><table class="t inf"><tbody>${cols.map(c => `<tr><th>${c.h || c.label}</th>${cellHtml(t, L, c, null)}</tr>`).join('')}${L.rem ? kv('Remarks', esc(L.rem)) : ''}</tbody></table>` : '';
+  const last = L ? `<h4 class="inf-h">Latest test · ${fmtDate(L.date)} — all readings</h4><table class="t inf"><tbody>${cols.map(c => `<tr><th>${hd(t, c)}</th>${cellHtml(t, L, c, null)}</tr>`).join('')}${L.rem ? kv('Remarks', esc(L.rem)) : ''}</tbody></table>` : '';
   return `<template class="el-info" data-title="${esc(fullName(t, e.u, e.sub, false, true))}">${meta}${last}</template>`;
 }
 // phones: the table buttons sit in the element header beside # and Graph
@@ -597,7 +635,7 @@ function elementBlock(t, e, latestOnly) {
       ${e.ph !== '-' && !(PH_UNIT(e.u, e.ph) && ['bushing', 'winding', 'dga'].includes(t)) ? phase(e.ph) : ''}<b class="nm-l">${esc(fullName(t, e.u, e.sub))}</b><b class="nm-s">${esc(fullName(t, e.u, e.sub, false, true))}</b>${hChip(e.health)}
       <span class="el-due">${oltcHeld(t, e.sub) ? heldTxt() : `<span class="el-dk">${e.L ? 'Next due' : 'Never tested · due'}</span> ${dueTxt(sch)}`}</span>
       <button type="button" class="el-mi" data-mi title="All details: serial numbers, make, dates, latest readings" aria-label="Show all details">#</button>${hdrBtns(t, e, latestOnly)}<span class="el-meta">${t === 'bushing' ? bushingSrChip(e.u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${isTF(e.u) && DB.site.units[e.u]?.serials?.[e.ph] ? `<span class="el-sr">Unit Sr no. ${esc(DB.site.units[e.u].serials[e.ph])}</span>` : ''}</span><button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button><span class="el-open">${IC.arrow}</span></div>
-    ${elInfo(t, e, sch)}<div class="el-b"><div class="el-tbl">${latestOnly ? latestBlock(t, e) : seqTable(t, e, false)}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
+    ${elInfo(t, e, sch)}<div class="el-b"><div class="el-tbl">${dgaSplit(t, e, latestOnly) || (latestOnly ? latestBlock(t, e) : seqTable(t, e, false))}</div>${e.done.length ? `<div class="el-ch gx ${CHARTG[t] ? 'two' : ''}">${elemChart(t, e)}</div>` : ''}</div></div>`;
 }
 function unitBlock(t, U, latestOnly) {
   const hs = U.es.map(e => e.health).filter(x => x != null), worstH = hs.length ? Math.min(...hs) : null;
@@ -1007,7 +1045,7 @@ export function renderElementPage(t, u, sub, mount) {
     ${SC_T.includes(t) ? summaryBar(t, u, es) : `<div class="ph-cards">${stats}</div>`}
     ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? '' : `<span class="el-sr">never tested · due ${fmtDate(codDue(t, u))}</span>`}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button></div>
       ${SC_T.includes(t) ? scoreCard(t, u, e) + `<details class="el-hist" ${one ? 'open' : ''}><summary><span class="eh-on">▾ History</span><span class="eh-off">▴ Hide history</span><span class="dim">${e.rows.length} rows · all readings and graphs</span></summary>` : ''}
-      <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${seqTable(t, e, false)}</div></div>
+      <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${dgaSplit(t, e, false) || seqTable(t, e, false)}</div></div>
       <div class="grid g2 mt">${charts(e, one ? null : 2)}</div>${SC_T.includes(t) ? '</details>' : ''}</section>`).join('')}
     ${findingsSection([t], u, isPU ? sub : one && /^[RYB]$/.test(one.ph) ? one.ph : null)}
     ${dgaPanels}`;
