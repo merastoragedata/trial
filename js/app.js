@@ -1,35 +1,35 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.1408';
-import { startLive, onLive } from './live.js?v=20261226.1408';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1408';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1408';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1408';
-import { IC, LOGO } from './icons.js?v=20261226.1408';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1408';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1408';
-import { art, skyline } from './art.js?v=20261226.1408';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1408';
-import { testHeader } from './testviz.js?v=20261226.1408';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1408';
-import { explorePage } from './explore.js?v=20261226.1408';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.1408';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1408';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1408';
-import { loadSap, sapSection } from './sap.js?v=20261226.1408';
-import { loadBushings, libraryPage } from './library.js?v=20261226.1408';
-import { casePage } from './casefile.js?v=20261226.1408';
-import { otherPage } from './othertests.js?v=20261226.1408';
-import { worksPage } from './works.js?v=20261226.1408';
-import { bayArt } from './bayart.js?v=20261226.1408';
-import { puCards, puPage } from './pu.js?v=20261226.1408';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1408';
-import { downloadsPage } from './downloads.js?v=20261226.1408';
-import { initMotion, pageMotion } from './motion.js?v=20261226.1408';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt } from './results.js?v=20261226.1408';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1408';
-import { refresh } from './data.js?v=20261226.1408';
-import { initScenes } from './scenes.js?v=20261226.1408';
-import { initDock } from './dock.js?v=20261226.1408';
-import { initPickers } from './picker.js?v=20261226.1408';
+import { entryPage, mountLiveChip } from './entry.js?v=20261226.1412';
+import { startLive, onLive } from './live.js?v=20261226.1412';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years } from './data.js?v=20261226.1412';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1412';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1412';
+import { IC, LOGO } from './icons.js?v=20261226.1412';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1412';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1412';
+import { art, skyline } from './art.js?v=20261226.1412';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1412';
+import { testHeader } from './testviz.js?v=20261226.1412';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1412';
+import { explorePage } from './explore.js?v=20261226.1412';
+import { loadExtra, extraUnits } from './extra.js?v=20261226.1412';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1412';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1412';
+import { loadSap, sapSection } from './sap.js?v=20261226.1412';
+import { loadBushings, libraryPage } from './library.js?v=20261226.1412';
+import { casePage } from './casefile.js?v=20261226.1412';
+import { otherPage } from './othertests.js?v=20261226.1412';
+import { worksPage } from './works.js?v=20261226.1412';
+import { bayArt } from './bayart.js?v=20261226.1412';
+import { puCards, puPage } from './pu.js?v=20261226.1412';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1412';
+import { downloadsPage } from './downloads.js?v=20261226.1412';
+import { initMotion, pageMotion } from './motion.js?v=20261226.1412';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261226.1412';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1412';
+import { refresh } from './data.js?v=20261226.1412';
+import { initScenes } from './scenes.js?v=20261226.1412';
+import { initDock } from './dock.js?v=20261226.1412';
+import { initPickers } from './picker.js?v=20261226.1412';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -139,22 +139,27 @@ const TV = {
 };
 
 // ============================================================ shared renderers
+// numbers with units stand out in clause and standard text
+const numHL = (s) => esc(s || '').replace(/(?<![\w&#;.,−-])([≤≥±]?\s?[−+]?\d[\d,.]*\s?(?:%|ppm|µΩ|µA|mA|ms|kV|pF|°C|MΩ)(?![\w]))/g, '<b class="num">$1</b>');
 function clauseCard(sr, t) {
   const r = DB.normsBySr[sr]; if (!r) return '';
   const extra = t === 'ct' ? [19, 20] : [];
-  return `<div class="card"><div class="card-h"><span style="width:18px;color:var(--brand-2)">${IC.norms}</span><h3>MSETCL circular · Sr ${sr}${extra.length ? ' / ' + extra.join(' / ') : ''}</h3><div class="sp"></div>${circularBtn(sr, 'Scan')}</div>
-    <div class="card-b"><dl class="kv"><dt>Activity</dt><dd>${esc(r.activity)}</dd><dt>Frequency</dt><dd><b>${esc(r.changed ? r.revised : r.existing)}</b>${r.changed ? ` <span class="tag chg">revised from ${esc(r.existing)}</span>` : ' <span class="dim">· unchanged in 2024</span>'}</dd><dt>Done by</dt><dd>${esc(r.by)}</dd></dl>
-    ${extra.map(s => { const x = DB.normsBySr[s]; return `<div class="note mt">Sr ${s}: ${esc(x.activity)} · <b>${esc(x.existing)}</b> · ${esc(x.by)} ${circularBtn(s, 'Scan')}</div>`; }).join('')}
-    ${r.limits.length ? `<div class="clause mt"><b>Limiting values & actions</b><ol>${r.limits.map(l => `<li>${esc(l)}</li>`).join('')}</ol></div>` : '<p class="note mt">The circular gives no limiting values here. Per Note 1, they are to be decided with S.E., PAC.</p>'}</div></div>`;
+  return `<section class="nm-card cl"><header class="nm-h"><div><span class="nm-k">MSETCL circular 06961 · 2024</span><h3>Clause Sr ${sr}${extra.length ? ' / ' + extra.join(' / ') : ''}</h3></div>${circularBtn(sr, 'Scan')}</header>
+    <p class="nm-act">${esc(r.activity)}</p>
+    <div class="nm-facts"><div><span>Frequency</span><b>${esc(r.changed ? r.revised : r.existing)}</b><small>${r.changed ? `revised from ${esc(r.existing)}` : 'unchanged in 2024'}</small></div><div><span>Done by</span><b>${esc(r.by)}</b></div></div>
+    ${extra.map(s => { const x = DB.normsBySr[s]; return `<div class="nm-also"><span class="nm-sr">Sr ${s}</span><span>${esc(x.activity)}</span><b>${esc(x.existing)}</b><span class="dim">${esc(x.by)}</span>${circularBtn(s, 'Scan')}</div>`; }).join('')}
+    ${r.limits.length ? `<h4 class="nm-lh">Limiting values and actions</h4><ol class="nm-lim">${r.limits.map(l => `<li>${numHL(l)}</li>`).join('')}</ol>` : '<p class="nm-none">The circular gives no limiting values here. Per Note 1 they are decided with S.E., PAC.</p>'}</section>`;
 }
 function standardsCard(t) {
   const key = t === 'dga' ? ['dga', 'oil'] : [t];
   const blocks = key.map(k => DB.standards.tests[k]).filter(Boolean);
   if (!blocks.length) return '';
-  return `<div class="card"><div class="card-h"><span style="width:18px;color:var(--brand-2)">${IC.standards}</span><h3>Industry practice</h3><div class="sp"></div><a class="btn sm ghost" href="#/standards">All standards ${IC.arrow}</a></div><div class="card-b">
-    ${blocks.map(b => `<div class="note" style="font-weight:600;margin-bottom:2px">${esc(b.title)}</div>${b.items.map(stdRow).join('')}`).join('<div class="mt"></div>')}</div></div>`;
+  return `<section class="nm-card sd"><header class="nm-h"><div><span class="nm-k">IEC · IEEE · CIGRE · CEA</span><h3>Industry practice</h3></div><a class="btn sm ghost" href="#/standards">All standards ${IC.arrow}</a></header>
+    ${blocks.map(b => `<h4 class="nm-lh">${esc(b.title)}</h4><div class="nm-tw"><table class="t nm-t"><thead><tr><th>Standard</th><th>What it sets</th><th>Value</th><th>Against the circular</th></tr></thead><tbody>${b.items.map(stdRow).join('')}</tbody></table></div>`).join('')}
+    <p class="nm-foot"><span class="vs st">stricter</span><span class="vs eq">same</span><span class="vs nc">not in circular</span><span class="vs ot">other basis</span> · judgement on this portal stays with the circular; industry values are context.</p></section>`;
 }
-const stdRow = (i) => `<div class="std-row"><div><div class="s">${esc(i.std)}</div><div class="c">${esc(i.topic)}</div></div><div><div class="v">${esc(i.value)} ${i.verify ? '<span class="tag ver" title="Confirm against licensed copy">verify</span>' : ''}</div><div class="cmp">vs circular: ${esc(i.vsCircular)}</div></div></div>`;
+const vsCls = (v) => /^same|consistent/i.test(v) ? 'eq' : /stricter/i.test(v) ? 'st' : /not (in|specified)/i.test(v) ? 'nc' : 'ot';
+const stdRow = (i) => `<tr><td class="l"><b>${esc(i.std)}</b>${i.conf ? `<small class="cf ${i.conf}">${esc(i.conf)} confidence</small>` : ''}</td><td class="l">${esc(i.topic)}</td><td class="nm-v">${numHL(i.value)}${i.verify ? ' <span class="tag ver" title="Confirm against licensed copy">verify</span>' : ''}</td><td class="l"><span class="vs ${vsCls(i.vsCircular)}">${esc(i.vsCircular)}</span></td></tr>`;
 
 function latestTable(t, rs) {
   const cfg = TV[t];
@@ -215,10 +220,7 @@ function wireCharts(root, t, groups) {
 function findingList(fs, max) {
   if (!fs.length) return `<div class="empty">${pill('ok', 'All evaluated values within limits')}</div>`;
   const list = max ? fs.slice(0, max) : fs;
-  return list.map(f => `<article class="finding">${sevIcon(f.sev)}<div><div class="ttl">${esc(chem(f.title))}</div><div class="where">${esc(f.where)}</div>${f.detail ? `<div class="det">${esc(chem(f.detail))}</div>` : ''}
-    ${f.action ? `<div class="act"><b>Recommended:</b> ${esc(chem(f.action))}</div>` : ''}
-    <div class="meta"><span class="tag b">${esc(TESTS[f.t]?.short || f.t)}</span><span class="tag">Basis: ${esc(f.basis)}</span><span class="tag">${fmtDate(f.date)}</span></div></div>
-    <div>${f.unit && f.unit !== '*' ? `<a class="btn sm" href="#/eq/${f.unit}?t=${f.t}">Open ${IC.arrow}</a>` : `<a class="btn sm" href="#/test/${f.t}">Open ${IC.arrow}</a>`}</div></article>`).join('')
+  return `<div class="fc2-list">${list.map(f => findingCard(f, f.unit && f.unit !== '*' ? `#/eq/${f.unit}?t=${f.t}` : `#/test/${f.t}`)).join('')}</div>`
     + (max && fs.length > max ? `<div class="card-b" style="border-top:1px solid var(--line)"><a href="#/findings">View all ${fs.length} findings →</a></div>` : '');
 }
 
@@ -409,7 +411,7 @@ function vUnit(u, q) {
     <div class="test-cards">${ts.map(t => testCard(u, t)).join('')}</div>
     <details class="sec mt eq-sched" open><summary><span class="sec-t">Test schedule</span><span class="dim">per test · last result and next due date, counted from the latest completed test</span><span class="caret">▾</span></summary><div class="sec-b">${schedTable(sch, true)}</div></details>
     ${h ? `<details class="sec mt eq-hi"><summary><span class="sec-t">${isTF(u) ? 'Health index' : 'Bay health'} · ${h.hi} / 100 · ${esc(h.band[2])}</span><span class="dim">what drives the score</span><span class="caret">▾</span></summary><div class="sec-b">${hiPanel(u)}</div></details>` : ''}
-    <details class="sec fnd-sec mt"><summary><span class="sec-t">Findings</span><span class="dim">${fs.length ? `${fs.length} observation${fs.length > 1 ? 's' : ''} with recommended action` : 'all evaluated values within limits'} · included in image / PDF exports only when this section is open</span><span class="caret">▾</span></summary><div class="sec-b">${findingList(fs)}</div></details>`
+    ${findingsOn() ? `<details class="sec fnd-sec mt"><summary><span class="sec-t">Findings</span><span class="dim">${fs.length ? `${fs.length} observation${fs.length > 1 ? 's' : ''} with recommended action` : 'all evaluated values within limits'} · included in image / PDF exports only when this section is open</span><span class="caret">▾</span></summary><div class="sec-b">${findingList(fs)}</div></details>` : ''}`
     : '<div class="card empty">Proposed bay — equipment and tests will be added once it is commissioned.</div>'}`;
   $$('[data-detail]').forEach(b => b.onclick = (e) => { e.preventDefault(); openElement(b.dataset.detail, u, null); });  // navigates to #/el/…
   $$('.finding a.btn[href*="?t="]').forEach(a => a.onclick = (e) => { const t = a.getAttribute('href').split('?t=')[1]; if (a.getAttribute('href').startsWith('#/eq/' + u)) { e.preventDefault(); openElement(t, u, null); } });
@@ -434,7 +436,7 @@ function vTest(t, q) {
     <div id="v4"></div>
     <div class="sec-h mt-l"><h2>More analysis</h2><span class="note">reference · click to expand</span></div>
     <details class="sec"><summary><span class="sec-t">Circular clause & industry practice</span><span class="caret">▾</span></summary><div class="sec-b"><div class="grid g2">${clauseCard(t === 'ct' ? 18 : T.sr, t)}${standardsCard(t)}</div></div></details>
-    <details class="sec"><summary><span class="sec-t">Findings</span><span class="dim">${fs.length}</span><span class="caret">▾</span></summary><div class="sec-b"><div class="card">${findingList(fs)}</div></div></details>
+    ${findingsOn() ? `<details class="sec"><summary><span class="sec-t">Findings</span><span class="dim">${fs.length ? `${fs.length} observation${fs.length === 1 ? '' : 's'}` : 'all evaluated values within limits'}</span><span class="caret">▾</span></summary><div class="sec-b">${findingList(fs)}</div></details>` : ''}
 `;
   renderSections(t, $('#v4')); wirePageShare(view());
   $$('[data-norms]').forEach(b => b.onclick = () => openNorms(t));
@@ -466,6 +468,7 @@ function vTests() {
 
 function vFindings(q) {
   setCrumbs([['Needs attention']]);
+  if (!findingsOn()) { view().innerHTML = pageHead('Engineering review', 'Needs attention', 'Findings are switched off by the admin.') + `<div class="card"><div class="card-b"><p>The admin has not enabled findings for this portal. ${isAdmin() ? 'Switch them on from the Accessibility & view menu → <b>Findings</b>.' : 'Test results, limits and due dates remain available on every test page.'}</p></div></div>`; return; }
   const sev = q.get('sev') || 'all', tt = q.get('t') || 'all';
   const fs = findings().filter(f => (sev === 'all' || f.sev === sev) && (tt === 'all' || f.t === tt));
   const link = (k, v) => { const p = new URLSearchParams(q); p.set(k, v); return '#/findings?' + p; };
@@ -611,6 +614,7 @@ function a11yMenu() {
       if (act === 'graphs') setViewPref('graphs', !viewPref('graphs'));
       if (act === 'health') { if (!isMaster()) return; setViewPref('health', !viewPref('health')); }
       if (act === 'mpin') { if (!isAdmin()) return; setMasterPin(); drawA11y(); return; }
+      if (act === 'findings') { if (!isAdmin()) return; setViewPref('findings', !viewPref('findings')); drawA11y(); route({ keepScroll: true }); return; }
       if (act === 'history') { if (!isAdmin()) return; setViewPref('history', !viewPref('history')); }
       if (act === 'show5') { if (!isAdmin()) return; setViewPref('show5', !viewPref('show5')); applyView(); drawA11y(); route({ keepScroll: true }); return; }
       if (act.startsWith('ts')) setViewPref('text', +act.slice(2));
@@ -627,6 +631,7 @@ function drawA11y() {
     <button class="a11y-i" data-a="graphs">${IC.trend}<span><b>Graphs</b><small>off = graphs folded; open one with its Graph button · on = show every graph</small></span>${sw(viewPref('graphs'))}</button>
     ${isMaster() ? `<button class="a11y-i" data-a="health">${IC.equipment}<span><b>Health index</b><small>show or hide the health scores (0–100) across the portal · ${esc(roleName())} only</small></span>${sw(viewPref('health'))}</button>` : ''}
     ${adm ? `<button class="a11y-i" data-a="show5">${IC.equipment}<span><b>5 kV results</b><small>kept hidden; switch on only on special occasions (shows the 10 / 5 kV selector)</small></span>${sw(viewPref('show5'))}</button>
+    <button class="a11y-i" data-a="findings">${IC.findings || IC.schedule}<span><b>Findings</b><small>show the findings (observations with recommended action) on test, equipment and Needs attention pages · off by default</small></span>${sw(viewPref('findings'))}</button>
     <button class="a11y-i" data-a="history">${IC.schedule}<span><b>Latest results: full comparison</b><small>off = Latest test results show only the latest test row; previous, first and change rows are hidden</small></span>${sw(viewPref('history'))}</button>
     <button class="a11y-i" data-a="mpin">${IC.settings || IC.equipment}<span><b>Substation master PIN</b><small>${hasMasterPin() ? 'set · click to change' : 'not set · click to set'} — the master can see and switch the health index</small></span></button>` : ''}
     <div class="a11y-i ts"><span class="ts-a">A</span><span><b>Text size</b><small>larger text for easier reading</small></span><span class="seg">${['A', 'A+', 'A++'].map((l, i) => `<button data-a="ts${i}" class="${viewPref('text') === i ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
@@ -769,7 +774,7 @@ function openDetail(u, t) {
     ${t === 'cb_crm' ? `<div class="card mt"><div class="card-b"><div style="height:240px;position:relative"><canvas id="dtCrm"></canvas></div></div></div>` : `
     <div class="row-flex mt"><h3 style="margin:0">Trends</h3>${gkeys.length > 1 ? `<div class="seg" id="dtGroups">${gkeys.map((g, i) => `<button class="${i ? '' : 'on'}" data-g="${esc(g)}">${esc(cfg.groupLabel(groups.get(g)[0]).replace(unitName(u) + ' · ', ''))}</button>`).join('')}</div>` : ''}</div>
     <div class="grid g2 mt" id="dtCharts"></div>`}
-    ${fs.length ? `<h3 class="mt-l">Findings</h3><div class="card">${findingList(fs)}</div>` : ''}
+    ${fs.length && findingsOn() ? `<h3 class="mt-l">Findings</h3>${findingList(fs)}` : ''}
     <div class="grid g2 mt-l">${clauseCard(sr, t)}${standardsCard(t)}</div>
     <div class="row-flex mt-l"><h3 style="margin:0">Complete test history</h3><span class="note">${all.length} rows · newest first · includes rows logged without a measurement</span></div>
     <div class="card mt"><div class="tbl-wrap" style="max-height:420px"><table class="t"><thead><tr><th>Date</th><th>FY</th><th>Ph</th>${t === 'bushing' || t === 'dga' ? '<th>Point</th>' : ''}${t === 'winding' ? '<th>Mode</th><th>Insulation</th>' : ''}${t === 'la' ? '<th>Season</th>' : ''}${keys.map(x => `<th class="r">${FIELD[x]}</th>`).join('')}<th>Status</th><th>Remark</th><th>Source</th></tr></thead><tbody>
