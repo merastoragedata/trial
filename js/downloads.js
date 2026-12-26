@@ -1,15 +1,15 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done, bay2 } from './data.js?v=20261226.1843';
-import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20261226.1843';
-import { NOUN, remOn, cellSev } from './results.js?v=20261226.1843';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1843';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1843';
-import { esc, $, $$, modal } from './ui.js?v=20261226.1843';
-import { blankXlsx } from './xtests.js?v=20261226.1843';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, part, phCell, XFILL, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261226.1843';
-import { elemDue, lastRowDate } from './rules.js?v=20261226.1843';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done, bay2 } from './data.js?v=20261226.1910';
+import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20261226.1910';
+import { NOUN, remOn, cellSev, LIMS } from './results.js?v=20261226.1910';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1910';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1910';
+import { esc, $, $$, modal, thirds, tickTxt } from './ui.js?v=20261226.1910';
+import { blankXlsx } from './xtests.js?v=20261226.1910';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, part, phBand, phCell, fontFor, XFILL, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261226.1910';
+import { elemDue, lastRowDate } from './rules.js?v=20261226.1910';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false, prog: true, det: true };
@@ -24,8 +24,8 @@ function allUnits() {
   return [...set].sort(sortUnits);
 }
 // short bay / equipment name for the picker: "404 · Girawali 1", "ICT 1" (full name on hover and in the files)
-export { abbr } from './data.js?v=20261226.1843';
-import { abbr } from './data.js?v=20261226.1843';
+export { abbr } from './data.js?v=20261226.1910';
+import { abbr } from './data.js?v=20261226.1910';
 const GROUP = (u) => isTF(u) ? 'tf' : String(u).startsWith('4') ? '400' : String(u).startsWith('2') ? '220' : 'oth';
 const GLABEL = { tf: 'Transformers & reactor', '400': '400 kV bays', '220': '220 kV bays', oth: 'Other equipment' };
 
@@ -59,7 +59,7 @@ function collect(rng, latest = SEL.latest) {
 const cellV = (r, c) => c.k === 'mode' ? (r.mode || 'UST') : c.k === 'season' ? (r.season || '') : c.k === 'pos' ? (r.pos || '') : r.v[c.k];
 // Only the columns that hold a value somewhere in this report: blank instrument columns are left out.
 const usedCols = (d) => COLS[d.t].filter(c => d.units.some(U => U.es.some(e => e.rows.some(r => { const v = cellV(r, c); return v != null && v !== ''; }))));
-const head = (t, cols = COLS[t]) => ['Phase', 'Date of test', ...cols.map(c => plain(c.label)), ...(remOn(t) ? ['Remarks'] : [])];
+const head = (t, cols = COLS[t]) => ['Date of test', ...cols.map(c => plain(c.label)), ...(remOn(t) ? ['Remarks'] : [])];
 // one equipment's rows, the way an engineer reads them: part by part (HV, IV, LV bushings …), then R / Y / B
 const PHO = { R: 0, Y: 1, B: 2, N: 3 };
 function parts(t, U) {
@@ -71,6 +71,13 @@ function parts(t, U) {
   }
   return [...m].map(([nm, L]) => [nm, L.sort((x, y) => (PHO[x.ph] ?? 4) - (PHO[y.ph] ?? 4) || x.r.date.localeCompare(y.r.date))]);
 }
+// a part's rows split by phase: [[ph, rows]], phases in R, Y, B, N order ('' when the element has no phase)
+const byPhase = (L) => { const m = new Map(); for (const x of L) { if (!m.has(x.ph)) m.set(x.ph, []); m.get(x.ph).push(x.r); } return [...m]; };
+const PHN = { R: 'R phase', Y: 'Y phase', B: 'B phase', N: 'Neutral' };
+const short = (u) => isTF(u) ? abbr(u) : `Bay ${abbr(u)}`;
+const phTitle = (u, nm, ph) => `${short(u)} · ${nm} · ${PHN[ph]}`;
+// a row with no reading at all (an empty template line) is left out of the report
+const hasVal = (r, cols) => cols.some(c => !c.txt && r.v[c.k] != null && r.v[c.k] !== '');
 const unitHead = (u, P) => isTF(u) || P.length > 1 ? unitName(u) : `${unitName(u)} — ${P[0][0]}`;
 const SUBT = () => `${DB.site.substation.name} · ${PLAB()}${SEL.latest ? ' · latest test of each element' : ''}`;
 
@@ -86,40 +93,147 @@ async function toExcel(data) {
   addSheet(X, wb, 'Contents', zebra(I), { min: [30, 14, 40], max: [40, 16, 90] });
   for (const d of data) {
     const cols = usedCols(d), H = head(d.t, cols), n = H.length, R = [{ r: 'title', v: [TESTS[d.t].name] }, { r: 'sub', v: [SUBT()] }, { r: 'blank', v: [] }, { r: 'head', v: H }];
-    const z = ['', 'dd-mmm-yyyy', ...cols.map(c => c.txt ? '' : c.dp ? '0.' + '0'.repeat(c.dp) : '0'), ''];
+    const z = ['dd-mmm-yyyy', ...cols.map(c => c.txt ? '' : c.dp ? '0.' + '0'.repeat(c.dp) : '0'), ''];
     for (const U of d.units) { const P = parts(d.t, U); R.push({ r: 'group', v: [unitHead(U.u, P)] });
-      for (const [nm, L] of P) { if (P.length > 1 || isTF(U.u)) R.push({ r: 'part', v: [nm] });
-        for (const { ph, r } of L) { const sv = cols.map(c => c.txt ? '' : cellSev(d.t, c.k, cellV(r, c), r));
-          R.push({ r: 'body', v: [ph || '—', new Date(r.date + 'T00:00:00'), ...cols.map(c => { const v = cellV(r, c); return v == null || v === '' ? '' : v; }), ...(remOn(d.t) ? [r.rem || ''] : [])], z,
-            a: ['c', 'c', ...cols.map(c => c.txt ? 'l' : 'c'), 'l'], b: [true, false, ...sv.map(Boolean)], f: [XFILL[ph], '', ...sv.map(v => XFILL[v] || '')] }); } } }
-    addSheet(X, wb, TESTS[d.t].short, zebra(R), { cols: n, min: [7, 13, ...cols.map(() => 9), 30], max: [8, 14, ...cols.map(() => 16), 60], filter: false });
+      for (const [nm, L] of P) for (const [ph, rows] of byPhase(L)) {
+        if (ph) R.push({ r: 'part', v: [phTitle(U.u, nm, ph, P)], ph }); else if (P.length > 1 || isTF(U.u)) R.push({ r: 'part', v: [nm] });
+        for (const r of rows.filter(r => hasVal(r, cols))) { const sv = cols.map(c => c.txt ? '' : cellSev(d.t, c.k, cellV(r, c), r));
+          R.push({ r: 'body', v: [new Date(r.date + 'T00:00:00'), ...cols.map(c => { const v = cellV(r, c); return v == null || v === '' ? '' : v; }), ...(remOn(d.t) ? [r.rem || ''] : [])], z,
+            a: ['c', ...cols.map(c => c.txt ? 'l' : 'c'), 'l'], b: [false, ...sv.map(Boolean)], f: ['', ...sv.map(v => XFILL[v] || '')] }); } } }
+    addSheet(X, wb, TESTS[d.t].short, zebra(R), { cols: n, min: [13, ...cols.map(() => 8), 30], max: [14, ...cols.map(() => 15), 60], filter: false });
   }
   saveBook(X, wb, `Karjat_Diagnostic_Results_${iso(new Date())}.xlsx`);
 }
 
 // ------------------------------------------------------------------ PDF
 const newPdf = () => pdfDoc();
-function resultsTable(pdf, d, title, sub, foot) {
+async function resultsTable(pdf, d, title, sub, foot) {
   const y = heading(pdf, title, sub);
-  const cols = usedCols(d), H = head(d.t, cols), n = H.length, body = [];
+  const cols = usedCols(d), H = head(d.t, cols), n = H.length, body = [], bands = new Set();
   for (const U of d.units) {
-    const P = parts(d.t, U); body.push(band(unitHead(U.u, P), n));
-    for (const [nm, L] of P) {
-      if (P.length > 1 || isTF(U.u)) body.push(part(nm, n));
-      for (const { ph, r } of L) body.push([phCell(ph), r.ses ? `${fmtDate(r.date)}\n${r.ses}` : fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c), tx = c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp), sv = c.txt ? '' : cellSev(d.t, c.k, v, r);
+    const P = parts(d.t, U); bands.add(body.length); body.push(band(unitHead(U.u, P), n));
+    for (const [nm, L] of P) for (const [ph, rows] of byPhase(L)) {
+      if (ph) { bands.add(body.length); body.push(phBand(phTitle(U.u, nm, ph, P), ph, n)); } else if (P.length > 1 || isTF(U.u)) { bands.add(body.length); body.push(part(nm, n)); }
+      for (const r of rows.filter(r => hasVal(r, cols))) body.push([r.ses ? `${fmtDate(r.date)}\n${r.ses}` : fmtDate(r.date), ...cols.map(c => { const v = cellV(r, c), tx = c.txt ? (v || '') : v == null ? '' : fmt(v, c.dp), sv = c.txt ? '' : cellSev(d.t, c.k, v, r);
         return sv && BW.flag[sv] ? { content: tx, styles: { fillColor: BW.flag[sv], fontStyle: 'bold', textColor: BW.bad } } : tx; }), ...(remOn(d.t) ? [{ content: r.rem || '', styles: { halign: 'left', fontSize: 7.4 } }] : [])]);
     }
   }
-  const colStyles = { 0: { cellWidth: 12 }, 1: { cellWidth: 21 } }; if (remOn(d.t)) colStyles[n - 1] = { cellWidth: Math.max(34, 277 - 33 - cols.length * 14), halign: 'left' };
-  table(pdf, { head: [H], body, startY: y, styles: { fontSize: cols.length > 12 ? 7.6 : 8.6 }, columnStyles: colStyles, didDrawPage: foot });
+  // columns sized by their content; fewer columns get a larger type so the page is used, not left empty
+  const k = cols.length, fs = k <= 5 ? 10.6 : k <= 8 ? 9.8 : k <= 11 ? 9.2 : k <= 14 ? 8.6 : 7.8;
+  const colStyles = { 0: { cellWidth: 23 } }; if (remOn(d.t)) colStyles[n - 1] = { cellWidth: Math.max(34, 277 - 23 - k * 15), halign: 'left' };
+  const opt = { head: [H], startY: y, styles: { fontSize: fs, cellPadding: { top: 1.3, bottom: 1.3, left: 1.4, right: 1.4 } }, columnStyles: colStyles };
+  opt.rowPageBreak = 'avoid';
+  table(pdf, { ...opt, body: await keepWithNext(pdf, opt, body, bands, n), didDrawPage: foot });
+}
+// A heading row (equipment, part or phase) never stands alone at the foot of a page: the table is laid
+// out on a scratch copy, and a blank spacer pushes any stranded heading (with its rows) to the next page.
+async function keepWithNext(pdf, opt, body, bands, n) {
+  // rows never split across pages (rowPageBreak 'avoid'), so their heights from one scratch layout give the exact pagination
+  const land = pdf.PW > pdf.PH, scratch = await pdfDoc(land ? 'landscape' : 'portrait'), bottom = pdf.PH - 12, top = 14;
+  const h = [], hd = { h: 0 };
+  table(scratch, { ...opt, body, didDrawCell: (c) => { if (c.column.index !== 0) return; if (c.section === 'head') hd.h = c.row.height; else if (c.section === 'body' && h[c.row.index] == null) h[c.row.index] = c.row.height; } });
+  const out = []; let y = opt.startY + hd.h;
+  for (let i = 0; i < body.length; i++) {
+    if (bands.has(i) && (i === 0 || !bands.has(i - 1))) {            // start of a run of headings: keep it with two rows below
+      let j = i; while (bands.has(j + 1)) j++;
+      let need = 0, k = i, rows = 0; for (; k < body.length && (k <= j || rows < 2) && !(k > j && bands.has(k)); k++) { need += h[k] || 0; if (k > j) rows++; }
+      if (y + need > bottom && y > top + hd.h + 1) { const gap = bottom - y - 0.4; if (gap > 0.5) out.push([{ content: '', colSpan: n, styles: { minCellHeight: gap, fillColor: [255, 255, 255], lineColor: [255, 255, 255], lineWidth: 0, cellPadding: 0 } }]); y = top + hd.h; }
+    }
+    if (y + (h[i] || 0) > bottom) y = top + hd.h;
+    out.push(body[i]); y += h[i] || 0;
+  }
+  return out;
+}
+// ---------------------------------------------------------------- trend graphs: one key parameter per test
+const KEYG = { bushing: ['tand20', 'Corrected tan δ at 20 °C', '%', 3], winding: ['tand20', 'Corrected tan δ at 20 °C', '%', 3], ct: ['tand20', 'Corrected tan δ at 20 °C', '%', 3],
+  cb_crm: ['R', 'Contact resistance', 'µΩ', 1], cb_timing: ['open1', 'Trip time, coil 1', 'ms', 1], sf6: ['ppm', 'Moisture in SF6', 'ppm', 0], la: ['Icorr', 'Resistive leakage current (Icorr)', 'µA', 0], dga: ['TDCG', 'Total dissolved combustible gas', 'ppm', 0] };
+const ZONE = { ok: [226, 243, 228], watch: [255, 240, 196], alert: [251, 214, 204], critical: [243, 182, 170] };
+const MARK = { R: 'circle', Y: 'square', B: 'triangle' };
+const SER2 = [[30, 90, 184], [176, 96, 0], [90, 90, 90], [120, 50, 150]];
+function limitsOf(t, k, u, nm) { const L = LIMS(t, k, u, /OLTC/.test(nm) ? 'OLTC' : '') || []; return L.length ? L : t === 'sf6' ? [{ y: 1700, sev: 'alert' }] : []; }
+function trendGroups(d) {
+  const [k] = KEYG[d.t] || [], out = []; if (!k) return out;
+  for (const U of d.units) for (const [nm, L] of parts(d.t, U)) {
+    const m = new Map();
+    for (const { ph, r } of L) { const v = r.v[k]; if (v == null || !Number.isFinite(+v)) continue; const key = d.t === 'dga' && r.pos ? r.pos : ph || nm; if (!m.has(key)) m.set(key, { ph, pts: [] }); m.get(key).pts.push([r.date, +v]); }
+    if (m.size) out.push({ u: U.u, title: `${short(U.u)} · ${nm}`, nm, series: [...m].map(([name, x]) => ({ name: /^[RYBN]$/.test(name) ? PHN[name] : name, ...x })) });
+  }
+  return out;
+}
+function marker(pdf, kind, x, y, r) {
+  if (kind === 'square') pdf.rect(x - r, y - r, 2 * r, 2 * r, 'FD');
+  else if (kind === 'triangle') pdf.triangle(x, y - r * 1.2, x - r * 1.1, y + r * 0.8, x + r * 1.1, y + r * 0.8, 'FD');
+  else if (kind === 'diamond') pdf.lines([[r, r], [-r, r], [-r, -r]], x, y - r, [1, 1], 'FD', true);
+  else pdf.circle(x, y, r, 'FD');
+}
+function drawTrend(pdf, X, Y, W, H, g, t) {
+  const [k, , unit, dp] = KEYG[t], lims = limitsOf(t, k, g.u, g.nm);
+  g.series.forEach((s, i) => { s.c = BW.line[s.ph] || SER2[i % SER2.length]; });
+  pdf.setDrawColor(...BW.rule); pdf.setLineWidth(0.2); pdf.setLineDashPattern([], 0); pdf.roundedRect(X, Y, W, H, 1.6, 1.6, 'S');
+  const ttl = `${g.title} (${unit})`; pdf.setFont(fontFor(ttl), 'bold'); pdf.setFontSize(10); const ttw = pdf.getTextWidth(ttl);
+  pdf.setFont('os', 'normal'); pdf.setFontSize(8.2); const lgw = g.series.reduce((a, s) => a + pdf.getTextWidth(s.name) + 7, 0);
+  const two = ttw + lgw + 10 > W, ly = two ? Y + 10 : Y + 5.4;
+  say(pdf, ttl, X + 3, Y + 5.4, { size: 10, bold: true });
+  let lx = X + W - 3;
+  [...g.series].reverse().forEach((s) => { const c = s.c; pdf.setFont(fontFor(s.name), 'normal'); pdf.setFontSize(8.2); const tw = pdf.getTextWidth(s.name);
+    say(pdf, s.name, lx, ly, { size: 8.2, align: 'right', color: [40, 40, 40] }); pdf.setDrawColor(...c); pdf.setFillColor(...c); marker(pdf, MARK[s.ph] || 'diamond', lx - tw - 2.4, ly - 1, 0.9); lx -= tw + 7; });
+  const vals = g.series.flatMap(s => s.pts.map(p => p[1])), mx = Math.max(...vals.map(Math.abs)), near = lims.filter(l => Math.abs(l.y) <= Math.max(mx * 2.5, 1e-9));
+  const T3 = thirds(vals, near.map(l => l.y), false, true); if (!T3) return;
+  const pL = X + 15, pR = X + W - 16, pT = Y + (two ? 14 : 9.5), pB = Y + H - 9, lo = T3.lo, hi = T3.hi;
+  const yv = (v) => pB - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (pB - pT);
+  // limits as colour only: green within, amber watch, red beyond (below a lower limit too)
+  const up = lims.filter(l => !l.lo).sort((a, b) => a.y - b.y), dn = lims.filter(l => l.lo);
+  if (lims.length) {
+    const zs = [{ a: dn.length ? Math.max(...dn.map(l => l.y)) : lo, b: up.length ? up[0].y : hi, c: ZONE.ok }];
+    up.forEach((l, i) => zs.push({ a: l.y, b: up[i + 1]?.y ?? hi, c: ZONE[l.sev] || ZONE.alert }));
+    dn.forEach(l => zs.push({ a: lo, b: l.y, c: ZONE[l.sev] || ZONE.alert }));
+    for (const z of zs) { const a = Math.max(lo, z.a), b = Math.min(hi, z.b); if (b <= a) continue; pdf.setFillColor(...z.c); pdf.rect(pL, yv(b), pR - pL, yv(a) - yv(b), 'F'); }
+  }
+  // y grid in thirds of the normal value, labels kept at least 4 mm apart
+  let ticks = T3.ticks.slice(); while (ticks.length > 3 && (pB - pT) / (ticks.length - 1) < 4.2) ticks = ticks.filter((v, i, a) => i % 2 === 0 || i === a.length - 1);
+  pdf.setLineWidth(0.15);
+  for (const v of ticks) { const yy = yv(v); pdf.setDrawColor(150, 160, 172); pdf.setLineDashPattern([0.6, 0.8], 0); pdf.line(pL, yy, pR, yy); say(pdf, tickTxt(v), pL - 1.6, yy + 1.1, { size: 7.4, align: 'right', color: BW.soft }); }
+  pdf.setLineDashPattern([], 0); pdf.setDrawColor(90, 98, 110); pdf.setLineWidth(0.25); pdf.line(pL, pT, pL, pB); pdf.line(pL, pB, pR, pB);
+  // x: test dates, labels thinned to fit
+  const ds = [...new Set(g.series.flatMap(s => s.pts.map(p => p[0])))].sort(), t0 = +new Date(ds[0]), t1 = +new Date(ds.at(-1));
+  const xv = (dt) => t1 === t0 ? (pL + pR) / 2 : pL + 4 + (+new Date(dt) - t0) / (t1 - t0) * (pR - pL - 8);
+  const lab = (dt) => new Date(dt).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+  let lastX = -1e9; const xs = ds.map(xv);
+  ds.forEach((dt, i) => { const x = xs[i]; if (x - lastX < 12 && i !== ds.length - 1) return; if (i === ds.length - 1 && x - lastX < 12 && lastX > 0) return; lastX = x; pdf.setDrawColor(90, 98, 110); pdf.line(x, pB, x, pB + 1); say(pdf, lab(dt), x, pB + 4.2, { size: 7.4, align: 'center', color: BW.soft }); });
+  // series: line + shape markers (shapes tell phases apart in black and white)
+  const ends = [];
+  g.series.forEach((s) => { const c = s.c, P = s.pts.slice().sort((a, b) => a[0].localeCompare(b[0]));
+    pdf.setDrawColor(...c); pdf.setLineWidth(0.55); for (let j = 1; j < P.length; j++) pdf.line(xv(P[j - 1][0]), yv(P[j - 1][1]), xv(P[j][0]), yv(P[j][1]));
+    pdf.setLineWidth(0.25); pdf.setFillColor(...c); P.forEach(p => marker(pdf, MARK[s.ph] || 'diamond', xv(p[0]), yv(p[1]), 0.95));
+    const L = P.at(-1); ends.push({ x: xv(L[0]), y: yv(L[1]), txt: fmt(L[1], dp), c }); });
+  // latest value of each line at the right edge, pushed apart so no two overlap
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 3.4) ends[i].y = ends[i - 1].y + 3.4;
+  const over = ends.length ? ends.at(-1).y - pB : 0; if (over > 0) ends.forEach(e => e.y -= over);
+  ends.forEach(e => say(pdf, e.txt, pR + 1.8, e.y + 1.1, { size: 7.8, bold: true, color: e.c }));
+}
+function trendPages(pdf, d, foot) {
+  const G = trendGroups(d); if (!G.length) return;
+  const [, label] = KEYG[d.t], land = pdf.PW > pdf.PH, C = land ? 2 : 1, RW = land ? 2 : 3, per = C * RW;
+  for (let i = 0; i < G.length; i += per) {
+    pdf.addPage();
+    let y = heading(pdf, `${TESTS[d.t].name} · trend: ${label}`, `${DB.site.substation.name} · one graph per bay / equipment part, one line per phase · y axis in thirds of the normal value`);
+    // colour key of the shaded zones
+    let kx = 14; for (const [c, txt] of [[ZONE.ok, 'within limit'], [ZONE.watch, 'watch'], [ZONE.alert, 'beyond limit']]) { pdf.setFillColor(...c); pdf.setDrawColor(...BW.rule); pdf.rect(kx, y - 2.6, 6, 3.2, 'FD'); say(pdf, txt, kx + 7.5, y, { size: 8.4, color: BW.soft }); pdf.setFont('os', 'normal'); pdf.setFontSize(8.4); kx += 12 + pdf.getTextWidth(txt); }
+    y += 4;
+    const chunk = G.slice(i, i + per), rows = Math.ceil(chunk.length / C), cols = chunk.length === 1 ? 1 : C, gap = 5;
+    const h = (pdf.PH - y - 12 - (rows - 1) * gap) / rows, w = (pdf.PW - 20 - (cols - 1) * gap) / cols;   // fewer graphs on a page get the height
+    chunk.forEach((g, j) => drawTrend(pdf, 10 + (j % cols) * (w + gap), y + Math.floor(j / cols) * (h + gap), w, h, g, d.t));
+    foot();
+  }
 }
 const ftr = (pdf, txt) => footer(pdf, `${txt} · ${DB.site.substation.name}`);
 async function toPdf(data, pv) {
   const pdf = await newPdf(), site = DB.site.substation;
-  data.forEach((d, i) => {
+  for (const [i, d] of data.entries()) {
     if (i) pdf.addPage();
-    resultsTable(pdf, d, TESTS[d.t].name, SUBT(), ftr(pdf, TESTS[d.t].short));
-  });
+    await resultsTable(pdf, d, TESTS[d.t].name, SUBT(), ftr(pdf, TESTS[d.t].short));
+    trendPages(pdf, d, ftr(pdf, `${TESTS[d.t].short} · trend`));
+  }
   finish(pdf, `Karjat_Diagnostic_Results_${iso(new Date())}.pdf`, pv);
 }
 
@@ -131,7 +245,8 @@ function progressPage(pdf, t) {
   const tot = (k) => rows.reduce((a, r) => a + (r[k] || 0), 0), T = tot('target'), P = tot('prog');
   const body = rows.map(r => [unitName(r.u), r.pop, r.target, r.prog, r.pct == null ? '—' : `${r.pct} %`, r.last ? fmtDate(r.last) : 'never tested', r.next ? fmtDate(r.next) : '—']);
   body.push([{ content: 'Total (selected bays & equipment)', styles: { fontStyle: 'bold', halign: 'left', fillColor: BW.group } }, ...[tot('pop'), T, P, T ? `${Math.min(100, Math.round(P / T * 100))} %` : '—', '', ''].map(v => ({ content: v, styles: { fontStyle: 'bold', fillColor: BW.group } }))]);
-  table(pdf, { head: [['Bay / equipment', 'Population', 'Target this FY', 'Tested this FY', 'Progress', 'Last tested', 'Next due']], body, startY: y, styles: { fontSize: 9.4 },
+  const rh = Math.max(7, Math.min(15, (pdf.PH - y - 18) / (body.length + 1.4))), pfs = Math.max(9.4, Math.min(13, rh * 1.05));
+  table(pdf, { head: [['Bay / equipment', 'Population', 'Target this FY', 'Tested this FY', 'Progress', 'Last tested', 'Next due']], body, startY: y, styles: { fontSize: pfs, minCellHeight: rh }, headStyles: { fontSize: Math.min(12, pfs), minCellHeight: Math.min(12, rh) },
     columnStyles: { 0: { cellWidth: 105, halign: 'left' } }, didDrawPage: ftr(pdf, `${TESTS[t].short} · progress`) });
 }
 async function toFullPdf(pv) {
@@ -142,9 +257,9 @@ async function toFullPdf(pv) {
     const add = () => { if (!first) pdf.addPage(); first = false; };
     if (SEL.prog) { add(); progressPage(pdf, t); }
     const d = det.find(x => x.t === t);
-    if (d) { add(); resultsTable(pdf, d, `${TESTS[t].name} · detailed test results`, SUBT(), ftr(pdf, `${TESTS[t].short} · detailed results`)); }
+    if (d) { add(); await resultsTable(pdf, d, `${TESTS[t].name} · detailed test results`, SUBT(), ftr(pdf, `${TESTS[t].short} · detailed results`)); trendPages(pdf, d, ftr(pdf, `${TESTS[t].short} · trend`)); }
     const f = inFY.find(x => x.t === t);
-    if (SEL.withFY) { add(); if (f) resultsTable(pdf, f, `${TESTS[t].name} · test results in FY ${fy}`, `${site.name} · ${fmtDate(iso(a))} to ${fmtDate(iso(b))}`, ftr(pdf, `${TESTS[t].short} · FY ${fy}`));
+    if (SEL.withFY) { add(); if (f) await resultsTable(pdf, f, `${TESTS[t].name} · test results in FY ${fy}`, `${site.name} · ${fmtDate(iso(a))} to ${fmtDate(iso(b))}`, ftr(pdf, `${TESTS[t].short} · FY ${fy}`));
       else { const y = heading(pdf, `${TESTS[t].name} · test results in FY ${fy}`, site.name); say(pdf, 'No tests of the selected bays and equipment in this FY yet.', 10, y + 6, { size: 11 }); ftr(pdf, `${TESTS[t].short} · FY ${fy}`)(); } }
   }
   finish(pdf, `Karjat_Complete_Test_Report_${iso(new Date())}.pdf`, pv);

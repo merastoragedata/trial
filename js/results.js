@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1843';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1843';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1843';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1843';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1843';
-import { art } from './art.js?v=20261226.1843';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1843';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1843';
-import { dgaAnalysis } from './dga.js?v=20261226.1843';
-import { shareButtons, wireShare } from './report.js?v=20261226.1843';
-import { sapSection, sapChip } from './sap.js?v=20261226.1843';
-import { IC } from './icons.js?v=20261226.1843';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1843';
-import { literature, wireLiterature } from './litbook.js?v=20261226.1843';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20261226.1843';
-import { WORKS } from './works.js?v=20261226.1843';
-import { resetOf } from './resets.js?v=20261226.1843';
+import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1910';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1910';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1910';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1910';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1910';
+import { art } from './art.js?v=20261226.1910';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1910';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1910';
+import { dgaAnalysis } from './dga.js?v=20261226.1910';
+import { shareButtons, wireShare } from './report.js?v=20261226.1910';
+import { sapSection, sapChip } from './sap.js?v=20261226.1910';
+import { IC } from './icons.js?v=20261226.1910';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1910';
+import { literature, wireLiterature } from './litbook.js?v=20261226.1910';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20261226.1910';
+import { WORKS } from './works.js?v=20261226.1910';
+import { resetOf } from './resets.js?v=20261226.1910';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -284,7 +284,7 @@ const CHARTP = {
   dga: [['TDCG', 'TDCG', 'ppm', 0], ...['H2', 'CH4', 'C2H4', 'C2H6', 'C2H2', 'CO', 'CO2'].map(x => [x, chem(x), 'ppm', 1]), ['BDV', 'BDV', 'kV', 0], ['H2O', 'Water', 'ppm', 1]],
 };
 CHARTP.bushing = CHARTP.ct; CHARTP.winding = CHARTP.ct;
-const LIMS = (t, k, u, pos) => {
+export const LIMS = (t, k, u, pos) => {
   const kv = kvOf(u);
   return ({ tand20: [{ y: 0.5, sev: 'watch', label: '0.5 %' }, { y: 0.7, sev: 'alert', label: '0.7 %' }], dTand: [{ y: 0.1, sev: 'alert', label: '0.1 %' }], dC: [{ y: 10, sev: 'alert', label: '+10 %' }, { y: -5, sev: 'alert', label: '−5 %', lo: 1 }],
     R: [{ y: LIM.crm[kv], sev: 'alert', label: `${LIM.crm[kv]} µΩ` }], open1: [{ y: LIM.trip[kv], sev: 'alert', label: `${LIM.trip[kv]} ms` }], open2: [{ y: LIM.trip[kv], sev: 'alert', label: `${LIM.trip[kv]} ms` }], close: [{ y: 150, sev: 'alert', label: '150 ms' }],
