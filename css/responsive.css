@@ -599,3 +599,55 @@ dl.fc2-m dd{margin:0}
 .fc2-a>span{font-weight:700;font-size:12px;color:var(--ink-2,#334155);flex:0 0 auto}
 @media (max-width:640px){.nm-facts{grid-template-columns:1fr}.nm-card{padding:12px}}
 .fcard2,.fcard2 *:not(.pill){color:var(--ink-1,#0f172a)}.fcard2 .fc2-w,.fcard2 dl.fc2-m dt{color:var(--ink-3,#5b6878)}.fcard2 a.btn{color:inherit}
+
+/* ===== literature (per test, animated set-up) ===== */
+.lb .lb-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.lb-fig{margin:0;position:relative;background:linear-gradient(180deg,#eef3f8,#f8fafc 70%,#e9eef3);border:1px solid var(--tline,#c3ccd8);border-radius:12px;padding:8px}
+.lb-fig>svg{width:100%;height:auto;display:block}
+.lb-fig figcaption{font-size:12px;font-style:italic;color:var(--ink-3,#5b6878);padding:4px 6px 0}
+.lb-fig .tv-pp{position:absolute;right:10px;top:10px;z-index:2}
+.lb-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.lb-tabs button{font:600 13.5px var(--font-sans,"Fira Sans");padding:6px 12px;border:1px solid var(--tline,#c3ccd8);border-radius:8px;background:var(--panel,#fff);color:var(--ink-2,#334155);cursor:pointer}.lb-tabs button.on{background:var(--ink-1,#0f172a);color:#fff;border-color:var(--ink-1,#0f172a)}
+.lb-p{font-size:15px;line-height:1.6}
+.lb-ol,.lb-ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.lb-ol li::marker{font-weight:700}
+.lb-p sub{font-size:.72em}
+@media (max-width:900px){.lb .lb-g{grid-template-columns:1fr}}
+/* motion: only while on screen, not paused, and motion allowed */
+@media (prefers-reduced-motion:no-preference){
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-flow{animation:lbFlow 1.1s linear infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-led{animation:lbBlink 1.2s steps(2) infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-ph{animation:lbPh 4s ease-in-out infinite;transform-origin:0 0}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-hl{opacity:0;animation:lbHl 6s infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-hl.h2{animation-delay:2s}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-hl.h3{animation-delay:4s}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-oil{animation:lbOil 5s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-plg{animation:lbPlg 5s ease-in-out infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-pk{animation:lbPk 5s ease-out infinite;transform-box:fill-box;transform-origin:center bottom}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-pk.p1{animation-delay:.4s}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-pk.p2{animation-delay:.8s}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-pk.p3{animation-delay:1.2s}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-pk.p4{animation-delay:1.6s}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-pk.p5{animation-delay:2s}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-mov{animation:lbMov 4s ease-in infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-tr{stroke-dasharray:1;animation:lbTr 4s linear infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-sweep{animation:lbSw 4s linear infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-cmd{animation:lbBlink 4s steps(1) infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-gas{animation:lbFlow 1.4s linear infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-dew{animation:lbDew 4s ease-in-out infinite}
+ html:not([data-th-motion="off"]) .tv-anim.run:not(.paused) .lb-scr{animation:lbScr 2.4s linear infinite}
+}
+@keyframes lbFlow{to{stroke-dashoffset:-18}}
+@keyframes lbBlink{50%{opacity:.25}}
+@keyframes lbPh{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+@keyframes lbHl{0%,30%{opacity:1}34%,100%{opacity:0}}
+@keyframes lbOil{0%,10%{transform:scaleX(.2)}55%,85%{transform:scaleX(4.6)}100%{transform:scaleX(.2)}}
+@keyframes lbPlg{0%,10%{transform:translateX(0)}55%,85%{transform:translateX(72px)}100%{transform:translateX(0)}}
+@keyframes lbPk{0%{transform:scaleY(0)}30%,85%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+@keyframes lbMov{0%,30%{transform:translateX(0)}45%,85%{transform:translateX(26px)}100%{transform:translateX(0)}}
+@keyframes lbTr{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}
+@keyframes lbSw{0%{transform:translateX(0)}70%,100%{transform:translateX(290px)}}
+@keyframes lbDew{0%,40%{opacity:0}70%,90%{opacity:.85}100%{opacity:0}}
+@keyframes lbScr{to{transform:translateX(-60px)}}
+.lb-more{margin:10px 0 0;font-size:13.5px;font-style:italic;color:var(--ink-3,#5b6878)}
+@media (max-width:640px){.lb-fig .tv-pp{position:static;margin:0 0 6px}}
