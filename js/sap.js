@@ -1,8 +1,8 @@
 // SAP PM equipment master (from the SAP "Dynamic List Display" export) — Equipment ID and key
 // master data shown in a collapsed section on every phase-equipment page.
-import { esc } from './ui.js?v=20261226.0946';
-import { cbInfo, ctSerial } from './nameplate.js?v=20261226.0946';
-import { DB } from './data.js?v=20261226.0946';
+import { esc } from './ui.js?v=20261226.1013';
+import { cbInfo, ctSerial } from './nameplate.js?v=20261226.1013';
+import { DB } from './data.js?v=20261226.1013';
 
 let SAP = null;
 export async function loadSap() {
@@ -23,7 +23,7 @@ export function sapFor(t, u, ph) {
   const I = sapItems(); if (!I.length) return [];
   const p = ph && /^[RYB]$/.test(ph) ? ph : '';
   if (TF_TESTS.includes(t) || /^(ICT1|ICT2|SPARE_ICT|BUS_REACTOR)$/.test(u)) return I.filter(x => x.unit === u && (!p || !x.ph || x.ph === p));
-  if (t === 'cb_crm' || t === 'cb_timing') return I.filter(x => x.type === 'BREAKER' && x.bay === u);
+  if (t === 'cb_crm' || t === 'cb_timing' || t === 'sf6') return I.filter(x => x.type === 'BREAKER' && x.bay === u);
   const type = t === 'ct' ? 'XMER_CT' : t === 'la' ? 'LA_ZNO' : null; if (!type) return [];
   return I.filter(x => x.type === type && x.bay === u && !/^33/.test(x.kv) && !/NEUTRAL/.test(x.desc) && (p ? x.ph === p : ph === '-' ? !x.ph : true));
 }

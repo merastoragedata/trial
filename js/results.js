@@ -1,19 +1,19 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.0946';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.0946';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.0946';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.0946';
-import { art } from './art.js?v=20261226.0946';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.0946';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.0946';
-import { dgaAnalysis } from './dga.js?v=20261226.0946';
-import { shareButtons, wireShare } from './report.js?v=20261226.0946';
-import { sapSection, sapChip } from './sap.js?v=20261226.0946';
-import { IC } from './icons.js?v=20261226.0946';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.0946';
-import { resetOf } from './resets.js?v=20261226.0946';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1013';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1013';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1013';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1013';
+import { art } from './art.js?v=20261226.1013';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1013';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1013';
+import { dgaAnalysis } from './dga.js?v=20261226.1013';
+import { shareButtons, wireShare } from './report.js?v=20261226.1013';
+import { sapSection, sapChip } from './sap.js?v=20261226.1013';
+import { IC } from './icons.js?v=20261226.1013';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1013';
+import { resetOf } from './resets.js?v=20261226.1013';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -21,9 +21,9 @@ export const bindResults = (c) => { CTX = c; };
 // ------------------------------------------------------------------ vocabulary
 export const NOUN = {
   ct: ['CT', 'CTs'], bushing: ['bushing', 'bushings'], winding: ['winding insulation', 'winding insulations'], dga: ['oil sampling point', 'oil sampling points'],
-  cb_crm: ['CB pole', 'CB poles'], cb_timing: ['CB pole', 'CB poles'], la: ['LA', 'LAs'],
+  cb_crm: ['CB pole', 'CB poles'], cb_timing: ['CB pole', 'CB poles'], sf6: ['CB pole', 'CB poles'], la: ['LA', 'LAs'],
 };
-const HOLDER = { ct: 'bay', cb_crm: 'bay', cb_timing: 'bay', la: 'bay', bushing: 'transformer / reactor', winding: 'transformer', dga: 'transformer / reactor' };
+const HOLDER = { ct: 'bay', cb_crm: 'bay', cb_timing: 'bay', sf6: 'bay', la: 'bay', bushing: 'transformer / reactor', winding: 'transformer', dga: 'transformer / reactor' };
 const subOf = (t, r) => ELEM[t](r).split('|').slice(1).join('|');
 const WMODE = { 'C(HV-LV)': 'UST', 'C(HV)': 'GSTg', 'C(HV)+C(HV-LV)': 'GST', 'C(LV-HV)': 'UST', 'C(LV)': 'GSTg', 'C(LV)+C(HV-LV)': 'GST', 'C(HV-E)': 'GSTg' };
 // element label within its phase unit (ICT 1 → R-phase unit → HV bushing)
@@ -84,7 +84,7 @@ export function cellSev(t, k, v, r) {
 }
 
 // quantities that have no circular / industry limit: watched for change (> 5 % since the previous test)
-export const NONORM = { ct: ['I', 'P'], bushing: ['I', 'P'], winding: ['I', 'P'], la: ['Ith', 'Itotal', 'IRt', 'IRm', 'IRb', 'IRtot'], cb_timing: ['co1', 'co2'], cb_crm: [], dga: ['acidity', 'DDF', 'resistivity'] };
+export const NONORM = { ct: ['I', 'P'], bushing: ['I', 'P'], winding: ['I', 'P'], la: ['Ith', 'Itotal', 'IRt', 'IRm', 'IRb', 'IRtot'], cb_timing: ['co1', 'co2'], cb_crm: [], sf6: ['temp'], dga: ['acidity', 'DDF', 'resistivity'] };
 const chg5 = (t, k, v, p) => (NONORM[t] || []).includes(k) && v != null && p != null && p !== 0 && Math.abs((v - p) / p * 100) > 5 ? (v - p) / Math.abs(p) * 100 : null;
 
 // ------------------------------------------------------------------ columns per test (as in the sheet)
@@ -96,6 +96,7 @@ export const COLS = {
   bushing: [C('mode', 'Mode', 0, { txt: 1 }), ...TANCOLS('mA', 'W')],
   winding: TANCOLS('mA', 'W'),
   cb_crm: [C('R', 'CB CRM (µΩ)', 1), C('I', 'Applied current (A)', 1), C('mV', 'Volts appeared (mV)', 2, { f: 1 })],
+  sf6: [C('dp', 'Dew point (°C)', 1, { h: 'Dew point °C<small>limit ≤ −14</small>' }), C('rh', 'RH (%)', 2, { h: 'RH %<small>ref. ≤ 2.7</small>' }), C('temp', 'Gas temp (°C)', 1), C('ppm', 'Moisture (ppm)', 0, { h: 'Moisture ppm<small>limit ≤ 1700</small>' })],
   cb_timing: [C('open1', 'tOpen TC1 (ms)', 2), C('co1', 'tClose-Open TC1 (ms)', 2), C('close', 'tClose (ms)', 2), C('open2', 'tOpen TC2 (ms)', 2), C('co2', 'tClose-Open TC2 (ms)', 2)],
   la: [C('season', 'Season', 0, { txt: 1 }), C('Ith', 'Ith (µA)', 1), C('Icorr', 'Icorr (µA)', 1), C('Itotal', 'Itotal (µA)', 1), C('IRt', 'IR top MΩ', 0), C('IRm', 'IR mid MΩ', 0), C('IRb', 'IR bottom MΩ', 0), C('IRtot', 'IR total MΩ', 0)],
   dga: [C('pos', 'Sample', 0, { txt: 1 })].concat(['H2', 'CH4', 'CO', 'CO2', 'C2H4', 'C2H6', 'C2H2'].map(x => C(x, `${chem(x)}${LIM.dga[x] ? ` (<${LIM.dga[x]})` : ''}`, 1)).concat([C('O2', 'O₂', 0), C('N2', 'N₂', 0), C('TDCG', 'TDCG (<720)', 1, { f: 1 }), C('BDV', 'BDV (>50 kV)', 0), C('H2O', 'Water ppm', 1), C('acidity', 'Acidity', 4), C('DDF', 'DDF @90 °C', 5), C('resistivity', 'Resistivity', 1)])),
@@ -109,6 +110,7 @@ export const RANKP = {
   bushing: [P('tand20', 'Corrected tan δ @20 °C', '%', 3, r => r.v.tand20), P('dTand', 'Tan δ rise since last', '%', 3, r => r.v.dTand), P('dC', 'C₁ change since last', '%', 2, r => r.v.dC, { abs: 1 })],
   winding: [P('tand20', 'Corrected tan δ @20 °C', '%', 3, r => r.v.tand20), P('dTand', 'Tan δ rise since last', '%', 3, r => r.v.dTand), P('dC', 'C change since last', '%', 2, r => r.v.dC, { abs: 1 })],
   cb_crm: [P('R', 'Contact resistance', 'µΩ', 1, r => r.v.R)],
+  sf6: [P('ppm', 'Moisture', 'ppm', 0, r => r.v.ppm), P('dp', 'Dew point', '°C', 1, r => r.v.dp), P('rh', 'Relative humidity', '%', 2, r => r.v.rh)],
   cb_timing: [P('open1', 'Trip time TC1', 'ms', 2, r => r.v.open1), P('open2', 'Trip time TC2', 'ms', 2, r => r.v.open2), P('close', 'Close time', 'ms', 2, r => r.v.close), P('co1', 'Close-Open TC1', 'ms', 2, r => r.v.co1)],
   la: [P('Icorr', 'Icorr (3rd-harmonic resistive)', 'µA', 1, r => r.v.Icorr), P('Ith', 'Ith', 'µA', 1, r => r.v.Ith), P('Itotal', 'Itotal', 'µA', 0, r => r.v.Itotal)],
   dga: [P('TDCG', 'TDCG', 'ppm', 0, r => r.v.TDCG), ...['H2', 'CH4', 'C2H4', 'C2H6', 'C2H2', 'CO', 'CO2'].map(x => P(x, chem(x), 'ppm', 1, r => r.v[x])), P('BDV', 'BDV (lowest first)', 'kV', 0, r => r.v.BDV, { asc: 1 }), P('H2O', 'Water', 'ppm', 1, r => r.v.H2O)],
@@ -126,6 +128,7 @@ export function elemHealth(t, L) {
     if (v.dTand > 0.1) s = Math.min(s, 60); if (v.dC != null && (v.dC > 10 || v.dC < -5)) s = Math.min(s, 40);
   } else if (t === 'cb_crm') { if (v.R == null) return null; s = lerp(v.R / LIM.crm[kvOf(L.unit)], [[0.8, 100], [1.0, 80], [1.2, 60], [1.5, 30], [2, 0]]); }
   else if (t === 'cb_timing') { const tr = LIM.trip[kvOf(L.unit)], op = Math.max(v.open1 ?? 0, v.open2 ?? 0); s = Math.min(lerp(op / tr, [[0.8, 100], [0.9, 90], [1, 65], [1.2, 25], [1.5, 0]]), v.close ? lerp(v.close / 150, [[0.7, 100], [0.85, 90], [1, 60], [1.5, 10], [2, 0]]) : 100); }
+  else if (t === 'sf6') { if (v.ppm == null) return null; s = lerp(v.ppm / LIM.sf6.ppm, [[0.5, 100], [0.8, 80], [1.0, 60], [1.3, 25], [1.6, 0]]); if (v.dp > LIM.sf6.dp) s = Math.min(s, 50); }
   else if (t === 'la') { if (v.Icorr == null) return null; s = lerp(v.Icorr, [[30, 100], [100, 85], [150, 65], [350, 25], [500, 0]]); }
   else if (t === 'dga') {
     if (L.pos === 'OLTC') return v.H2O != null ? lerp(v.H2O, [[20, 100], [30, 85], [40, 60], [60, 20]]) : null;
@@ -262,6 +265,7 @@ const GASCOL = { H2: '#2f6fd0', CH4: '#0f766e', C2H4: '#c2410c', C2H6: '#7c3aed'
 const CHARTP = {
   ct: [['tand20', 'Corrected tan δ @20 °C', '%', 3], ['C', 'Capacitance', 'pF', 1], ['dTand', 'Tan δ rise', '%', 3], ['dC', 'C change', '%', 2]],
   cb_crm: [['R', 'Contact resistance', 'µΩ', 1]],
+  sf6: [['ppm', 'Moisture', 'ppm', 0], ['dp', 'Dew point', '°C', 1]],
   cb_timing: [['open1', 'Trip TC1', 'ms', 1], ['open2', 'Trip TC2', 'ms', 1], ['close', 'Close', 'ms', 1], ['co1', 'Close-Open', 'ms', 1]],
   la: [['Icorr', 'Icorr', 'µA', 0], ['Ith', 'Ith', 'µA', 0], ['Itotal', 'Itotal', 'µA', 0]],
   dga: [['TDCG', 'TDCG', 'ppm', 0], ...['H2', 'CH4', 'C2H4', 'C2H6', 'C2H2', 'CO', 'CO2'].map(x => [x, chem(x), 'ppm', 1]), ['BDV', 'BDV', 'kV', 0], ['H2O', 'Water', 'ppm', 1]],
@@ -449,8 +453,8 @@ function latestTable(t, e) {
   return `<table class="t seq lt">${head}<tbody>${body}</tbody></table>`;
 }
 // latest values of sister phases side by side (same bay / unit, same design) — a cross-check, not a pass/fail rule
-const PCP = { ct: ['tand20', 'C'], bushing: ['tand20', 'C'], winding: ['tand20', 'C'], cb_crm: ['R'], cb_timing: ['open1', 'open2', 'close'], la: ['Icorr', 'Ith', 'Itotal'], dga: ['TDCG', 'H2', 'C2H2', 'CO', 'H2O', 'BDV'] };
-const PCL = { tand20: ['Corr. tan δ @20 °C', '%', 3], C: ['Capacitance', 'pF', 1], R: ['Contact resistance', 'µΩ', 1], open1: ['Trip TC1', 'ms', 2], open2: ['Trip TC2', 'ms', 2], close: ['Close', 'ms', 2], Icorr: ['Icorr', 'µA', 1], Ith: ['Ith', 'µA', 1], Itotal: ['Itotal', 'µA', 1], TDCG: ['TDCG', 'ppm', 0], H2: ['H₂', 'ppm', 1], C2H2: ['C₂H₂', 'ppm', 1], CO: ['CO', 'ppm', 0], H2O: ['Water', 'ppm', 1], BDV: ['BDV', 'kV', 0] };
+const PCP = { ct: ['tand20', 'C'], bushing: ['tand20', 'C'], winding: ['tand20', 'C'], cb_crm: ['R'], cb_timing: ['open1', 'open2', 'close'], sf6: ['ppm', 'dp'], la: ['Icorr', 'Ith', 'Itotal'], dga: ['TDCG', 'H2', 'C2H2', 'CO', 'H2O', 'BDV'] };
+const PCL = { ppm: ['SF6 moisture', 'ppm', 0], dp: ['Dew point', '°C', 1], tand20: ['Corr. tan δ @20 °C', '%', 3], C: ['Capacitance', 'pF', 1], R: ['Contact resistance', 'µΩ', 1], open1: ['Trip TC1', 'ms', 2], open2: ['Trip TC2', 'ms', 2], close: ['Close', 'ms', 2], Icorr: ['Icorr', 'µA', 1], Ith: ['Ith', 'µA', 1], Itotal: ['Itotal', 'µA', 1], TDCG: ['TDCG', 'ppm', 0], H2: ['H₂', 'ppm', 1], C2H2: ['C₂H₂', 'ppm', 1], CO: ['CO', 'ppm', 0], H2O: ['Water', 'ppm', 1], BDV: ['BDV', 'kV', 0] };
 function phaseCompare(t, U) {
   const groups = [...groupBy(U.es.filter(e => e.L && /^[RYB]$/.test(e.ph)), e => e.sub.split('|').slice(1).join('|'))].filter(([, es]) => es.length >= 2);
   if (!groups.length) return '';
@@ -807,6 +811,7 @@ function tableBars(root) {
 const BIG = {
   ct: [['tand20', 'Corrected tan δ % @20 °C', [{ y: 0.5, label: 'IEC 0.5 %', sev: 'watch' }, { y: 0.7, label: 'Circular 0.7 %', sev: 'alert' }, { y: 1.0, label: 'Replace 1.0 %', sev: 'critical' }]], ['dTand', 'Tan δ rise since previous test (%)', [{ y: 0.1, label: '0.1 %', sev: 'alert' }]], ['C', 'Capacitance (pF)', []], ['dC', 'C change since previous test (%)', [{ y: 10, label: '+10 %', sev: 'alert' }, { y: -5, label: '−5 %', sev: 'alert', lo: true }]]],
   cb_crm: [['R', 'Contact resistance (µΩ)', u => [{ y: LIM.crm[kvOf(u)], label: `Circular ${LIM.crm[kvOf(u)]} µΩ`, sev: 'alert' }]], ['I', 'Applied current (A)', []]],
+  sf6: [['ppm', 'Moisture (ppm)', [{ y: 1700, label: 'Report limit 1700 ppm', sev: 'alert' }]], ['dp', 'Dew point (°C)', [{ y: -14, label: 'Report limit −14 °C', sev: 'alert' }]], ['rh', 'Relative humidity (%)', [{ y: 2.7, label: 'Report ref. 2.7 %', sev: 'alert' }]]],
   cb_timing: [['open1', 'Trip time TC1 (ms)', u => [{ y: LIM.trip[kvOf(u)], label: `${LIM.trip[kvOf(u)]} ms`, sev: 'alert' }]], ['open2', 'Trip time TC2 (ms)', u => [{ y: LIM.trip[kvOf(u)], label: `${LIM.trip[kvOf(u)]} ms`, sev: 'alert' }]], ['close', 'Close time (ms)', [{ y: 150, label: '150 ms', sev: 'alert' }]], ['co1', 'Close-Open TC1 (ms)', []]],
   la: [['Icorr', 'Icorr — 3rd-harmonic resistive (µA)', [{ y: 150, label: '150 µA', sev: 'alert' }, { y: 350, label: '350 µA', sev: 'critical' }]], ['Ith', 'Ith (µA)', []], ['Itotal', 'Itotal (µA)', []]],
   dga: [['H2', 'H₂ (ppm)', [{ y: 100, label: '100', sev: 'watch' }]], ['CH4', 'CH₄ (ppm)', [{ y: 120, label: '120', sev: 'watch' }]], ['C2H4', 'C₂H₄ (ppm)', [{ y: 50, label: '50', sev: 'watch' }]], ['C2H2', 'C₂H₂ (ppm)', [{ y: 1, label: '1', sev: 'alert' }]], ['CO', 'CO (ppm)', [{ y: 350, label: '350', sev: 'watch' }]], ['TDCG', 'TDCG (ppm)', [{ y: 720, label: '720', sev: 'watch' }]], ['BDV', 'BDV (kV)', [{ y: 50, label: '50 kV', sev: 'alert', lo: true }]], ['H2O', 'Water (ppm)', [{ y: 20, label: '20 ppm', sev: 'alert' }]]],
@@ -846,13 +851,13 @@ export function renderElementPage(t, u, sub, mount) {
   mount.innerHTML = `
     <section class="el-hero"><div class="eh-art">${art(kind, { photo: one ? `${u}-${one.ph}` : u, alt: T.name })}</div>
       <div class="eh-body"><div class="eyebrow">${esc(T.name)} · ${isTF(u) ? esc(DB.site.units[u].rating) : `${kvOf(u)} kV bay`} · circular Sr ${sr}</div>
-        <h1>${esc(unitName(u, true))}${title ? `<span class="h1-sub">${esc(title)}</span>` : ''}</h1>${['cb_crm', 'cb_timing'].includes(t) && cbInfo(u) ? `<div class="row-flex"><span class="el-sr">CB ${esc(cbInfo(u).type)} · Sr no. ${esc(cbInfo(u).serial)} · ${esc(cbInfo(u).operation)} · mfg ${cbInfo(u).year}</span></div>` : ''}${t === 'ct' && ctInfo(u) && one?.ph && ctSerial(u, one.ph) ? `<div class="row-flex"><span class="el-sr">CT Mehru 245 kV · Sr no. ${esc(ctSerial(u, one.ph))} · mfg ${ctInfo(u).year}</span></div>` : ''}
+        <h1>${esc(unitName(u, true))}${title ? `<span class="h1-sub">${esc(title)}</span>` : ''}</h1>${['cb_crm', 'cb_timing', 'sf6'].includes(t) && cbInfo(u) ? `<div class="row-flex"><span class="el-sr">CB ${esc(cbInfo(u).type)} · Sr no. ${esc(cbInfo(u).serial)} · ${esc(cbInfo(u).operation)} · mfg ${cbInfo(u).year}</span></div>` : ''}${t === 'ct' && ctInfo(u) && one?.ph && ctSerial(u, one.ph) ? `<div class="row-flex"><span class="el-sr">CT Mehru 245 kV · Sr no. ${esc(ctSerial(u, one.ph))} · mfg ${ctInfo(u).year}</span></div>` : ''}
         <p class="lede">${one ? `An independent unit with its own history and health, judged only against the MSETCL circular and industry standards.` : isPU ? `The ${sub}-phase single-phase unit of ${esc(unitName(u))} — ${es.length} ${NOUN[t][1]}, each monitored on its own.` : `${U.es.length} ${NOUN[t][1]} — each monitored on its own. Open a ${pus[0][0] !== null ? 'phase unit' : NOUN[t][0]} to see it alone.`}</p>
         <div class="row-flex mt">${circularBtn(sr, 'Circular scan')}<button class="btn" data-norms>${IC.standards}Norms & standards</button><a class="btn" href="#/test/${t}">${IC.arrow} All ${NOUN[t][1]}</a></div>
         <div class="row-flex mt">${shareButtons(u, isPU ? sub : one && one.ph !== '-' && one.ph !== 'N' ? one.ph : null)}</div></div></section>
     ${tabs}
     ${SC_T.includes(t) ? summaryBar(t, u, es) : `<div class="ph-cards">${stats}</div>`}
-    ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? '' : `<span class="el-sr">never tested · due ${fmtDate(codDue(t, u))}</span>`}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button></div>
+    ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? '' : `<span class="el-sr">never tested · due ${fmtDate(codDue(t, u))}</span>`}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button></div>
       ${SC_T.includes(t) ? scoreCard(t, u, e) + `<details class="el-hist" ${one ? 'open' : ''}><summary><span class="eh-on">▾ History</span><span class="eh-off">▴ Hide history</span><span class="dim">${e.rows.length} rows · all readings and graphs</span></summary>` : ''}
       <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${seqTable(t, e, false)}</div></div>
       <div class="grid g2 mt">${charts(e, one ? null : 2)}</div>${SC_T.includes(t) ? '</details>' : ''}</section>`).join('')}
@@ -863,7 +868,7 @@ export function renderElementPage(t, u, sub, mount) {
   const drawBig = (cv) => { Chart.getChart(cv)?.destroy(); const e = es.find(x => x.sub === cv.dataset.e); const def = big.find(b => b[0] === cv.dataset.k); if (!def) return; const lim = typeof def[2] === 'function' ? def[2](u) : def[2];
     const key = cv.dataset.k, mk = (rs) => rs.filter(r => r.v[key] != null).map(r => ({ x: r.date, y: +r.v[key].toFixed(4), meta: r.season || (r.v.temp != null ? `${r.v.temp} °C` : r.pos || '') }));
     const mainTank = t === 'dga' && !e.sub.endsWith('OLTC');
-    const col = e.ph !== '-' && ['ct', 'cb_crm', 'cb_timing', 'la', 'bushing'].includes(t) ? colors[e.ph] : '#1a6fc2';
+    const col = e.ph !== '-' && ['ct', 'cb_crm', 'cb_timing', 'sf6', 'la', 'bushing'].includes(t) ? colors[e.ph] : '#1a6fc2';
     const series = mainTank ? [['Top', '#2f6fd0'], ['Bottom', '#a16207']].map(([p, c]) => ({ label: `${p} sample`, color: c, points: mk(e.done.filter(r => r.pos === p)) })).filter(x => x.points.length) : [{ label: fullName(t, u, e.sub), color: col, points: mk(e.done) }];
     if (!series.length || !series[0].points.length) { cv.parentElement.innerHTML = '<div class="empty">No readings</div>'; return; }
     const c = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim(); const sc = { alert: c('--alert'), critical: c('--crit'), watch: c('--watch') };
@@ -881,7 +886,7 @@ export function renderElementPage(t, u, sub, mount) {
 }
 
 // ------------------------------------------------------------------ FY targets page
-const FREQ_TXT = { ct: '400 kV every 2 years · 220 kV every year', bushing: 'every year', winding: 'every 2 years', dga: 'half-yearly (2 per year)', la: 'pre- & post-monsoon (2 per year)', cb_crm: 'every 2 years', cb_timing: 'every 2 years' };
+const FREQ_TXT = { ct: '400 kV every 2 years · 220 kV every year', bushing: 'every year', winding: 'every 2 years', dga: 'half-yearly (2 per year)', la: 'pre- & post-monsoon (2 per year)', cb_crm: 'every 2 years', cb_timing: 'every 2 years', sf6: 'every 2 years' };
 export function targetsPage(mount, focusT) {
   const fyC = curFY(), fyN = nextFY(), adm = isAdmin(), TG = targets();
   const cards = Object.values(TESTS).map(T => {

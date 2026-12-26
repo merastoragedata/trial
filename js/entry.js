@@ -4,13 +4,13 @@
 // plausible range, jump from the last test), and the calculated columns are worked out live exactly as the
 // sheet does: corrected tan δ (temperature factor from the sheet's own table), tan δ rise, change in C,
 // CRM millivolts, DGA TDCG; with the circular's colour and the next due date.
-import { DB, TESTS, KEY, fmt, fmtDate, unitName, isTF } from './data.js?v=20261226.0946';
-import { COLS, cellSev, fullName, model } from './results.js?v=20261226.0946';
-import { dueFrom } from './rules.js?v=20261226.0946';
-import { makeK } from './edit.js?v=20261226.0946';
-import { esc, $, $$, modal } from './ui.js?v=20261226.0946';
-import { LIVE, onLive, signIn, signOut, canEnter, saveResults, outbox, syncNow, setOwnServiceUrl } from './live.js?v=20261226.0946';
-import { sessionOf } from './sheetparse.js?v=20261226.0946';
+import { DB, TESTS, KEY, fmt, fmtDate, unitName, isTF } from './data.js?v=20261226.1013';
+import { COLS, cellSev, fullName, model } from './results.js?v=20261226.1013';
+import { dueFrom } from './rules.js?v=20261226.1013';
+import { makeK } from './edit.js?v=20261226.1013';
+import { esc, $, $$, modal } from './ui.js?v=20261226.1013';
+import { LIVE, onLive, signIn, signOut, canEnter, saveResults, outbox, syncNow, setOwnServiceUrl } from './live.js?v=20261226.1013';
+import { sessionOf } from './sheetparse.js?v=20261226.1013';
 
 const RANGE = {   // [hard min, hard max, usual min, usual max]
   C: [1, 200000, 50, 60000], tand: [0, 10, 0.05, 1.5], U: [0.5, 12, 2, 10.5], I: [0, 1e7, 0, 1e6], phi: [45, 90.5, 85, 90.2], P: [0, 1e7, 0, 1e6], F: [40, 60, 49, 51], temp: [0, 80, 10, 60],
@@ -19,7 +19,7 @@ const RANGE = {   // [hard min, hard max, usual min, usual max]
   H2: [0, 1e5, 0, 100], CH4: [0, 1e5, 0, 120], CO: [0, 1e5, 0, 350], CO2: [0, 1e6, 0, 2500], C2H4: [0, 1e5, 0, 50], C2H6: [0, 1e5, 0, 65], C2H2: [0, 1e5, 0, 1], O2: [0, 1e6, 0, 40000], N2: [0, 1e6, 0, 90000],
   TGC: [0, 100, 0, 15], BDV: [0, 150, 50, 100], H2O: [0, 500, 0, 20], acidity: [0, 2, 0, 0.1], DDF: [0, 2, 0, 0.1], resistivity: [0, 1e6, 1, 1e5],
 };
-const CALC = { ct: ['tand20', 'dTand', 'dC'], bushing: ['tand20', 'dTand', 'dC'], winding: ['tand20', 'dTand', 'dC'], cb_crm: ['mV'], dga: ['TDCG'], cb_timing: [], la: [] };
+const CALC = { ct: ['tand20', 'dTand', 'dC'], bushing: ['tand20', 'dTand', 'dC'], winding: ['tand20', 'dTand', 'dC'], cb_crm: ['mV'], dga: ['TDCG'], cb_timing: [], sf6: [], la: [] };
 const MODES = ['UST', 'GST', 'GSTg'];
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const seasonOf = (d) => { const m = +d.slice(5, 7); return m >= 3 && m <= 6 ? 'Pre Monsoon' : 'Post Monsoon'; };
@@ -84,7 +84,7 @@ export function entryPage(mount, q, heroHead, setCrumbs) {
   const es = sisters(t, u, sub), K = makeK(DB.site.tempCorrection);
   const cols = COLS[t].filter(c => !c.f && !c.txt), calc = CALC[t];
   const S = { t, u, date: today(), mode: 'UST', season: seasonOf(today()), sel: new Set(es.filter(e => !sub || e.sub === sub || !isTF(u) || ['bushing', 'winding', 'dga'].includes(t)).map(e => e.sub)), vals: {}, rem: {} };
-  if (sub && !isTF(u) && ['ct', 'cb_crm', 'cb_timing', 'la'].includes(t)) es.forEach(e => S.sel.add(e.sub));   // a bay: all three phases are usually tested together
+  if (sub && !isTF(u) && ['ct', 'cb_crm', 'cb_timing', 'sf6', 'la'].includes(t)) es.forEach(e => S.sel.add(e.sub));   // a bay: all three phases are usually tested together
   if (S.sel.size === 0) es.forEach(e => S.sel.add(e.sub));
   const lastDone = Object.fromEntries(es.map(e => [e.sub, e.done.filter(r => (r.tv || 10) === 10).at(-1) || null]));
 

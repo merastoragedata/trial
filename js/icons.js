@@ -28,6 +28,7 @@ export const IC = {
   dga: s('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/>'),
   ct: s('<circle cx="12" cy="12" r="6"/><path d="M2 12h20"/>'),
   cb_crm: s('<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M12 2v5M12 17v5"/><path d="M10 12h4"/>'),
+  sf6: s('<path d="M12 3c3 4.2 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5.8 5-10z"/><path d="M10 14.5a2 2 0 0 0 2 2"/>'),
   cb_timing: s('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'),
   la: s('<path d="M12 2v5"/><rect x="8" y="7" width="8" height="10" rx="1"/><path d="M12 9.5l-1.5 3h3l-1.5 3"/><path d="M12 17v2M8 21h8M10 23h4"/>'),
   norms: s('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h7M9 8h3"/>'),

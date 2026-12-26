@@ -1,6 +1,6 @@
 // Engineering rule engine. Every finding records its basis (MSETCL circular Sr./clause
 // or an industry reference) so the reasoning stays auditable.
-import { DB, recs, groupBy, years, kvOf, unitName, addMonths, TESTS, fmt, isTF, done, toDate, codOf, population, ELEM } from './data.js?v=20261226.0946';
+import { DB, recs, groupBy, years, kvOf, unitName, addMonths, TESTS, fmt, isTF, done, toDate, codOf, population, ELEM } from './data.js?v=20261226.1013';
 
 export const SEV = { critical: 4, alert: 3, watch: 2, info: 1, ok: 0, none: -1 };
 export const SEV_LABEL = { critical: 'Priority action', alert: 'Planned action', watch: 'Monitor', info: 'Info', ok: 'Healthy', none: 'No data' };
@@ -8,6 +8,7 @@ export const SEV_LABEL = { critical: 'Priority action', alert: 'Planned action',
 const LIM = {
   tand: 0.7, tandHard: 1.0, rise: 0.1, cLo: -5, cHi: 10,
   crm: { 400: 50, 220: 100 }, trip: { 400: 25, 220: 35 }, close: 150,
+  sf6: { dp: -14, ppm: 1700, rh: 2.7 },   // test-report reference limits (circular 06961 Sr 31 sets 2 years, no limit)
   la: { normal: 150, replace: 350 },
   dga: { H2: 100, CH4: 120, CO: 350, CO2: 2500, C2H4: 50, C2H6: 65, C2H2: 1, TDCG: 720 },
 };
@@ -28,7 +29,7 @@ const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.leng
 const pctChange = (a, b) => (b - a) / a * 100;
 // full name of a measured element, e.g. "ICT1, Yph, LV Bushing 3.1" · "Bay 404, Rph, CT"
 export const shortUnit = (u) => unitName(u);
-const PART = { ct: 'CT', la: 'LA', cb_crm: 'CB pole', cb_timing: 'CB pole' };
+const PART = { ct: 'CT', la: 'LA', cb_crm: 'CB pole', cb_timing: 'CB pole', sf6: 'CB pole' };
 const label = (r) => {
   const ph = /^[RYB]$/.test(r.ph) ? r.ph + 'ph' : '';
   const part = r.t === 'bushing' ? (r.ph === 'N' ? 'Neutral Bushing' : r.pos ? (r.pos.startsWith('LV-') ? `LV Bushing ${r.pos.slice(3)}` : `${r.pos} Bushing`) : 'Bushing')
@@ -88,6 +89,29 @@ function windingCross() {
 }
 
 // ---------------------------------------------------------------- breakers
+// SF6 dew point: judged on the test report's reference limits (circular 06961 Sr 31 sets 2 years only).
+function sf6() {
+  const all = recsOK('sf6').filter(r => r.v.ppm != null || r.v.dp != null), L = LIM.sf6;
+  mark(all.map(r => r.id), 'ok');
+  for (const r of all) {
+    if (r.v.ppm > L.ppm || r.v.dp > L.dp) add({ t: 'sf6', unit: r.unit, ph: r.ph, date: r.date, sev: 'alert', recIds: [r.id], where: label(r),
+      title: `SF6 moisture ${fmt(r.v.ppm, 0)} ppm · dew point ${fmt(r.v.dp, 1)} °C beyond report limit`, detail: `Limits: ≤ ${L.ppm} ppm, ≤ ${L.dp} °C.`, action: 'Leak check, replace / regenerate the filter or treat the gas; re-test.', basis: 'Test-report limits (Sr 31 interval)' });
+  }
+  // latest reading per pole, then a bay whose wettest phase is ≥ 1.45 × its driest (still within limit)
+  const lat = [...groupBy(all.filter(r => r.v.ppm != null), r => r.unit + '|' + r.ph).values()].map(g => g.sort((a, b) => a.date.localeCompare(b.date)).at(-1));
+  for (const [u, rs] of groupBy(lat, r => r.unit)) {
+    if (rs.length < 3) continue;
+    const s2 = [...rs].sort((a, b) => b.v.ppm - a.v.ppm), hi = s2[0], lo = s2[s2.length - 1];
+    if (hi.v.ppm / lo.v.ppm >= 1.45 || hi.v.ppm >= 0.25 * L.ppm) {
+      mark([hi.id], 'watch');
+      add({ t: 'sf6', unit: u, ph: hi.ph, date: hi.date, sev: 'watch', recIds: [hi.id], where: unitName(u, true),
+        title: hi.v.ppm >= 0.25 * L.ppm ? `Highest SF6 moisture in the yard: ${hi.ph}-ph ${fmt(hi.v.ppm, 0)} ppm (RH ${fmt(hi.v.rh, 2)} %)` : `SF6 phase imbalance: ${hi.ph}-ph ${fmt(hi.v.ppm, 0)} ppm vs ${lo.ph}-ph ${fmt(lo.v.ppm, 0)} ppm`,
+        detail: `Poles ${rs.map(r => `${r.ph} ${fmt(r.v.ppm, 0)}`).join(' · ')} ppm; all within ${L.ppm} ppm (${Math.round(hi.v.ppm / L.ppm * 100)} % of limit).`,
+        action: 'No corrective action; re-check this bay earlier than the 2-year cycle to confirm the trend.', basis: 'Trend watch' });
+    }
+  }
+  all.filter(r => r.rem).forEach(r => add({ t: 'sf6', unit: r.unit, ph: r.ph, date: r.date, sev: 'info', recIds: [r.id], where: label(r), title: 'Report entry to verify', detail: r.rem, action: 'Check against the instrument printout / nameplate.', basis: 'Data quality' }));
+}
 function crm() {
   const all = recsOK('cb_crm');
   const byKv = groupBy(all.filter(r => r.v.R != null), r => kvOf(r.unit));
@@ -252,8 +276,8 @@ function tankDiff() {
 // (all phases / sampling points of one campaign count together). Components that
 // were missed in the latest campaign are reported as "lagging" instead of getting
 // their own due date. LA follows the circular's pre- / post-monsoon windows.
-const MONTHS = { bushing: 12, winding: 24, dga: 6, cb_crm: 24, cb_timing: 24 };
-const SUBKEY = { bushing: r => `${r.pos} ${r.ph}`, winding: r => `${r.ph}-ph`, dga: r => `${r.ph !== '-' ? r.ph + '-ph ' : ''}${r.pos}`, ct: r => `${r.ph}-ph`, cb_crm: r => `${r.ph}-ph`, cb_timing: r => `${r.ph}-ph`, la: r => `${r.ph}-ph` };
+const MONTHS = { bushing: 12, winding: 24, dga: 6, cb_crm: 24, cb_timing: 24, sf6: 24 };
+const SUBKEY = { bushing: r => `${r.pos} ${r.ph}`, winding: r => `${r.ph}-ph`, dga: r => `${r.ph !== '-' ? r.ph + '-ph ' : ''}${r.pos}`, ct: r => `${r.ph}-ph`, cb_crm: r => `${r.ph}-ph`, cb_timing: r => `${r.ph}-ph`, sf6: r => `${r.ph}-ph`, la: r => `${r.ph}-ph` };
 export function laWindow(iso) {             // returns [season just done, due date of next season]
   const d = toDate(iso), y = d.getFullYear(), m = d.getMonth() + 1;
   if (m >= 3 && m <= 7) return ['Pre-monsoon', new Date(y, 10, 30)];            // next: post-monsoon by 30 Nov
@@ -262,7 +286,7 @@ export function laWindow(iso) {             // returns [season just done, due da
 // ---- the one due-date engine (every page uses these) ----------------------------------------------
 // Exactly the diagnostic sheet's rule: next due = latest row date of the element (a dated attempt such
 // as "Rain! couldn't be tested" counts, as in the sheet) + a fixed number of days per test.
-const DAYS = { bushing: 365, winding: 730, cb_crm: 730, cb_timing: 728, dga: 182, la: 182 };
+const DAYS = { bushing: 365, winding: 730, cb_crm: 730, cb_timing: 728, sf6: 730, dga: 182, la: 182 };
 /** Interval in days, as the sheet adds it (CT: 400 kV 364 × 2, 220 kV 364). */
 export const intervalDays = (t, u) => t === 'ct' ? (kvOf(u) === 220 ? 364 : 728) : DAYS[t];
 /** Interval in months (for wording and FY planning). */
@@ -320,7 +344,7 @@ export function run() {
   tandSeries('bushing', r => `${r.unit}|${r.pos}|${r.ph}`, { metric: 'tand20', metricLabel: 'corrected tan δ @20 °C', basis: 'MSETCL Sr 1', hard: LIM.tandHard, hardAction: 'Replace bushing immediately (circular Sr 1 cl.5).', overAction: 'Follow-up measurement for next two quarters; replacement on rate of change.', rate: true, cWatch: true });
   tandSeries('winding', r => `${r.unit}|${r.ph}|${r.acting}`, { metric: 'tand20', metricLabel: 'tan δ at 20 °C', basis: 'MSETCL Sr 3', overAction: 'Decide with transformer test results & oil test results — S.E. TCC & S.E. EHV (O&M) jointly.', watchAbs: 0.5, watchStd: 'IEEE C57.152 new-unit 0.5 %', doubling: true });
   tandSeries('ct', r => `${r.unit}|${r.ph}`, { metric: 'tand20', metricLabel: 'corrected tan δ @20 °C', basis: 'MSETCL Sr 18/19', hard: LIM.tandHard, hardAction: 'Industry practice: replace CT at ≥ 1.0 % (CEA/POWERGRID); circular: follow-up two quarters.', overAction: 'Follow-up measurement for next two quarters; decide on rate of change & oil DGA.', rate: true, watchAbs: 0.5, watchStd: 'IEC 61869-1 routine 0.5 %' });
-  windingCross(); crm(); timing(); la(); dga(); tankDiff(); oltcRule();
+  windingCross(); crm(); timing(); sf6(); la(); dga(); tankDiff(); oltcRule();
   FINDINGS.sort((a, b) => SEV[b.sev] - SEV[a.sev] || b.date.localeCompare(a.date));
   return FINDINGS;
 }
