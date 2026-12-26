@@ -5,8 +5,8 @@
 //    appears here within seconds, and a result added here is in the sheet at once
 //  - sign-in with the EPM user ID and password (same accounts as the energy-audit portal)
 //  - results saved while the service cannot be reached wait in an outbox in this browser and are sent later
-import { DB, refresh } from './data.js?v=20261226.1620';
-import { parseSheet, parseK } from './sheetparse.js?v=20261226.1620';
+import { DB, refresh } from './data.js?v=20261226.1650';
+import { parseSheet, parseK } from './sheetparse.js?v=20261226.1650';
 
 const SUPA = { url: 'https://vjakvbaxkspozyplpnan.supabase.co', key: 'sb_publishable_qVSvP7DYEKpgP_YcfKvszQ_42Q_r5jE' };
 const K_URL = 'diag-svc-url', K_TOK = 'diag-token', K_USER = 'diag-user', K_OUT = 'diag-outbox', K_GRID = 'diag-grids-v1';
@@ -112,6 +112,12 @@ export function signOut(expired) {
 }
 export const canEnter = () => !!LIVE.user && LIVE.user.role !== 'Viewer';
 
+/** Any signed-in service action (meta, upload, unfile); merges the returned tabs. */
+export async function svc(action, body = {}) {
+  const r = await call(action, { ...body, since: LIVE.stamps });
+  if (r.grids && Object.keys(r.grids).length) { Object.assign(LIVE.grids, r.grids); LIVE.stamps = r.stamps || LIVE.stamps; LS.set(K_GRID, { grids: LIVE.grids, stamps: LIVE.stamps }); apply(); emit('data'); }
+  return r;
+}
 // ------------------------------------------------------------------ saving results
 export const outbox = () => LS.get(K_OUT, []);
 /** entries: [{test, unit, ph, pos, acting, mode, season, date, v:{}, rem}] → sheet. */
@@ -122,7 +128,8 @@ export async function saveResults(entries) {
     return r;
   } catch (e) {
     if (/Failed to fetch|NetworkError|Load failed|not connected/i.test(e.message)) {
-      LS.set(K_OUT, [...outbox(), ...entries.map(x => ({ ...x, queued: new Date().toISOString() }))]); emit('tick');
+      const ids = new Set(entries.map(x => x.did).filter(Boolean));
+      LS.set(K_OUT, [...outbox().filter(x => !x.did || !ids.has(x.did)), ...entries.map(x => ({ ...x, queued: new Date().toISOString() }))]); emit('tick');
       return { ok: false, queued: true, error: 'The sheet could not be reached. The results are kept in this browser and will be sent automatically when the connection is back.' };
     }
     throw e;

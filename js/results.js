@@ -1,22 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1620';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1620';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1620';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1620';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1620';
-import { art } from './art.js?v=20261226.1620';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1620';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1620';
-import { dgaAnalysis } from './dga.js?v=20261226.1620';
-import { shareButtons, wireShare } from './report.js?v=20261226.1620';
-import { sapSection, sapChip } from './sap.js?v=20261226.1620';
-import { IC } from './icons.js?v=20261226.1620';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1620';
-import { literature, wireLiterature } from './litbook.js?v=20261226.1620';
-import { WORKS } from './works.js?v=20261226.1620';
-import { resetOf } from './resets.js?v=20261226.1620';
+import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1650';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1650';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1650';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1650';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1650';
+import { art } from './art.js?v=20261226.1650';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1650';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1650';
+import { dgaAnalysis } from './dga.js?v=20261226.1650';
+import { shareButtons, wireShare } from './report.js?v=20261226.1650';
+import { sapSection, sapChip } from './sap.js?v=20261226.1650';
+import { IC } from './icons.js?v=20261226.1650';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1650';
+import { literature, wireLiterature } from './litbook.js?v=20261226.1650';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20261226.1650';
+import { WORKS } from './works.js?v=20261226.1650';
+import { resetOf } from './resets.js?v=20261226.1650';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -80,6 +81,9 @@ export function cellSev(t, k, v, r) {
     case 'R': return v > LIM.crm[kv] ? 'alert' : 'ok';
     case 'open1': case 'open2': return v > LIM.trip[kv] ? 'alert' : v > LIM.trip[kv] * 0.92 ? 'watch' : 'ok';
     case 'close': return v > 150 ? 'alert' : v > 130 ? 'watch' : 'ok';
+    case 'dp': return t === 'sf6' ? (v > LIM.sf6.dp ? 'alert' : v > LIM.sf6.dp - 8 ? 'watch' : 'ok') : '';
+    case 'ppm': return t === 'sf6' ? (v > LIM.sf6.ppm ? 'alert' : v > LIM.sf6.ppm * 0.8 ? 'watch' : 'ok') : '';
+    case 'rh': return t === 'sf6' ? (v > LIM.sf6.rh ? 'alert' : 'ok') : '';
     case 'Icorr': return g(v, [[350, 'critical'], [150, 'alert']]);
     case 'BDV': return v < (oltc ? 40 : 50) ? 'alert' : !oltc && v < 60 ? 'watch' : 'ok';
     case 'H2O': return oltc ? (v > 40 ? 'watch' : 'ok') : v > 20 ? 'alert' : v > 15 ? 'watch' : 'ok';
@@ -423,7 +427,7 @@ export function wireInteractive(root) {
     const gl = ev.target.closest('[data-gl]');
     if (gl) { ev.preventDefault(); ev.stopPropagation(); const el = gl.closest('.el, .el-sec'); const on = !el.classList.contains('gx-local'); el.classList.toggle('gx-local', on); gl.classList.toggle('on', on); gl.innerHTML = `${IC.trend} ${on ? 'Hide graph' : 'Graph'}`; return; }
     const mi = ev.target.closest('[data-mi]');
-    if (mi) { ev.preventDefault(); ev.stopPropagation(); const tp = mi.closest('.el')?.querySelector('template.el-info'); if (tp) modal(tp.dataset.title, tp.innerHTML); return; }
+    if (mi) { ev.preventDefault(); ev.stopPropagation(); const tp = mi.closest('.el')?.querySelector('template.el-info'); if (tp) modal(tp.dataset.title, tp.innerHTML, (bg) => wireDetailChips(bg || document.querySelector('.modal-bg:last-of-type'))); return; }
     const sx = ev.target.closest('[data-seqx]');
     if (sx) { ev.stopPropagation(); ev.preventDefault(); const tb = sx.closest('.el-tbl') || sx.closest('.el')?.querySelector('.el-tbl'); if (tb) { tb.classList.toggle('full'); sx.closest('.el')?.classList.toggle('el-full', tb.classList.contains('full')); } return; }
     const xt = ev.target.closest('[data-xtoggle]');
@@ -629,7 +633,7 @@ function elInfo(t, e, sch) {
   const body = `<div class="inf2">
     <div class="i2-hero ph-${e.ph}">${e.ph !== '-' ? phase(e.ph) : ''}<div class="i2-n"><b>${esc(fullName(t, e.u, e.sub))}</b><span>${[TESTS[t].name, isTF(e.u) ? DB.site.units[e.u]?.rating : bayTitle(e.u)].filter(Boolean).map(esc).join(' · ')}</span></div><span class="pill s-${st}">${esc(SEV_LABEL[st] || st)}</span></div>
     <div class="i2-kpi">${tile('Last test', L ? dt2(L.date) : 'never', L?.ses ? 'session ' + esc(L.ses) : '')}${tile('Next due', oltcHeld(t, e.sub) ? heldTxt() : dueTxt(sch), '')}${tile('Tests on record', String(nT), e.done[0] ? 'since ' + fmtDate(e.done[0].date) : '')}${tile('Commissioned', codOf(e.u) ? dt2(codOf(e.u)) : '—', '')}</div>
-    ${idn ? `<dl class="i2-id">${idn}</dl>` : ''}
+    <div class="i2-det"><h4 class="i2-h">Equipment details <span class="dim">tap a value to change it · shared with every device</span></h4>${detailChips(t, e.u, e.sub)}${['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? `<div class="i2-sap">${sapChip(t, e.u, e.ph)}</div>` : ''}</div>
     ${L ? `<h4 class="i2-h">Latest test · ${fmtDate(L.date)}${L.pos ? ' · ' + esc(L.pos) + ' sample' : ''}${L.mode ? ' · ' + esc(L.mode) : ''} <span class="dim">all readings</span></h4><div class="i2-g">${cols.map(rd).join('')}</div>${L.rem ? `<div class="i2-rem"><span>Remarks</span>${esc(L.rem)}</div>` : ''}` : '<div class="empty">No test on record yet.</div>'}
     ${hx}</div>`;
   return `<template class="el-info" data-title="${esc(fullName(t, e.u, e.sub, false, true))}">${body}</template>`;
@@ -1078,12 +1082,14 @@ export function renderElementPage(t, u, sub, mount) {
     ${tabs}
     ${SC_T.includes(t) ? summaryBar(t, u, es) : `<div class="ph-cards">${stats}</div>`}
     ${es.map(e => `<section class="el-sec el" data-ph="${e.ph}" ${SC_T.includes(t) ? 'data-sc' : ''}><div class="row-flex"><h2 style="margin:0">${e.ph !== '-' ? phase(e.ph) : ''} ${esc(fullName(t, u, e.sub))}</h2>${hChip(e.health)}${['ct', 'la', 'cb_crm', 'cb_timing', 'sf6'].includes(t) ? sapChip(t, u, e.ph) : ''}${t === 'bushing' ? bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk) : ''}${e.L ? '' : `<span class="el-sr">never tested · due ${fmtDate(codDue(t, u))}</span>`}${!one ? `<a class="btn sm" href="${elHref(t, u, e.sub)}">Open this ${NOUN[t][0]} only ${IC.arrow}</a>` : ''}<button class="gl-btn" data-gl title="Show the graphs of this element only (until the page is reloaded)">${IC.trend} Graph</button></div>
+      <div class="el-det">${detailChips(t, u, e.sub, { compact: true })}</div>
       ${SC_T.includes(t) ? scoreCard(t, u, e) + `<details class="el-hist" ${one ? 'open' : ''}><summary><span class="eh-on">▾ History</span><span class="eh-off">▴ Hide history</span><span class="dim">${e.rows.length} rows · all readings and graphs</span></summary>` : ''}
       <div class="card mt"><div class="card-h"><h3>Test results</h3><span class="sub">click a column header to sort</span><div class="sp"></div><span class="note">${e.rows.length} rows</span></div><div class="tbl-wrap">${dgaSplit(t, e, false) || seqTable(t, e, false)}</div></div>
       <div class="grid g2 mt">${charts(e, one ? null : 2)}</div>${SC_T.includes(t) ? '</details>' : ''}${historyCard(t, e)}</section>`).join('')}
     ${findingsSection([t], u, isPU ? sub : one && /^[RYB]$/.test(one.ph) ? one.ph : null)}
     ${dgaPanels}`;
   $$('[data-norms]', mount).forEach(b => b.onclick = () => openNorms(t));
+  wireDetailChips(mount);
   if (SC_T.includes(t)) tableBars(mount);
   const drawBig = (cv) => { Chart.getChart(cv)?.destroy(); const e = es.find(x => x.sub === cv.dataset.e); const def = big.find(b => b[0] === cv.dataset.k); if (!def) return; const lim = typeof def[2] === 'function' ? def[2](u) : def[2];
     const key = cv.dataset.k, mk = (rs) => rs.filter(r => r.v[key] != null).map(r => ({ x: r.date, y: +r.v[key].toFixed(4), meta: r.season || (r.v.temp != null ? `${r.v.temp} °C` : r.pos || '') }));

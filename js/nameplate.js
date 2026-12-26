@@ -1,8 +1,10 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20261226.1620';
-import { esc, $, $$ } from './ui.js?v=20261226.1620';
-import { IC } from './icons.js?v=20261226.1620';
+import { DB, isTF, unitName } from './data.js?v=20261226.1650';
+import { esc, $, $$ } from './ui.js?v=20261226.1650';
+import { IC } from './icons.js?v=20261226.1650';
+import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20261226.1650';
+export { metaOf };
 
 let NP = null;
 export async function loadNameplates() {
@@ -30,22 +32,60 @@ export function bushingSrChip(u, sub, sheetMk) {
 }
 /** Circuit-breaker nameplate data of a bay (type, serial, year, operation), or null. */
 export const cbInfo = (u) => CBN?.bays?.[u] || null;
-/** Collapsed section on a bay page: recreated CB nameplate with the type's full rating. */
+/** Plate made from the equipment details (for equipment whose real plate is not recreated yet). */
+export function genericPlate(D, what = '') {
+  const L = { make: 'MAKE', type: 'TYPE', serial: 'SERIAL No.', year: 'YEAR OF MFG.', operation: 'OPERATION', kv: 'RATED VOLTAGE' };
+  return `<div class="np-plate cbp gp"><div class="plate-screws"></div><div class="cbp-t">${esc((D.vals.make || 'NAMEPLATE').toUpperCase())}</div><div class="np-sub c">${esc(D.label.toUpperCase())}${what ? ' · ' + esc(what.toUpperCase()) : ''}</div>
+    <div class="cbp-rows">${D.fields.map(([f]) => `<div class="cbp-r"><span class="cbp-k">${L[f] || f.toUpperCase()}</span><span class="cbp-u"></span><span class="cbp-v">${esc(D.vals[f] || '—')}</span></div>`).join('')}</div>
+    <div class="cbp-f">made from the details on the portal · upload the plate photo to check it</div></div>`;
+}
+/** Exact recreation of the GE SF6 breaker plate (layout, wording and order as on the site plates). */
+const GE_LOGO = `<svg class="cbp-logo" viewBox="0 0 100 100" aria-label="GE"><circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  <text x="50" y="64" text-anchor="middle" font-family="'Brush Script MT','Segoe Script',cursive" font-size="40" font-style="italic" fill="currentColor">GE</text></svg>`;
+function cbRows(B) {
+  const T = B.type, hv = B.kv >= 400, mgo = /MGO/.test(T), sp = Object.fromEntries((CBN.types[T] || []).map(([k, v]) => [k, v]));
+  const n = (k, d) => String(sp[k] ?? d).replace(/\s*(kV rms|kV peak|kV|kAp|kA rms|kA|A|Hz|s|MPa \(abs\)|kg)$/, '');
+  const ind = 1;
+  const R = [['BREAKER SERIAL NUMBER', '', B.serial, 0, 'sr'], ['RATED VOLTAGE', 'kV', n('Rated Voltage')], ['NORMAL CURRENT', 'A', n('Normal Current')], ['FREQUENCY', 'Hz', n('Frequency')]];
+  if (hv) R.push(['POWER FREQUENCY WITHSTAND VOLTAGE', null], ['ACROSS OPEN CONTACTS', 'kV rms', n('Power Frequency Withstand Voltage - Across Open Contacts'), 2], ['TO EARTH', 'kV rms', n('Power Frequency Withstand Voltage - To Earth'), 2],
+    ['LIGHTNING IMPULSE WITHSTAND VOLTAGE', 'kV peak', n('Lightning Impulse Withstand Voltage')], ['SWITCHING SURGE WITHSTAND VOLTAGE', 'kV peak', n('Switching Surge Withstand Voltage')]);
+  else R.push(['POWER FREQUENCY WITHSTAND VOLTAGE', 'kV rms', n('Power Frequency Withstand Voltage')], ['LIGHTNING IMPULSE WITHSTAND VOLTAGE', 'kV peak', n('Lightning Impulse Withstand Voltage')]);
+  R.push(['FIRST - POLE - TO - CLEAR FACTOR', '', n('First Pole to Clear Factor')], ['SHORT - TIME WITHSTAND CURRENT', 'kA', n('Short Time Withstand Current')], ['DURATION OF SHORT CIRCUIT', 's', n('Duration of Short Circuit')],
+    ['SHORT - CIRCUIT BREAKING CURRENT', null], ['SYMMETRICAL', 'kA', n('Short Circuit Breaking Current - Symmetrical'), ind], ['ASYMMETRICAL', 'kA', n('Short Circuit Breaking Current - Asymmetrical'), ind],
+    ['SHORT - CIRCUIT MAKING CURRENT', 'kAp', n('Short Circuit Making Current')], ['OUT - OF - PHASE BREAKING CURRENT', hv ? 'kA rms' : 'kA', n('Out-of-Phase Breaking Current')], ['LINE CHARGING BREAKING CURRENT', 'A', n('Line Charging Breaking Current')]);
+  if (mgo) R.push(['SINGLE CAPACITOR BANK BREAKING CURRENT', 'A', n('Single Capacitor Bank Breaking Current')]);
+  R.push(['OPERATING SEQUENCE', '', 'O - 0.3s - CO - 3min - CO', 0, 'seq'], [hv ? 'SF<sub>6</sub> GAS PRESSURE AT 20˚C, 1013 hPa' : 'SF<sub>6</sub> GAS PRESSURE AT 20˚C', 'MPa (abs)', hv ? '0.7' : '0.70'],
+    ['TOTAL MASS OF SF<sub>6</sub> GAS', 'kg', n('Total Mass of SF6 Gas')], [hv ? 'MASS OF THE CIRCUIT BREAKER' : 'TOTAL MASS OF THE CIRCUIT BREAKER', 'kg', n(hv ? 'Mass of Circuit Breaker' : 'Total Mass of Circuit Breaker')],
+    ['REFERENCE STANDARD', '', 'IEC 62271-100', 0, 'w'], ['YEAR OF MANUFACTURE', '', String(B.year)], ['CLASSIFICATION', '', hv ? 'C2 - M2' : 'C2-M2']);
+  return R;
+}
+export function cbPlate(B) {
+  const hv = B.kv >= 400, mgo = /MGO/.test(B.type);
+  const rows = cbRows(B).map(([k, u, v, ind, cls]) => `<div class="cbp-r${ind ? ' in' + ind : ''}${cls ? ' ' + cls : ''}"><span class="cbp-k">${k.replace(/&(?!\w+;)/g, '&amp;')}</span><span class="cbp-u">${u == null ? '' : esc(u)}</span>${u == null ? '' : `<span class="cbp-v">${esc(v ?? '')}</span>`}</div>`).join('');
+  return `<div class="np-plate cbp"><div class="plate-screws"></div>${GE_LOGO}
+    <div class="cbp-t">SF<sub>6</sub> CIRCUIT BREAKER TYPE&nbsp; <b>${esc(B.type.replace(/ WITH /, ' WITH '))}</b></div>
+    <div class="cbp-rows">${rows}</div>
+    <div class="cbp-c"><span>CUSTOMER</span><b>${hv ? 'MAHARASHTRA STATE ELECTRICITY TRANSMISSION CO. LTD.,' : 'MAHARASHTRA STATE ELECTRICITY TRANSMISSION COMPANY LTD.'}</b></div>
+    <div class="cbp-c"><span>${mgo ? 'LOA No.' : hv ? 'P.O.No.' : 'P.O No.'}</span><b>MSETCL/CO/C&amp;M/PRE-T/SSPRE-TENDER/05458 DATED 24.07.2019</b></div>
+    <div class="cbp-f">GE T&amp;D INDIA LIMITED, PADAPPAI, CHENNAI</div></div>`;
+}
+/** Collapsed CB nameplate section (bay page, element page, add-results): recreated plate, the site photograph and uploads. */
 export function cbNameplateSection(u, { open = false } = {}) {
-  const B = cbInfo(u); if (!B) return '';
-  const spec = CBN.types[B.type] || [], half = Math.ceil(spec.length / 2), S = CBN.summary?.[B.type];
-  const plate = `<div class="np-plate"><div class="plate-screws"></div><div class="plate-maker">GE</div><div class="plate-title">SF6 CIRCUIT BREAKER · TYPE ${esc(B.type)}</div>
-    <div class="np-serials"><span>BREAKER SERIAL No.</span> <b>${esc(B.serial)}</b> · <span>YEAR OF MFG.</span> <b>${esc(String(B.year))}</b></div>
-    <div class="np-cols">${kv(spec.slice(0, half))}${kv(spec.slice(half))}</div>
-    <div class="plate-foot"><span>Customer: Maharashtra State Electricity Transmission Company Ltd.</span><b>GE T&amp;D India Limited</b></div></div>`;
-  const facts = [['Bay', `Bay ${u}`], ['Type', B.type], ['Serial no.', B.serial], ['Year of manufacture', B.year], ['Rated voltage', `${B.kv} kV`], ['Operation', B.operation], ['Commissioned', '11 Jan 2022'], ['Same type in service', S ? `${S.qty} · bays ${S.bays}` : '—']];
-  return `<details class="sec inner np-sec cb-np" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.tag} CB nameplate · ${esc(B.type)} · Sr ${esc(B.serial)}</span><span class="dim">${esc(B.operation)} · ${B.kv} kV · ${esc(B.make)} ${B.year}</span><span class="caret">▾</span></summary>
-    <div class="sec-b"><div class="cb-facts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>${plate}
-    <p class="note">${esc(CBN.source || '')}. ${esc(CBN.note || '')}${/gang/i.test(B.operation) ? ' This breaker is gang-operated: one mechanism drives all three poles.' : ''}</p></div></details>`;
+  const B0 = cbInfo(u); if (!B0) return '';
+  const B = { ...B0, ...(metaOf(`CB|${u}`) || {}) }, S = CBN.summary?.[B.type];
+  const facts = [['Bay', `Bay ${u}`], ['Make', B.make], ['Type', B.type], ['Serial no.', B.serial], ['Year of manufacture', B.year], ['Rated voltage', `${B.kv} kV`], ['Operation', B.operation], ['Commissioned', '11 Jan 2022'], ['Same type in service', S ? `${S.qty} · bays ${S.bays}` : '—']];
+  const photo = { src: `assets/nameplates/cb_${u}.jpg`, title: `Bay ${u} · CB nameplate (site photograph)` };
+  return `<details class="sec inner np-sec cb-np" data-np-key="CB|${esc(u)}" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.tag} CB nameplate · ${esc(B.type)} · Sr ${esc(B.serial)}</span><span class="dim">${esc(B.operation)} · ${B.kv} kV · GE ${B.year} · recreated plate · site photograph · upload</span><span class="caret">▾</span></summary>
+    <div class="sec-b"><div class="cb-facts">${facts.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(String(v ?? '—'))}</b></div>`).join('')}</div>
+    <div class="np-b"><div class="np-left">${cbPlate(B)}<p class="note">Recreated from the site photograph of this breaker's plate; values as on the plate. One plate per breaker: the three poles share the serial number.${/gang/i.test(B.operation) ? ' Gang-operated: one mechanism drives all three poles.' : ''}</p></div>
+      <div class="np-right"><div class="np-ph-h">Photograph</div>
+        <div class="np-thumbs"><button class="np-th" data-view="${photo.src}" data-title="${esc(photo.title)}"><img src="${photo.src}" alt="${esc(photo.title)}" loading="lazy"><span>${esc(photo.title)}</span></button></div>
+        ${UPLOAD_UI('bay')}</div></div></div></details>`;
 }
 /** Collapsed CT nameplate section (bay page, element page, library): recreated plate, site photographs and uploads. */
 export function ctNameplateSection(u, ph = null, { open = false } = {}) {
-  const B = ctInfo(u); if (!B) return '';
+  const B0 = ctInfo(u); if (!B0) return '';
+  const B = { ...B0, serials: Object.fromEntries(['R', 'Y', 'B'].map(p => [p, metaOf(`CT|${u}|${p}`)?.serial || B0.serials?.[p]])), year: metaOf(`CT|${u}|${ph || 'R'}`)?.year || B0.year };
   const P = CTN.types[B.type]; if (!P) return '';
   const serial = ph ? B.serials[ph] : null;
   const list = ph ? '' : ['R', 'Y', 'B'].map(p => `<span><b>${p}-phase CT</b> - ${esc(B.serials[p] || '—')}</span>`).join('');
@@ -65,9 +105,7 @@ export function ctNameplateSection(u, ph = null, { open = false } = {}) {
     <div class="np-b"><div class="np-left">${plate}<p class="note">All three phases carry the same plate and differ only in serial number. ${esc(B.serialNote || '')}</p></div>
       <div class="np-right"><div class="np-ph-h">Photographs</div>
         <div class="np-thumbs">${(B.photos || []).map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>
-        <div class="np-ph-h">Uploaded for this ${ph ? 'CT' : 'bay'}</div><div class="np-thumbs" data-up-list></div>
-        <label class="btn np-up">${IC.upload} Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
-        <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></div></details>`;
+        ${UPLOAD_UI(ph ? 'CT' : 'bay')}</div></div></div></details>`;
 }
 function ctDiagram() {   // primary bar P1-P2, five cores with S1/S2/S3 taps, tan δ test terminal C and earth E
   const cores = [0, 1, 2, 3, 4].map(i => { const x = 40 + i * 118;
@@ -81,7 +119,11 @@ function ctDiagram() {   // primary bar P1-P2, five cores with S1/S2/S3 taps, ta
     <g font-family="Inter,Arial" font-size="12" font-weight="700" fill="#1d232b">${''}</g></svg>`.replace(/<text/g, '<text stroke="none" fill="#1d232b" font-family="Inter,Arial" font-size="12" font-weight="700"');
 }
 export const npReady = () => !!NP;
-const serialOf = (u, ph) => DB.site.units[u]?.serials?.[ph] || null;
+/** Right-hand upload block of every nameplate section. */
+export const UPLOAD_UI = (what = 'equipment') => `<div class="np-ph-h">Uploaded for this ${what}</div><div class="np-thumbs" data-up-list></div>
+  <label class="btn np-up">${IC.upload} Upload photo or PDF<input type="file" accept="image/*,application/pdf" multiple hidden data-up></label>
+  <p class="note np-upn">Saved on this device at once; when you are signed in it also goes to the shared Drive folder, so every device shows it.</p>`;
+const serialOf = (u, ph) => metaOf(`TF|${u}|${ph}`)?.serial || DB.site.units[u]?.serials?.[ph] || null;
 const kindOf = (u) => u === 'BUS_REACTOR' ? 'reactor' : /^(ICT1|ICT2|SPARE_ICT)$/.test(u) ? 'ict' : null;
 
 // ------------------------------------------------------------------ recreated plates
@@ -175,21 +217,27 @@ export function nameplateSection(u, ph, { open = false } = {}) {
       <div class="np-left">${body}</div>
       <div class="np-right"><div class="np-ph-h">Photographs</div>
         <div class="np-thumbs">${photos.map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>
-        <div class="np-ph-h">Uploaded for this ${ph ? 'unit' : 'equipment'}</div><div class="np-thumbs" data-up-list></div>
-        <label class="btn np-up">${IC.upload} Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
-        <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></details>`;
+        ${UPLOAD_UI(ph ? 'unit' : 'equipment')}</div></div></details>`;
 }
 export function wireNameplates(root) {
   $$('.np-sec[data-np-key]', root).forEach(sec => {
     const key = sec.dataset.npKey;
     $$('[data-np]', sec).forEach(b => b.onclick = () => { $$('[data-np]', sec).forEach(x => x.classList.toggle('on', x === b)); $$('[data-npp]', sec).forEach(p => p.hidden = p.dataset.npp !== b.dataset.np); });
-    const draw = async () => { const L = await listUploads(key).catch(() => []); const box = sec.querySelector('[data-up-list]');
-      box.innerHTML = L.length ? L.map(x => `<div class="np-th up"><button data-view="${x.data}" data-title="${esc(x.name)}"><img src="${x.data}" alt="${esc(x.name)}"><span>${esc(x.name)}</span></button><button class="np-del" data-del="${esc(x.id)}" title="Remove">✕</button></div>`).join('') : '<span class="dim">none yet</span>'; };
+    const draw = async () => { const box = sec.querySelector('[data-up-list]'); if (!box) return;
+      let L = await listUploads(key).catch(() => []); const R = filesOf(key), have = new Set(R.map(f => f.id)), lids = new Set(R.map(f => f.lid));
+      for (const x of L) if (!x.drive && !lids.has(x.id)) { const id = await sendFile(key, x.name, x.data, x.id); if (id) { x.drive = id; await store('readwrite', st => st.put(x)); } }
+      L = L.filter(x => !(x.drive && have.has(x.drive)) && !lids.has(x.id));
+      const pdf = (m, n) => /pdf/i.test(m || '') || /\.pdf$/i.test(n || '');
+      const tile = (src, view, name, sub, del, isPdf) => `<div class="np-th up"><button data-view="${esc(view)}" data-title="${esc(name)}" ${isPdf ? 'data-pdf="1"' : ''}>${isPdf ? `<span class="np-pdf">PDF</span>` : `<img src="${esc(src)}" alt="${esc(name)}" loading="lazy">`}<span>${esc(name)}<i class="s2">${esc(sub)}</i></span></button>${del}</div>`;
+      const loc = L.map(x => tile(x.data, x.data, x.name, x.drive ? 'shared' : 'on this device · will be shared when signed in', `<button class="np-del" data-del="${esc(x.id)}" title="Remove">×</button>`, pdf(x.data.slice(5, 40), x.name)));
+      const rem = R.map(f => tile(driveThumb(f.id), driveView(f.id), f.name, `shared · ${f.by || ''}`, `<button class="np-del" data-rdel="${esc(f.id)}" title="Remove">×</button>`, pdf(f.mime, f.name)));
+      box.innerHTML = [...rem, ...loc].join('') || '<span class="dim">None yet.</span>'; };
     sec.addEventListener('toggle', () => { if (sec.open) draw(); });
     if (sec.open) draw();
     sec.addEventListener('click', async (e) => {
-      const v = e.target.closest('[data-view]'); if (v) { openViewer(v.dataset.view, v.dataset.title); return; }
-      const d = e.target.closest('[data-del]'); if (d && confirm('Remove this uploaded photo?')) { await delUpload(d.dataset.del); draw(); }
+      const v = e.target.closest('[data-view]'); if (v) { if (v.dataset.pdf || /drive\.google\.com\/file/.test(v.dataset.view)) { const w = window.open(); if (w) { if (/^data:/.test(v.dataset.view)) w.document.write(`<iframe src="${v.dataset.view}" style="border:0;width:100%;height:100vh"></iframe>`); else w.location = v.dataset.view; } } else openViewer(v.dataset.view, v.dataset.title); return; }
+      const rd = e.target.closest('[data-rdel]'); if (rd && confirm('Remove this file for everyone?')) { const r = await removeFile(rd.dataset.rdel); if (!r.ok) alert(r.error || 'Could not remove'); draw(); return; }
+      const d = e.target.closest('[data-del]'); if (d && confirm('Remove this uploaded file?')) { await delUpload(d.dataset.del); draw(); }
     });
     const inp = sec.querySelector('[data-up]'); if (inp) inp.onchange = async () => { for (const f of inp.files) await addUpload(key, f); inp.value = ''; draw(); };
   });
@@ -226,8 +274,6 @@ export function plateBlock(key, title, sub, body, photos = [], { open = false } 
       <div class="np-left">${body || '<div class="empty">No nameplate on record yet. Upload a photograph of the plate on the right.</div>'}</div>
       <div class="np-right"><div class="np-ph-h">Photographs</div>
         <div class="np-thumbs">${photos.length ? photos.map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('') : '<span class="dim">none on record</span>'}</div>
-        <div class="np-ph-h">Uploaded</div><div class="np-thumbs" data-up-list></div>
-        <label class="btn np-up">${IC.upload} Upload photo<input type="file" accept="image/*" multiple hidden data-up></label>
-        <p class="note">Uploads are kept in this browser until the database is connected.</p></div></div></details>`;
+        ${UPLOAD_UI()}</div></div></details>`;
 }
 export const npStore = { all: () => store('readonly', st => st.getAll()).then(r => r || []), list: listUploads, add: addUpload, del: delUpload, put: (rec) => store('readwrite', st => st.put(rec)) };
