@@ -1,15 +1,15 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.1013';
-import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.1013';
-import { NOUN, remOn } from './results.js?v=20261226.1013';
-import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1013';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1013';
-import { esc, $, $$ } from './ui.js?v=20261226.1013';
-import { blankXlsx } from './xtests.js?v=20261226.1013';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW, orientPicker, wireOrient } from './xport.js?v=20261226.1013';
-import { elemDue, lastRowDate } from './rules.js?v=20261226.1013';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done } from './data.js?v=20261226.1021';
+import { pendingData, keyText, PEND_INTRO } from './pages.js?v=20261226.1021';
+import { NOUN, remOn } from './results.js?v=20261226.1021';
+import { oltcHeld, oltcRemark } from './rules.js?v=20261226.1021';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20261226.1021';
+import { esc, $, $$ } from './ui.js?v=20261226.1021';
+import { blankXlsx } from './xtests.js?v=20261226.1021';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, say, BW, orientPicker, wireOrient } from './xport.js?v=20261226.1021';
+import { elemDue, lastRowDate } from './rules.js?v=20261226.1021';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false };
