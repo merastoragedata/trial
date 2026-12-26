@@ -1,12 +1,12 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261226.0907';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261226.0907';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261226.0907';
-import { esc, $, $$, pill } from './ui.js?v=20261226.0907';
-import { upcomingFile } from './downloads.js?v=20261226.0907';
-import { extraInRange } from './extra.js?v=20261226.0907';
-import { isAdmin } from './edit.js?v=20261226.0907';
-import { IC } from './icons.js?v=20261226.0907';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits } from './data.js?v=20261226.0922';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261226.0922';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261226.0922';
+import { esc, $, $$, pill } from './ui.js?v=20261226.0922';
+import { upcomingFile } from './downloads.js?v=20261226.0922';
+import { extraInRange } from './extra.js?v=20261226.0922';
+import { isAdmin } from './edit.js?v=20261226.0922';
+import { IC } from './icons.js?v=20261226.0922';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
