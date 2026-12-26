@@ -1,7 +1,7 @@
 // Major works register: equipment problems and the major work done on them, newest first.
 // Each entry opens its case report; the full case file (HTML, with every attachment) is on Drive.
-import { esc } from './ui.js?v=20261225.1727';
-import { IC } from './icons.js?v=20261225.1727';
+import { esc } from './ui.js?v=20261226.0410';
+import { IC } from './icons.js?v=20261226.0410';
 
 export const WORKS = [
   { id: 'ict2-y-nb', period: 'Sep – Dec 2026', start: '2026-09-19', eq: 'ICT-2 · Y-phase unit', eqHref: '#/pu/ICT2/Y',
