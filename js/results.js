@@ -1,20 +1,20 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr } from './data.js?v=20261226.1408';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1408';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1408';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1408';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1408';
-import { art } from './art.js?v=20261226.1408';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1408';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1408';
-import { dgaAnalysis } from './dga.js?v=20261226.1408';
-import { shareButtons, wireShare } from './report.js?v=20261226.1408';
-import { sapSection, sapChip } from './sap.js?v=20261226.1408';
-import { IC } from './icons.js?v=20261226.1408';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1408';
-import { resetOf } from './resets.js?v=20261226.1408';
+import { abbr } from './data.js?v=20261226.1412';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1412';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1412';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1412';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1412';
+import { art } from './art.js?v=20261226.1412';
+import { oltcBar, wireOltc } from './pages.js?v=20261226.1412';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1412';
+import { dgaAnalysis } from './dga.js?v=20261226.1412';
+import { shareButtons, wireShare } from './report.js?v=20261226.1412';
+import { sapSection, sapChip } from './sap.js?v=20261226.1412';
+import { IC } from './icons.js?v=20261226.1412';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1412';
+import { resetOf } from './resets.js?v=20261226.1412';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -1048,8 +1048,18 @@ export function openNorms(t) {
 }
 
 /** Collapsed findings section for an element / phase-unit page (exports include it only when open). */
+// one finding, formatted for engineers: severity edge, what and where, measured detail, basis, date, action
+export function findingCard(f, href) {
+  const hl = (s) => esc(s || '').replace(/(?<![\w&#;.,−-])([≤≥±]?\s?−?\d[\d,.]*\s?(?:%|ppm|µΩ|µA|mA|ms|kV|pF|°C|MΩ)(?![\w]))/g, '<b class="num">$1</b>');
+  return `<article class="fcard2 fs-${f.sev}"><div class="fc2-h"><span class="pill s-${f.sev}">${esc(SEV_LABEL[f.sev] || f.sev)}</span><span class="fc2-t">${esc(chem(f.title))}</span>${href ? `<a class="btn sm ghost fc2-o" href="${href}">Open ${IC.arrow}</a>` : ''}</div>
+    ${f.where ? `<div class="fc2-w">${esc(f.where)}</div>` : ''}${f.detail ? `<div class="fc2-d">${hl(f.detail)}</div>` : ''}
+    <dl class="fc2-m"><div><dt>Test</dt><dd>${esc(TESTS[f.t]?.name || f.t)}</dd></div><div><dt>Basis</dt><dd>${esc(f.basis || '—')}</dd></div><div><dt>Date of test</dt><dd>${fmtDate(f.date)}</dd></div></dl>
+    ${f.action ? `<div class="fc2-a"><span>Action</span>${hl(f.action)}</div>` : ''}</article>`;
+}
+export const findingsOn = () => !!viewPref('findings');
 export function findingsSection(ts, u, ph) {
+  if (!findingsOn()) return '';
   const fs = ts.flatMap(t => findingsFor({ t, unit: u })).filter(f => !ph || !f.ph || f.ph === ph || f.ph === '-').sort((a, b) => (SEV[b.sev] ?? 0) - (SEV[a.sev] ?? 0));
-  const li = fs.map(f => `<article class="finding"><span class="pill s-${f.sev}">${esc(SEV_LABEL[f.sev] || f.sev)}</span><div><div class="ttl">${esc(f.title)}</div><div class="where">${esc(f.where || '')}</div>${f.detail ? `<div class="det">${esc(f.detail)}</div>` : ''}${f.action ? `<div class="act"><b>Recommended:</b> ${esc(f.action)}</div>` : ''}<div class="meta"><span class="tag b">${esc(TESTS[f.t]?.short || f.t)}</span><span class="tag">Basis: ${esc(f.basis || '')}</span><span class="tag">${fmtDate(f.date)}</span></div></div></article>`).join('');
+  const li = fs.map(f => findingCard(f)).join('');
   return `<details class="sec fnd-sec"><summary><span class="sec-t">Findings</span><span class="dim">${fs.length ? `${fs.length} observation${fs.length > 1 ? 's' : ''} with recommended action` : 'all evaluated values within limits'} · included in image / PDF exports only when this section is open</span><span class="caret">▾</span></summary><div class="sec-b">${li || '<div class="empty">All evaluated values within limits.</div>'}</div></details>`;
 }
