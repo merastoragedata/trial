@@ -1,13 +1,13 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits, bay2 } from './data.js?v=20261227.0454';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261227.0454';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261227.0454';
-import { esc, $, $$, pill, phase } from './ui.js?v=20261227.0454';
-import { upcomingFile } from './downloads.js?v=20261227.0454';
-import { orientPicker, wireOrient } from './xport.js?v=20261227.0454';
-import { extraInRange } from './extra.js?v=20261227.0454';
-import { isAdmin } from './edit.js?v=20261227.0454';
-import { IC } from './icons.js?v=20261227.0454';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits, bay2 } from './data.js?v=20261227.0514';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261227.0514';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261227.0514';
+import { esc, $, $$, pill, phase } from './ui.js?v=20261227.0514';
+import { upcomingFile } from './downloads.js?v=20261227.0514';
+import { orientPicker, wireOrient } from './xport.js?v=20261227.0514';
+import { extraInRange } from './extra.js?v=20261227.0514';
+import { isAdmin } from './edit.js?v=20261227.0514';
+import { IC } from './icons.js?v=20261227.0514';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
@@ -88,7 +88,7 @@ export function pendingPage(mount, q, head) {
     </section>
     <div class="xp-bar2 pg2-bar"><span class="pg2-note">${tSel === 'all' ? 'All tests' : esc(TESTS[tSel].name)} · up to <b>${fmtDate(horizon)}</b>${tSel !== 'all' ? ` · <a href="${base({ t: 'all' })}">show all tests</a>` : ''}</span>
       <div class="xp-out">${orientPicker()}<button class="btn sm" data-pdl="pv">${EYE}Preview PDF</button><button class="btn sm" data-pdl="xlsx">${IC.download} Excel</button><button class="btn sm pri" data-pdl="pdf">${IC.download} PDF</button></div></div>
-    ${tests.map(sect).join('') || '<div class="card empty">Nothing pending up to this date.</div>'}`;
+    <div class="lim-wrap pd-lim"><button class="btn sm lim-tg" type="button" data-less="Hide last results">Show last results</button>${tests.map(sect).join('') || '<div class="card empty">Nothing pending up to this date.</div>'}</div>`;
   wireOltc(mount, () => pendingPage(mount, q, head));
   wireOrient(mount);
   mount.querySelectorAll('[data-pdl]').forEach(b => b.onclick = async () => { const lab = b.innerHTML; b.disabled = true; b.textContent = 'Preparing…';

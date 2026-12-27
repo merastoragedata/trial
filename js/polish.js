@@ -17,6 +17,40 @@ function points(root) {
   });
 }
 
+// headings: the name stays on top, the qualifiers drop below it as points
+const HEADS = 'h1,h2,h3,h4,summary .sec-t,.puc-t,.puc-s,.xc-t,.tc-t';
+function headPoints(root) {
+  root.querySelectorAll(HEADS).forEach(el => {
+    if (el.dataset.hpts || el.closest('td,th,button,.pathbar,.top,.np-plate,.chip,svg')) return;
+    el.dataset.hpts = '1';
+    const h = el.innerHTML, n = (el.textContent.match(/ · /g) || []).length;
+    if (!n || (h.match(/ · /g) || []).length !== n) return;
+    const parts = h.split(' · ').map(x => x.trim()).filter(Boolean);
+    if (parts.length < 2 || !parts.every(balanced)) return;
+    el.innerHTML = `${parts[0]}<span class="h-pts">${parts.slice(1).map(x => `<span class="pt">${x}</span>`).join('')}</span>`;
+  });
+}
+
+// phones: a wide table shows its key columns; measurement details come back with one tap
+const SECOND = /^(u\b|u \(|i\b|i \(|ø|θ|p\b|p \(|f\b|f \(|temp|tan δ %$|tan δ \(|session|year|type|make|mode|remarks?|ambient|oil temp|humidity|source|capacitance \(|c \(pf\)|watts?|itotal|ith|tap)/i;
+function limitCols(root) {
+  root.querySelectorAll('table').forEach(tb => {
+    if (tb.dataset.lim || tb.closest('.lim-wrap,.np-plate,.no-lim,.modal-bg') || tb.classList.contains('no-lim')) return;
+    tb.dataset.lim = '1';
+    const hr = tb.tHead?.rows; if (!hr || hr.length !== 1) return;
+    const ths = [...hr[0].cells]; if (ths.length < 6 || ths.some(c => c.colSpan > 1)) return;
+    const idx = ths.map((c, i) => i > 0 && SECOND.test(c.textContent.trim()) ? i : -1).filter(i => i > 0);
+    if (!idx.length || ths.length - idx.length < 3) return;
+    idx.forEach(i => ths[i].classList.add('x'));
+    [...tb.tBodies].forEach(b => [...b.rows].forEach(r => { if (r.cells.length === ths.length) idx.forEach(i => r.cells[i].classList.add('x')); }));
+    const host = tb.closest('.tbl-wrap') || tb;
+    const w = document.createElement('div'); w.className = 'lim-wrap';
+    host.parentNode.insertBefore(w, host);
+    w.innerHTML = `<button class="btn sm lim-tg" type="button" data-more0="All columns" data-less="Key columns only">All columns</button>`;
+    w.appendChild(host);
+  });
+}
+
 function phaseRows(root) {
   root.querySelectorAll('table tbody tr:not([data-ph])').forEach(tr => {
     const c = [...tr.children].slice(0, 2);
@@ -47,7 +81,7 @@ function wireOnce() {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.lim-tg'); if (!b) return;
     const w = b.closest('.lim-wrap'); const on = w.classList.toggle('all');
-    b.textContent = on ? (b.dataset.less || 'Key columns only') : (b.dataset.more || b.dataset.more0 || 'Show results');
+    b.textContent = on ? (b.dataset.less || 'Key columns only') : (b.dataset.more0 || 'Show results');
   });
   document.querySelectorAll('.lim-tg').forEach(b => b.dataset.more0 = b.textContent);
   // floating buttons step aside while reading (scrolling down) and come back when scrolling up or stopping
@@ -57,13 +91,14 @@ function wireOnce() {
     if (Math.abs(d) > 4) document.documentElement.classList.toggle('reading', d > 0 && scrollY > 120);
     clearTimeout(t); t = setTimeout(() => document.documentElement.classList.remove('reading'), 1400);
   }, { passive: true });
+  document.addEventListener('toggle', (e) => { if (e.target.open) plates(e.target); }, true);   // plates inside a section that was closed
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => plates(document), 120); });
 }
 
 export function polish(root = document.getElementById('view') || document.body) {
   wireOnce();
   root.querySelectorAll('.lim-tg:not([data-more0])').forEach(b => b.dataset.more0 = b.textContent);
-  points(root); phaseRows(root); plates(root);
+  points(root); headPoints(root); phaseRows(root); limitCols(root); plates(root);
 }
 
 export function watch(root) {
