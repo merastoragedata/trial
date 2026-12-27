@@ -1,13 +1,13 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits, bay2 } from './data.js?v=20261226.1910';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261226.1910';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261226.1910';
-import { esc, $, $$, pill, phase } from './ui.js?v=20261226.1910';
-import { upcomingFile } from './downloads.js?v=20261226.1910';
-import { orientPicker, wireOrient } from './xport.js?v=20261226.1910';
-import { extraInRange } from './extra.js?v=20261226.1910';
-import { isAdmin } from './edit.js?v=20261226.1910';
-import { IC } from './icons.js?v=20261226.1910';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits, bay2 } from './data.js?v=20261227.0454';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20261227.0454';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20261227.0454';
+import { esc, $, $$, pill, phase } from './ui.js?v=20261227.0454';
+import { upcomingFile } from './downloads.js?v=20261227.0454';
+import { orientPicker, wireOrient } from './xport.js?v=20261227.0454';
+import { extraInRange } from './extra.js?v=20261227.0454';
+import { isAdmin } from './edit.js?v=20261227.0454';
+import { IC } from './icons.js?v=20261227.0454';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);

@@ -16,6 +16,7 @@
   /* 60-30-10 palettes: main (60), structure and text (30), accent kept for the
      main action button only (10). Light values; dark mode keeps its own surfaces. */
   const PAL = {
+    aurora: { row: '#7C3AED', label: 'Aurora: soft sky, mint and lilac', bg: '#EEF3FB', panel: '#FFFFFF', p2: '#F5F8FE', p3: '#E8EEFA', ink: '#0D1B33', ink2: '#2B3B57', ink3: '#4F5F7A', brand: '#1E3A8A', link: '#2563EB', soft: '#E3ECFF', acc: '#7C3AED', accInk: '#FFFFFF', accH: '#6427D0', sh: ['#1E3A8A', '#2C4BA6', '#3B5CC4'], th: '#E6EDFC' },
     control: { label: 'Control room: porcelain, slate, signal blue', bg: '#EEF1F5', panel: '#FFFFFF', p2: '#F6F8FB', p3: '#EEF2F7', ink: '#0C1B2E', ink2: '#2A3B50', ink3: '#4E5E72', brand: '#0F172A', link: '#0067D1', soft: '#E8F1FC', acc: '#0067D1', accInk: '#FFFFFF', accH: '#0052A8', sh: ['#0F172A', '#1E293B', '#334155'], th: '#EFF3F9' },
     linen: { label: 'Linen, navy, amber', bg: '#F1ECE3', panel: '#FFFDF8', p2: '#F8F3EA', p3: '#EFE7DA', ink: '#14213D', ink2: '#2B3754', ink3: '#55607A', brand: '#14213D', link: '#1F4E8C', soft: '#EAE3D6', acc: '#FFB020', accInk: '#14213D', accH: '#E89A00', sh: ['#14213D', '#1F3157', '#2C4373'], th: '#EFE7DA' },
     ocean: { row: '#14B8A6', label: 'Sky, ocean, coral', bg: '#EAF4FB', panel: '#FFFFFF', p2: '#F3F9FD', p3: '#E2EFF8', ink: '#0B2A3F', ink2: '#24465D', ink3: '#4C6A80', brand: '#0B4A6F', link: '#0B6AA2', soft: '#DDEDF8', acc: '#FF685A', accInk: '#2A0905', accH: '#F24E3F', sh: ['#0B4A6F', '#0F5D8A', '#1673A8'], th: '#E2EFF8' },
@@ -59,7 +60,7 @@
     ['pal', 'Colour palette (60-30-10)', Object.fromEntries(Object.entries(PAL).map(([k, v]) => [k, v.label]))],
     ['layout', 'Navigation', { top: 'Top bar', rail: 'Left rail (icons, opens on hover)' }],
     ['thh', 'Table header height', { std: 'Standard (two lines)', compact: 'Compact (one line, units inline)' }],
-    ['shell', 'Top bar', { dark: 'Dark, from the palette', white: 'White', glass: 'Frosted glass', brand: 'Palette colour, lighter' }],
+    ['shell', 'Top bar', { tint: 'Soft tint, from the palette', dark: 'Deep, from the palette', white: 'White', glass: 'Frosted glass', brand: 'Palette colour, lighter' }],
     ['head', 'Heading font', { 'Fira Sans': 'Fira Sans', 'Inter': 'Inter', 'IBM Plex Sans': 'IBM Plex Sans', 'Barlow Semi Condensed': 'Barlow Semi Condensed', 'Manrope': 'Manrope', 'Space Grotesk': 'Space Grotesk', 'Lexend': 'Lexend', 'Public Sans': 'Public Sans', 'Roboto Slab': 'Roboto Slab (serif)' }],
     ['body', 'Text font', { 'Fira Sans': 'Fira Sans', 'Inter': 'Inter', 'IBM Plex Sans': 'IBM Plex Sans', 'Source Sans 3': 'Source Sans 3', 'Noto Sans': 'Noto Sans', 'Lato': 'Lato', 'Lexend': 'Lexend', 'Public Sans': 'Public Sans' }],
     ['num', 'Number font', { 'Fira Code': 'Fira Code', 'IBM Plex Mono': 'IBM Plex Mono', 'JetBrains Mono': 'JetBrains Mono', 'Roboto Mono': 'Roboto Mono', 'Space Mono': 'Space Mono', body: 'Same as text font' }],
@@ -84,7 +85,7 @@
     ['motion', 'Motion', { auto: 'Full, unless the device asks for less', on: 'Full, always on (ignores the device setting)', calm: 'Calm (short and subtle)', none: 'None' }],
     ['toggle', 'Toggles and tabs', { liquid: 'Liquid glass (stretches, then settles)', glow: 'Glow line', pill: 'Expand pill', dot: 'Bounce dot', lens: 'Magnifier', plain: 'Plain (no moving marker)' }],
   ];
-  const DEF = { scene: 'cycle', pal: 'control', shell: 'dark', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'auto', toggle: 'liquid', layout: 'top', thh: 'std', style: 'flat', anim: 'rise', hover: 'lift' };
+  const DEF = { scene: 'cycle', pal: 'aurora', shell: 'tint', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'auto', toggle: 'liquid', layout: 'top', thh: 'std', style: 'flat', anim: 'rise', hover: 'lift' };
 
   const PRESETS = {
     control: ['Control room (current)', {}],
@@ -118,7 +119,9 @@
   };
 
   const root = document.documentElement;
-  const load = () => { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch (e) { return { ...DEF }; } };
+  const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)) || {};
+    if (!o.v26) { if (!o.pal || o.pal === 'control') o.pal = 'aurora'; if (!o.shell || o.shell === 'dark') o.shell = 'tint'; o.v26 = 1; }   // move the old near-black defaults to the new soft ones once
+    return { ...DEF, ...o }; } catch (e) { return { ...DEF }; } };
   const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ } };
   const loaded = new Set(['Fira Sans', 'Fira Code']);
   function font(f) {
@@ -154,7 +157,9 @@
     if (window.__tg) window.__tg(s.toggle);
     set('--th-accent', P.acc); set('--th-row', P.row || (redish(P.acc) ? '#E0A100' : P.acc)); set('--th-accent-ink', P.accInk); set('--th-accent-h', P.accH);
     // top bar
-    const sh = { dark: [P.sh[0], P.sh[1], P.sh[2], '#EEF3F9', '#A9B7C8'], brand: [P.sh[2], P.sh[1], P.sh[0], '#FFFFFF', '#DCE6F2'],
+    const tintL = [`linear-gradient(100deg,${mix(P.link, '#fff', 15)},${mix(P.acc, '#fff', 9)} 55%,${mix(P.link, '#fff', 20)})`, 'rgba(255,255,255,.72)', mix(P.link, '#fff', 26), P.dark ? '#111' : P.ink, P.ink3];
+    const tintD = [`linear-gradient(100deg,${mix(P.link, '#101A33', 30)},${mix(P.acc, '#101A33', 22)} 55%,${mix(P.link, '#101A33', 34)})`, 'rgba(255,255,255,.08)', 'rgba(255,255,255,.16)', '#EEF3F9', '#B8C6DA'];
+    const sh = { tint: dark || P.dark ? tintD : tintL, dark: [mix(P.link, P.sh[0], 35), mix(P.link, P.sh[1], 42), mix(P.link, P.sh[2], 50), '#EEF3F9', '#C3D0E2'], brand: [P.sh[2], P.sh[1], P.sh[0], '#FFFFFF', '#DCE6F2'],
       white: ['#FFFFFF', '#F1F4F8', '#E3E8EF', P.dark ? '#111' : P.ink, '#5A6676'], glass: ['rgba(255,255,255,.72)', 'rgba(255,255,255,.9)', 'rgba(15,23,42,.08)', P.dark ? '#111' : P.ink, '#5A6676'] }[s.shell] || [];
     if (sh.length) { set('--cr-shell', sh[0]); set('--cr-shell-2', sh[1]); set('--cr-shell-3', sh[2]); set('--cr-shell-ink', sh[3]); set('--cr-shell-mute', sh[4]); set('--th-shell-bg', sh[0]); }
     // fonts
