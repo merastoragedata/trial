@@ -1,6 +1,6 @@
 // Small DOM, chart and circular-viewer helpers.
-import { DB, fmtDate, toDate } from './data.js?v=20261227.0454';
-import { SEV_LABEL } from './rules.js?v=20261227.0454';
+import { DB, fmtDate, toDate } from './data.js?v=20261227.0514';
+import { SEV_LABEL } from './rules.js?v=20261227.0514';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Shape-coded status (readable without colour): ◆ critical · ▲ alert · ● watch · ✓ normal · i info · – no data
@@ -75,8 +75,10 @@ const hexA = (hex, a) => { const h = hex.replace('#', ''); const n = parseInt(h.
 export function bandsFrom(limits) {
   const col = { watch: css('--watch'), alert: css('--alert'), critical: css('--crit') };
   const up = limits.filter(l => !l.lo).sort((a, b) => a.y - b.y), lo = limits.filter(l => l.lo);
-  const out = up.map((l, i) => ({ from: l.y, to: up[i + 1]?.y, color: hexA(col[l.sev] || col.alert, 0.09) }));
-  lo.forEach(l => out.push({ to: l.y, color: hexA(col[l.sev] || col.alert, 0.09) }));
+  const op = { watch: 0.15, alert: 0.11, critical: 0.13 };
+  const out = up.map((l, i) => ({ from: l.y, to: up[i + 1]?.y, color: hexA(col[l.sev] || col.alert, op[l.sev] || 0.11) }));
+  lo.forEach(l => out.push({ to: l.y, color: hexA(col[l.sev] || col.alert, op[l.sev] || 0.11) }));
+  if (limits.length) out.unshift({ from: lo.length ? Math.max(...lo.map(l => l.y)) : undefined, to: up[0]?.y, color: 'rgba(26,154,74,.08)' });   // the allowed range in green
   return out;
 }
 

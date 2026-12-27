@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20261227.0454';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261227.0454';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261227.0454';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261227.0454';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261227.0454';
-import { art } from './art.js?v=20261227.0454';
-import { oltcBar, wireOltc } from './pages.js?v=20261227.0454';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261227.0454';
-import { dgaAnalysis } from './dga.js?v=20261227.0454';
-import { shareButtons, wireShare } from './report.js?v=20261227.0454';
-import { sapSection, sapChip } from './sap.js?v=20261227.0454';
-import { IC } from './icons.js?v=20261227.0454';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261227.0454';
-import { literature, wireLiterature } from './litbook.js?v=20261227.0454';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20261227.0454';
-import { WORKS } from './works.js?v=20261227.0454';
-import { resetOf } from './resets.js?v=20261227.0454';
+import { abbr, bay2, bay2Lines } from './data.js?v=20261227.0514';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261227.0514';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261227.0514';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261227.0514';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261227.0514';
+import { art } from './art.js?v=20261227.0514';
+import { oltcBar, wireOltc } from './pages.js?v=20261227.0514';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261227.0514';
+import { dgaAnalysis } from './dga.js?v=20261227.0514';
+import { shareButtons, wireShare } from './report.js?v=20261227.0514';
+import { sapSection, sapChip } from './sap.js?v=20261227.0514';
+import { IC } from './icons.js?v=20261227.0514';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261227.0514';
+import { literature, wireLiterature } from './litbook.js?v=20261227.0514';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20261227.0514';
+import { WORKS } from './works.js?v=20261227.0514';
+import { resetOf } from './resets.js?v=20261227.0514';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -233,9 +233,19 @@ export function svgChart(series, o = {}) {
     const yy = Y(v), nm = T3 && Math.abs(v - T3.normal) < T3.step / 100;
     s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="mc-grid"/><text x="${L - 4}" y="${yy + 3}" text-anchor="end" class="mc-t"${nm ? ' font-weight="700"' : ''}>${T3 ? tickTxt(v) : (+v.toFixed(6)).toFixed(dp)}</text>`;
   }
+  {   // reference zones from the allowed ranges: green inside, amber in the watch band, red beyond the limit
+    const ZC = { ok: '#1a9a4a', watch: '#e0a100', alert: '#d32f2f', critical: '#b71c1c' }, ZO = { ok: .085, watch: .15, alert: .12, critical: .14 };
+    const up = (o.limits || []).filter(l => !l.lo).sort((a, b) => a.y - b.y), dn = (o.limits || []).filter(l => l.lo).sort((a, b) => b.y - a.y);
+    const zones = []; let from = dn.length ? dn[0].y : -Infinity;
+    dn.forEach((l, i) => zones.push([dn[i + 1] ? dn[i + 1].y : -Infinity, l.y, l.sev]));
+    up.forEach((l, i) => { zones.push([from, l.y, i === 0 ? 'ok' : up[i - 1].sev]); from = l.y; });
+    zones.push([from, Infinity, up.length ? up.at(-1).sev : 'ok']);
+    if ((o.limits || []).length) for (const [a, b2, sv] of zones) { const ya = Y(Math.max(a, y0)), yb = Y(Math.min(b2, y1)); if (Math.min(b2, y1) <= Math.max(a, y0)) continue;
+      s += `<rect x="${L}" y="${yb}" width="${W - L - R}" height="${Math.max(0, ya - yb)}" fill="${ZC[sv] || ZC.ok}" opacity="${ZO[sv] || .08}"/>`; }
+  }
   for (const l of o.limits || []) if (l.y >= y0 && l.y <= y1) {
-    const yy = Y(l.y), band = l.lo ? [yy, H - B] : [T, yy];
-    s += `<rect x="${L}" y="${band[0]}" width="${W - L - R}" height="${Math.max(0, band[1] - band[0])}" fill="${SC[l.sev]}" opacity=".07"/><line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${SC[l.sev]}" stroke-dasharray="5 3" stroke-width="1.2"/><text x="${W - R - 2}" y="${yy - 3}" text-anchor="end" class="mc-lim" fill="${SC[l.sev]}">${esc(l.label)}</text>`;
+    const yy = Y(l.y);
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${SC[l.sev]}" stroke-dasharray="5 3" stroke-width="1.2"/><text x="${W - R - 2}" y="${yy - 3}" text-anchor="end" class="mc-lim" fill="${SC[l.sev]}">${esc(l.label)}</text>`;
   }
   s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="mc-ax"/>`;
   const dates = [...new Set(pts.map(p => p[0]))].sort();
