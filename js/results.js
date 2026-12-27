@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20261226.1910';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261226.1910';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261226.1910';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261226.1910';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261226.1910';
-import { art } from './art.js?v=20261226.1910';
-import { oltcBar, wireOltc } from './pages.js?v=20261226.1910';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1910';
-import { dgaAnalysis } from './dga.js?v=20261226.1910';
-import { shareButtons, wireShare } from './report.js?v=20261226.1910';
-import { sapSection, sapChip } from './sap.js?v=20261226.1910';
-import { IC } from './icons.js?v=20261226.1910';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261226.1910';
-import { literature, wireLiterature } from './litbook.js?v=20261226.1910';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20261226.1910';
-import { WORKS } from './works.js?v=20261226.1910';
-import { resetOf } from './resets.js?v=20261226.1910';
+import { abbr, bay2, bay2Lines } from './data.js?v=20261227.0454';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20261227.0454';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20261227.0454';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20261227.0454';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20261227.0454';
+import { art } from './art.js?v=20261227.0454';
+import { oltcBar, wireOltc } from './pages.js?v=20261227.0454';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20261227.0454';
+import { dgaAnalysis } from './dga.js?v=20261227.0454';
+import { shareButtons, wireShare } from './report.js?v=20261227.0454';
+import { sapSection, sapChip } from './sap.js?v=20261227.0454';
+import { IC } from './icons.js?v=20261227.0454';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20261227.0454';
+import { literature, wireLiterature } from './litbook.js?v=20261227.0454';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20261227.0454';
+import { WORKS } from './works.js?v=20261227.0454';
+import { resetOf } from './resets.js?v=20261227.0454';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -1006,8 +1006,8 @@ function scoreCard(t, u, e) {
   const fs = elFindings(t, u, e), rm = remOn(t) ? [...e.rows].reverse().find(r => r.rem && !r.excluded) : null;
   const arrow = (x) => x == null ? '' : x > 0 ? '▲' : x < 0 ? '▼' : '';
   return `<div class="scard"><div class="sc-grid">
-    <div class="sc-m"><div class="sc-l">Corrected tan δ at 20 °C</div><div class="sc-v"><b class="num">${fmt(v.tand20, 3)}</b><small>%</small><span class="sc-d ${rise == null ? 'nt' : rise > 0 ? 'up' : 'dn'}">${rise == null ? 'first test' : `${arrow(rise)} ${sgn(rise, 3)}`}</span></div>${bandStrip('t', v.tand20, P?.v.tand20)}</div>
-    <div class="sc-m"><div class="sc-l">Capacitance</div><div class="sc-v"><b class="num">${fmt(v.C, 1)}</b><small>pF</small><span class="sc-d ${dC == null ? 'nt' : dC > 0 ? 'up' : 'dn'}">${dC == null ? 'first test' : `${sgn(dC, 2)} %<small> vs prev.</small>`}</span></div>${bandStrip('c', dCb)}<div class="sc-cb ${cbad ? 'bad' : ''}">${dCb == null ? '—' : `${sgn(dCb, 1)} % vs first test (${fmtDate(B.date)})${cbad ? ' · outside −5 to +10 %' : ''}`}</div></div>
+    <div class="sc-m"><div class="sc-l">Corrected tan δ at 20 °C</div><div class="sc-v"><b class="num">${fmt(v.tand20, 3)}</b><small>%</small><span class="sc-d ${rise == null ? 'nt' : 'z-' + (cellSev(t, 'dTand', rise, L) || 'ok')}">${rise == null ? 'first test' : `${arrow(rise)} ${sgn(rise, 3)}`}</span></div>${bandStrip('t', v.tand20, P?.v.tand20)}</div>
+    <div class="sc-m"><div class="sc-l">Capacitance</div><div class="sc-v"><b class="num">${fmt(v.C, 1)}</b><small>pF</small><span class="sc-d ${dC == null ? 'nt' : 'z-' + (cellSev(t, 'dC', dC, L) || 'ok')}">${dC == null ? 'first test' : `${sgn(dC, 2)} %<small> vs prev.</small>`}</span></div>${bandStrip('c', dCb)}<div class="sc-cb ${cbad ? 'bad' : ''}">${dCb == null ? '—' : `${sgn(dCb, 1)} % vs first test (${fmtDate(B.date)})${cbad ? ' · outside −5 to +10 %' : ''}`}</div></div>
     <div class="sc-tr"><span>tan δ trend</span>${spark(tds, 0, (thirds(tds)?.hi) || 1, 't')}<span>C trend</span>${spark(cs, Math.min(0, (thirds(cs)?.lo) ?? 0), (thirds(cs)?.hi) || 1, 'c')}</div>
     <div class="sc-info"><span>Tested <b>${fmtDate(L.date)}</b> · ${esc(L.ses || '')}</span><span>${esc(L.mode || 'UST')} · <b class="num">${fmt(v.U, 2)}</b> kV · tan δ <b class="num">${fmt(v.tand, 3)}</b> % at <b class="num">${fmt(v.temp, 0)}</b> °C</span>${meas ? `<span>${meas}</span>` : ''}<span>${e.done.length} test${e.done.length === 1 ? '' : 's'} since ${fmtDate(B.date)}</span></div>
     <div class="sc-due">Next due${dueTxt(sch)}${od ? '<em>overdue</em>' : ''}</div></div>
@@ -1065,7 +1065,7 @@ export function renderElementPage(t, u, sub, mount) {
   const title = one ? fullName(t, u, one.sub, true) : isPU ? phaseUnitName(u, sub) : '';
   const stats = es.map(e => { const L = e.L, Pv = e.done.at(-2), B = e.done[0]; const v = L ? k.get(L) : null, pv = Pv ? k.get(Pv) : null, bv = B ? k.get(B) : null;
     return `<a class="ph-card hc-${L ? statusOf(L) : 'none'}" href="${elHref(t, u, e.sub)}"><div class="k">${e.ph !== '-' ? phase(e.ph) : ''} <span class="pc-nm">${esc(fullName(t, u, e.sub, true).replace(/^[RYBN]ph, /, "")) || esc(fullName(t, u, e.sub, true))}</span> ${hChip(e.health)}</div><div class="v num">${fmt(v, k.dp)} <span class="u">${k.unit}</span></div>
-      <div class="d">${pv != null ? `${v > pv ? '▲' : v < pv ? '▼' : '='} ${fmt(Math.abs(v - pv), k.dp)} since ${fmtDate(Pv.date)}` : L ? 'single test' : 'never tested'}</div>
+      <div class="d ${pv != null ? 'z-' + ((k.k === 'tand20' ? cellSev(t, 'dTand', v - pv, L) : cellSev(t, k.k, v, L)) || 'ok') : ''}">${pv != null ? `${v > pv ? '▲' : v < pv ? '▼' : '='} ${fmt(Math.abs(v - pv), k.dp)} since ${fmtDate(Pv.date)}` : L ? 'single test' : 'never tested'}</div>
       <div class="d dim">${B && B !== L ? `first ${fmt(bv, k.dp)} (${fmtDate(B.date)}) · ` : ''}${e.done.length} test${e.done.length === 1 ? '' : 's'}</div></a>`; }).join('');
   const GRP = ['ct', 'bushing', 'winding'].includes(t) ? [['tand20', 'dTand'], ['C', 'dC']] : big.map(b => [b[0]]);
   const bl = (k) => big.find(b => b[0] === k)?.[1] || k;

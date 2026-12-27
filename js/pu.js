@@ -1,16 +1,16 @@
 // ICT phase units (R / Y / B single-phase 167 MVA units): big cards on the ICT page and a dedicated
 // phase-unit page bringing bushing, winding and DGA results of one unit together.
-import { DB, fmt, fmtDate, unitName } from './data.js?v=20261226.1910';
-import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261226.1910';
-import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt, resetCard } from './results.js?v=20261226.1910';
-import { precommSection } from './precomm.js?v=20261226.1910';
-import { extraSection } from './extra.js?v=20261226.1910';
-import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261226.1910';
-import { shareButtons, wireShare } from './report.js?v=20261226.1910';
-import { art } from './art.js?v=20261226.1910';
-import { esc, $, pill } from './ui.js?v=20261226.1910';
-import { sapSection } from './sap.js?v=20261226.1910';
-import { IC } from './icons.js?v=20261226.1910';
+import { DB, TESTS, fmt, fmtDate, unitName, isTF, testsForUnit, abbr } from './data.js?v=20261227.0454';
+import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261227.0454';
+import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt, resetCard, RANKP } from './results.js?v=20261227.0454';
+import { precommSection } from './precomm.js?v=20261227.0454';
+import { extraSection } from './extra.js?v=20261227.0454';
+import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261227.0454';
+import { shareButtons, wireShare } from './report.js?v=20261227.0454';
+import { art } from './art.js?v=20261227.0454';
+import { esc, $, pill } from './ui.js?v=20261227.0454';
+import { sapSection } from './sap.js?v=20261227.0454';
+import { IC } from './icons.js?v=20261227.0454';
 
 const TESTS3 = [['bushing', 'Bushings', 'tand20', 'Corr. tan δ', '%', 3], ['winding', 'Winding insulation', 'tand20', 'Corr. tan δ', '%', 3], ['dga', 'Main tank & OLTC (DGA)', 'TDCG', 'TDCG', 'ppm', 0]];
 const PHC = { R: '#c4161c', Y: '#b78a00', B: '#1a5fc2' };
@@ -46,7 +46,48 @@ export function puCards(u) {
 }
 
 /** Dedicated page of one phase unit: every test of that unit. */
+/* ---- bays: one card per phase (CT, breaker pole, arrester of that phase) and a page per phase ---- */
+const BAY_T = ['ct', 'cb_crm', 'cb_timing', 'sf6', 'la'];
+const bayTests = (u) => BAY_T.filter(t => testsForUnit(u).includes(t) && model(t).elements.some(e => e.u === u && /^[RYB]$/.test(e.ph)));
+function keyOf(t, e) { const k = RANKP[t]?.[0]; const v = e.L && k ? k.get(e.L) : null; return { k, v, s: e.L && k ? cellSev(t, k.k, v, e.L) : '' }; }
+export function bayPhaseCards(u) {
+  if (isTF(u)) return '';
+  const ts = bayTests(u); if (!ts.length) return '';
+  const cards = ['R', 'Y', 'B'].map(ph => {
+    const S = ts.map(t => ({ t, ...sum(t, u, ph, RANKP[t]?.[0]?.k) })).filter(x => x.es.length);
+    if (!S.length) return '';
+    const sev = S.reduce((a, x) => worse(x.sev, a), 'none');
+    return `<a class="pu-card bpc" href="#/pu/${u}/${ph}" style="--phc:${PHC[ph]}"><div class="puc-h"><span class="puc-ph">${ph}</span><div><div class="puc-t">${ph}-phase equipment</div><div class="puc-s">${S.length} test${S.length > 1 ? 's' : ''} on this phase</div></div></div>
+      <div class="puc-rows">${S.map(x => { const e = x.es.find(e => e.L) || x.es[0]; const K = keyOf(x.t, e); return `<div class="puc-r"><span class="puc-k">${esc(TESTS[x.t].short)}</span><b class="sv-${x.sev}">${K.v != null ? `${fmt(K.v, K.k.dp)} <i>${esc(K.k.unit || '')}</i>` : '—'}</b><small>${e.L ? `${esc(K.k.label)}, ${fmtDate(e.L.date)}` : 'never tested'}</small></div>`; }).join('')}</div>
+      <div class="puc-f">${pill(sev === 'none' ? 'ok' : sev, sev === 'ok' || sev === 'none' ? 'All normal' : undefined)}<span class="puc-go">Open ${ph} phase ${IC.arrow}</span></div></a>`;
+  }).join('');
+  return `<section class="pu-sec"><div class="sec-h"><h2>Phase-wise equipment</h2><span class="note">CT, breaker pole and arrester of one phase together</span></div><div class="pu-cards">${cards}</div></section>`;
+}
+function bayPhasePage(u, ph, mount, setCrumbs) {
+  setCrumbs([['Bays', '#/bays'], [unitName(u), `#/eq/${u}`], [`${ph} phase`]]);
+  const blocks = bayTests(u).map(t => {
+    const es = model(t).elements.filter(e => e.u === u && e.ph === ph); if (!es.length) return '';
+    const ks = (RANKP[t] || []).slice(0, 3);
+    const rows = es.map(e => { const L = e.L, d = elemDue(t, u, lastRowDate(e.rows), e.sub);
+      return `<tr data-ph="${ph}"><td class="l"><a href="${elHref(t, u, e.sub)}"><b>${esc(fullName(t, u, e.sub, true).replace(/^[RYB]ph, /, ''))}</b></a></td><td class="r">${L ? fmtDate(L.date) : '—'}</td>
+        ${ks.map(k => { const v = L ? k.get(L) : null; const sv = L ? cellSev(t, k.k, v, L) : ''; return `<td class="r ${sv ? 'c-' + sv : ''}">${fmt(v, k.dp)}</td>`; }).join('')}<td>${L ? pill(sevOf(L)) : '—'}</td><td class="r">${dueTxt(d)}</td></tr>`; }).join('');
+    return `<section class="card pu-blk"><div class="card-h"><span class="tc-ic">${IC[t] || ''}</span><h2>${esc(TESTS[t].name)}</h2><div class="sp"></div><a class="btn sm" href="${elHref(t, u, null)}">All phases ${IC.arrow}</a></div>
+      <div class="tbl-wrap"><table class="t prog pu-t"><thead><tr><th>Element</th><th class="r">Latest test</th>${ks.map(k => `<th class="r">${esc(k.label)}${k.unit ? ` (${esc(k.unit)})` : ''}</th>`).join('')}<th>Status</th><th class="r">Next due</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  }).join('');
+  mount.innerHTML = `<section class="asset pu-hero" style="--phc:${PHC[ph]}"><div><div class="eyebrow">${esc(abbr(u))}</div>
+      <div class="row-flex"><span class="puc-ph big">${ph}</span><h1>${esc(unitName(u))}: ${ph} phase</h1></div>
+      <div class="row-flex mt">${['R', 'Y', 'B'].map(p => `<a class="btn ${p === ph ? 'pri' : ''}" href="#/pu/${u}/${p}">${p} phase</a>`).join('')}<a class="btn" href="#/eq/${u}">${IC.arrow} Whole bay</a></div></div></section>
+    <div class="pu-blocks">${blocks || '<div class="card empty">No tests recorded on this phase.</div>'}</div>
+    ${findingsSection(bayTests(u), u, ph)}`;
+}
+
 export function puPage(u, ph, mount, { setCrumbs, rerender }) {
+  if (!isTF(u) && /^[RYB]$/.test(ph || '')) return bayPhasePage(u, ph, mount, setCrumbs);
+  if (!/^[RYB]$/.test(ph || '')) {    // single-tank equipment (bus reactor, spare): its other tests, no phase split
+    setCrumbs([['Equipment', '#/equipment'], [unitName(u), `#/eq/${u}`], ['Other tests']]);
+    mount.innerHTML = `<section class="asset pu-hero"><div><div class="eyebrow">Other tests</div><h1>${esc(unitName(u))}</h1><div class="row-flex mt"><a class="btn" href="#/eq/${u}">${IC.arrow} ${esc(unitName(u))}</a></div></div></section>${extraSection(u, ph)}${precommSection(u, ph)}`;
+    return;
+  }
   const sr = DB.site.units[u]?.serials?.[ph] || '—';
   setCrumbs([['Equipment', '#/equipment'], [unitName(u), `#/eq/${u}`], [`${ph}-phase unit`]]);
   const blocks = TESTS3.map(([t, lab, key, kl, un, dp]) => {

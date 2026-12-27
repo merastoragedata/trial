@@ -1,45 +1,47 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261226.1910';
-import { startLive, onLive } from './live.js?v=20261226.1910';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261226.1910';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261226.1910';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261226.1910';
-import { IC, LOGO } from './icons.js?v=20261226.1910';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261226.1910';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261226.1910';
-import { art, skyline } from './art.js?v=20261226.1910';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261226.1910';
-import { testHeader } from './testviz.js?v=20261226.1910';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261226.1910';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261226.1910';
-import { explorePage } from './explore.js?v=20261226.1910';
-import { loadExtra, extraUnits } from './extra.js?v=20261226.1910';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261226.1910';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261226.1910';
-import { loadSap, sapSection } from './sap.js?v=20261226.1910';
-import { loadBushings, libraryPage } from './library.js?v=20261226.1910';
-import { casePage } from './casefile.js?v=20261226.1910';
-import { otherPage } from './othertests.js?v=20261226.1910';
-import { worksPage } from './works.js?v=20261226.1910';
-import { bayArt } from './bayart.js?v=20261226.1910';
-import { puCards, puPage } from './pu.js?v=20261226.1910';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261226.1910';
-import { downloadsPage } from './downloads.js?v=20261226.1910';
-import { initMotion, pageMotion } from './motion.js?v=20261226.1910';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261226.1910';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261226.1910';
-import { refresh } from './data.js?v=20261226.1910';
-import { initScenes } from './scenes.js?v=20261226.1910';
-import { initDock } from './dock.js?v=20261226.1910';
-import { initPickers } from './picker.js?v=20261226.1910';
+import { entryPage, mountLiveChip } from './entry.js?v=20261227.0454';
+import { startLive, onLive } from './live.js?v=20261227.0454';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261227.0454';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261227.0454';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261227.0454';
+import { IC, LOGO } from './icons.js?v=20261227.0454';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261227.0454';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261227.0454';
+import { art, skyline } from './art.js?v=20261227.0454';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261227.0454';
+import { testHeader } from './testviz.js?v=20261227.0454';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261227.0454';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261227.0454';
+import { explorePage } from './explore.js?v=20261227.0454';
+import { loadExtra, extraUnits } from './extra.js?v=20261227.0454';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261227.0454';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261227.0454';
+import { loadSap, sapSection } from './sap.js?v=20261227.0454';
+import { loadBushings, libraryPage } from './library.js?v=20261227.0454';
+import { casePage } from './casefile.js?v=20261227.0454';
+import { otherPage } from './othertests.js?v=20261227.0454';
+import { worksPage } from './works.js?v=20261227.0454';
+import { bayArt } from './bayart.js?v=20261227.0454';
+import { puCards, puPage, bayPhaseCards } from './pu.js?v=20261227.0454';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261227.0454';
+import { downloadsPage } from './downloads.js?v=20261227.0454';
+import { initMotion, pageMotion } from './motion.js?v=20261227.0454';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261227.0454';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261227.0454';
+import { refresh } from './data.js?v=20261227.0454';
+import { initScenes } from './scenes.js?v=20261227.0454';
+import { initDock } from './dock.js?v=20261227.0454';
+import { initPickers } from './picker.js?v=20261227.0454';
+import { polish, watch as watchPolish } from './polish.js?v=20261227.0454';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
   // the same path in the top bar and in the full-width path bar under it, always starting from Home
   const full = parts[0] && parts[0][0] !== 'Overview' ? [['Home', '#/'], ...parts] : [['Home', '#/']];
-  const html = full.map((p, i) => i === full.length - 1 ? `<b aria-current="page">${esc(p[0])}</b>` : `<a href="${p[1] || '#/'}">${esc(p[0])}</a><span class="sep">›</span>`).join('');
+  const cut = (x) => String(x).replace(/^\d+ MVAr?, [\d/]+ kV (?=ICT|Spare|Bus)/, '').replace(/ - 400 kV Karjat - | - 220 kV Karjat - /, ' · ');   // crumbs name things the short way
+  const html = full.map((p, i) => i === full.length - 1 ? `<b aria-current="page" title="${esc(p[0])}">${esc(cut(p[0]))}</b>` : `<a href="${p[1] || '#/'}">${esc(cut(p[0]))}</a><span class="sep">›</span>`).join('');
   $('#crumbs').innerHTML = html;
   let bar = $('#pathbar'); if (!bar) { bar = document.createElement('nav'); bar.id = 'pathbar'; bar.className = 'pathbar'; bar.setAttribute('aria-label', 'You are here'); $('.main').insertBefore(bar, $('.main').firstChild); }
-  bar.innerHTML = `<button class="pb-back" onclick="history.length > 1 ? history.back() : (location.hash = '#/')" title="Back to the previous page">← Back</button><span class="pb-k">You are here</span>${html}`;
+  bar.innerHTML = `<button class="pb-back" onclick="history.length > 1 ? history.back() : (location.hash = '#/')" title="Back to the previous page">← Back</button><span class="pb-k">You are here</span><span class="pb-path">${html}</span>`;
   document.title = `${full.at(-1)[0]} · EHV Diagnostic Portal`;
 };
 const ph = (r) => r.ph && r.ph !== '-' ? r.ph : '';
@@ -336,13 +338,15 @@ function lastRes(s, compact) {
 }
 function schedTable(list, compact) {
   if (!list.length) return `<div class="empty">${pill('ok', 'Nothing overdue or due in the next 120 days')}</div>`;
-  const lagTxt = (s) => s.lag.length ? s.lag.map(l => l.never ? `${l.k} never tested` : `${l.k} last ${fmtDate(l.last)}`).join(" · ") : "";
-  return `<div class="tbl-wrap"><table class="t nw"><thead><tr><th>Test</th>${compact ? '' : '<th>Equipment</th>'}${compact ? '' : '<th>Circular</th><th class="r">Last completed</th>'}<th class="r">Last result</th><th class="r">Next due</th><th>Status</th>${compact ? '' : '<th>Not covered in last campaign</th>'}</tr></thead><tbody>
-  ${list.map(s => `<tr><td><a href="#/test/${s.t}">${esc(TESTS[s.t].short)}</a>${compact ? `<i class="s2 sc-last">last tested ${s.last ? fmtDate(s.last) : '—'}</i>` : ''}</td>${compact ? '' : `<td><a href="#/eq/${s.unit}?t=${s.t}">${esc(unitName(s.unit))}</a></td>`}
-  ${compact ? '' : `<td><button class="btn sm btn-doc" data-circ="${s.sr}">Sr ${s.sr} · ${esc(s.freq)}</button></td><td class="r">${fmtDate(s.last)}</td>`}
-  <td class="r keyv">${lastRes(s, compact)}</td><td class="r" title="Last completed ${fmtDate(s.last)}">${dueTxt(s.due)}</td>
-  <td>${s.status === 'overdue' ? pill('watch', `Overdue ${-s.days} d`) : s.status === 'due' ? pill('watch', `In ${s.days} d`) : pill('ok', `In ${s.days} d`)}${s.by && (!s.last || s.by.last !== s.last) ? `<div class="due-by">${esc(s.by.k)} · ${s.by.last ? 'last ' + fmtDate(s.by.last) : 'never tested'}</div>` : ''}${s.held?.length ? `<div class="held-rem">${esc(s.held.join(', '))}: not scheduled — OLTC DGA restricted</div>` : ''}</td>
-  ${compact ? '' : `<td style="white-space:normal">${s.lag.length ? `<span class="note">${esc(lagTxt(s))}</span>` : '<span class="dim">—</span>'}</td>`}</tr>`).join('')}</tbody></table></div>`;
+  const lagTxt = (s) => { const nv = s.lag.filter(l => l.never).map(l => l.k); return [...(nv.length ? [`Never tested: ${nv.join(', ')}`] : []), ...s.lag.filter(l => !l.never).map(l => `${l.k} last ${fmtDate(l.last)}`)]; };
+  const stat = (s) => `${s.status === 'overdue' ? pill('watch', `Overdue ${-s.days} d`) : s.status === 'due' ? pill('watch', `In ${s.days} d`) : pill('ok', `In ${s.days} d`)}${s.by && (!s.last || s.by.last !== s.last) ? `<div class="due-by">${esc(s.by.k)}: ${s.by.last ? 'last ' + fmtDate(s.by.last) : 'never tested'}</div>` : ''}${s.held?.length ? `<div class="held-rem">${esc(s.held.join(', '))}: not scheduled (OLTC DGA restricted)</div>` : ''}`;
+  if (compact) return `<div class="tbl-wrap"><table class="t nw"><thead><tr><th>Test</th><th class="r">Last result</th><th class="r">Next due</th><th>Status</th></tr></thead><tbody>
+  ${list.map(s => `<tr><td><a href="#/test/${s.t}">${esc(TESTS[s.t].short)}</a><i class="s2 sc-last">last tested ${s.last ? fmtDate(s.last) : '—'}</i></td><td class="r keyv">${lastRes(s, true)}</td><td class="r">${dueTxt(s.due)}</td><td>${stat(s)}</td></tr>`).join('')}</tbody></table></div>`;
+  // full schedule: one band per test (circular reference in the band), rows carry only what differs per equipment
+  const by = new Map(); list.forEach(s => { if (!by.has(s.t)) by.set(s.t, []); by.get(s.t).push(s); });
+  return `<div class="lim-wrap"><button class="btn sm lim-tg" type="button">Show results</button><div class="tbl-wrap"><table class="t sch-t"><thead><tr><th>Equipment</th><th class="r">Last done</th><th class="r x">Last result</th><th class="r">Next due</th><th>Status</th></tr></thead><tbody>
+  ${[...by].map(([t, L]) => `<tr class="sch-g"><td colspan="5"><a href="#/test/${t}">${esc(TESTS[t].short)}</a><button class="btn sm btn-doc" data-circ="${L[0].sr}">Sr ${L[0].sr} · ${esc(L[0].freq)}</button><span class="n">${L.length}</span></td></tr>`
+    + L.map(s => `<tr><td><a href="#/eq/${s.unit}?t=${s.t}">${esc(abbr(s.unit))}</a>${s.lag.length ? `<ul class="sch-lag">${lagTxt(s).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</td><td class="r">${fmtDate(s.last)}</td><td class="r keyv x">${lastRes(s, true)}</td><td class="r">${dueTxt(s.due)}</td><td>${stat(s)}</td></tr>`).join('')).join('')}</tbody></table></div></div>`;
 }
 
 function vSchedule(q) {
@@ -352,7 +356,7 @@ function vSchedule(q) {
   view().innerHTML = heroHead('Planning', 'Test schedule', 'One due date per equipment and test, counted from its <b>latest completed</b> test. A test done in 2025 and repeated in 2026 is due from the 2026 date. A row with a date but no measurement (e.g. "Rain, couldn\'t be tested") does not count as done. LA follows the circular\'s pre-monsoon (by 31 May) and post-monsoon (by 30 Nov) windows. "Due" = within 120 days.', printBtn)
     + `<div class="toolbar"><div class="chips">${[['open', 'Overdue + due'], ['overdue', 'Overdue'], ['due', 'Due ≤ 120 d'], ['all', 'All']].map(([k, l]) => `<a class="chip ${f === k ? 'on' : ''}" href="#/schedule?f=${k}">${l} <span class="num">${SCHED.filter(s => k === 'all' || (k === 'open' ? s.status !== 'ok' : s.status === k)).length}</span></a>`).join('')}</div></div>
     <div class="card">${schedTable(list, false)}</div>
-    <p class="note mt">"Not covered in last campaign" lists phases or sampling points whose last completed test is more than 60 days older than that equipment's latest campaign. They should be picked up in the next outage. 220 kV CTs are taken as "Major/Important S/s" (Sr 19, yearly), matching the sheet; per Note 2 the zonal CE confirms this classification.</p>`;
+    <p class="note mt">Lines under an equipment name list phases or sampling points whose last completed test is more than 60 days older than that equipment's latest campaign. They should be picked up in the next outage. 220 kV CTs are taken as "Major/Important S/s" (Sr 19, yearly), matching the sheet; per Note 2 the zonal CE confirms this classification.</p>`;
 }
 
 function vSld() {
@@ -387,12 +391,11 @@ function vUnit(u, q) {
       <div class="plate">${plate.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('')}</div>
       <div class="actions" style="display:flex;gap:8px;margin-top:14px">${printBtn}${!info ? `<a class="btn" href="#/sld">${IC.sld}Locate on SLD</a>` : ''}</div></div>
       ${info ? `<div class="asset-art">${art(artKind(u), { photo: u, plate: artPlate, alt: unitName(u) })}</div>` : ''}</section>
-    ${info ? '' : cbNameplateSection(u)}
-    ${info ? '' : ctNameplateSection(u)}
-    ${info ? '' : bayDetailsCard(u)}
+    ${info ? '' : bayPhaseCards(u)}
     ${info ? '' : `<section class="card bay-art-card"><div class="card-h"><h2>Bay layout</h2><span class="sub">equipment in the order it is connected, as on the single-line diagram · click CT, CB or LA</span></div><div class="card-b">${bayArt(u)}</div></section>`}
     ${ts.length ? `<div class="sec-h" style="margin-top:4px"><h2>Diagnostic tests</h2><span class="note">click a test for full results, graphs and history</span></div>
     <div class="test-cards">${ts.map(t => testCard(u, t)).join('')}</div>
+    ${info ? '' : `<div class="sec-h mt"><h2>Nameplates and records</h2></div>${cbNameplateSection(u)}${ctNameplateSection(u)}${bayDetailsCard(u)}`}
     <details class="sec mt eq-sched" open><summary><span class="sec-t">Test schedule</span><span class="dim">per test · last result and next due date, counted from the latest completed test</span><span class="caret">▾</span></summary><div class="sec-b">${schedTable(sch, true)}</div></details>
     ${h ? `<details class="sec mt eq-hi"><summary><span class="sec-t">${isTF(u) ? 'Health index' : 'Bay health'} · ${h.hi} / 100 · ${esc(h.band[2])}</span><span class="dim">what drives the score</span><span class="caret">▾</span></summary><div class="sec-b">${hiPanel(u)}</div></details>` : ''}
     ${findingsOn() ? `<details class="sec fnd-sec mt"><summary><span class="sec-t">Findings</span><span class="dim">${fs.length ? `${fs.length} observation${fs.length > 1 ? 's' : ''} with recommended action` : 'all evaluated values within limits'} · included in image / PDF exports only when this section is open</span><span class="caret">▾</span></summary><div class="sec-b">${findingList(fs)}</div></details>` : ''}`
@@ -402,7 +405,9 @@ function vUnit(u, q) {
   if (q.get('t') && ts.includes(q.get('t'))) { location.replace(`#/el/${q.get('t')}/${encodeURIComponent(u)}`); return; }
   { const h1 = $('.asset h1'); if (h1) { h1.parentElement.insertAdjacentHTML('afterend', `<div class="row-flex mt">${shareButtons(u, null, !['SPARE_ICT', 'BUS_REACTOR'].includes(u))}</div>`); wireShare(view()); } }
   if (!isTF(u)) { wireNameplates(view()); wireDetailChips(view(), () => route({ keepScroll: true })); }
-  { const as = $('.asset'); if (as && isTF(u)) { as.insertAdjacentHTML('afterend', `<div class="np-wrap">${nameplateSection(u, null)}</div>` + (/^(SPARE_ICT|BUS_REACTOR)$/.test(u) ? sapSection('bushing', u, null) : '') + detailsCard(u) + puCards(u) + extraUnits().filter(e => e.u === u).map(e => `<a class="card ex-card" href="#/pu/${e.u}/${e.ph}"><b>${IC.doc} Other tests on the ${e.ph}-phase unit — ${esc(e.title)}</b><span>${esc(e.work)} · voltage ratio, OC, SC, winding resistance, IR / PI</span><small>Open the ${e.ph}-phase unit page →</small></a>`).join('') + (/^(ICT1|ICT2|SPARE_ICT)$/.test(u) ? `<a class="card ex-card" href="#/precomm"><b>${IC.doc} Pre-commissioning tests · Sep 2021</b><span>bushing C1 / C2, winding tan δ at 5 and 10 kV, excitation current, voltage ratio at all taps — with what they say about the bushings</span><small>Open the summary →</small></a>` : '') + (u === 'SPARE_ICT' ? precommSection(u, '-') : '')); wireDetails(view(), () => route({ keepScroll: true })); wireNameplates(view()); } }
+  { const as = $('.asset'); if (as && isTF(u)) { const recs_ = `<div class="sec-h mt"><h2>Nameplates and records</h2></div><div class="np-wrap">${nameplateSection(u, null)}</div>` + (/^(SPARE_ICT|BUS_REACTOR)$/.test(u) ? sapSection('bushing', u, null) : '') + detailsCard(u);
+      const tc = $('.test-cards'); if (tc) tc.insertAdjacentHTML('afterend', recs_);
+      as.insertAdjacentHTML('afterend', (tc ? '' : recs_) + puCards(u) + extraUnits().filter(e => e.u === u).map(e => `<a class="card ex-card" href="#/pu/${e.u}/${e.ph}"><b>${IC.doc} Other tests${/^[RYB]$/.test(e.ph || '') ? ` on the ${e.ph}-phase unit` : ''}: ${esc(e.title)}</b><span>${esc(e.work)} · voltage ratio, OC, SC, winding resistance, IR / PI</span><small>${/^[RYB]$/.test(e.ph || '') ? `Open the ${e.ph}-phase unit page` : 'Open'} →</small></a>`).join('') + (/^(ICT1|ICT2|SPARE_ICT)$/.test(u) ? `<a class="card ex-card" href="#/precomm"><b>${IC.doc} Pre-commissioning tests · Sep 2021</b><span>bushing C1 / C2, winding tan δ at 5 and 10 kV, excitation current, voltage ratio at all taps — with what they say about the bushings</span><small>Open the summary →</small></a>` : '') + (u === 'SPARE_ICT' ? precommSection(u, '-') : '')); wireDetails(view(), () => route({ keepScroll: true })); wireNameplates(view()); } }
 }
 
 function vTest(t, q) {
@@ -740,7 +745,7 @@ function rankChart(cv, t, rank) {
 function moversTable(m, t) {
   const dp = KM[t].dp;
   if (!m.length) return '<div class="empty">Needs at least two completed tests per series.</div>';
-  return `<div class="tbl-wrap"><table class="t"><thead><tr><th>Series</th><th class="r">Previous</th><th class="r">Latest</th><th class="r">Change</th><th class="r">Per year</th></tr></thead><tbody>${m.map(x => `<tr><td><a href="#/eq/${x.unit}">${esc(x.label)}</a><div class="dim" style="font-size:11.5px">${fmtDate(x.from)} → ${fmtDate(x.to)}</div></td><td class="r">${fmt(x.a, dp)}</td><td class="r">${fmt(x.b, dp)}</td><td class="r ${x.pct > 0 ? 'up' : 'down'}">${x.pct > 0 ? '▲' : '▼'} ${fmt(Math.abs(x.pct), 0)}%</td><td class="r">${t !== 'la' && x.rate != null ? (x.rate > 0 ? '+' : '') + fmt(x.rate, dp) : '<span class="dim" title="Seasonal test: an annual rate is not meaningful">—</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tbl-wrap"><table class="t"><thead><tr><th>Series</th><th class="r">Previous</th><th class="r">Latest</th><th class="r">Change</th><th class="r">Per year</th></tr></thead><tbody>${m.map(x => `<tr><td><a href="#/eq/${x.unit}">${esc(x.label)}</a><div class="dim" style="font-size:11.5px">${fmtDate(x.from)} → ${fmtDate(x.to)}</div></td><td class="r">${fmt(x.a, dp)}</td><td class="r">${fmt(x.b, dp)}</td><td class="r">${x.pct > 0 ? '▲' : '▼'} ${fmt(Math.abs(x.pct), 0)}%</td><td class="r">${t !== 'la' && x.rate != null ? (x.rate > 0 ? '+' : '') + fmt(x.rate, dp) : '<span class="dim" title="Seasonal test: an annual rate is not meaningful">—</span>'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function heatmap(t, A) {
   if (!A.heat.length) return '<div class="empty">No data</div>';
@@ -847,11 +852,11 @@ function route(opt = {}) {
   else if (p[0] === 'test') vTest(p[1], q);
   else (V[p[0] || ''] || vNotFound)(q);
   if (!opt.keepScroll) { window.scrollTo(0, 0); pageMotion(view()); }
-  adminBar(); a11yMenu(); setTimeout(stickHeads, 80);
+  adminBar(); a11yMenu(); setTimeout(stickHeads, 80); polish(view());
 }
 
 function shell() {
-  initMotion();
+  initMotion(); watchPolish(view());
   $('#logo').innerHTML = LOGO;
   $$('.nav a[data-ic] .ic').forEach(el => el.innerHTML = IC[el.parentElement.dataset.ic] || '');
   $('#menuBtn').innerHTML = IC.menu; $('#printBtn').innerHTML = IC.print; $('#themeBtn').innerHTML = IC.theme; $('#searchIc').innerHTML = IC.search;
