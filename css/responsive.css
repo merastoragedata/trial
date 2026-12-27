@@ -1298,3 +1298,121 @@ html:not(#_) body .sc-tr svg{max-height:46px;width:100%}
   html:not(#_) body .lim-wrap:not(.all) .pu-sr{display:none!important}
   html:not(#_) body .pu-t td.l{min-width:0!important}
 }
+
+/* ── Round 27: voltage identity — 400 kV pink, 220 kV navy, 33 kV green ── */
+:root{--kv400:#D6336C;--kv400-bg:#FDE8F1;--kv220:#1E3A8A;--kv220-bg:#E4EBFB;--kv33:#15803D;--kv33-bg:#DDF5E6;--ease-pf:cubic-bezier(.65,0,.35,1);--ease-pop:cubic-bezier(.34,1.56,.64,1)}
+html[data-theme="dark"]{--kv400:#F472B6;--kv400-bg:rgba(244,114,182,.15);--kv220:#93B4FF;--kv220-bg:rgba(147,180,255,.15);--kv33:#4ADE80;--kv33-bg:rgba(74,222,128,.13)}
+@keyframes pfDraw{from{stroke-dasharray:0 1}to{stroke-dasharray:1 0}}
+@keyframes pfPop{0%{opacity:0;transform:translateY(10px) scale(.9)}70%{opacity:1;transform:translateY(-2px) scale(1.015)}100%{transform:none}}
+@keyframes pfRun{from{stroke-dashoffset:32}to{stroke-dashoffset:0}}
+@keyframes busRun{from{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
+@keyframes hubGlow{0%,100%{stroke-opacity:1;stroke-width:2.4}50%{stroke-opacity:.55;stroke-width:3.6}}
+
+/* home power flow */
+.pf2-wrap{position:relative;margin:2px 0 6px}
+svg.pf2{display:block;width:100%;height:auto;overflow:visible;font-family:var(--sans)}
+svg.pf2.v{display:none}
+@media (max-width:720px){html:not(#_) body svg.pf2.h{display:none}html:not(#_) body svg.pf2.v{display:block;max-width:440px;margin:0 auto}}
+.pf2-n rect{fill:var(--panel);stroke:var(--line-2);stroke-width:1.5;filter:drop-shadow(0 6px 14px rgb(20 30 70 / .08));transition:stroke-width .2s,filter .2s}
+.pf2-n a{cursor:pointer}.pf2-n a:hover rect{stroke-width:2.6;filter:drop-shadow(0 10px 20px rgb(20 30 70 / .16))}
+.pf2-n.gen rect,.pf2-n.src rect,.pf2-n.dst rect{fill:color-mix(in srgb,var(--kv400-bg) 75%,var(--panel));stroke:color-mix(in srgb,var(--kv400) 60%,transparent)}
+.pf2-n.ld rect{fill:color-mix(in srgb,var(--kv220-bg) 75%,var(--panel));stroke:color-mix(in srgb,var(--kv220) 55%,transparent)}
+.pf2-n.prop rect{fill:var(--panel-2);stroke:var(--ink-3);stroke-dasharray:6 4;opacity:.85}
+.pf2-n.hub rect{fill:color-mix(in srgb,var(--kv400-bg) 55%,var(--panel));stroke:var(--kv400);stroke-width:2.4}
+.pf2-t{font-family:var(--display);font-weight:700;font-size:16px;fill:var(--ink)}.pf2-t.big{font-size:23px}.pf2-t.sm{font-size:14px}
+.pf2-s{font-size:12.5px;fill:var(--ink-3)}
+.pf2-lb{font-size:13px;font-weight:600;fill:var(--ink-2)}.pf2-lb.col{font-size:12.5px;font-weight:700;fill:var(--ink-3);letter-spacing:.04em}
+.pf2-lb.in{font-weight:500;fill:var(--ink-2)}.pf2-lb.k33{fill:var(--kv33);font-weight:700}.pf2-lb.b220{fill:var(--kv220);font-weight:700}.pf2-lb.prop{fill:var(--ink-3)}.pf2-lb.sm{font-size:12px}
+.pf2-w{fill:none;stroke-width:3;stroke-linecap:round}.pf2-w.kv400{stroke:var(--kv400)}.pf2-w.kv220{stroke:var(--kv220)}.pf2-w.kv33{stroke:var(--kv33)}
+.pf2-w.prop{stroke-dasharray:8 6;opacity:.6}
+.pf2-f{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:8 24;opacity:.75;animation:pfRun 1.4s linear infinite;pointer-events:none}.pf2-f.rev{animation-direction:reverse}
+.pf2-p{pointer-events:none}.pf2-p.kv400{fill:var(--kv400);filter:drop-shadow(0 0 4px var(--kv400))}.pf2-p.kv220{fill:var(--kv220);filter:drop-shadow(0 0 4px var(--kv220))}
+.pf2-bus{fill:none;stroke-width:7;stroke-linecap:round}.pf2-bus.kv400{stroke:var(--kv400)}.pf2-bus.kv220{stroke:var(--kv220)}
+.pf2-sh{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:.06 .94;opacity:.8;animation:busRun 4.5s linear infinite;pointer-events:none}
+.pf2-dia{stroke:var(--kv400);stroke-width:3;stroke-linecap:round}
+.pf2-ict circle{stroke-width:2.6}.pf2-ict .w400{fill:var(--kv400-bg);stroke:var(--kv400)}.pf2-ict .w220{fill:var(--kv220-bg);stroke:var(--kv220)}.pf2-ict .w33{fill:var(--kv33-bg);stroke:var(--kv33);stroke-width:2}.pf2-ict .t33{stroke:var(--kv33);stroke-width:2}
+.pf2-ict.prop{opacity:.55}.pf2-ict.prop circle{stroke-dasharray:4 3}
+.pf2-wrap.in .pf2-w:not(.prop),.pf2-wrap.in .pf2-bus{animation:pfDraw .9s var(--ease-pf) backwards;animation-delay:calc(var(--d,0) * 60ms)}
+.pf2-wrap.in .pf2-n{animation:pfPop .65s var(--ease-pop) backwards;animation-delay:calc(var(--d,0) * 60ms);transform-box:fill-box;transform-origin:center}
+.pf2-wrap.in .pf2-n.hub rect{animation:hubGlow 3.2s ease-in-out 1.6s infinite}
+.kv-key{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;color:var(--ink-3);margin:4px 0 12px}
+.kv-key span{display:inline-flex;align-items:center;gap:7px}.kv-key i{width:22px;height:5px;border-radius:3px;background:var(--kv400)}
+.kv-key .k220 i{background:var(--kv220)}.kv-key .k33 i{background:var(--kv33)}.kv-key .kp i{background:repeating-linear-gradient(90deg,var(--ink-3) 0 6px,transparent 6px 10px);opacity:.7}
+
+/* single-line diagrams */
+html:not(#_) body .sld-wrap{overflow:visible}
+html:not(#_) body .sld{min-width:0}
+.sld.v{display:none}
+@media (max-width:720px){html:not(#_) body .sld.h{display:none}html:not(#_) body .sld.v{display:block;max-width:430px;margin:0 auto}}
+.sld .bus{fill:none;stroke-width:5;stroke-linecap:round}.sld .bus.k400{stroke:var(--kv400)}.sld .bus.k220{stroke:var(--kv220)}
+.sld .bus.tbus{stroke-width:2.6;stroke-dasharray:8 5;opacity:.75}
+.sld .bus-sh{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:.05 .95;opacity:.85;animation:busRun 6s linear infinite;pointer-events:none}
+html:not(#_) body .sld .wire{stroke-width:1.8}.sld .wire.k400{stroke:color-mix(in srgb,var(--kv400) 72%,var(--ink-3))}.sld .wire.k220{stroke:color-mix(in srgb,var(--kv220) 72%,var(--ink-3))}
+.sld .wire.byp{stroke-dasharray:3 3;opacity:.7}
+.sld .flow{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:3 13;animation:pfRun 1.2s linear infinite;pointer-events:none;opacity:.95}
+.sld .flow.k400{stroke:var(--kv400);filter:drop-shadow(0 0 3px var(--kv400))}.sld .flow.k220{stroke:var(--kv220);filter:drop-shadow(0 0 3px var(--kv220))}.sld .flow.rev{animation-direction:reverse}
+html:not(#_) body .sld .tf circle.w400{fill:var(--kv400-bg)}html:not(#_) body .sld .tf circle.w220{fill:var(--kv220-bg)}
+.sld .busl.k400{fill:var(--kv400)}.sld .busl.k220{fill:var(--kv220)}.sld .busl{font-weight:700}
+.sld .cb rect{transition:stroke-width .15s,filter .15s}.sld .cb:hover rect{filter:drop-shadow(0 3px 6px rgb(20 30 70 / .25))}
+.sld-wrap.in .sld .bus:not(.tbus){animation:pfDraw 1.1s var(--ease-pf) backwards}
+.sld-wrap.in .sld :is(.cb,.tf){animation:pfPop .55s var(--ease-pop) backwards;animation-delay:calc(.35s + var(--d,0) * 28ms);transform-box:fill-box;transform-origin:center}
+.sld-legend .kvl b{display:inline-block;width:20px;height:5px;border-radius:3px;background:var(--kv400)}.sld-legend .kvl.k220 b{background:var(--kv220)}.sld-legend .kvl.k33 b{background:var(--kv33)}
+.kv-tag.k400{background:linear-gradient(145deg,var(--kv400),color-mix(in srgb,var(--kv400) 70%,#000))!important}
+.kv-tag.k220{background:linear-gradient(145deg,#3355B8,var(--kv220))!important}
+html:not(#_) body .kv-tag.lv{background:linear-gradient(145deg,#22A055,var(--kv33))!important}
+@media (prefers-reduced-motion:reduce){html:not([data-th-motion="on"]) :is(.pf2-f,.pf2-sh,.pf2-p,.sld .flow,.sld .bus-sh){display:none}html:not([data-th-motion="on"]) :is(.pf2-wrap,.sld-wrap) *{animation:none!important}}
+html[data-th-motion="none"] :is(.pf2-f,.pf2-sh,.pf2-p,.sld .flow,.sld .bus-sh){display:none}
+html[data-th-motion="none"] :is(.pf2-wrap,.sld-wrap) *{animation:none!important}
+@media print{:is(.pf2-f,.pf2-sh,.pf2-p,.sld .flow,.sld .bus-sh){display:none}}
+
+/* Round 27b: SLD yard fence, exits, towers, gradient ICT conductors; 220 kV scrolls on phones */
+.sld .yard{fill:color-mix(in srgb,var(--panel-2) 55%,transparent);stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:7 5;opacity:.85}
+.sld .yard-t{font-weight:600}
+.sld .twr{fill:none;stroke-width:1.6;stroke-linejoin:round}.sld .twr.k400{stroke:var(--kv400)}.sld .twr.k220{stroke:var(--kv220)}
+.sld .ct{fill:none;stroke-width:1.6}.sld .ct.k400{stroke:var(--kv400)}.sld .ct.k220{stroke:var(--kv220)}
+.sld .nd.k400{fill:var(--kv400)}.sld .nd.k220{fill:var(--kv220)}
+html:not(#_) body .sld .wire.out{stroke-width:2.3;fill:none}
+html:not(#_) body .sld .wire.gr{stroke-width:2.6;fill:none}
+.sld text.k400{fill:var(--kv400)}.sld text.k220{fill:var(--kv220)}
+.sld .tf .rx{stroke:var(--kv400)}
+.sld .fut{opacity:.5}html:not(#_) body .sld .fut .wire.out{stroke-dasharray:.014 .01}
+.sld-wrap.in .sld :not(.fut)>.wire.out{animation:pfDraw 1s var(--ease-pf) backwards;animation-delay:.5s}
+.sld-wrap.in .sld .twr{animation:pfPop .6s var(--ease-pop) backwards;animation-delay:1.1s;transform-box:fill-box;transform-origin:center bottom}
+@media (max-width:720px){html:not(#_) body .sld-wrap:has(.sld.keep){overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:6px}
+  html:not(#_) body .sld.h.keep{display:block;width:1040px;max-width:none}}
+
+/* Round 27b: home power flow in voltage tiers */
+.pf3-band.p{fill:color-mix(in srgb,var(--kv400-bg) 55%,var(--panel))}.pf3-band.t{fill:color-mix(in srgb,#7B5EA7 7%,var(--panel))}.pf3-band.n{fill:color-mix(in srgb,var(--kv220-bg) 55%,var(--panel))}
+.pf3-bar.p{fill:var(--kv400)}.pf3-bar.n{fill:var(--kv220)}.pf3-bar.t{fill:#7B5EA7}.pf3-bar.x{fill:var(--ink-3);opacity:.6}
+.pf3-bt{font-weight:700;font-family:var(--display)}.pf3-bt.p{fill:var(--kv400)}.pf3-bt.n{fill:var(--kv220)}.pf3-bt.t{fill:#7B5EA7}
+.pf3-c{stroke-width:1.4;filter:drop-shadow(0 4px 10px rgb(13 27 51 / .08));transition:stroke-width .2s,filter .2s}
+.pf3-c.p{fill:color-mix(in srgb,var(--kv400-bg) 50%,var(--panel));stroke:color-mix(in srgb,var(--kv400) 45%,transparent)}
+.pf3-c.n{fill:color-mix(in srgb,var(--kv220-bg) 50%,var(--panel));stroke:color-mix(in srgb,var(--kv220) 45%,transparent)}
+.pf3-c.x{fill:var(--panel);stroke:var(--ink-3);stroke-dasharray:6 4}
+.pf3-c.hub{fill:var(--panel);stroke:var(--kv400);stroke-width:2.4}
+.pf3-n a{cursor:pointer}.pf3-n a:hover .pf3-c{stroke-width:2.6;filter:drop-shadow(0 10px 20px rgb(13 27 51 / .16))}
+.pf3-t{font-family:var(--display);font-weight:700;fill:var(--ink)}.pf3-t.mu{fill:var(--ink-3)}
+.pf3-s{font-family:var(--sans);font-weight:500;fill:var(--ink-3)}.pf3-s.ink{fill:var(--ink-2)}.pf3-s.k400{fill:var(--kv400);font-weight:600}.pf3-s.k33{fill:var(--kv33);font-weight:700}.pf3-s.rrs{fill:#7B5EA7;font-weight:600}
+html[data-theme="dark"] .pf3-s.rrs,html[data-theme="dark"] .pf3-bt.t{fill:#C4B5FD}
+.pf3-bus{fill:none;stroke-linecap:round}.pf3-bus.p{stroke:var(--kv400)}.pf3-bus.n{stroke:var(--kv220)}.pf3-bus.b2{opacity:.55}
+.pf3-w{fill:none;stroke-linecap:round;stroke-linejoin:round}.pf3-w.prop{stroke-dasharray:9 7;opacity:.55}
+.pf3-halo{fill:none;stroke-opacity:.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.pf3-b{pointer-events:none}
+.pf3-ict circle{stroke-width:2.4}.pf3-ict .w400{fill:var(--panel);stroke:var(--kv400)}.pf3-ict .w220{fill:var(--panel);fill-opacity:.85;stroke:var(--kv220)}.pf3-ict .w33,.pf3-key{fill:var(--panel);stroke:var(--kv33);stroke-width:2.2}
+.pf3-ict.prop{opacity:.6}.pf3-ict.prop circle{stroke-dasharray:4 3}
+.pf2-wrap.in .pf3-w:not(.prop),.pf2-wrap.in .pf3-bus{animation:pfDraw 1s var(--ease-pf) backwards;animation-delay:calc(var(--d,0) * 45ms)}
+.pf2-wrap.in .pf3-n{animation:pfPop .65s var(--ease-pop) backwards;animation-delay:calc(var(--d,0) * 45ms);transform-box:fill-box;transform-origin:center}
+.pf2-wrap.in .pf3-n.hub .pf3-c{animation:hubGlow 3.2s ease-in-out 1.8s infinite}
+@media (max-width:720px){html:not(#_) body svg.pf2.v{max-width:480px}}
+@media (prefers-reduced-motion:reduce){html:not([data-th-motion="on"]) .pf3-b{display:none}}
+html[data-th-motion="none"] .pf3-b{display:none}
+@media print{.pf3-b,.pf3-halo{display:none}}
+/* larger SLD type (Round 27b) */
+html:not(#_) body .sld .lbl-s{font-size:13px}
+html:not(#_) body .sld .lbl-b{font-size:15px;font-weight:700}
+html:not(#_) body .sld .busl{font-size:14px}
+html:not(#_) body .sld .cb text{font-size:11.5px}
+html:not(#_) body .sld.v .lbl-s{font-size:14px}
+html:not(#_) body .sld.v .lbl-b{font-size:16.5px}
+html:not(#_) body .sld.v .busl{font-size:15px}
+html:not(#_) body .sld.v .cb text{font-size:12px}

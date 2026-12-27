@@ -1,10 +1,10 @@
 // Equipment details of a tested element (make, type, serial no., year …): the portal's registers give the
 // defaults (nameplates, SAP, factory reports); anything typed on the portal overrides them everywhere.
-import { DB, isTF } from './data.js?v=20261227.0514';
-import { esc, $$ } from './ui.js?v=20261227.0514';
-import { cbInfo, ctInfo, ctSerial, bushingFactory } from './nameplate.js?v=20261227.0514';
-import { sapFor } from './sap.js?v=20261227.0514';
-import { metaOf, setMeta, metaState, onMeta } from './eqmeta.js?v=20261227.0514';
+import { DB, isTF } from './data.js?v=20261227.1253';
+import { esc, $$ } from './ui.js?v=20261227.1253';
+import { cbInfo, ctInfo, ctSerial, bushingFactory } from './nameplate.js?v=20261227.1253';
+import { sapFor } from './sap.js?v=20261227.1253';
+import { metaOf, setMeta, metaState, onMeta } from './eqmeta.js?v=20261227.1253';
 
 const LAB = { make: 'Make', type: 'Type', serial: 'Sr no.', year: 'Year', kv: 'Rated kV', operation: 'Operation', rating: 'Rating' };
 /** {key, label, fields:[[field, default]]} for test t, unit / bay u, element sub (ph|pos). */

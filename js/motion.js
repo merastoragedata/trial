@@ -42,9 +42,18 @@ document.addEventListener('click', (ev) => {
 const PAUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 const PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>';
 
+let dIO = null;
+/** Diagrams draw themselves in when they come on screen. */
+function wireDiagrams(view) {
+  const els = view.querySelectorAll('.pf2-wrap, .sld-wrap'); if (!els.length) return;
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  if (!dIO) dIO = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); dIO.unobserve(e.target); } }), { threshold: 0.12 });
+  els.forEach(el => dIO.observe(el));
+}
+
 export function pageMotion(view) {
   if (!view) return;
-  wireTestViz(view);
+  wireTestViz(view); wireDiagrams(view);
   if (RM()) return;
   view.classList.remove('enter'); void view.offsetWidth;
   [...view.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8)));

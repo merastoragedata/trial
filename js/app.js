@@ -1,37 +1,38 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261227.0514';
-import { startLive, onLive } from './live.js?v=20261227.0514';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261227.0514';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261227.0514';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261227.0514';
-import { IC, LOGO } from './icons.js?v=20261227.0514';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261227.0514';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261227.0514';
-import { art, skyline } from './art.js?v=20261227.0514';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261227.0514';
-import { testHeader } from './testviz.js?v=20261227.0514';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261227.0514';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261227.0514';
-import { explorePage } from './explore.js?v=20261227.0514';
-import { loadExtra, extraUnits } from './extra.js?v=20261227.0514';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261227.0514';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261227.0514';
-import { loadSap, sapSection } from './sap.js?v=20261227.0514';
-import { loadBushings, libraryPage } from './library.js?v=20261227.0514';
-import { casePage } from './casefile.js?v=20261227.0514';
-import { otherPage } from './othertests.js?v=20261227.0514';
-import { worksPage } from './works.js?v=20261227.0514';
-import { bayArt } from './bayart.js?v=20261227.0514';
-import { puCards, puPage, bayPhaseCards } from './pu.js?v=20261227.0514';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261227.0514';
-import { downloadsPage } from './downloads.js?v=20261227.0514';
-import { initMotion, pageMotion } from './motion.js?v=20261227.0514';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261227.0514';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261227.0514';
-import { refresh } from './data.js?v=20261227.0514';
-import { initScenes } from './scenes.js?v=20261227.0514';
-import { initDock } from './dock.js?v=20261227.0514';
-import { initPickers } from './picker.js?v=20261227.0514';
-import { polish, watch as watchPolish } from './polish.js?v=20261227.0514';
+import { entryPage, mountLiveChip } from './entry.js?v=20261227.1253';
+import { startLive, onLive } from './live.js?v=20261227.1253';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261227.1253';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261227.1253';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261227.1253';
+import { IC, LOGO } from './icons.js?v=20261227.1253';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261227.1253';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261227.1253';
+import { flowDiagram } from './flow.js?v=20261227.1253';
+import { art, skyline } from './art.js?v=20261227.1253';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261227.1253';
+import { testHeader } from './testviz.js?v=20261227.1253';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261227.1253';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261227.1253';
+import { explorePage } from './explore.js?v=20261227.1253';
+import { loadExtra, extraUnits } from './extra.js?v=20261227.1253';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261227.1253';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261227.1253';
+import { loadSap, sapSection } from './sap.js?v=20261227.1253';
+import { loadBushings, libraryPage } from './library.js?v=20261227.1253';
+import { casePage } from './casefile.js?v=20261227.1253';
+import { otherPage } from './othertests.js?v=20261227.1253';
+import { worksPage } from './works.js?v=20261227.1253';
+import { bayArt } from './bayart.js?v=20261227.1253';
+import { puCards, puPage, bayPhaseCards } from './pu.js?v=20261227.1253';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261227.1253';
+import { downloadsPage } from './downloads.js?v=20261227.1253';
+import { initMotion, pageMotion } from './motion.js?v=20261227.1253';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261227.1253';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261227.1253';
+import { refresh } from './data.js?v=20261227.1253';
+import { initScenes } from './scenes.js?v=20261227.1253';
+import { initDock } from './dock.js?v=20261227.1253';
+import { initPickers } from './picker.js?v=20261227.1253';
+import { polish, watch as watchPolish } from './polish.js?v=20261227.1253';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -315,7 +316,7 @@ function vOverview() {
     <div class="sec-h hx" style="margin-top:6px"><h2>Transformer & reactor health index</h2><span class="note">0–100 · DGA, oil, winding & bushing condition · worst factor governs</span></div>
     <div class="hi-grid hx">${TF_UNITS.map(hiCard).join('')}</div>
     ${[[400, sld400, '400 kV switchyard', 'one-and-a-half breaker scheme · 5 diameters'], [220, sld220, '220 kV switchyard', 'double main + transfer bus']].map(([kv, sldf, title, sub]) => { const list = best.filter(([u]) => kvOf(u) === kv);
-      return `<div class="kv-sec"><div class="kv-h"><span class="kv-tag">${kv} kV</span><h2>${title}</h2><span class="note">${sub} · ${list.length} bays in service</span></div>
+      return `<div class="kv-sec"><div class="kv-h"><span class="kv-tag k${kv}">${kv} kV</span><h2>${title}</h2><span class="note">${sub} · ${list.length} bays in service</span></div>
       <div class="grid g-7-5"><div class="card sld-card"><div class="card-h"><span style="width:18px;color:var(--brand-2)">${IC.sld}</span><h3>${kv} kV single-line diagram</h3><span class="sub">breakers coloured by test health · click any bay</span></div>
         <div class="card-b"><div class="sld-wrap">${sldf()}</div>${SLD_LEGEND}</div></div>
       <div class="card hx"><div class="card-h"><h3>${kv} kV bay health</h3><span class="sub">strongest first · CB, CT, LA</span><div class="sp"></div><a class="btn sm ghost" href="#/equipment">All ${IC.arrow}</a></div>
@@ -994,34 +995,14 @@ function fitPrint(orient) {
 /** Substation profile for the home page: capacity, where power comes from and goes, feeders, projects. */
 function aboutCard() {
   // sources on the left, Karjat in the centre, 400 kV loads on the right, 220 kV loads below — orthogonal lines only
-  const box = (x, y, w, h, t1, t2, cls = '', t3 = '') => `<g class="pf-n ${cls}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/><text x="${x + w / 2}" y="${y + (t3 ? 30 : 34)}" text-anchor="middle" class="pf-t">${t1}</text><text x="${x + w / 2}" y="${y + (t3 ? 54 : 58)}" text-anchor="middle" class="pf-s">${t2}</text>${t3 ? `<text x="${x + w / 2}" y="${y + 76}" text-anchor="middle" class="pf-s">${t3}</text>` : ''}</g>`;
-  const ln = (d, cls = '') => `<path class="pf-l ${cls}" d="${d}"/>`;
-  const head = (x, y, dir, cls = '') => `<path class="pf-h ${cls}" d="${dir === 'r' ? `M${x - 12} ${y - 8}L${x} ${y}L${x - 12} ${y + 8}z` : `M${x - 8} ${y - 12}L${x} ${y}L${x + 8} ${y - 12}z`}"/>`;
-  const lab = (x, y, t, cls = '') => `<text x="${x}" y="${y}" text-anchor="middle" class="pf-lb ${cls}">${t}</text>`;
   const feeders = [['Ahilyanagar', 'feeder'], ['Bhose', 'feeder'], ['Shirsuphal', 'feeder'], ['Bhigwan', 'feeder'], ['Jeur', 'Ckt 1'], ['Jeur', 'Ckt 2']];
-  const fx = (k) => 100 + k * 200;            // feeder centres
-  const svg = `<svg class="pf" viewBox="0 0 1200 600" role="img" aria-label="Power flow through 400 kV Karjat substation">
-    <text x="160" y="26" text-anchor="middle" class="pf-col">SOURCES</text><text x="600" y="26" text-anchor="middle" class="pf-col">400 kV KARJAT</text><text x="1050" y="26" text-anchor="middle" class="pf-col">400 kV LOADS</text>
-    ${box(20, 44, 280, 70, 'MSPGCL Parli generation', 'connected at 400 kV Girawali', 'gen')}
-    ${ln('M160 114 V140')}${head(160, 140, 'd')}
-    ${box(20, 140, 280, 84, '400 kV Girawali S/S', 'source today', 'src', '')}
-    ${box(20, 262, 280, 96, '765/400 kV Pune East S/S', 'strong 765 kV grid source', 'prop', 'proposed · 2 × quad-bundled')}
-    ${ln('M300 172 H450')}${ln('M300 192 H450')}${head(450, 172, 'r')}${head(450, 192, 'r')}${lab(375, 162, 'Girawali Ckt 1 & 2')}
-    ${ln('M300 300 H380 V228 H450', 'prop')}${ln('M300 320 H400 V248 H450', 'prop')}${head(450, 228, 'r', 'prop')}${head(450, 248, 'r', 'prop')}${lab(375, 350, 'bays 412 & 415', 'prop')}
-    <g class="pf-n hub"><rect x="450" y="140" width="300" height="130" rx="16"/><text x="600" y="180" text-anchor="middle" class="pf-t big">400 kV Karjat</text><text x="600" y="208" text-anchor="middle" class="pf-s">one-and-a-half breaker · 5 diameters</text><text x="600" y="232" text-anchor="middle" class="pf-s">125 MVAr bus reactor</text><text x="600" y="254" text-anchor="middle" class="pf-s">1002 MVA → 1503 MVA with ICT 3</text></g>
-    ${ln('M750 182 H900')}${ln('M750 202 H900')}${head(900, 182, 'r')}${head(900, 202, 'r')}${lab(825, 172, 'Lonikand Ckt 1 & 2')}
-    ${box(900, 140, 280, 96, '400 kV Lonikand S/S', 'Pune load centre', 'dst', '')}
-    ${[['ICT 1', '501 MVA', ''], ['ICT 2', '501 MVA', ''], ['ICT 3', '501 MVA · proposed', 'prop']].map(([n, s, c], k) => { const x = 440 + k * 110; return `${ln(`M${x + 30} 270 V300`, c)}<g class="pf-n ict ${c}"><rect x="${x}" y="300" width="60" height="58" rx="8"/><circle cx="${x + 30}" cy="318" r="9"/><circle cx="${x + 30}" cy="332" r="9"/><text x="${x + 66}" y="334" class="pf-s b">${n}</text></g>${ln(`M${x + 30} 358 V420`, c)}`; }).join('')}
-    <text x="600" y="396" text-anchor="middle" class="pf-s"> </text>
-    <path class="pf-bus" d="M40 420 H1160"/><text x="44" y="410" class="pf-lb l">220 kV Karjat bus · double main + transfer</text>
-    ${feeders.map(([n, s], k) => `${ln(`M${fx(k)} 420 V488`)}${head(fx(k), 488, 'd')}${box(fx(k) - 92, 488, 184, 84, n, '220 kV · ' + s, 'ld')}`).join('')}
-  </svg>`;
+  const svg = flowDiagram();
   return `<section class="card about mt"><div class="card-h"><h2>About the substation</h2><span class="sub">capacity · power flow · feeders · projects</span></div>
     <div class="card-b">${svg}
     <div class="about-g">
       <div><h3>Capacity</h3><p><b>1002 MVA</b> of 400/220 kV transformation from two 501 MVA ICTs, each built from three 167 MVA single-phase units (Toshiba), with a <b>167 MVA single-phase spare</b> on standby. A <b>125 MVAr bus reactor</b> holds the 400 kV voltage within limits. In service since January 2022.</p></div>
       <div><h3>Power flow</h3><p>Power arrives over <b>400 kV Karjat - Girawali Ckt 1 & 2</b> from 400 kV Girawali substation, where <b>MSPGCL Parli</b> generation is connected, and is forwarded over <b>400 kV Karjat - Lonikand Ckt 1 & 2</b> to the Pune load centre. The two ICTs step it down to 220 kV for the district network.</p></div>
-      <div><h3>220 kV feeders</h3><p>${feeders.map(f => `<b>220 kV ${f}</b>`).join(' · ')}. A bus coupler and a transfer bus coupler keep any feeder in service during breaker maintenance.</p></div>
+      <div><h3>220 kV feeders</h3><p>${feeders.map(f => `<b>220 kV ${f[0]}${f[1] === 'feeder' ? '' : ' ' + f[1]}</b>`).join(' · ')}. A bus coupler and a transfer bus coupler keep any feeder in service during breaker maintenance.</p></div>
       <div class="up"><h3>Growth ahead</h3><p><b>ICT 3 project</b> (501 MVA, bays 409 / 202) is being initiated and will raise transformation capacity to <b>1503 MVA</b>. Two <b>400 kV quad-bundled circuits</b> from the <b>765/400 kV Pune East</b> substation will terminate at bays <b>412</b> and <b>415</b> as <b>400 kV Pune East Ckt 1 and Ckt 2</b>, making Karjat a stronger link in the 400 kV grid.</p></div>
       <div><h3>Norms used</h3><p>Every reading is judged against <b>MSETCL circular 06961 (18 Oct 2024)</b>: corrected tan δ (20 °C) within <b>0.7 %</b>, rise within <b>0.1 %</b> since the previous test and change in capacitance within <b>−5 % to +10 %</b> for bushings, windings and CTs, with the circular's limits for contact resistance, operating time, LA leakage current and DGA. IEC / IEEE practice is shown alongside for reference only.</p></div>
       <div><h3>Diagnostic programme</h3><p>Seven condition tests — bushing and winding C & tan δ, DGA and oil quality, CT C & tan δ, CB contact resistance, CB operating time and LA leakage current — run on the MSETCL circular schedule. Each result is compared with the circular limit, with the unit's own history and with its sister units.</p></div>
