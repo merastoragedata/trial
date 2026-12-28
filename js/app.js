@@ -1,38 +1,38 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261227.1253';
-import { startLive, onLive } from './live.js?v=20261227.1253';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261227.1253';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261227.1253';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261227.1253';
-import { IC, LOGO } from './icons.js?v=20261227.1253';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261227.1253';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261227.1253';
-import { flowDiagram } from './flow.js?v=20261227.1253';
-import { art, skyline } from './art.js?v=20261227.1253';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261227.1253';
-import { testHeader } from './testviz.js?v=20261227.1253';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261227.1253';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261227.1253';
-import { explorePage } from './explore.js?v=20261227.1253';
-import { loadExtra, extraUnits } from './extra.js?v=20261227.1253';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261227.1253';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261227.1253';
-import { loadSap, sapSection } from './sap.js?v=20261227.1253';
-import { loadBushings, libraryPage } from './library.js?v=20261227.1253';
-import { casePage } from './casefile.js?v=20261227.1253';
-import { otherPage } from './othertests.js?v=20261227.1253';
-import { worksPage } from './works.js?v=20261227.1253';
-import { bayArt } from './bayart.js?v=20261227.1253';
-import { puCards, puPage, bayPhaseCards } from './pu.js?v=20261227.1253';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261227.1253';
-import { downloadsPage } from './downloads.js?v=20261227.1253';
-import { initMotion, pageMotion } from './motion.js?v=20261227.1253';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261227.1253';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261227.1253';
-import { refresh } from './data.js?v=20261227.1253';
-import { initScenes } from './scenes.js?v=20261227.1253';
-import { initDock } from './dock.js?v=20261227.1253';
-import { initPickers } from './picker.js?v=20261227.1253';
-import { polish, watch as watchPolish } from './polish.js?v=20261227.1253';
+import { entryPage, mountLiveChip } from './entry.js?v=20261228.1748';
+import { startLive, onLive } from './live.js?v=20261228.1748';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261228.1748';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261228.1748';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261228.1748';
+import { IC, LOGO } from './icons.js?v=20261228.1748';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261228.1748';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261228.1748';
+import { flowDiagram } from './flow.js?v=20261228.1748';
+import { art, skyline } from './art.js?v=20261228.1748';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261228.1748';
+import { testHeader } from './testviz.js?v=20261228.1748';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261228.1748';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261228.1748';
+import { explorePage } from './explore.js?v=20261228.1748';
+import { loadExtra, extraUnits } from './extra.js?v=20261228.1748';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261228.1748';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261228.1748';
+import { loadSap, sapSection } from './sap.js?v=20261228.1748';
+import { loadBushings, libraryPage } from './library.js?v=20261228.1748';
+import { casePage } from './casefile.js?v=20261228.1748';
+import { otherPage } from './othertests.js?v=20261228.1748';
+import { worksPage } from './works.js?v=20261228.1748';
+import { bayArt } from './bayart.js?v=20261228.1748';
+import { puCards, puPage, bayPhaseCards } from './pu.js?v=20261228.1748';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261228.1748';
+import { downloadsPage } from './downloads.js?v=20261228.1748';
+import { initMotion, pageMotion } from './motion.js?v=20261228.1748';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261228.1748';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261228.1748';
+import { refresh } from './data.js?v=20261228.1748';
+import { initScenes } from './scenes.js?v=20261228.1748';
+import { initDock } from './dock.js?v=20261228.1748';
+import { initPickers } from './picker.js?v=20261228.1748';
+import { polish, watch as watchPolish } from './polish.js?v=20261228.1748';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -303,7 +303,7 @@ function vOverview() {
   const goodBays = bh.filter(([, h]) => h.hi >= 50).length;
   const hl = (v, l, d, href) => `<a class="hl" href="${href}"><b>${v}</b><span>${l}</span><small>${d}</small></a>`;
   view().innerHTML = `<section class="hero hero-home">${skyline()}<div class="hero-in"><div class="eyebrow">MSETCL · EHV O&M · 400 / 220 / 33 kV</div><h1>${esc(DB.site.substation.name)}</h1>
-      <p class="lede">A key 400 kV node linking generation from the Parli side, through 400 kV Girawali, to the Pune load centre at Lonikand, and supplying the 220 kV network of Ahilyanagar district. Every transformer, bushing, CT, breaker and arrester is tracked here against MSETCL circular 06961 (18 Oct 2024) and IEC / IEEE practice — as of <b>${fmtDate(DB.today)}</b>.</p>
+      <p class="lede">A key 400 kV node linking generation from the Parli side, through 400 kV Girawali, to the Pune load centre at 400 kV Lonikand 2, and supplying the 220 kV network of Ahilyanagar district. Every transformer, bushing, CT, breaker and arrester is tracked here against MSETCL circular 06961 (18 Oct 2024) and IEC / IEEE practice — as of <b>${fmtDate(DB.today)}</b>.</p>
       <div class="hero-stats"><div><span>Transformation capacity</span><b>1002 MVA</b></div><div><span>After ICT 3 project</span><b>1503 MVA</b></div><div class="hx"><span>Transformer fleet health</span><b>${avg(tfh)} / 100</b></div><div class="hx"><span>Equipment in service, healthy or under routine monitoring</span><b>${pctH} %</b></div></div>
       <div class="actions" style="display:flex;gap:8px;margin-top:16px">${printBtn}<a class="btn pri" href="#/results">${IC.findings}Test results this FY</a><a class="btn" href="#/targets">FY targets & progress</a></div></div></section>
     <section class="hl-row" aria-label="Highlights">
@@ -1001,7 +1001,7 @@ function aboutCard() {
     <div class="card-b">${svg}
     <div class="about-g">
       <div><h3>Capacity</h3><p><b>1002 MVA</b> of 400/220 kV transformation from two 501 MVA ICTs, each built from three 167 MVA single-phase units (Toshiba), with a <b>167 MVA single-phase spare</b> on standby. A <b>125 MVAr bus reactor</b> holds the 400 kV voltage within limits. In service since January 2022.</p></div>
-      <div><h3>Power flow</h3><p>Power arrives over <b>400 kV Karjat - Girawali Ckt 1 & 2</b> from 400 kV Girawali substation, where <b>MSPGCL Parli</b> generation is connected, and is forwarded over <b>400 kV Karjat - Lonikand Ckt 1 & 2</b> to the Pune load centre. The two ICTs step it down to 220 kV for the district network.</p></div>
+      <div><h3>Power flow</h3><p>Power arrives over <b>400 kV Karjat - Girawali Ckt 1 & 2</b> from 400 kV Girawali substation, where <b>MSPGCL Parli</b> generation is connected, and is forwarded over <b>400 kV Karjat - Lonikand 2 Ckt I & II</b> to the Pune load centre. The two ICTs step it down to 220 kV for the district network.</p></div>
       <div><h3>220 kV feeders</h3><p>${feeders.map(f => `<b>220 kV ${f[0]}${f[1] === 'feeder' ? '' : ' ' + f[1]}</b>`).join(' · ')}. A bus coupler and a transfer bus coupler keep any feeder in service during breaker maintenance.</p></div>
       <div class="up"><h3>Growth ahead</h3><p><b>ICT 3 project</b> (501 MVA, bays 409 / 202) is being initiated and will raise transformation capacity to <b>1503 MVA</b>. Two <b>400 kV quad-bundled circuits</b> from the <b>765/400 kV Pune East</b> substation will terminate at bays <b>412</b> and <b>415</b> as <b>400 kV Pune East Ckt 1 and Ckt 2</b>, making Karjat a stronger link in the 400 kV grid.</p></div>
       <div><h3>Norms used</h3><p>Every reading is judged against <b>MSETCL circular 06961 (18 Oct 2024)</b>: corrected tan δ (20 °C) within <b>0.7 %</b>, rise within <b>0.1 %</b> since the previous test and change in capacitance within <b>−5 % to +10 %</b> for bushings, windings and CTs, with the circular's limits for contact resistance, operating time, LA leakage current and DGA. IEC / IEEE practice is shown alongside for reference only.</p></div>

@@ -5,14 +5,14 @@
 //   220 kV — line bays: single ACSR Zebra; ICT IV bays and TBC: twin ACSR Zebra;
 //            bus coupler: IPS tube between equipment with quad-conductor jumpers to the buses.
 // Tie bays, the bus coupler and the TBC have no lightning arrester. One pole of three is drawn.
-import { DB, unitName, kvOf } from './data.js?v=20261227.1253';
-import { unitStatus, worst, SEV_LABEL } from './rules.js?v=20261227.1253';
-import { esc } from './ui.js?v=20261227.1253';
+import { DB, unitName, kvOf } from './data.js?v=20261228.1748';
+import { unitStatus, worst, SEV_LABEL } from './rules.js?v=20261228.1748';
+import { esc } from './ui.js?v=20261228.1748';
 
 const DIAS = [['401', '402', '403'], ['404', '405', '406'], ['407', '408', '409'], ['410', '411', '412'], ['413', '414', '415']];
 const ENDS = {
   '404': ['line', '400 kV Girawali S/S', 'MSPGCL Parli generation'], '407': ['line', '400 kV Girawali S/S', 'MSPGCL Parli generation'],
-  '410': ['line', '400 kV Lonikand S/S', 'Pune load centre'], '413': ['line', '400 kV Lonikand S/S', 'Pune load centre'],
+  '410': ['line', '400 kV Lonikand 2 S/S', 'Pune load centre'], '413': ['line', '400 kV Lonikand 2 S/S', 'Pune load centre'],
   '412': ['line', '765/400 kV Pune East S/S', 'proposed quad-bundled line'], '415': ['line', '765/400 kV Pune East S/S', 'proposed quad-bundled line'],
   '401': ['reactor', '125 MVAr Bus Reactor', 'TBEA'], '403': ['ict', '501 MVA ICT 1 (HV)', '3 × 167 MVA 1-ph'], '406': ['ict', '501 MVA ICT 2 (HV)', '3 × 167 MVA 1-ph'],
   '409': ['ict', '501 MVA ICT 3 (HV)', 'proposed'], '400': ['ict', '167 MVA Spare ICT (HV)', 'standby 1-ph unit'],
