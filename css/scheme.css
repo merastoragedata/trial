@@ -162,7 +162,9 @@ html[data-th-bg="glow"]:not(#_) body{background-image:radial-gradient(1200px 520
 html[data-th-bg="lines"]:not(#_) body{background-image:linear-gradient(color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px)!important;background-size:100% 32px!important}
 /* top bar: light shells */
 html:is([data-th-shell="white"],[data-th-shell="glass"]):not(#_) body .top.topnav{box-shadow:0 1px 0 var(--line),0 10px 30px -22px rgba(15,23,42,.35)!important}
-html[data-th-shell="glass"]:not(#_) body .top.topnav{backdrop-filter:saturate(1.4) blur(14px)!important}
+/* frosted header: the blur sits on a layer behind the bar, because a blur on the bar itself would trap the phone menu (fixed to the screen bottom) inside the header */
+html[data-th-shell="glass"]:not(#_) body .top.topnav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:isolate}
+html[data-th-shell="glass"]:not(#_) body .top.topnav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
 html:is([data-th-shell="white"],[data-th-shell="glass"]):not(#_) body .tnav .tn:is(:hover,.on){color:var(--ink)!important}
 /* spacing */
 html[data-th-density="compact"]:not(#_) body :is(.card-b,.sec-b){padding:10px 14px!important}

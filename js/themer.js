@@ -164,6 +164,7 @@
   const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)) || {};
     if (!o.v26) { if (!o.pal || o.pal === 'control') o.pal = 'aurora'; if (!o.shell || o.shell === 'dark') o.shell = 'tint'; o.v26 = 1; }   // move the old near-black defaults to the new soft ones once
     return { ...DEF, ...o }; } catch (e) { return { ...DEF }; } };
+  matchMedia('(max-width:900px)').addEventListener('change', (e) => { root.dataset.thLayout = e.matches ? 'top' : (load().layout || 'top'); });
   const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ } };
   const loaded = new Set(['Fira Sans', 'Fira Code']);
   function font(f) {
@@ -224,6 +225,8 @@
     if (s.thead === 'dark' && root.dataset.theme !== 'dark') { set('--th-th-bg', P.sh[0]); set('--th-th-ink', '#FFFFFF'); set('--th-th-rule', P.sh[0]); set('--th-th-solid', P.sh[0]); set('--th-th-ink2', '#FFFFFF'); }
     if (s.thead === 'line') { set('--th-th-bg', 'transparent'); set('--th-th-ink', 'var(--ink)'); set('--th-th-rule', 'var(--ink)'); }
     ['scene', 'shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover', 'toggle', 'layout', 'thh', 'stripe', 'thead'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
+    // phones always keep the bottom menu bar; the left rail is a desktop choice
+    if (matchMedia('(max-width:900px)').matches) root.dataset.thLayout = 'top';
     if (!window.__thMQ) { window.__thMQ = matchMedia('(max-width:1024px)'); window.__thMQ.addEventListener('change', () => apply(load())); }
     if (s.layout === 'rail' && matchMedia('(max-width:1024px)').matches) root.dataset.thLayout = 'top';   // phones and tablets keep the top bar
   }

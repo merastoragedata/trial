@@ -2,7 +2,7 @@
 // Every change is kept on this device at once and sent to the data service when signed in; the
 // service keeps them in the sheet tabs Portal_Equipment / Portal_Files, so every device sees them.
 // Keys: CB|<bay> · CT|<bay>|<ph> · LA|<bay>|<ph> · TF|<unit>|<ph> · BU|<unit>|<sub>
-import { LIVE, onLive, canEnter, svc } from './live.js?v=20261228.1822';
+import { LIVE, onLive, canEnter, svc } from './live.js?v=20261228.1831';
 
 const K = 'ehv-eqmeta-v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
