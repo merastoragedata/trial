@@ -1,10 +1,10 @@
 // Data layer. Today it reads static JSON; later swap `source` for a DB adapter
 // (e.g. Supabase) that returns the same shapes: {substation, bays, units, records, issues}.
 
-import { recompute, newRows, ELEM, codOverrides } from './edit.js?v=20261227.1253';
+import { recompute, newRows, ELEM, codOverrides } from './edit.js?v=20261228.1748';
 export { ELEM };
 
-export const BUILD = '20261227.1253';  // set by tools/stamp_version.py
+export const BUILD = '20261228.1748';  // set by tools/stamp_version.py
 
 const JSON_SOURCE = {
   async load() {
@@ -92,7 +92,8 @@ export const bayRaw = (u) => DB.site.bays[u] || '';
 const BAYNAME = {
   '409': '400/220 kV 501 MVA ICT 3 HV (proposed)', '202': '220 kV ICT 3 IV (proposed)',
   '412': '400 kV Karjat - Pune East Ckt 1 (proposed)', '415': '400 kV Karjat - Pune East Ckt 2 (proposed)',
-  '408': '400 kV Tie Bay 3 (Girawali 2 - ICT 3)', '411': '400 kV Tie Bay 4 (Lonikand 1 - Pune East 1)', '414': '400 kV Tie Bay 5 (Lonikand 2 - Pune East 2)',
+  '408': '400 kV Tie Bay 3 (Girawali 2 - ICT 3)', '411': '400 kV Tie Bay 4 (Lonikand₂ 1 - Pune East 1)', '414': '400 kV Tie Bay 5 (Lonikand₂ 2 - Pune East 2)',
+  '410': '400 kV Karjat - Lonikand 2 Ckt I', '413': '400 kV Karjat - Lonikand 2 Ckt II',
   '400': '400 kV Spare ICT bay (167 MVA, 1-ph)', '200': '220 kV Spare ICT IV',
 };
 /** Bay name without the number: "400 kV Karjat - Girawali Ckt 1". */

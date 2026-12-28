@@ -95,10 +95,28 @@ function wireOnce() {
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => plates(document), 120); });
 }
 
+
+// voltage identity: "400 kV" pink, "220 kV" navy, "33 kV" green wherever it is written in page text,
+// and a voltage stripe on bay pages (4xx bays 400 kV, 2xx bays 220 kV)
+const KVRE = /(^|[^\/\d])(400|220|33) kV\b/g;
+const KVSKIP = 'svg,script,style,textarea,input,select,option,code,.kvt,.hero,.top,.np-plate,.tnav,.th-panel,.cr-shell';
+function kvTint(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (KVRE.lastIndex = 0, KVRE.test(n.data)) && !n.parentElement.closest(KVSKIP) ? 1 : 2 });
+  const hits = []; while (w.nextNode()) hits.push(w.currentNode);
+  hits.forEach((n) => {
+    const f = document.createDocumentFragment(); let last = 0; KVRE.lastIndex = 0; let m;
+    while ((m = KVRE.exec(n.data))) { const at = m.index + m[1].length;
+      f.append(n.data.slice(last, at)); const sp = document.createElement('span'); sp.className = 'kvt k' + m[2]; sp.textContent = m[2] + ' kV'; f.append(sp); last = at + m[2].length + 3; }
+    f.append(n.data.slice(last)); n.replaceWith(f);
+  });
+  const b = /#\/(?:eq|bay)\/(\d)\d\d\b/.exec(location.hash), kv = b ? (b[1] === '4' ? '400' : b[1] === '2' ? '220' : '') : '';
+  if (root.dataset) { if (kv) root.dataset.kv = kv; else delete root.dataset.kv; }
+}
+
 export function polish(root = document.getElementById('view') || document.body) {
   wireOnce();
   root.querySelectorAll('.lim-tg:not([data-more0])').forEach(b => b.dataset.more0 = b.textContent);
-  points(root); headPoints(root); phaseRows(root); limitCols(root); plates(root);
+  points(root); headPoints(root); phaseRows(root); limitCols(root); plates(root); kvTint(root);
 }
 
 export function watch(root) {
