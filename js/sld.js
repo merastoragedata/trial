@@ -8,9 +8,9 @@
 // (400 kV pink, 220 kV navy, 33 kV green). Breaker boxes are coloured by CB test health,
 // feeder dots by CT / LA health, transformer and reactor outlines by their own health.
 // A light runs along each feeder in the direction of power. Everything is a link.
-import { DB, unitName, bayRaw } from './data.js?v=20261228.1748';
-import { unitStatus, worst } from './rules.js?v=20261228.1748';
-import { esc } from './ui.js?v=20261228.1748';
+import { DB, unitName, bayRaw } from './data.js?v=20261228.1822';
+import { unitStatus, worst } from './rules.js?v=20261228.1822';
+import { esc } from './ui.js?v=20261228.1822';
 
 const has = (u, ts) => DB.records.some(r => r.unit === u && ts.includes(r.t));
 const st = (u, ts) => has(u, ts) ? worst(ts.map(t => unitStatus(u, t))) : 'none';
@@ -152,4 +152,4 @@ function sld220h() {
 export const sld400 = () => sld400h() + sld400v();
 export const sld220 = () => sld220h();
 
-export const SLD_LEGEND = `<div class="sld-legend"><span class="kvl k400"><b></b>400 kV</span><span class="kvl k220"><b></b>220 kV</span><span class="kvl k33"><b></b>33 kV</span><span><i style="border-color:var(--ink-3);background:var(--panel)"></i>Healthy</span><span><i style="border-color:var(--watch);background:var(--watch-bg)"></i>Monitor</span><span><i style="border-color:var(--alert);background:var(--alert-bg)"></i>Planned action</span><span><i style="border-color:var(--crit);background:var(--crit-bg)"></i>Priority action</span><span><i style="border-color:var(--line-2);border-style:dashed;background:var(--panel-3)"></i>Proposed / no data</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--ok)"/></svg>CT / LA health</span></div>`;
+export const SLD_LEGEND = `<div class="sld-legend"><span class="kvl k400"><b></b>400 kV</span><span class="kvl k220"><b></b>220 kV</span><span><i style="border-color:var(--ink-3);background:var(--panel)"></i>Healthy</span><span><i style="border-color:var(--watch);background:var(--watch-bg)"></i>Monitor</span><span><i style="border-color:var(--alert);background:var(--alert-bg)"></i>Planned action</span><span><i style="border-color:var(--crit);background:var(--crit-bg)"></i>Priority action</span><span><i style="border-color:var(--line-2);border-style:dashed;background:var(--panel-3)"></i>Proposed / no data</span><span><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--ok)"/></svg>CT / LA health</span></div>`;

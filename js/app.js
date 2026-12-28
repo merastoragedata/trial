@@ -1,38 +1,38 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20261228.1748';
-import { startLive, onLive } from './live.js?v=20261228.1748';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261228.1748';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261228.1748';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261228.1748';
-import { IC, LOGO } from './icons.js?v=20261228.1748';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261228.1748';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261228.1748';
-import { flowDiagram } from './flow.js?v=20261228.1748';
-import { art, skyline } from './art.js?v=20261228.1748';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261228.1748';
-import { testHeader } from './testviz.js?v=20261228.1748';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261228.1748';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261228.1748';
-import { explorePage } from './explore.js?v=20261228.1748';
-import { loadExtra, extraUnits } from './extra.js?v=20261228.1748';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261228.1748';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261228.1748';
-import { loadSap, sapSection } from './sap.js?v=20261228.1748';
-import { loadBushings, libraryPage } from './library.js?v=20261228.1748';
-import { casePage } from './casefile.js?v=20261228.1748';
-import { otherPage } from './othertests.js?v=20261228.1748';
-import { worksPage } from './works.js?v=20261228.1748';
-import { bayArt } from './bayart.js?v=20261228.1748';
-import { puCards, puPage, bayPhaseCards } from './pu.js?v=20261228.1748';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261228.1748';
-import { downloadsPage } from './downloads.js?v=20261228.1748';
-import { initMotion, pageMotion } from './motion.js?v=20261228.1748';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261228.1748';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261228.1748';
-import { refresh } from './data.js?v=20261228.1748';
-import { initScenes } from './scenes.js?v=20261228.1748';
-import { initDock } from './dock.js?v=20261228.1748';
-import { initPickers } from './picker.js?v=20261228.1748';
-import { polish, watch as watchPolish } from './polish.js?v=20261228.1748';
+import { entryPage, mountLiveChip } from './entry.js?v=20261228.1822';
+import { startLive, onLive } from './live.js?v=20261228.1822';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20261228.1822';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20261228.1822';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20261228.1822';
+import { IC, LOGO } from './icons.js?v=20261228.1822';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20261228.1822';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20261228.1822';
+import { flowDiagram } from './flow.js?v=20261228.1822';
+import { art, skyline } from './art.js?v=20261228.1822';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20261228.1822';
+import { testHeader } from './testviz.js?v=20261228.1822';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20261228.1822';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20261228.1822';
+import { explorePage } from './explore.js?v=20261228.1822';
+import { loadExtra, extraUnits } from './extra.js?v=20261228.1822';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20261228.1822';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20261228.1822';
+import { loadSap, sapSection } from './sap.js?v=20261228.1822';
+import { loadBushings, libraryPage } from './library.js?v=20261228.1822';
+import { casePage } from './casefile.js?v=20261228.1822';
+import { otherPage } from './othertests.js?v=20261228.1822';
+import { worksPage } from './works.js?v=20261228.1822';
+import { bayArt } from './bayart.js?v=20261228.1822';
+import { puCards, puPage, bayPhaseCards } from './pu.js?v=20261228.1822';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20261228.1822';
+import { downloadsPage } from './downloads.js?v=20261228.1822';
+import { initMotion, pageMotion } from './motion.js?v=20261228.1822';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20261228.1822';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20261228.1822';
+import { refresh } from './data.js?v=20261228.1822';
+import { initScenes } from './scenes.js?v=20261228.1822';
+import { initDock } from './dock.js?v=20261228.1822';
+import { initPickers } from './picker.js?v=20261228.1822';
+import { polish, watch as watchPolish } from './polish.js?v=20261228.1822';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -302,16 +302,12 @@ function vOverview() {
   const best = [...bh].sort((x, y) => y[1].hi - x[1].hi);
   const goodBays = bh.filter(([, h]) => h.hi >= 50).length;
   const hl = (v, l, d, href) => `<a class="hl" href="${href}"><b>${v}</b><span>${l}</span><small>${d}</small></a>`;
-  view().innerHTML = `<section class="hero hero-home">${skyline()}<div class="hero-in"><div class="eyebrow">MSETCL · EHV O&M · 400 / 220 / 33 kV</div><h1>${esc(DB.site.substation.name)}</h1>
+  view().innerHTML = `<section class="hero hero-home">${skyline()}<div class="hero-in"><div class="eyebrow co"><b>MSETCL</b><span>Maharashtra State Electricity Transmission Co. Ltd., EHV O&amp;M</span></div><h1>${esc(DB.site.substation.name)}</h1>
       <p class="lede">A key 400 kV node linking generation from the Parli side, through 400 kV Girawali, to the Pune load centre at 400 kV Lonikand 2, and supplying the 220 kV network of Ahilyanagar district. Every transformer, bushing, CT, breaker and arrester is tracked here against MSETCL circular 06961 (18 Oct 2024) and IEC / IEEE practice — as of <b>${fmtDate(DB.today)}</b>.</p>
       <div class="hero-stats"><div><span>Transformation capacity</span><b>1002 MVA</b></div><div><span>After ICT 3 project</span><b>1503 MVA</b></div><div class="hx"><span>Transformer fleet health</span><b>${avg(tfh)} / 100</b></div><div class="hx"><span>Equipment in service, healthy or under routine monitoring</span><b>${pctH} %</b></div></div>
       <div class="actions" style="display:flex;gap:8px;margin-top:16px">${printBtn}<a class="btn pri" href="#/results">${IC.findings}Test results this FY</a><a class="btn" href="#/targets">FY targets & progress</a></div></div></section>
-    <section class="hl-row" aria-label="Highlights">
-      ${hl(`${healthyU} / ${units.length}`, 'units & bays healthy or under routine monitoring', 'judged on their latest diagnostic results', '#/equipment')}
-      ${hl(`${goodBays} / ${bh.length}`, 'bays with health index ≥ 50', 'CB, CT and LA results combined', '#/equipment').replace('class="hl"', 'class="hl hx"')}
-      ${hl(fySess, `diagnostic tests completed in FY ${esc(fy)}`, `${fyRecs.length.toLocaleString('en-IN')} readings recorded since ${fmtDate(fyStart)}`, '#/results')}
-      ${hl(DB.records.length.toLocaleString('en-IN'), 'test readings on record', 'complete history since commissioning, Jan 2022', '#/data')}
-    </section>
+    <section class="card hglance" aria-label="Substation at a glance"><div class="gl-main"><a class="gl-hero" href="#/equipment"><span class="gl-k">Healthy or under routine monitoring</span><b>${healthyU}<small> / ${units.length}</small></b><span class="gl-bar"><i style="width:${pctH}%"></i></span><span class="gl-s">units and bays, judged on their latest diagnostic results</span></a>
+      <div class="gl-side"><a href="#/equipment" class="hx"><b>${goodBays} / ${bh.length}</b><span>bays with health index 50 or more</span></a><a href="#/results"><b>${fySess}</b><span>tests completed in FY ${esc(fy)}</span></a><a href="#/data"><b>${DB.records.length.toLocaleString('en-IN')}</b><span>readings on record since Jan 2022</span></a></div></div></section>
     ${aboutCard()}
     <div class="sec-h hx" style="margin-top:6px"><h2>Transformer & reactor health index</h2><span class="note">0–100 · DGA, oil, winding & bushing condition · worst factor governs</span></div>
     <div class="hi-grid hx">${TF_UNITS.map(hiCard).join('')}</div>
@@ -853,7 +849,7 @@ function route(opt = {}) {
   else if (p[0] === 'test') vTest(p[1], q);
   else (V[p[0] || ''] || vNotFound)(q);
   if (!opt.keepScroll) { window.scrollTo(0, 0); pageMotion(view()); }
-  adminBar(); a11yMenu(); setTimeout(stickHeads, 80); polish(view());
+  adminBar(); a11yMenu(); setTimeout(stickHeads, 80); polish(view()); if (!window.__polW) { window.__polW = 1; watchPolish(document.body); }
 }
 
 function shell() {
@@ -997,7 +993,7 @@ function aboutCard() {
   // sources on the left, Karjat in the centre, 400 kV loads on the right, 220 kV loads below — orthogonal lines only
   const feeders = [['Ahilyanagar', 'feeder'], ['Bhose', 'feeder'], ['Shirsuphal', 'feeder'], ['Bhigwan', 'feeder'], ['Jeur', 'Ckt 1'], ['Jeur', 'Ckt 2']];
   const svg = flowDiagram();
-  return `<section class="card about mt"><div class="card-h"><h2>About the substation</h2><span class="sub">capacity · power flow · feeders · projects</span></div>
+  return `<section class="card about mt"><div class="card-h"><h2>About the substation</h2></div>
     <div class="card-b">${svg}
     <div class="about-g">
       <div><h3>Capacity</h3><p><b>1002 MVA</b> of 400/220 kV transformation from two 501 MVA ICTs, each built from three 167 MVA single-phase units (Toshiba), with a <b>167 MVA single-phase spare</b> on standby. A <b>125 MVAr bus reactor</b> holds the 400 kV voltage within limits. In service since January 2022.</p></div>
