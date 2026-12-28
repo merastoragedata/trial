@@ -1,13 +1,13 @@
 // DGA analysis report for one tank (an ICT phase unit's main tank, the spare ICT or the reactor):
 // every recognised interpretation method applied to the samples on record, oil quality, paper
 // condition, top/bottom and OLTC cross-checks, and correlation with the same unit's electrical tests.
-import { DB, recs, fmt, fmtDate, toDate, done, unitName, codOf } from './data.js?v=20261228.1748';
-import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261228.1748';
-import { duvalSVG, esc, chem } from './ui.js?v=20261228.1748';
-import { IC } from './icons.js?v=20261228.1748';
-import { svgChart } from './results.js?v=20261228.1748';
-import { WORKS } from './works.js?v=20261228.1748';
-import { resetOf } from './resets.js?v=20261228.1748';
+import { DB, recs, fmt, fmtDate, toDate, done, unitName, codOf } from './data.js?v=20261228.1822';
+import { duval1, oltcCorrelation, LIM } from './rules.js?v=20261228.1822';
+import { duvalSVG, esc, chem } from './ui.js?v=20261228.1822';
+import { IC } from './icons.js?v=20261228.1822';
+import { svgChart } from './results.js?v=20261228.1822';
+import { WORKS } from './works.js?v=20261228.1822';
+import { resetOf } from './resets.js?v=20261228.1822';
 
 const GASES = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
 const GN = { H2: 'hydrogen', CH4: 'methane', C2H6: 'ethane', C2H4: 'ethylene', C2H2: 'acetylene', CO: 'carbon monoxide', CO2: 'carbon dioxide' };
@@ -120,6 +120,8 @@ export function dgaAnalysis(u, ph = '-') {
     `TDCG ${fmt(v.TDCG, 0)} ppm — IEEE C57.104 ${tc[2]}.`,
     over.length ? `Above Condition 1: ${over.map(r => `${chem(r.g)} ${fmt(r.x, 1)} ppm (limit ${C1[r.g]})`).join(', ')}.` : 'Every gas is within the IEEE C57.104 Condition 1 values.',
     tr == null ? 'Only one sample — no generation rate yet.' : `TDCG changed by ${fmt(tr * 30, 1)} ppm per month since ${fmtDate(P.d)} (${days} days).`,
+    ...(P ? [(() => { const up = GASES.map(g => { const a = P.v[g], b = v[g]; return a == null || b == null || b - a < (g === 'C2H2' ? 0.5 : g === 'CO2' ? 50 : 5) ? null : { g, a, b, pct: a > 0 ? (b - a) / a * 100 : null }; }).filter(Boolean).sort((x, y) => (y.pct ?? 1e9) - (x.pct ?? 1e9)).slice(0, 3);
+      return up.length ? `Gases that rose the most since ${fmtDate(P.d)}: ${up.map(x => `${chem(x.g)} ${x.pct == null ? `appeared at ${fmt(x.b, 1)} ppm` : `+${fmt(x.pct, 0)} % (${fmt(x.a, 1)} → ${fmt(x.b, 1)} ppm)`}`).join(', ')}.` : `No individual gas rose notably since ${fmtDate(P.d)}.`; })()] : []),
     applicable && dv ? `Duval Triangle 1: zone ${dv.zone} — ${DUVALTXT[dv.zone]}.` : 'Gas levels are normal, so fault-type methods (Duval, IEC ratios) are shown for reference only.'];
 
   // graphs

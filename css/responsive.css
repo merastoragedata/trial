@@ -533,6 +533,7 @@ table.xp-t2 th small{display:block;font-weight:500;font-size:.8em}
   .xp-hd h1{font-size:24px}
   .view:not(.xp-full) table.xp-t2 .xf{display:none!important}
   .view:not(.xp-full) table.xp-t2 .xl-only{display:table-cell}
+  .view:not(.xp-full) table.xp-t2 .xn{display:none!important}
   .view:not(.xp-full) table.xp-t2 .xl-h{display:block}
   .view:not(.xp-full) table.xp-t2 th.xl:has(.xl-h) .xf-h{display:none}
   html:root:root:root:root body .view:not(.xp-full) table.xp-t2 :is(th,td){padding:5px 4px!important;font-size:13.5px!important;white-space:nowrap}
@@ -1151,6 +1152,7 @@ html:not(#_) body :is(.card,.chart-card,details.sec,section.el-sec,.test-card,.p
 html:not(#_) body .card-h{background:linear-gradient(90deg,color-mix(in srgb,var(--sig) 8%,var(--panel)),var(--panel) 72%)!important}
 html:not(#_) body details.sec>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--sig) 7%,var(--panel)),var(--panel) 70%)!important}
 html:not(#_) body :is(table.t,.el-tbl,table) thead th{background-color:color-mix(in srgb,var(--sig) 10%,var(--panel))!important}
+html:not(#_) body :is(table.t,.el-tbl) thead th:not(.np-plate th){background-color:var(--th-th-solid,color-mix(in srgb,var(--sig) 10%,var(--panel)))!important}
 
 /* change values coloured by the circular limits, not by direction */
 html:not(#_) body .z-ok{color:#1a7f37!important}html:not(#_) body .z-watch{color:#9a6700!important}html:not(#_) body .z-alert{color:#c62828!important}
@@ -1416,10 +1418,46 @@ html:not(#_) body .sld.v .lbl-s{font-size:14px}
 html:not(#_) body .sld.v .lbl-b{font-size:16.5px}
 html:not(#_) body .sld.v .busl{font-size:15px}
 html:not(#_) body .sld.v .cb text{font-size:12px}
-/* voltage identity in text and on bay pages */
-.kvt{font-weight:650;white-space:nowrap}.kvt.k400{color:var(--kv400)}.kvt.k220{color:var(--kv220)}.kvt.k33{color:var(--kv33)}
-#view[data-kv="400"] :is(.el-hero,.test-hero,.bay-hero){box-shadow:inset 0 4px 0 var(--kv400)}
-#view[data-kv="220"] :is(.el-hero,.test-hero,.bay-hero){box-shadow:inset 0 4px 0 var(--kv220)}
-@media print{.kvt{color:inherit!important}}
-#view[data-kv="400"]>:first-child{box-shadow:inset 0 4px 0 var(--kv400),var(--th-shadow,none)}
-#view[data-kv="220"]>:first-child{box-shadow:inset 0 4px 0 var(--kv220),var(--th-shadow,none)}
+/* voltage identity, bay-wise: a thin bar in the bay's voltage colour, text untouched */
+[data-kv="400"]{--kvc:var(--kv400)}[data-kv="220"]{--kvc:var(--kv220)}
+html:not(#_) body :is(.tile,.pcard,.tcard,.asset,.bay-card)[data-kv]:is([data-kv="400"],[data-kv="220"]){border-left:3px solid var(--kvc)!important}
+html:not(#_) body .bay-rank a[data-kv="400"],html:not(#_) body .bay-rank a[data-kv="220"]{box-shadow:inset 3px 0 0 var(--kvc)}
+html:not(#_) body tr:is([data-kv="400"],[data-kv="220"])>td:first-child{box-shadow:inset 3px 0 0 var(--kvc)}
+html:not(#_) body #view:is([data-kv="400"],[data-kv="220"])>:first-child{box-shadow:inset 0 4px 0 var(--kvc),var(--th-shadow,none)}
+@media print{[data-kv]{--kvc:transparent}}
+/* home: company line and one "at a glance" card */
+html:not(#_) body .hero .eyebrow.co{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14px;letter-spacing:0;text-transform:none}
+html:not(#_) body .hero .eyebrow.co b{font-size:15px;letter-spacing:.08em;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.16);color:#fff}
+html:not(#_) body .hero .eyebrow.co span{color:rgba(255,255,255,.86);font-weight:500}
+html:not(#_) body .card.hglance{margin:18px 0;padding:0;overflow:hidden}
+.hglance .gl-main{display:grid;grid-template-columns:1.25fr 2fr}
+.hglance a{color:inherit;text-decoration:none}
+.hglance .gl-hero{display:flex;flex-direction:column;gap:6px;padding:22px 24px;border-right:1px solid var(--line)}
+.hglance .gl-k{font-weight:600;color:var(--ink-2)}
+.hglance .gl-hero b{font-family:var(--th-num,var(--mono));font-size:44px;line-height:1.05;color:var(--ink)}
+.hglance .gl-hero b small{font-size:24px;color:var(--ink-3)}
+.hglance .gl-bar{height:8px;border-radius:99px;background:var(--panel-3);overflow:hidden}.hglance .gl-bar i{display:block;height:100%;border-radius:inherit;background:var(--ok,#15803D)}
+.hglance .gl-s{font-size:13.5px;color:var(--ink-3)}
+.hglance .gl-side{display:grid;grid-template-columns:repeat(3,1fr)}
+.hglance .gl-side a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:18px 20px;border-right:1px solid var(--line)}
+.hglance .gl-side a:last-child{border-right:0}
+.hglance .gl-side b{font-family:var(--th-num,var(--mono));font-size:28px;color:var(--ink)}
+.hglance .gl-side span{font-size:14px;color:var(--ink-2)}
+.hglance a:hover{background:var(--panel-2)}
+html.no-health .hglance .gl-side{grid-template-columns:repeat(2,1fr)}
+@media (max-width:720px){.hglance .gl-main{grid-template-columns:1fr}.hglance .gl-hero{border-right:0;border-bottom:1px solid var(--line);padding:18px}.hglance .gl-side{grid-template-columns:1fr 1fr}.hglance .gl-side a{padding:14px 16px;border-bottom:1px solid var(--line)}.hglance .gl-side a:nth-child(2n){border-right:0}.hglance .gl-hero b{font-size:38px}}
+.puc-gr{display:block;margin-top:2px;color:var(--ink-2);font-weight:600}
+td.gr-c{font-size:13.5px;min-width:150px}
+html[data-th-thead="dark"]:not([data-theme="dark"]):not(#_) body :is(table.t,.el-tbl,table) thead th :is(small,.dim,.sub,i,span:not(.pill):not(.chip),.u){color:rgba(255,255,255,.82)!important}
+html[data-th-thead="dark"]:not([data-theme="dark"]):not(#_) body :is(table.t,.el-tbl,table) thead th a{color:#fff!important}
+/* a solid hero under a frosted (light) shell would put white words on pale glass: give it a deep ground from the palette's brand */
+html[data-th-hero="solid"][data-th-shell="glass"]:not(#_) body .hero-home{background:linear-gradient(135deg,color-mix(in srgb,var(--link) 34%,#0B1020),color-mix(in srgb,var(--link) 12%,#0B1020))!important}
+/* the "growth ahead" panel keeps readable violet in dark themes */
+html[data-theme="dark"]:not(#_) body .about-g .up{background:color-mix(in srgb,#8B5CF6 14%,var(--panel))!important;border-color:color-mix(in srgb,#8B5CF6 45%,var(--panel))!important}
+html[data-theme="dark"]:not(#_) body .about-g .up h3,html[data-theme="dark"]:not(#_) body :is(.held-rem,.oltc-bar b){color:#C4B5FD!important}
+html[data-theme="dark"]:not(#_) body .due-held{color:#DDD6FE!important;background:color-mix(in srgb,#8B5CF6 20%,var(--panel))!important;border-color:#8B5CF6!important}
+/* rows that were hard-coded white stay on the theme's panel, so dark themes keep their light ink on a dark ground */
+html[data-theme="dark"]:not(#_) body :is(.puc-r){background:var(--panel-2)!important;border-color:var(--line)!important}
+html[data-theme="dark"]:not(#_) body .ex-t h3{color:#C4B5FD!important}
+html[data-theme="dark"]:not(#_) body .ex-card small{color:#C4B5FD!important}
+html[data-th-thead="dark"]:not(#_) body .np-plate thead th{color:#151a20!important}

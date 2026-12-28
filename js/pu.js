@@ -1,16 +1,16 @@
 // ICT phase units (R / Y / B single-phase 167 MVA units): big cards on the ICT page and a dedicated
 // phase-unit page bringing bushing, winding and DGA results of one unit together.
-import { DB, TESTS, fmt, fmtDate, unitName, isTF, testsForUnit, abbr } from './data.js?v=20261228.1748';
-import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261228.1748';
-import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt, resetCard, RANKP } from './results.js?v=20261228.1748';
-import { precommSection } from './precomm.js?v=20261228.1748';
-import { extraSection } from './extra.js?v=20261228.1748';
-import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261228.1748';
-import { shareButtons, wireShare } from './report.js?v=20261228.1748';
-import { art } from './art.js?v=20261228.1748';
-import { esc, $, pill } from './ui.js?v=20261228.1748';
-import { sapSection } from './sap.js?v=20261228.1748';
-import { IC } from './icons.js?v=20261228.1748';
+import { DB, TESTS, fmt, fmtDate, unitName, isTF, testsForUnit, abbr } from './data.js?v=20261228.1822';
+import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20261228.1822';
+import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt, resetCard, RANKP } from './results.js?v=20261228.1822';
+import { precommSection } from './precomm.js?v=20261228.1822';
+import { extraSection } from './extra.js?v=20261228.1822';
+import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20261228.1822';
+import { shareButtons, wireShare } from './report.js?v=20261228.1822';
+import { art } from './art.js?v=20261228.1822';
+import { esc, $, pill } from './ui.js?v=20261228.1822';
+import { sapSection } from './sap.js?v=20261228.1822';
+import { IC } from './icons.js?v=20261228.1822';
 
 const TESTS3 = [['bushing', 'Bushings', 'tand20', 'Corr. tan δ', '%', 3], ['winding', 'Winding insulation', 'tand20', 'Corr. tan δ', '%', 3], ['dga', 'Main tank & OLTC (DGA)', 'TDCG', 'TDCG', 'ppm', 0]];
 const PHC = { R: '#c4161c', Y: '#b78a00', B: '#1a5fc2' };
@@ -27,6 +27,18 @@ function sum(t, u, ph, key) {
   const sev = L.reduce((s, e) => worse(sevOf(e.L), s), 'none');
   return { es, L, top: vals[0], health: hs.length ? Math.min(...hs) : null, due: dues[0], last: L.map(e => e.L.date).sort().pop(), sev };
 }
+// SF6: every measured variable of the latest reading, not only moisture
+const SF6V = [['dp', 'Dew point', '°C', 1], ['rh', 'RH', '%', 2], ['ppm', 'Moisture', 'ppm', 0], ['temp', 'Gas', '°C', 1]];
+const sf6Line = (L) => SF6V.filter(([k]) => L.v[k] != null).map(([k, l, un, dp]) => `${l} ${fmt(L.v[k], dp)} ${un}`).join(', ');
+// DGA: the gases that rose the most since the previous sample, by percentage (ignoring tiny ppm changes)
+const GAS = ['H2', 'CH4', 'C2H4', 'C2H6', 'C2H2', 'CO', 'CO2'], SUBS = { H2: 'H₂', CH4: 'CH₄', C2H4: 'C₂H₄', C2H6: 'C₂H₆', C2H2: 'C₂H₂', CO: 'CO', CO2: 'CO₂' };
+export function gasRise(e, n = 2) {
+  const L = e?.L; if (!L) return [];
+  const prev = (e.rows || []).filter(r => r !== L && r.date < L.date && r.v && GAS.some(g => r.v[g] != null)).sort((a, b) => b.date.localeCompare(a.date))[0]; if (!prev) return [];
+  return GAS.map(g => { const a = prev.v[g], b = L.v[g]; if (a == null || b == null || b - a < (g === 'C2H2' ? 0.5 : g === 'CO2' ? 50 : 5)) return null; return { g, pct: a > 0 ? (b - a) / a * 100 : null, a, b }; })
+    .filter(Boolean).sort((x, y) => (y.pct ?? 1e9) - (x.pct ?? 1e9)).slice(0, n);
+}
+export const gasRiseTxt = (e) => { const r = gasRise(e); return r.length ? 'Rising most: ' + r.map(x => `${SUBS[x.g]} ${x.pct == null ? `new, ${fmt(x.b, 1)} ppm` : `+${fmt(x.pct, 0)} %`}`).join(', ') : 'No gas rose notably since the previous sample'; };
 const hb = (s) => s == null ? 'none' : s >= 85 ? 'b1' : s >= 70 ? 'b2' : s >= 50 ? 'b3' : s >= 30 ? 'b4' : 'b5';
 
 /** Three big cards (R / Y / B) for an ICT page. */
@@ -39,7 +51,7 @@ export function puCards(u) {
     const sev = S.reduce((a, s) => worse(s.sev, a), 'none');
     return `<a class="pu-card" href="#/pu/${u}/${ph}" style="--phc:${PHC[ph]}">
       <div class="puc-h"><span class="puc-ph">${ph}</span><div><div class="puc-t">${ph}-phase unit</div><div class="puc-s">Sr ${esc(sr)} · 167 MVA single-phase</div></div><span class="hchip hx ${hb(h)} puc-hi" title="Lowest element health of this unit">${h ?? '—'}</span></div>
-      <div class="puc-rows">${S.map(s => `<div class="puc-r"><span class="puc-k">${s.lab}</span><b class="sv-${s.sev}">${s.top ? `${fmt(s.top.v, s.dp)} <i>${s.un}</i>` : '—'}</b><small>${s.top ? `highest ${s.kl} · ${esc(fullName(s.t, u, s.top.e.sub, true).replace(/^[RYB]ph, /, ''))}` : 'no result'}</small><span class="puc-d">${s.due ? dueTxt(s.due.d) : '—'}</span></div>`).join('')}</div>
+      <div class="puc-rows">${S.map(s => `<div class="puc-r"><span class="puc-k">${s.lab}</span><b class="sv-${s.sev}">${s.top ? `${fmt(s.top.v, s.dp)} <i>${s.un}</i>` : '—'}</b><small>${s.top ? `highest ${s.kl} · ${esc(fullName(s.t, u, s.top.e.sub, true).replace(/^[RYB]ph, /, ''))}` : 'no result'}${s.t === 'dga' && s.top ? `<span class="puc-gr">${esc(gasRiseTxt(s.top.e))}</span>` : ''}</small><span class="puc-d">${s.due ? dueTxt(s.due.d) : '—'}</span></div>`).join('')}</div>
       <div class="puc-f">${pill(sev === 'none' ? 'ok' : sev, sev === 'ok' || sev === 'none' ? 'All normal' : undefined)}<span class="puc-go">Open ${ph}-phase unit ${IC.arrow}</span></div></a>`;
   }).join('');
   return `<section class="pu-sec"><div class="sec-h"><h2>Phase units</h2><span class="note">each single-phase unit is a separate transformer with its own bushings, windings, tank and OLTC — open one to see all its results</span></div><div class="pu-cards">${cards}</div></section>`;
@@ -58,7 +70,7 @@ export function bayPhaseCards(u) {
     if (!S.length) return '';
     const sev = S.reduce((a, x) => worse(x.sev, a), 'none');
     return `<a class="pu-card bpc" href="#/pu/${u}/${ph}" style="--phc:${PHC[ph]}"><div class="puc-h"><span class="puc-ph">${ph}</span><div><div class="puc-t">${ph}-phase equipment</div><div class="puc-s">${S.length} test${S.length > 1 ? 's' : ''} on this phase</div></div></div>
-      <div class="puc-rows">${S.map(x => { const e = x.es.find(e => e.L) || x.es[0]; const K = keyOf(x.t, e); return `<div class="puc-r"><span class="puc-k">${esc(TESTS[x.t].short)}</span><b class="sv-${x.sev}">${K.v != null ? `${fmt(K.v, K.k.dp)} <i>${esc(K.k.unit || '')}</i>` : '—'}</b><small>${e.L ? `${esc(K.k.label)}, ${fmtDate(e.L.date)}` : 'never tested'}</small></div>`; }).join('')}</div>
+      <div class="puc-rows">${S.map(x => { const e = x.es.find(e => e.L) || x.es[0]; const K = keyOf(x.t, e); return `<div class="puc-r"><span class="puc-k">${esc(TESTS[x.t].short)}</span><b class="sv-${x.sev}">${K.v != null ? `${fmt(K.v, K.k.dp)} <i>${esc(K.k.unit || '')}</i>` : '—'}</b><small>${e.L ? (x.t === 'sf6' ? `${esc(sf6Line(e.L))}; ${fmtDate(e.L.date)}` : `${esc(K.k.label)}, ${fmtDate(e.L.date)}`) : 'never tested'}</small></div>`; }).join('')}</div>
       <div class="puc-f">${pill(sev === 'none' ? 'ok' : sev, sev === 'ok' || sev === 'none' ? 'All normal' : undefined)}<span class="puc-go">Open ${ph} phase ${IC.arrow}</span></div></a>`;
   }).join('');
   return `<section class="pu-sec"><div class="sec-h"><h2>Phase-wise equipment</h2><span class="note">CT, breaker pole and arrester of one phase together</span></div><div class="pu-cards">${cards}</div></section>`;
@@ -67,7 +79,7 @@ function bayPhasePage(u, ph, mount, setCrumbs) {
   setCrumbs([['Bays', '#/bays'], [unitName(u), `#/eq/${u}`], [`${ph} phase`]]);
   const blocks = bayTests(u).map(t => {
     const es = model(t).elements.filter(e => e.u === u && e.ph === ph); if (!es.length) return '';
-    const ks = (RANKP[t] || []).slice(0, 3);
+    const ks = t === 'sf6' ? SF6V.map(([k, l, un, dp]) => ({ k, label: l === 'Gas' ? 'Gas temperature' : l === 'RH' ? 'Relative humidity' : l, unit: un, dp, get: r => r.v[k] })) : (RANKP[t] || []).slice(0, 3);
     const rows = es.map(e => { const L = e.L, d = elemDue(t, u, lastRowDate(e.rows), e.sub);
       return `<tr data-ph="${ph}"><td class="l"><a href="${elHref(t, u, e.sub)}"><b>${esc(fullName(t, u, e.sub, true).replace(/^[RYB]ph, /, ''))}</b></a></td><td class="r">${L ? fmtDate(L.date) : '—'}</td>
         ${ks.map(k => { const v = L ? k.get(L) : null; const sv = L ? cellSev(t, k.k, v, L) : ''; return `<td class="r ${sv ? 'c-' + sv : ''}">${fmt(v, k.dp)}</td>`; }).join('')}<td>${L ? pill(sevOf(L)) : '—'}</td><td class="r">${dueTxt(d)}</td></tr>`; }).join('');
@@ -96,10 +108,10 @@ export function puPage(u, ph, mount, { setCrumbs, rerender }) {
       const cols = t === 'dga' ? [['TDCG', 0], ['H2', 1], ['C2H2', 1], ['CO', 0], ['BDV', 0], ['H2O', 1]] : [['C', 1], ['tand20', 3], ['dTand', 3], ['dC', 2]];
       return `<tr><td class="l"><a href="${elHref(t, u, e.sub)}"><b>${esc(fullName(t, u, e.sub, true).replace(/^[RYB]ph, /, ''))}</b></a>${t === 'bushing' ? `<div class="pu-sr">${bushingSrChip(u, e.sub, e.rows.find(r => r.mk)?.mk)}</div>` : ''}</td><td>${L ? fmtDate(L.date) : '<span class="dim">never</span>'}</td>
         ${cols.map(([k, dpp]) => { const v = L?.v[k]; const s = L ? cellSev(t, k, v, L) : ''; return `<td class="r ${s ? 'c-' + s : ''}">${fmt(v, dpp)}</td>`; }).join('')}
-        <td>${L ? pill(sevOf(L)) : '—'}</td><td class="r">${oltcHeld(t, e.sub) ? heldTxt() : dueTxt(d)}</td></tr>`; }).join('');
+        ${t === 'dga' ? `<td class="gr-c">${L ? esc(gasRiseTxt(e).replace('Rising most: ', '').replace('No gas rose notably since the previous sample', 'none notable')) : '—'}</td>` : ''}<td>${L ? pill(sevOf(L)) : '—'}</td><td class="r">${oltcHeld(t, e.sub) ? heldTxt() : dueTxt(d)}</td></tr>`; }).join('');
     const head = t === 'dga' ? ['TDCG ppm', 'H₂', 'C₂H₂', 'CO', 'BDV kV', 'Water ppm'] : ['C (pF)', 'Corr. tan δ %', 'Tan δ rise', 'C change %'];
     return `<section class="card pu-blk"><div class="card-h"><span class="tc-ic">${IC[t]}</span><h2>${lab}</h2><span class="sub">latest test of each ${t === 'dga' ? 'compartment' : 'element'} · last ${S.last ? fmtDate(S.last) : '—'}</span><div class="sp"></div><a class="btn pri" href="${elHref(t, u, ph)}">Full results & graphs ${IC.arrow}</a></div>
-      <div class="tbl-wrap"><table class="t prog pu-t"><thead><tr><th>${t === 'dga' ? 'Compartment' : t === 'winding' ? 'Insulation (mode)' : 'Bushing'}</th><th>Latest test</th>${head.map(h => `<th class="r">${h}</th>`).join('')}<th>Status</th><th class="r">Next due</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+      <div class="tbl-wrap"><table class="t prog pu-t"><thead><tr><th>${t === 'dga' ? 'Compartment' : t === 'winding' ? 'Insulation (mode)' : 'Bushing'}</th><th>Latest test</th>${head.map(h => `<th class="r">${h}</th>`).join('')}${t === 'dga' ? '<th>Rising most since previous sample</th>' : ''}<th>Status</th><th class="r">Next due</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }).join('');
   mount.innerHTML = `<section class="asset has-art pu-hero" style="--phc:${PHC[ph]}"><div><div class="eyebrow">Power transformer · single-phase auto-transformer unit</div>
       <div class="row-flex"><span class="puc-ph big">${ph}</span><h1>${esc(unitName(u))} — ${ph}-phase unit</h1></div>

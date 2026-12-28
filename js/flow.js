@@ -46,7 +46,7 @@ function kit(id) {
 
 function horizontal() {
   const K = kit('pfh'); let g = '';
-  g += K.band(16, 16, 1168, 316, 'p', '400 kV') + K.band(16, 346, 1168, 176, 't', '400/220/33 kV transformation') + K.band(16, 536, 1168, 268, 'n', '220 kV');
+  g += K.band(16, 16, 1168, 316, 'p', '400 kV') + K.band(16, 346, 1168, 176, 't', '400/220 kV transformation') + K.band(16, 536, 1168, 268, 'n', '220 kV');
   g += K.card(40, 50, 270, 70, 'p', 'MSPGCL Parli', ['generation, fed at Girawali'], { ts: 18, ls: 14.5 });
   g += K.wire('M175 120 V154', KV.p, 'hp', { w: 3.4, dur: 1.4 });
   g += K.card(40, 156, 270, 150, 'p', '400 kV Girawali S/S', ['Ckt I & II, 214.6 km each', 'DOC 11.01.2022 (Ckt I)', 'DOC 29.01.2022 (Ckt II)'], { hi: 'k400', href: '#/eq/404' });
@@ -62,7 +62,6 @@ function horizontal() {
   ICTS.forEach(([n, s, k, href], i) => { g += K.wire(`M${X[i]} 284 V586`, K.grad(320, 560), 'hn', { prop: k === 'p', w: 5, dur: 2.6, ph: i * .3 }); });
   ICTS.forEach(([n, s, k, href], i) => { g += K.ict(X[i], 432, n, s, k, href); });
   g += K.txt(884, 482, 'Kept charged as RRS spare,', 'pf3-s rrs', 15) + K.txt(884, 502, 'replaces any ICT phase in an emergency', 'pf3-s rrs', 15);
-  g += `<circle class="w33 pf3-key" cx="1010" cy="380" r="6.5"/>` + K.txt(1026, 386, '33 kV tertiary', 'pf3-s k33', 15);
   g += K.bus('M50 590 H1150', 'n') + K.txt(1150, 574, '220 kV bus: Main-I, Main-II and transfer', 'pf3-bt n', 15, 'end');
   FEED.forEach(([n, km, doc, bay], i) => { const x = 116 + i * 194; g += K.wire(`M${x} 590 V640`, KV.n, 'hn', { w: 3.4, dur: 1.5, ph: i * .2 }) + K.card(x - 91, 644, 182, 140, 'n', n, ['220 kV line', km, 'DOC ' + doc], { href: '#/eq/' + bay }); });
   return `<svg class="pf2 h" viewBox="0 0 1200 820" role="img" aria-label="Power flow through 400/220 kV Karjat substation">${K.defs()}${g}</svg>`;
@@ -70,7 +69,7 @@ function horizontal() {
 
 function vertical() {
   const K = kit('pfv'); let g = '';
-  g += K.band(6, 6, 408, 556, 'p', '400 kV', 16) + K.band(6, 574, 408, 276, 't', '400/220/33 kV', 16) + K.band(6, 862, 408, 594, 'n', '', 16);
+  g += K.band(6, 6, 408, 556, 'p', '400 kV', 16) + K.band(6, 574, 408, 276, 't', '400/220 kV', 16) + K.band(6, 862, 408, 594, 'n', '', 16);
   g += K.card(24, 40, 240, 62, 'p', 'MSPGCL Parli', ['generation'], { ts: 19, ls: 15.5 });
   g += K.card(276, 40, 124, 128, 'x', 'Pune East', ['765/400 kV', 'proposed', '2 circuits'], { ts: 17.5, ls: 15, href: '#/eq/412' });
   g += K.wire('M144 102 V126', KV.p, 'hp', { w: 3, dur: 1.2 });
@@ -85,7 +84,6 @@ function vertical() {
   const TOP = [238, 290, 342, 388], X = [40, 142, 244, 346];
   ICTS.forEach(([n, s, k], i) => { g += K.wire(`M${TOP[i]} 432 V600 C${TOP[i]} 640 ${X[i]} 630 ${X[i]} 670 V924`, K.grad(470, 920), 'hn', { prop: k === 'p', w: 3.8, dur: 3, ph: i * .3 }); });
   ICTS.forEach(([n, s, k, href], i) => { g += K.ict(X[i], 724, n.replace(' ICT', ''), k === 's' ? '167 MVA' : s, k, href, { r: 11, ns: 17, ss: 13, gap: 5 }); });
-  g += K.txt(54, 796, '33 kV tertiary', 'pf3-s k33', 15);
   g += K.bus('M30 928 H390', 'n', 6) + K.txt(24, 958, '220 kV bus', 'pf3-bt n', 16) + K.txt(224, 958, 'Main-I, II, transfer', 'pf3-s', 14.5);
   g += `<path class="pf3-bus n" d="M210 928 V1340" style="stroke-width:6px"/>`;
   FEED.forEach(([n, km, doc, bay], i) => { const left = i % 2 === 0, r = Math.floor(i / 2), y = 976 + r * 136, bx = left ? 18 : 244;
@@ -94,7 +92,7 @@ function vertical() {
   return `<svg class="pf2 v" viewBox="0 0 420 1536" role="img" aria-label="Power flow through 400/220 kV Karjat substation, top to bottom">${K.defs()}${g}</svg>`;
 }
 
-export const KV_KEY = `<div class="kv-key" aria-label="Colour key"><span class="k400"><i></i>400 kV</span><span class="k220"><i></i>220 kV</span><span class="k33"><i></i>33 kV</span><span class="kp"><i></i>Proposed</span></div>`;
+export const KV_KEY = `<div class="kv-key" aria-label="Colour key"><span class="k400"><i></i>400 kV</span><span class="k220"><i></i>220 kV</span><span class="kp"><i></i>Proposed</span></div>`;
 
 export function flowDiagram() {
   return `<div class="pf2-wrap">${horizontal()}${vertical()}</div>${KV_KEY}`;

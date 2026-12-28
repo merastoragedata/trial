@@ -150,7 +150,7 @@
     sk_clay: ['Pixar 3D: clay and toy colours', { pal: 'clay', shell: 'brand', head: 'Fredoka', body: 'Nunito', num: 'DM Mono', weight: '600', size: '17', radius: 'large', shadow: 'deep', border: 'none', bg: 'glow', stripe: 'accent', marker: 'dot', rows: 'zebra', btn: 'pill', figs: 'xl', hero: 'tint', style: 'clay', anim: 'scale', hover: 'lift', toggle: 'dot' }, 1],
     sk_dsys: ['Design System: token grid', { pal: 'office', shell: 'white', head: 'Libre Franklin', body: 'Libre Franklin', num: 'DM Mono', weight: '700', radius: 'small', shadow: 'none', border: 'solid', bg: 'grid', stripe: 'accent', thead: 'line', rows: 'lines', btn: 'outline', hero: 'light', style: 'swiss', anim: 'fade', hover: 'underline' }, 1],
     sk_brand: ['Brand: signature serif', { pal: 'maroon', shell: 'dark', head: 'Playfair Display', body: 'Montserrat', num: 'IBM Plex Mono', weight: '700', radius: 'small', bg: 'plain', stripe: 'accent', thead: 'dark', hero: 'tint', style: 'editorial', anim: 'curtain', hover: 'underline' }, 1],
-    sk_tabler: ['Tabler UI: admin console', { pal: 'control', shell: 'white', head: 'Inter', body: 'Inter', num: 'JetBrains Mono', weight: '600', radius: 'small', shadow: 'soft', bg: 'plain', stripe: 'accent', thead: 'tint', rows: 'lines', btn: 'soft', hero: 'light', style: 'bento', density: 'compact', anim: 'fade', hover: 'glow', layout: 'rail' }, 1],
+    sk_tabler: ['Tabler UI: admin console', { pal: 'control', shell: 'white', head: 'Inter', body: 'Inter', num: 'JetBrains Mono', weight: '600', radius: 'small', shadow: 'soft', bg: 'plain', stripe: 'accent', thead: 'tint', rows: 'lines', btn: 'soft', hero: 'light', style: 'bento', density: 'compact', anim: 'fade', hover: 'glow' }, 1],
     sk_wix: ['Wix Design System: clean product UI', { pal: 'wix', shell: 'white', head: 'Figtree', body: 'Figtree', num: 'Roboto Mono', weight: '700', radius: 'medium', shadow: 'soft', bg: 'plain', stripe: 'accent', marker: 'dot', thead: 'tint', rows: 'open', btn: 'pill', hero: 'light', style: 'flat', anim: 'slide', hover: 'lift' }, 1],
     sk_super: ['Superdesign: dusk studio', { pal: 'superd', shell: 'glass', head: 'DM Serif Display', body: 'DM Sans', num: 'DM Mono', weight: '500', radius: 'large', shadow: 'deep', bg: 'glow', stripe: 'accent', hero: 'solid', style: 'glass', anim: 'blur', hover: 'shine' }, 1],
     sk_banner: ['Banner Design: bold poster', { pal: 'banner', shell: 'dark', head: 'Oswald', body: 'Work Sans', num: 'Roboto Mono', weight: '700', size: '17', radius: 'square', shadow: 'none', border: 'solid', bg: 'plain', stripe: 'accent', marker: 'bar', thead: 'dark', rows: 'lines', btn: 'ink', figs: 'xl', hero: 'solid', style: 'swiss', anim: 'slide', hover: 'underline' }, 1],
@@ -174,6 +174,10 @@
   // red-family accents never tint table rows (status colours own red)
   const redish = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return false; const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < .25 || mx !== r) return false; const h = ((g - b) / (mx - mn) * 60 + 360) % 360; return h < 22 || h > 330; };
   const set = (k, v) => root.style.setProperty(k, v, 'important');
+  // text on the accent must stay readable: keep the palette's ink if it reaches 4.5 : 1, else take white or near-black, whichever is clearer
+  const lum = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || '')); if (!m) return null; return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((a, c, i) => a + c * [.2126, .7152, .0722][i], 0); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return x == null || y == null ? 21 : (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const readable = (bg, ink) => ratio(bg, ink) >= 4.5 ? ink : (ratio(bg, '#FFFFFF') >= ratio(bg, '#111827') ? '#FFFFFF' : '#111827');
 
   const RMR = [];
   function forceMotion(on) {
@@ -197,7 +201,7 @@
     set('--th-fab', P.sh[0]);
     if (document.readyState !== 'loading') forceMotion(s.motion === 'on'); else addEventListener('DOMContentLoaded', () => forceMotion(S.motion === 'on'), { once: true });
     if (window.__tg) window.__tg(s.toggle);
-    set('--th-accent', P.acc); set('--th-row', P.row || (redish(P.acc) ? '#E0A100' : P.acc)); set('--th-accent-ink', P.accInk); set('--th-accent-h', P.accH);
+    set('--th-accent', P.acc); set('--th-row', P.row || (redish(P.acc) ? '#E0A100' : P.acc)); set('--th-accent-ink', readable(P.acc, P.accInk)); set('--th-accent-h', P.accH);
     // top bar
     const tintL = [`linear-gradient(100deg,${mix(P.link, '#fff', 15)},${mix(P.acc, '#fff', 9)} 55%,${mix(P.link, '#fff', 20)})`, 'rgba(255,255,255,.72)', mix(P.link, '#fff', 26), P.dark ? '#111' : P.ink, P.ink3];
     const tintD = [`linear-gradient(100deg,${mix(P.link, '#101A33', 30)},${mix(P.acc, '#101A33', 22)} 55%,${mix(P.link, '#101A33', 34)})`, 'rgba(255,255,255,.08)', 'rgba(255,255,255,.16)', '#EEF3F9', '#B8C6DA'];
@@ -216,9 +220,10 @@
     set('--th-stripe', { ryb: 'var(--cr-bus)', accent: P.link, none: 'transparent' }[s.stripe]);
     set('--th-marker', s.stripe === 'ryb' ? 'var(--cr-B)' : P.link); set('--th-active', s.stripe === 'ryb' ? 'var(--cr-Y)' : P.acc);
     set('--th-hl-size', { medium: '30px', large: '38px', xl: '48px' }[s.figs]);
-    if (s.thead === 'dark') { set('--th-th-bg', P.sh[0]); set('--th-th-ink', '#FFFFFF'); set('--th-th-rule', P.sh[0]); }
+    root.style.removeProperty('--th-th-solid'); root.style.removeProperty('--th-th-ink2');
+    if (s.thead === 'dark' && root.dataset.theme !== 'dark') { set('--th-th-bg', P.sh[0]); set('--th-th-ink', '#FFFFFF'); set('--th-th-rule', P.sh[0]); set('--th-th-solid', P.sh[0]); set('--th-th-ink2', '#FFFFFF'); }
     if (s.thead === 'line') { set('--th-th-bg', 'transparent'); set('--th-th-ink', 'var(--ink)'); set('--th-th-rule', 'var(--ink)'); }
-    ['scene', 'shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover', 'toggle', 'layout', 'thh', 'stripe'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
+    ['scene', 'shell', 'density', 'bg', 'marker', 'rows', 'btn', 'hero', 'motion', 'style', 'anim', 'hover', 'toggle', 'layout', 'thh', 'stripe', 'thead'].forEach((k) => { root.dataset['th' + k[0].toUpperCase() + k.slice(1)] = s[k]; });
     if (!window.__thMQ) { window.__thMQ = matchMedia('(max-width:1024px)'); window.__thMQ.addEventListener('change', () => apply(load())); }
     if (s.layout === 'rail' && matchMedia('(max-width:1024px)').matches) root.dataset.thLayout = 'top';   // phones and tablets keep the top bar
   }
@@ -239,7 +244,7 @@
     const pn = document.createElement('div'); pn.className = 'th-panel'; pn.id = 'thPanel'; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Theme'); pn.hidden = true;
     document.body.appendChild(pn);
     const opts = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${l}</option>`).join('');
-    const match = () => Object.entries(PRESETS).find(([, [, o]]) => PARTS.every(([k]) => String({ ...DEF, ...o }[k]) === String(S[k])));
+    const match = () => Object.entries(PRESETS).find(([, [, o]]) => PARTS.every(([k]) => k === 'layout' || k === 'thh' || String({ ...DEF, ...o }[k]) === String(S[k])));
     const palOpts = (v) => ['Light', 'Dark'].map((g) => `<optgroup label="${g}">${Object.entries(PAL).filter(([, p]) => !!p.dark === (g === 'Dark')).map(([k, p]) => `<option value="${k}"${k === v ? ' selected' : ''}>${p.label.replace(' (dark)', '')}</option>`).join('')}</optgroup>`).join('');
     function draw() {
       const m = match();
@@ -258,14 +263,14 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pn.hidden) { open(false); b.focus(); } });
     pn.addEventListener('change', (e) => {
       const t = e.target;
-      if ('pre' in t.dataset && t.value) S = { ...DEF, ...PRESETS[t.value][1] };
+      if ('pre' in t.dataset && t.value) S = { ...DEF, ...PRESETS[t.value][1], layout: S.layout, thh: S.thh };   // a whole theme never moves the navigation
       else if (t.dataset.k) S = { ...S, [t.dataset.k]: t.value };
       save(S); apply(S); const k = t.dataset.k; draw(); const f = pn.querySelector(k ? `[data-k="${k}"]` : '[data-pre]'); if (f) f.focus();
     });
     pn.addEventListener('click', (e) => {
       const sw = e.target.closest('[data-pal]'); if (sw) { S = { ...S, pal: sw.dataset.pal }; save(S); apply(S); draw(); const f = pn.querySelector(`[data-pal="${sw.dataset.pal}"]`); if (f) f.focus(); return; }
       if (e.target.closest('.th-x')) { open(false); b.focus(); }
-      if (e.target.closest('[data-reset]')) { S = { ...DEF }; save(S); apply(S); draw(); }
+      if (e.target.closest('[data-reset]')) { S = { ...DEF, layout: S.layout, thh: S.thh }; save(S); apply(S); draw(); }
       if (e.target.closest('[data-copy]')) {
         const c = code(S), btn = e.target.closest('[data-copy]');
         (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => { btn.textContent = 'Copied'; }, () => { btn.textContent = 'Select the code and copy it'; });
