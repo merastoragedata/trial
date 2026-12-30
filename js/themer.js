@@ -180,6 +180,21 @@
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return x == null || y == null ? 21 : (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const readable = (bg, ink) => ratio(bg, ink) >= 4.5 ? ink : (ratio(bg, '#FFFFFF') >= ratio(bg, '#111827') ? '#FFFFFF' : '#111827');
 
+  /* Readability guard: every text colour of a palette is moved towards black (light themes) or white (dark themes)
+     in small steps until it reaches the wanted contrast on every surface it is used on. A colour that already passes is not touched. */
+  const rgb = (v) => { v = String(v).trim(); if (v[0] === '#') { const h = v.length === 4 ? [...v.slice(1)].map((c) => c + c).join('') : v.slice(1); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+    const t = v.slice(18, -1); let d = 0, cut = 0; for (let i = 0; i < t.length; i++) { if (t[i] === '(') d++; else if (t[i] === ')') d--; else if (t[i] === ',' && !d) { cut = i; break; } }   // color-mix(in srgb,A n%,B); A and B may be mixes too
+    const [, A, n] = /^(.*) (\d+)%$/.exec(t.slice(0, cut)), a = rgb(A), b = rgb(t.slice(cut + 1)), p = n / 100; return a.map((x, i) => x * p + b[i] * (1 - p)); };
+  const hex = (c) => '#' + c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
+  const clear = (fg, bgs, need = 4.5) => { const f = rgb(fg), g = bgs.map((b) => hex(rgb(b))), low = (c) => Math.min(...g.map((b) => ratio(hex(c), b)));
+    if (low(f) >= need) return hex(f);
+    const to = low([0, 0, 0]) >= low([255, 255, 255]) ? 0 : 255; let c = f;
+    for (let p = .04; p <= 1.001; p += .04) { c = f.map((x) => x + (to - x) * p); if (low(c) >= need) break; }
+    return hex(c); };
+  const STATUS = { light: { crit: ['#c4161c', '#fdeaea'], alert: ['#d4570b', '#fff0e5'], watch: ['#a86b00', '#f5eeda'], good: ['#1f7a4d', '#e5f0ec'], info: ['#1a6fc2', '#e8f1fb'], ok: ['#5b6b7e', '#eef1f5'] },
+    dark: { crit: ['#ff6b6b', '#3b1517'], alert: ['#ff9a4d', '#3a2212'], watch: ['#f0bf4a', '#352a10'], good: ['#4cc38a', '#163324'], info: ['#8cbcf0', '#16283f'], ok: ['#8393a8', '#1a293e'] } };
+  const SITE_DARK = ['#0a121d', '#111c2b', '#152234', '#1a293e'];
+
   const RMR = [];
   function forceMotion(on) {
     if (!RMR.length) for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; }
@@ -193,21 +208,31 @@
     if (!P.dark && forced) { forced = false; root.dataset.theme = 'light'; return; }
     const dark = root.dataset.theme === 'dark' && !P.dark;
     const st = root.style; [...st].filter((k) => k.startsWith('--')).forEach((k) => st.removeProperty(k));
+    // surfaces that carry text in this theme, with the light tint that hover and selected rows add
+    const base = dark ? SITE_DARK : [P.bg, P.panel, P.p2, P.p3, P.th, P.soft, mix(P.link, P.p2, 9)];
+    Object.entries(STATUS[P.dark || dark ? 'dark' : 'light']).forEach(([k, [c, b]]) => set('--' + k, clear(c, [b, ...base])));
+    if (dark) { set('--ink-3', clear('#8393a8', SITE_DARK)); set('--ink-4', clear('#8393a8', SITE_DARK)); }
     if (!dark) {
       const line = P.dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.09)', line2 = P.dark ? 'rgba(255,255,255,.18)' : 'rgba(15,23,42,.16)';
-      Object.entries({ '--bg': P.bg, '--panel': P.panel, '--panel-2': P.p2, '--panel-3': P.p3, '--ink': P.ink, '--ink-2': P.ink2, '--ink-3': P.ink3, '--ink-4': P.ink3,
-        '--brand': P.brand, '--brand-2': P.link, '--brand-ink': P.brand, '--brand-soft': P.soft, '--sig': P.link, '--line': line, '--line-2': line2, '--th-th-bg': P.th }).forEach(([k, v]) => set(k, v));
+      Object.entries({ '--bg': P.bg, '--panel': P.panel, '--panel-2': P.p2, '--panel-3': P.p3, '--ink': clear(P.ink, base), '--ink-2': clear(P.ink2, base), '--ink-3': clear(P.ink3, base), '--ink-4': clear(P.ink3, base),
+        '--brand': clear(P.brand, base), '--brand-2': clear(P.link, base), '--brand-ink': clear(P.brand, base), '--brand-soft': P.soft, '--sig': P.link, '--line': line, '--line-2': line2, '--th-th-bg': P.th }).forEach(([k, v]) => set(k, v));
       root.style.colorScheme = P.dark ? 'dark' : '';
     }
     set('--th-fab', P.sh[0]);
     if (document.readyState !== 'loading') forceMotion(s.motion === 'on'); else addEventListener('DOMContentLoaded', () => forceMotion(S.motion === 'on'), { once: true });
     if (window.__tg) window.__tg(s.toggle);
-    set('--th-accent', P.acc); set('--th-row', P.row || (redish(P.acc) ? '#E0A100' : P.acc)); set('--th-accent-ink', readable(P.acc, P.accInk)); set('--th-accent-h', P.accH);
+    const aInk = readable(P.acc, P.accInk), acc = clear(P.acc, [aInk]);   // main button: its text, and the button itself where neither white nor black is clear on it
+    set('--th-accent', acc); set('--th-row', P.row || (redish(P.acc) ? '#E0A100' : P.acc)); set('--th-accent-ink', aInk); set('--th-accent-h', clear(P.accH, [aInk]));
+    { const lk = dark ? '#8cbcf0' : clear(P.link, base), solid = clear(P.link, ['#ffffff'], 4.6);   // the solid pill behind a chosen tab, and its text
+      set('--th-pill', dark || P.dark ? lk : solid); set('--th-pill-ink', readable(dark || P.dark ? lk : solid, '#FFFFFF')); const bf = dark ? '#69a8ea' : clear(P.brand, base); set('--th-brand-ink', readable(bf, '#FFFFFF')); }
+    set('--th-hero-tint', clear(P.sh[0], ['#dce6f2'], 9));
+    set('--th-hero-solid', `linear-gradient(120deg,${clear(P.sh[0], ['#dce6f2'], 6)},${clear(P.sh[1], ['#dce6f2'], 6)})`);
     // top bar
-    const tintL = [`linear-gradient(100deg,${mix(P.link, '#fff', 15)},${mix(P.acc, '#fff', 9)} 55%,${mix(P.link, '#fff', 20)})`, 'rgba(255,255,255,.72)', mix(P.link, '#fff', 26), P.dark ? '#111' : P.ink, P.ink3];
-    const tintD = [`linear-gradient(100deg,${mix(P.link, '#101A33', 30)},${mix(P.acc, '#101A33', 22)} 55%,${mix(P.link, '#101A33', 34)})`, 'rgba(255,255,255,.08)', 'rgba(255,255,255,.16)', '#EEF3F9', '#B8C6DA'];
-    const sh = { tint: dark || P.dark ? tintD : tintL, dark: [mix(P.link, P.sh[0], 35), mix(P.link, P.sh[1], 42), mix(P.link, P.sh[2], 50), '#EEF3F9', '#C3D0E2'], brand: [P.sh[2], P.sh[1], P.sh[0], '#FFFFFF', '#DCE6F2'],
-      white: ['#FFFFFF', '#F1F4F8', '#E3E8EF', P.dark ? '#111' : P.ink, '#5A6676'], glass: ['rgba(255,255,255,.72)', 'rgba(255,255,255,.9)', 'rgba(15,23,42,.08)', P.dark ? '#111' : P.ink, '#5A6676'] }[s.shell] || [];
+    const tintL = [`linear-gradient(100deg,${mix(P.link, '#fff', 15)},${mix(P.acc, '#fff', 9)} 55%,${mix(P.link, '#fff', 20)})`, 'rgba(255,255,255,.72)', mix(P.link, '#fff', 26), P.ink, clear(P.ink3, [mix(P.link, '#fff', 26)])];
+    const dk = (c, n) => clear(mix(c, '#101A33', n), ['#B8C6DA'], 5.6);
+    const tintD = [`linear-gradient(100deg,${dk(P.link, 30)},${dk(P.acc, 22)} 55%,${dk(P.link, 34)})`, 'rgba(255,255,255,.08)', 'rgba(255,255,255,.16)', '#EEF3F9', '#B8C6DA'];
+    const sh = { tint: dark || P.dark ? tintD : tintL, dark: [clear(mix(P.link, P.sh[0], 35), ['#C3D0E2']), clear(mix(P.link, P.sh[1], 42), ['#C3D0E2']), clear(mix(P.link, P.sh[2], 50), ['#EEF3F9']), '#EEF3F9', '#C3D0E2'], brand: [clear(P.sh[2], ['#DCE6F2'], 5.6), clear(P.sh[1], ['#DCE6F2'], 5.6), P.sh[0], '#FFFFFF', '#DCE6F2'],
+      white: ['#FFFFFF', '#F1F4F8', '#E3E8EF', P.dark ? '#111' : P.ink, P.dark ? '#333C49' : '#4F5A69'], glass: ['rgba(255,255,255,.72)', 'rgba(255,255,255,.9)', 'rgba(15,23,42,.08)', P.dark ? '#111' : P.ink, P.dark ? '#262D38' : '#4F5A69'] }[s.shell] || [];
     if (sh.length) { set('--cr-shell', sh[0]); set('--cr-shell-2', sh[1]); set('--cr-shell-3', sh[2]); set('--cr-shell-ink', sh[3]); set('--cr-shell-mute', sh[4]); set('--th-shell-bg', sh[0]); }
     // fonts
     [s.head, s.body, s.num].forEach(font);

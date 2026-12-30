@@ -66,8 +66,8 @@ html:not(#_) body .topnav .brand,html:not(#_) body .topnav .brand *{color:var(--
 html:not(#_) body .topnav .brand .k,html:not(#_) body .topnav .brand small{color:var(--cr-shell-mute)!important}
 html:not(#_) body .topnav .logo{background:linear-gradient(145deg,var(--brand-2),var(--cr-shell))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important}
 html:not(#_) body .tnav .tn{color:var(--cr-shell-mute)!important;background:transparent!important;border-radius:10px!important;position:relative}
-html:not(#_) body .tnav .tn:hover{color:#fff!important;background:var(--cr-shell-2)!important}
-html:not(#_) body .tnav .tn.on{color:#fff!important;background:var(--cr-shell-3)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
+html:not(#_) body .tnav .tn:hover{color:var(--cr-shell-ink)!important;background:var(--cr-shell-2)!important}
+html:not(#_) body .tnav .tn.on{color:var(--cr-shell-ink)!important;background:var(--cr-shell-3)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
 html:not(#_) body .tnav .tn.on::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--th-active)}
 html:not(#_) body .tnav .tn .ct{background:var(--cr-R)!important;color:#fff!important}
 html:not(#_) body .topnav :is(.icon-btn,.search-btn,.admin-btn,.menu-btn,.live-chip){background:var(--cr-shell-2)!important;border:1px solid var(--cr-shell-3)!important;color:var(--cr-shell-ink)!important;box-shadow:none!important}
@@ -165,7 +165,7 @@ html:is([data-th-shell="white"],[data-th-shell="glass"]):not(#_) body .top.topna
 /* frosted header: the blur sits on a layer behind the bar, because a blur on the bar itself would trap the phone menu (fixed to the screen bottom) inside the header */
 html[data-th-shell="glass"]:not(#_) body .top.topnav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:isolate}
 html[data-th-shell="glass"]:not(#_) body .top.topnav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
-html:is([data-th-shell="white"],[data-th-shell="glass"]):not(#_) body .tnav .tn:is(:hover,.on){color:var(--ink)!important}
+html:is([data-th-shell="white"],[data-th-shell="glass"]):not(#_) body .tnav .tn:is(:hover,.on){color:var(--cr-shell-ink)!important}
 /* spacing */
 html[data-th-density="compact"]:not(#_) body :is(.card-b,.sec-b){padding:10px 14px!important}
 html[data-th-density="compact"]:not(#_) body table.t :is(td,th){padding-top:5px!important;padding-bottom:5px!important}
@@ -187,7 +187,7 @@ html[data-th-btn="pill"]:not(#_) body .btn{border-radius:999px!important}
 html[data-th-btn="ink"]:not(#_) body .btn:not(.pri){background:var(--brand)!important;border-color:var(--brand)!important;color:var(--panel)!important}
 html[data-th-btn="ink"]:not(#_) body .btn:not(.pri):hover{background:var(--ink-2)!important;color:var(--panel)!important}
 /* home banner */
-html[data-th-hero="solid"]:not(#_) body .hero-home{background-image:none!important;background:var(--cr-shell)!important}
+html[data-th-hero="solid"]:not(#_) body .hero-home{background:var(--th-hero-solid,var(--cr-shell))!important}
 html[data-th-hero="solid"]:not(#_) body .hero-home :is(.skyline,img,.hero-bg,picture){display:none!important}
 html[data-th-hero="light"]:not(#_) body .hero-home{background-image:none!important;background:var(--panel)!important;border:var(--th-bw) solid var(--line)!important;box-shadow:var(--th-shadow)!important}
 html[data-th-hero="light"]:not(#_) body .hero-home :is(.skyline,img,.hero-bg,picture){display:none!important}
@@ -234,7 +234,7 @@ html[data-theme="dark"]:not(#_) body .dg-verdict.dg-v-alert{background-color:col
 html[data-theme="dark"]:not(#_) body .dg-verdict.dg-v-ok{background-color:color-mix(in srgb,#2E9E5B 14%,var(--panel-2))!important}
 
 /* ---------- home banner tinted in the palette ---------- */
-html[data-th-hero="tint"]:not(#_) body .hero-home{box-shadow:inset 0 0 0 3000px color-mix(in srgb,var(--cr-shell) 72%,transparent),0 30px 60px -36px rgba(5,14,28,.55)!important}
+html[data-th-hero="tint"]:not(#_) body .hero-home{box-shadow:inset 0 0 0 3000px color-mix(in srgb,var(--th-hero-tint,#0F172A) 80%,transparent),0 30px 60px -36px rgba(5,14,28,.55)!important}
 
 /* ---------- overall style (UI UX Pro Max style families) ---------- */
 html[data-th-style="swiss"]:not(#_) :is(.card,.chart-card,details.sec,.tile,.test-card,.pcard,.filt,.gl,section.el-sec,.el-hero,.test-hero,.asset,.ob,.ph-card,.hl,.kpi,.sld-card,.tcard){box-shadow:none!important;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent)!important}
@@ -306,9 +306,9 @@ html[data-th-toggle="glow"]:not(#_) body .tg-ind{background:var(--tg-c)!importan
 html[data-th-toggle="glow"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){color:var(--tg-c)!important;text-shadow:0 0 14px color-mix(in srgb,var(--tg-c) 35%,transparent)}
 
 /* 3 · expand pill: a solid pill that stretches across, then lets go */
-html[data-th-toggle="pill"]:not(#_) body .tg-ind{background:var(--tg-c)!important;border-radius:999px!important;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--tg-c) 60%,transparent)!important}
-html[data-th-toggle="pill"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){color:#fff!important}
-html[data-th-toggle="pill"]:not(#_) body .topnav .tg-ind{background:rgba(255,255,255,.18)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+html[data-th-toggle="pill"]:not(#_) body .tg-ind{background:var(--th-pill,var(--tg-c))!important;border-radius:999px!important;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--tg-c) 60%,transparent)!important}
+html[data-th-toggle="pill"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){color:var(--th-pill-ink,#fff)!important}
+html[data-th-toggle="pill"]:not(#_) body .topnav .tg-ind{background:rgba(255,255,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
 
 /* 5 · bounce dot: a small ball that hops to the chosen item */
 html[data-th-toggle="dot"]:not(#_) body .tg-ind{background:var(--tg-c)!important;border-radius:50%!important;transform-origin:50% 100%!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--tg-c) 18%,transparent)!important}
@@ -322,7 +322,7 @@ html[data-th-toggle="lens"]:not(#_) body .tg-on:not(.tnav)>:is(button,a,[role="t
 html[data-th-motion="none"]:not(#_) body .tg-on>*{transform:none!important}
 @media print{html:not(#_) body .tg-ind{display:none!important}}
 /* labels change ink only as the marker arrives, so text never vanishes mid-move */
-@keyframes tgInkW{0%,55%{color:var(--ink-2)}100%{color:#fff}}
+@keyframes tgInkW{0%,55%{color:var(--ink-2)}100%{color:var(--th-pill-ink,#fff)}}
 @keyframes tgInkA{0%,55%{color:var(--ink-2)}100%{color:var(--tg-c,var(--brand-2))}}
 html[data-th-toggle="pill"]:not(#_) body .tg-anim:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){animation:tgInkW .6s ease both}
 html:is([data-th-toggle="glow"],[data-th-toggle="dot"]):not(#_) body .tg-anim:not(.tnav)>:is(button,a,[role="tab"]):is(.on,[aria-selected="true"],[aria-pressed="true"]){animation:tgInkA .6s ease both}

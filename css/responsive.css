@@ -103,7 +103,7 @@ html:not(#_) body table.xp-t thead th{background:var(--panel-2)}
 html:not(#_) body table.xp-t thead.stuck th{box-shadow:0 2px 0 var(--line-2)}
 html:not(#_) body .xp-g{overflow:clip}
 @media (max-width:1024px){
-  html:not(#_) body :is(.tbl-wrap,.xp-b) table :is(th,td):first-child{position:sticky;left:0;z-index:2;background:#fff!important;box-shadow:1px 0 0 var(--line-2)}
+  html:not(#_) body :is(.tbl-wrap,.xp-b) table :is(th,td):first-child{position:sticky;left:0;z-index:2;background:var(--panel,#fff)!important;box-shadow:1px 0 0 var(--line-2)}
   html:not(#_) body :is(.tbl-wrap,.xp-b) table thead :is(th):first-child{z-index:4;background:#eef2f7!important}
 }
 /* orientation picker in download panels */
@@ -407,7 +407,7 @@ html.has-scene .scene-band{top:var(--path-h,58px);height:calc(var(--scene-h) + 4
 .d2{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
 .d2 b{font-weight:600}
 .d2 i,i.s2{display:block;font-style:italic;font-weight:500;font-size:.74em;color:var(--ink-3,#5b6878);line-height:1.15;margin-top:1px}
-i.s2 .s2-bad{color:#b3261e;font-weight:600}
+i.s2 .s2-bad{color:color-mix(in srgb,var(--crit) 86%,var(--ink));font-weight:600}
 th i.s2{font-weight:500;color:var(--ink-3,#5b6878)}
 html:root:root:root:root body table.seq-mt td,html:root:root:root:root body table.seq-mt th{text-align:center!important;vertical-align:middle}
 html:root:root:root:root body table.seq-mt i.s2{font-size:11px!important}
@@ -453,7 +453,7 @@ html:root body .glance.g2{display:grid!important;grid-template-columns:1fr 1.4fr
 .glance.g2 .gl-split b{font-size:26px;font-weight:700;line-height:1.1}
 .glance.g2 .gl-split b i{font-style:normal}
 .glance.g2 .gl-split small{font-size:12.5px;color:var(--ink-3,#5b6878)}
-.gl-bad{color:#b3261e}.gl-ok{color:#0f766e}
+.gl-bad{color:var(--crit)}.gl-ok{color:var(--good)}
 @media (max-width:640px){html:root body .glance.g2{grid-template-columns:1fr}}
 /* ===== this-FY card, smaller ===== */
 html:root:root body .ly.ly1 .ly-g.cur{padding:6px 10px!important;gap:6px!important}
@@ -483,8 +483,8 @@ html:root:root:root:root body .pg-p{font-size:24px!important;font-weight:700!imp
 html:root:root:root:root body .pg-t{font-size:16px!important}
 html:root:root:root:root body .glance.g2 .gl b{font-size:28px!important;font-weight:700!important;line-height:1.1}
 html:root:root:root:root body .glance.g2 .gl b em{font-size:17px!important}
-html:root:root:root:root body .glance.g2 .gl-bad{color:#b3261e!important}
-html:root:root:root:root body .glance.g2 .gl-ok{color:#0f766e!important}
+html:root:root:root:root body .glance.g2 .gl-bad{color:var(--crit)!important}
+html:root:root:root:root body .glance.g2 .gl-ok{color:var(--good)!important}
 .pg-pm{display:none}
 @media (max-width:640px){
   html:root:root:root:root body table.pg2 :is(.pg-pch,.pg-pcc){display:none!important}
@@ -659,8 +659,8 @@ html:root:root:root:root body .el[data-ph="R"]>.el-h,html:root:root:root:root bo
 html:root:root:root:root body .el[data-ph="Y"]>.el-h,html:root:root:root:root body .pu-h:has(.ph.Y){background:linear-gradient(90deg,rgba(202,138,4,.13),rgba(202,138,4,.045))!important}
 html:root:root:root:root body .el[data-ph="B"]>.el-h,html:root:root:root:root body .pu-h:has(.ph.B){background:linear-gradient(90deg,rgba(37,99,235,.10),rgba(37,99,235,.035))!important}
 /* change colours: rise warm, fall cool, beyond limit red */
-html:root:root:root:root body i.s2 .s2-up{color:#b45309!important;font-weight:600}
-html:root:root:root:root body i.s2 .s2-dn{color:#1d4ed8!important;font-weight:600}
+html:root:root:root:root body i.s2 .s2-up{color:var(--alert)!important;font-weight:600}
+html:root:root:root:root body i.s2 .s2-dn{color:var(--info)!important;font-weight:600}
 html:root:root:root:root body i.s2 .s2-0{color:var(--ink-3,#5b6878)!important}
 html:root:root:root:root body table.lt tr.lt-d td.r:not([class*="c-"]){color:#9a5b00}
 /* % completion bigger */
@@ -1461,3 +1461,44 @@ html[data-theme="dark"]:not(#_) body :is(.puc-r){background:var(--panel-2)!impor
 html[data-theme="dark"]:not(#_) body .ex-t h3{color:#C4B5FD!important}
 html[data-theme="dark"]:not(#_) body .ex-card small{color:#C4B5FD!important}
 html[data-th-thead="dark"]:not(#_) body .np-plate thead th{color:#151a20!important}
+
+/* ==========================================================================
+   Readable in every theme: labels with fixed colours (the theme colours themselves are guarded in js/themer.js)
+   ========================================================================== */
+html:not(#_) body .kvg .kvh small{color:#566577}
+html:not(#_) body .kvg .kvp.ph-Y{color:#1f1600!important}
+html:not(#_) body .kvg .kvp.ph-N{background:#566577!important;color:#fff!important}
+html:not(#_) body .sch-lag{color:var(--watch)}
+html:not(#_) body :is(.tc-f,.xc-f) .od{color:var(--alert)}
+html:not(#_) body :is(.filt-k,.dl-fsub){color:var(--ink-2)}
+html:not(#_) body .dock-fab{color:var(--th-brand-ink,#fff)!important}
+html:not(#_) body .kv-tag.k400{background:linear-gradient(145deg,#C92A60,#96204A)!important}
+html:not(#_) body .kv-tag.k220{background:linear-gradient(145deg,#3355B8,#1E3A8A)!important}
+html:not(#_) body .kv-tag.lv{background:linear-gradient(145deg,#15803D,#0F5F2D)!important}
+html[data-th-hero="light"]:not(#_) body .hero-home .eyebrow :is(b,span){color:inherit!important}
+html[data-theme="dark"][data-th-toggle="lens"]:not(#_) body .tg-ind{background:color-mix(in srgb,var(--tg-c) 12%,transparent)!important;box-shadow:0 8px 18px -8px rgba(0,0,0,.4)!important}
+html[data-theme="dark"]:is([data-th-toggle="lens"],[data-th-toggle="liquid"]):not(#_) body .seg.tg-on>:is(button,a):is(.on,[aria-pressed="true"],[aria-selected="true"]){background:transparent!important;color:var(--ink)!important}
+@media (max-width:900px){html:not(#_) body .tnav>.tn.tn.tn.on,html:not(#_) body .tnav>.tn-dd>.tn.tn.on{color:var(--ink)!important}}
+@media (max-width:900px){html[data-theme="dark"]:not(#_) body :is(.tbl-wrap,.xp-b) table thead :is(th):first-child{background:var(--panel-3)!important}}
+
+html:not(#_) body .pd-tile.zero{opacity:1;border-style:dashed}
+html:not(#_) body :is(.pd-od,.pd-bn b,.ob2-sum .od b,.pg2-stat .od b){color:var(--crit)}
+html:not(#_) body .pd-el .ph.R{background:#B91C1C;color:#fff}html:not(#_) body .pd-el .ph.B{background:#1D4ED8;color:#fff}
+html:not(#_) body .tnav .tn .ct{background:#B4232C!important}
+html[data-theme="dark"]:not(#_) body .pc-kpi>div{background:var(--panel-2);border-color:var(--line)}
+html[data-theme="dark"]:not(#_) body .pc-kpi b{color:var(--ink)}html[data-theme="dark"]:not(#_) body .pc-kpi small{color:var(--ink-3)}
+html:not(#_) body :is(.lib-t td small,.reg-s small){color:var(--ink-3)}
+
+/* names some older rules use, which dark themes did not set (they fell back to white and navy) */
+html[data-theme="dark"]:not(#_){--card:var(--panel);--bg-2:var(--panel-2);--navy-2:var(--ink);--ink-warm:var(--ink);--muted:var(--ink-3)}
+html:not(#_) body .ph.R{background:#B91C1C}html:not(#_) body .ph.B{background:#1D4ED8}html:not(#_) body :is(.ph.N,.ph.x){background:#566577}
+html:not(#_) body .z-ok{color:var(--good)!important}html:not(#_) body .z-watch{color:var(--watch)!important}html:not(#_) body .z-alert{color:var(--crit)!important}
+html:root:root:root:root:root body .gl-bad{color:var(--crit)!important}html:root:root:root:root:root body .gl-ok{color:var(--good)!important}
+html:not(#_) body i.s2.bt{color:var(--watch)}
+html[data-theme="dark"]:not(#_) body .ly-h{color:var(--ink)}
+html:not(#_) body .xt-eq{color:var(--ink-2)}html:not(#_) body .xt-dl dt{color:var(--ink-3)}
+html:root:root:root:root:root body .ub-h .ub-k{color:#DCE6F2!important}
+html[data-theme="dark"]:not(#_) body :is(.pu-facts>div,.el-sr,.reg-bar select,.reg-bar input){background:var(--panel-2)!important;border-color:var(--line-2);color:var(--ink)}
+html[data-theme="dark"]:not(#_) body :is(.pu-facts,.el-sr) b{color:var(--ink)}
+/* picture banner: a soft shade behind the words, the picture stays clear on the right */
+html[data-th-hero="art"]:not(#_) body .hero-home{box-shadow:inset 1000px 0 240px -200px rgba(5,14,28,.62),0 30px 60px -36px rgba(5,14,28,.65)!important}

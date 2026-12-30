@@ -92,7 +92,7 @@ html details.sec>summary .sec-t svg{background:linear-gradient(135deg,var(--bran
 html details.sec>summary .caret,html details.sec>summary .chev{transition:transform .3s var(--ease)!important}
 html details.sec[open]>summary .caret,html details.sec[open]>summary .chev{transform:rotate(180deg)}
 html details.sec[open]>:not(summary){animation:glide .38s var(--ease) both}
-html .ub-h,html .ub-h:hover{background:linear-gradient(90deg,var(--brand),#173f6b)!important;border-radius:var(--r-m) var(--r-m) 0 0}
+html .ub-h,html .ub-h:hover{background:var(--th-hero-solid,linear-gradient(90deg,#1E3A8A,#173f6b))!important;border-radius:var(--r-m) var(--r-m) 0 0}
 html .ub-h::before{height:3px!important;background:linear-gradient(90deg,var(--sig),var(--sig-2))!important;transform:none!important}
 
 /* ---------- controls ---------- */
