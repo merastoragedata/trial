@@ -27,7 +27,7 @@
     control: { label: 'Control room: porcelain, slate, signal blue', bg: '#EEF1F5', panel: '#FFFFFF', p2: '#F6F8FB', p3: '#EEF2F7', ink: '#0C1B2E', ink2: '#2A3B50', ink3: '#4E5E72', brand: '#0F172A', link: '#0067D1', soft: '#E8F1FC', acc: '#0067D1', accInk: '#FFFFFF', accH: '#0052A8', sh: ['#0F172A', '#1E293B', '#334155'], th: '#EFF3F9' },
     linen: { label: 'Linen, navy, amber', bg: '#F1ECE3', panel: '#FFFDF8', p2: '#F8F3EA', p3: '#EFE7DA', ink: '#14213D', ink2: '#2B3754', ink3: '#55607A', brand: '#14213D', link: '#1F4E8C', soft: '#EAE3D6', acc: '#FFB020', accInk: '#14213D', accH: '#E89A00', sh: ['#14213D', '#1F3157', '#2C4373'], th: '#EFE7DA' },
     ocean: { row: '#14B8A6', label: 'Sky, ocean, coral', bg: '#EAF4FB', panel: '#FFFFFF', p2: '#F3F9FD', p3: '#E2EFF8', ink: '#0B2A3F', ink2: '#24465D', ink3: '#4C6A80', brand: '#0B4A6F', link: '#0B6AA2', soft: '#DDEDF8', acc: '#FF685A', accInk: '#2A0905', accH: '#F24E3F', sh: ['#0B4A6F', '#0F5D8A', '#1673A8'], th: '#E2EFF8' },
-    mint: { label: 'Charcoal, slate, mint (dark)', bg: '#1C1F24', panel: '#24282F', p2: '#2A2F37', p3: '#323843', ink: '#E8ECF2', ink2: '#C4CCD8', ink3: '#94A3B8', brand: '#E8ECF2', link: '#94A3B8', soft: '#2E3540', acc: '#5EF0B8', accInk: '#0B1A14', accH: '#3EDCA0', sh: ['#121418', '#1C1F24', '#2A2F37'], th: '#2A2F37', dark: true },
+    mint: { label: 'Evening teal, slate, mint (dark)', bg: '#2E4350', panel: '#38505E', p2: '#324955', p3: '#3E5867', ink: '#E8ECF2', ink2: '#C4CCD8', ink3: '#94A3B8', brand: '#E8ECF2', link: '#B4C6DC', soft: '#46606F', acc: '#5EF0B8', accInk: '#0B1A14', accH: '#3EDCA0', sh: ['#121418', '#1C1F24', '#2A2F37'], th: '#2A2F37', dark: true },
     grid: { label: 'Grid green, white, amber', bg: '#EEF3EF', panel: '#FFFFFF', p2: '#F5F9F6', p3: '#E5EEE7', ink: '#10261C', ink2: '#284236', ink3: '#4D665A', brand: '#12382A', link: '#1D6B4F', soft: '#E1EEE6', acc: '#B85F00', accInk: '#FFFFFF', accH: '#9C5000', sh: ['#0F2A20', '#1A3D30', '#285443'], th: '#E5EEE7' },
     graphite: { row: '#E0A100', label: 'Graphite, white, signal red', bg: '#F2F2F2', panel: '#FFFFFF', p2: '#F7F7F7', p3: '#ECECEC', ink: '#161616', ink2: '#333333', ink3: '#5E5E5E', brand: '#1F1F1F', link: '#1F1F1F', soft: '#EDEDED', acc: '#C9303A', accInk: '#FFFFFF', accH: '#A9232C', sh: ['#161616', '#262626', '#3A3A3A'], th: '#EFEFEF' },
     office: { label: 'Drawing office: cool white, teal', bg: '#EEF2F8', panel: '#FFFFFF', p2: '#F5F7FB', p3: '#E6ECF5', ink: '#0B1324', ink2: '#2B3850', ink3: '#3F4C64', brand: '#0F766E', link: '#0E7490', soft: '#E3F1EF', acc: '#0E7490', accInk: '#FFFFFF', accH: '#0B5F76', sh: ['#0B4F4A', '#0F766E', '#14918A'], th: '#E6F2F0' },
@@ -55,23 +55,23 @@
     stone: mk('Stone, charcoal, orange', '#F4F2EF', '#FFFFFF', '#1C1917', '#44403C', '#57534E', '#EA580C', '#FFFFFF', '#292524'),
     sand: mk('Sand, bronze, brick', '#F7F1E1', '#FFFDF6', '#2A2410', '#6B5520', '#7F6526', '#B42318', '#FFFFFF', '#463714'),
     mono: mk('Paper, black, lime', '#F6F6F4', '#FFFFFF', '#111111', '#111111', '#333333', '#84CC16', '#111111', '#111111'),
-    nviolet: mk('Midnight violet, gold (dark)', '#15111F', '#1E1830', '#ECE6F7', '#ECE6F7', '#B9A7E8', '#F5B942', '#1A1200', '#0F0B18', true),
-    nforest: mk('Night forest, honey (dark)', '#0F1A14', '#16241C', '#E6F0E9', '#E6F0E9', '#9CCFAE', '#F2C14E', '#1A1200', '#0A130E', true),
-    espresso: mk('Espresso, copper (dark)', '#1B1512', '#241C17', '#F2E9E1', '#F2E9E1', '#D6B49A', '#E86A33', '#FFFFFF', '#120E0B', true),
-    wine: mk('Wine, aqua (dark)', '#1C0F14', '#26151C', '#F5E6EC', '#F5E6EC', '#E3A3B8', '#7DD3C0', '#0A1F1A', '#13090D', true),
+    nviolet: mk('Twilight violet, gold (dark)', '#41355F', '#4D406F', '#ECE6F7', '#ECE6F7', '#B9A7E8', '#F5B942', '#1A1200', '#0F0B18', true),
+    nforest: mk('Evening forest, honey (dark)', '#2F4A41', '#39574D', '#E6F0E9', '#E6F0E9', '#9CCFAE', '#F2C14E', '#1A1200', '#0A130E', true),
+    espresso: mk('Espresso, copper (dark)', '#503C36', '#5D4740', '#F2E9E1', '#F2E9E1', '#D6B49A', '#E86A33', '#FFFFFF', '#120E0B', true),
+    wine: mk('Wine, aqua (dark)', '#54304A', '#623A57', '#F5E6EC', '#F5E6EC', '#E3A3B8', '#7DD3C0', '#0A1F1A', '#13090D', true),
     unslop: mk('Unslop: quiet graphite, one blue', '#F4F4F5', '#FFFFFF', '#18181B', '#27272A', '#3F3F46', '#2563EB', '#FFFFFF', '#18181B'),
     fdesign: mk('Frontend Design: ink, oxide green, chartreuse', '#EEF0EA', '#FBFCF8', '#13201A', '#1F4D3A', '#2D6A4F', '#C2D62F', '#13201A', '#163829'),
     glass: mk('Liquid glass: ice blue, cyan', '#E8F1FB', '#FFFFFF', '#0B1B2E', '#1D4ED8', '#0284C7', '#06B6D4', '#04212B', '#0F2F6B'),
     astryx: mk('Astryx: cloud, deep teal, coral', '#EEF4F4', '#FFFFFF', '#0E2426', '#0F4C52', '#13737B', '#F26B4E', '#FFFFFF', '#0B3A3F'),
     smooth: mk('Smoothy: peach, cocoa, lilac', '#FBF3EE', '#FFFFFF', '#2A1C18', '#5B3B33', '#7A5146', '#8B5CF6', '#FFFFFF', '#3E2721'),
     trans: mk('UI Transitions: paper, cobalt, tangerine', '#F2F4FA', '#FFFFFF', '#0E1630', '#2341A8', '#2F55D4', '#FF7A1A', '#1F0D00', '#192F7A'),
-    pixel: mk('Pixel FX: CRT green (dark)', '#0C110D', '#141B15', '#D9F7DC', '#D9F7DC', '#7BE38A', '#F2E14B', '#1A1600', '#070A07', true),
+    pixel: mk('Pixel FX: CRT green (dark)', '#30463A', '#3A5345', '#D9F7DC', '#D9F7DC', '#7BE38A', '#F2E14B', '#1A1600', '#070A07', true),
     clay: mk('Pixar 3D clay: butter, berry, sky', '#FFF6E5', '#FFFFFF', '#2B1A0E', '#B4235A', '#1D7FD1', '#FF8A1F', '#2A1300', '#7A1840'),
     banner: mk('Banner: white, black, signal orange', '#FAFAF7', '#FFFFFF', '#0A0A0A', '#0A0A0A', '#262626', '#FF5F00', '#FFFFFF', '#0A0A0A'),
     wix: mk('Wix Design System: white, ink, Wix blue', '#F5F7FB', '#FFFFFF', '#162D3D', '#162D3D', '#116DFF', '#116DFF', '#FFFFFF', '#0B1F33'),
-    superd: mk('Superdesign: dusk violet, gold (dark)', '#141022', '#1D1830', '#EEE9FA', '#EEE9FA', '#B9A3F5', '#E8B931', '#1A1200', '#0D0A17', true),
+    superd: mk('Superdesign: dusk violet, gold (dark)', '#3A3868', '#454378', '#EEE9FA', '#EEE9FA', '#B9A3F5', '#E8B931', '#1A1200', '#0D0A17', true),
     dataviz: mk('Dataviz: slate, cobalt, magenta', '#F1F4F8', '#FFFFFF', '#101828', '#1D3B6E', '#2A5DB0', '#C2187A', '#FFFFFF', '#14284D'),
-    carbon: mk('Carbon, flame (dark)', '#121212', '#1C1C1C', '#EDEDED', '#EDEDED', '#A3A3A3', '#FF5A36', '#FFFFFF', '#0A0A0A', true),
+    carbon: mk('Carbon, flame (dark)', '#454047', '#524C54', '#EDEDED', '#EDEDED', '#A3A3A3', '#FF5A36', '#FFFFFF', '#0A0A0A', true),
   });
 
   /* every part of the theme, each with its own options */
@@ -89,7 +89,7 @@
     ['density', 'Spacing', { compact: 'Compact', standard: 'Standard', comfortable: 'Comfortable' }],
     ['shadow', 'Shadows', { none: 'Flat, no shadow', soft: 'Soft', lifted: 'Lifted', deep: 'Deep' }],
     ['border', 'Panel borders', { hairline: 'Hairline', solid: 'Solid 1.5 px', none: 'None' }],
-    ['scene', 'Top scene (animated)', { cycle: 'All scenes, changing every 20 s', substation: 'EHV substation', river: 'River crossing', wind: 'Wind farm on the hills', thermal: 'Thermal power plant', patriotic: 'Tricolour', hydro: 'Hydro dam', solar: 'Solar park', drone: 'Drone inspecting a substation', nature: 'Western Ghats nature', none: 'None' }],
+    ['scene', 'Top scene (animated)', { cycle: 'All scenes, changing every 20 s', khandala: 'Khandala ghat: 400 kV lines', koyna: 'Koyna: hydro power', chalkewadi: 'Chalkewadi: wind power', bhigwan: 'Bhigwan: lines and flamingos', chandrapur: 'Chandrapur: thermal power', sakri: 'Sakri: solar power', bhandardara: 'Bhandardara: hydro power', dabhol: 'Dabhol coast: gas power', substation: 'EHV substation', river: 'River crossing', wind: 'Wind farm on the hills', thermal: 'Thermal power plant', patriotic: 'Tricolour', hydro: 'Hydro dam', solar: 'Solar park', drone: 'Drone inspecting a substation', nature: 'Western Ghats nature', none: 'None' }],
     ['bg', 'Page background', { grid: 'Drawing grid', dots: 'Dot grid', plain: 'Plain', glow: 'Soft glow', lines: 'Ruled lines' }],
     ['stripe', 'Signature stripe', { ryb: 'R-Y-B busbar', accent: 'Palette colour', none: 'None' }],
     ['marker', 'Section heading marker', { bar: 'Bar', dot: 'Dot', none: 'None' }],
@@ -110,7 +110,7 @@
     control: ['Control room (current)', {}],
     linen: ['Linen ledger', { pal: 'linen', shell: 'dark', head: 'IBM Plex Sans', body: 'IBM Plex Sans', num: 'IBM Plex Mono', radius: 'small', shadow: 'none', border: 'solid', bg: 'plain', stripe: 'accent', marker: 'none', thead: 'line', rows: 'lines', btn: 'outline', hero: 'solid' }],
     ocean: ['Ocean desk', { pal: 'ocean', shell: 'dark', head: 'Manrope', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'large', shadow: 'lifted', bg: 'dots', stripe: 'accent', marker: 'dot', thead: 'tint', rows: 'zebra', btn: 'pill' }],
-    mint: ['Night mint', { pal: 'mint', shell: 'dark', head: 'Space Grotesk', body: 'Inter', num: 'JetBrains Mono', radius: 'medium', shadow: 'deep', border: 'hairline', bg: 'grid', stripe: 'accent', thead: 'dark', rows: 'lines', btn: 'soft', hero: 'solid' }],
+    mint: ['Evening mint', { pal: 'mint', shell: 'dark', head: 'Space Grotesk', body: 'Inter', num: 'JetBrains Mono', radius: 'medium', shadow: 'deep', border: 'hairline', bg: 'grid', stripe: 'accent', thead: 'dark', rows: 'lines', btn: 'soft', hero: 'solid' }],
     grid: ['Grid green', { pal: 'grid', shell: 'dark', head: 'Barlow Semi Condensed', body: 'Source Sans 3', num: 'Roboto Mono', weight: '600', radius: 'small', shadow: 'soft', bg: 'lines', stripe: 'ryb', marker: 'bar', thead: 'dark', rows: 'dotted', btn: 'ink' }],
     graphite: ['Graphite', { pal: 'graphite', shell: 'white', head: 'Inter', body: 'Inter', num: 'IBM Plex Mono', weight: '800', radius: 'square', shadow: 'none', border: 'solid', bg: 'plain', stripe: 'none', marker: 'none', thead: 'line', rows: 'lines', btn: 'ink', figs: 'xl', hero: 'light' }],
     office: ['Drawing office', { pal: 'office', shell: 'glass', head: 'Barlow Semi Condensed', body: 'Source Sans 3', num: 'Fira Code', radius: 'medium', shadow: 'lifted', bg: 'glow', stripe: 'accent', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'soft' }],
@@ -130,8 +130,8 @@
     saffron: ['Saffron', { pal: 'saffron', head: 'Lexend', body: 'Noto Sans', num: 'Roboto Mono', radius: 'medium', bg: 'dots', stripe: 'accent', hero: 'tint', style: 'bento', btn: 'soft' }],
     sand: ['Desert sand', { pal: 'sand', head: 'Space Grotesk', body: 'Source Sans 3', num: 'Space Mono', radius: 'small', bg: 'lines', stripe: 'accent', hero: 'tint', style: 'swiss', thead: 'line' }],
     mono: ['Monochrome and lime', { pal: 'mono', shell: 'dark', head: 'Space Grotesk', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'square', shadow: 'none', border: 'solid', bg: 'plain', stripe: 'none', marker: 'none', thead: 'dark', rows: 'lines', btn: 'ink', figs: 'xl', hero: 'solid', style: 'swiss' }],
-    nviolet: ['Midnight violet', { pal: 'nviolet', head: 'Manrope', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'large', shadow: 'deep', bg: 'glow', stripe: 'accent', hero: 'solid', style: 'glass', hover: 'glow' }],
-    nforest: ['Night forest', { pal: 'nforest', head: 'Barlow Semi Condensed', body: 'Source Sans 3', num: 'Roboto Mono', bg: 'grid', stripe: 'ryb', hero: 'solid', style: 'bento', thead: 'dark' }],
+    nviolet: ['Twilight violet', { pal: 'nviolet', head: 'Manrope', body: 'Inter', num: 'JetBrains Mono', weight: '800', radius: 'large', shadow: 'deep', bg: 'glow', stripe: 'accent', hero: 'solid', style: 'glass', hover: 'glow' }],
+    nforest: ['Evening forest', { pal: 'nforest', head: 'Barlow Semi Condensed', body: 'Source Sans 3', num: 'Roboto Mono', bg: 'grid', stripe: 'ryb', hero: 'solid', style: 'bento', thead: 'dark' }],
     espresso: ['Espresso', { pal: 'espresso', head: 'Roboto Slab', body: 'Lato', num: 'IBM Plex Mono', radius: 'medium', shadow: 'deep', bg: 'plain', stripe: 'accent', hero: 'solid', style: 'soft' }],
     wine: ['Wine cellar', { pal: 'wine', head: 'Space Grotesk', body: 'Inter', num: 'JetBrains Mono', radius: 'large', bg: 'glow', stripe: 'accent', hero: 'solid', style: 'glass', btn: 'soft' }],
     // themes built from the design skills: each follows its skill's rules for colour, type and motion
@@ -140,7 +140,7 @@
     sk_front: ['Frontend Design: editorial field notes', { pal: 'fdesign', shell: 'dark', head: 'Fraunces', body: 'Work Sans', num: 'Overpass Mono', weight: '700', radius: 'square', shadow: 'none', border: 'solid', bg: 'lines', stripe: 'accent', marker: 'bar', thead: 'line', rows: 'lines', btn: 'ink', figs: 'xl', hero: 'tint', style: 'editorial', anim: 'curtain', hover: 'underline' }, 1],
     sk_603010: ['60-30-10: linen, navy, amber', { pal: 'linen', shell: 'dark', head: 'Outfit', body: 'DM Sans', num: 'DM Mono', weight: '700', radius: 'medium', shadow: 'soft', bg: 'plain', stripe: 'accent', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', hero: 'tint', style: 'flat', anim: 'rise', hover: 'lift' }, 1],
     sk_glass: ['Liquid Glass: frosted panels', { pal: 'glass', shell: 'glass', head: 'Sora', body: 'Plus Jakarta Sans', num: 'JetBrains Mono', weight: '700', radius: 'large', shadow: 'lifted', bg: 'glow', stripe: 'accent', marker: 'dot', thead: 'tint', rows: 'zebra', btn: 'pill', hero: 'tint', style: 'glass', anim: 'blur', hover: 'shine', toggle: 'liquid' }, 1],
-    sk_glassm: ['Liquid Glass Motion: night glass', { pal: 'nviolet', shell: 'glass', head: 'Sora', body: 'Plus Jakarta Sans', num: 'Martian Mono', weight: '700', radius: 'large', shadow: 'deep', bg: 'glow', stripe: 'accent', hero: 'solid', style: 'glass', anim: 'blur', hover: 'shine', toggle: 'lens', motion: 'on' }, 1],
+    sk_glassm: ['Liquid Glass Motion: evening glass', { pal: 'nviolet', shell: 'glass', head: 'Sora', body: 'Plus Jakarta Sans', num: 'Martian Mono', weight: '700', radius: 'large', shadow: 'deep', bg: 'glow', stripe: 'accent', hero: 'solid', style: 'glass', anim: 'blur', hover: 'shine', toggle: 'lens', motion: 'on' }, 1],
     sk_astryx: ['Astryx: design-system tokens', { pal: 'astryx', shell: 'tint', head: 'Plus Jakarta Sans', body: 'Plus Jakarta Sans', num: 'JetBrains Mono', weight: '800', radius: 'medium', shadow: 'soft', bg: 'dots', stripe: 'accent', marker: 'dot', thead: 'tint', rows: 'zebra', btn: 'soft', style: 'bento', anim: 'scale', hover: 'glow' }, 1],
     sk_smooth: ['Smoothy: soft, fluid motion', { pal: 'smooth', shell: 'tint', head: 'Nunito', body: 'Nunito', num: 'DM Mono', weight: '800', radius: 'large', shadow: 'lifted', border: 'none', bg: 'glow', stripe: 'accent', marker: 'dot', rows: 'open', btn: 'pill', hero: 'tint', style: 'soft', anim: 'cascade', hover: 'lift', toggle: 'pill', motion: 'on' }, 1],
     sk_trans: ['UI Transitions: crafted 3D motion', { pal: 'trans', shell: 'brand', head: 'Poppins', body: 'DM Sans', num: 'JetBrains Mono', weight: '700', radius: 'medium', shadow: 'lifted', bg: 'dots', stripe: 'accent', btn: 'soft', hero: 'tint', style: 'bento', anim: 'flip', hover: 'tilt', toggle: 'glow', motion: 'on' }, 1],
@@ -193,7 +193,7 @@
     return hex(c); };
   const STATUS = { light: { crit: ['#c4161c', '#fdeaea'], alert: ['#d4570b', '#fff0e5'], watch: ['#a86b00', '#f5eeda'], good: ['#1f7a4d', '#e5f0ec'], info: ['#1a6fc2', '#e8f1fb'], ok: ['#5b6b7e', '#eef1f5'] },
     dark: { crit: ['#ff6b6b', '#3b1517'], alert: ['#ff9a4d', '#3a2212'], watch: ['#f0bf4a', '#352a10'], good: ['#4cc38a', '#163324'], info: ['#8cbcf0', '#16283f'], ok: ['#8393a8', '#1a293e'] } };
-  const SITE_DARK = ['#0a121d', '#111c2b', '#152234', '#1a293e'];
+  const SITE_DARK = ['#36395f', '#42466f', '#3c4067', '#4c5180'];
 
   const RMR = [];
   function forceMotion(on) {
@@ -211,7 +211,8 @@
     // surfaces that carry text in this theme, with the light tint that hover and selected rows add
     const base = dark ? SITE_DARK : [P.bg, P.panel, P.p2, P.p3, P.th, P.soft, mix(P.link, P.p2, 9)];
     Object.entries(STATUS[P.dark || dark ? 'dark' : 'light']).forEach(([k, [c, b]]) => set('--' + k, clear(c, [b, ...base])));
-    if (dark) { set('--ink-3', clear('#8393a8', SITE_DARK)); set('--ink-4', clear('#8393a8', SITE_DARK)); }
+    if (dark) { const on = [...SITE_DARK, '#565b8c'];
+      Object.entries({ '--ink-3': '#8393a8', '--ink-4': '#8393a8', '--brand': '#8DB6F5', '--brand-2': '#7FAEF7', '--sig': '#7FAEF7', '--ink-2': '#B9C6D6' }).forEach(([k, v]) => set(k, clear(v, on))); }
     if (!dark) {
       const line = P.dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.09)', line2 = P.dark ? 'rgba(255,255,255,.18)' : 'rgba(15,23,42,.16)';
       Object.entries({ '--bg': P.bg, '--panel': P.panel, '--panel-2': P.p2, '--panel-3': P.p3, '--ink': clear(P.ink, base), '--ink-2': clear(P.ink2, base), '--ink-3': clear(P.ink3, base), '--ink-4': clear(P.ink3, base),
@@ -225,14 +226,15 @@
     set('--th-accent', acc); set('--th-row', P.row || (redish(P.acc) ? '#E0A100' : P.acc)); set('--th-accent-ink', aInk); set('--th-accent-h', clear(P.accH, [aInk]));
     { const lk = dark ? '#8cbcf0' : clear(P.link, base), solid = clear(P.link, ['#ffffff'], 4.6);   // the solid pill behind a chosen tab, and its text
       set('--th-pill', dark || P.dark ? lk : solid); set('--th-pill-ink', readable(dark || P.dark ? lk : solid, '#FFFFFF')); const bf = dark ? '#69a8ea' : clear(P.brand, base); set('--th-brand-ink', readable(bf, '#FFFFFF')); }
+    if (P.dark) { const h1 = clear(mix(P.link, P.bg, 16), ['#dce6f2'], 6), h2 = clear(mix(P.acc, P.bg, 12), ['#dce6f2'], 6); set('--th-hero-tint', h1); set('--th-hero-solid', `linear-gradient(120deg,${h1},${h2})`); } else {
     set('--th-hero-tint', clear(P.sh[0], ['#dce6f2'], 9));
-    set('--th-hero-solid', `linear-gradient(120deg,${clear(P.sh[0], ['#dce6f2'], 6)},${clear(P.sh[1], ['#dce6f2'], 6)})`);
+    set('--th-hero-solid', `linear-gradient(120deg,${clear(P.sh[0], ['#dce6f2'], 6)},${clear(P.sh[1], ['#dce6f2'], 6)})`); }
     // top bar
     const tintL = [`linear-gradient(100deg,${mix(P.link, '#fff', 15)},${mix(P.acc, '#fff', 9)} 55%,${mix(P.link, '#fff', 20)})`, 'rgba(255,255,255,.72)', mix(P.link, '#fff', 26), P.ink, clear(P.ink3, [mix(P.link, '#fff', 26)])];
     const dk = (c, n) => clear(mix(c, '#101A33', n), ['#B8C6DA'], 5.6);
     const tintD = [`linear-gradient(100deg,${dk(P.link, 30)},${dk(P.acc, 22)} 55%,${dk(P.link, 34)})`, 'rgba(255,255,255,.08)', 'rgba(255,255,255,.16)', '#EEF3F9', '#B8C6DA'];
     const sh = { tint: dark || P.dark ? tintD : tintL, dark: [clear(mix(P.link, P.sh[0], 35), ['#C3D0E2']), clear(mix(P.link, P.sh[1], 42), ['#C3D0E2']), clear(mix(P.link, P.sh[2], 50), ['#EEF3F9']), '#EEF3F9', '#C3D0E2'], brand: [clear(P.sh[2], ['#DCE6F2'], 5.6), clear(P.sh[1], ['#DCE6F2'], 5.6), P.sh[0], '#FFFFFF', '#DCE6F2'],
-      white: ['#FFFFFF', '#F1F4F8', '#E3E8EF', P.dark ? '#111' : P.ink, P.dark ? '#333C49' : '#4F5A69'], glass: ['rgba(255,255,255,.72)', 'rgba(255,255,255,.9)', 'rgba(15,23,42,.08)', P.dark ? '#111' : P.ink, P.dark ? '#262D38' : '#4F5A69'] }[s.shell] || [];
+      white: dark ? tintD : ['#FFFFFF', '#F1F4F8', '#E3E8EF', P.dark ? '#111' : P.ink, P.dark ? '#333C49' : '#4F5A69'], glass: dark ? tintD : ['rgba(255,255,255,.72)', 'rgba(255,255,255,.9)', 'rgba(15,23,42,.08)', P.dark ? '#111' : P.ink, P.dark ? '#262D38' : '#4F5A69'] }[s.shell] || [];
     if (sh.length) { set('--cr-shell', sh[0]); set('--cr-shell-2', sh[1]); set('--cr-shell-3', sh[2]); set('--cr-shell-ink', sh[3]); set('--cr-shell-mute', sh[4]); set('--th-shell-bg', sh[0]); }
     // fonts
     [s.head, s.body, s.num].forEach(font);
@@ -277,7 +279,7 @@
     function draw() {
       const m = match();
       pn.innerHTML = `<div class="th-h"><b>Theme</b><button type="button" class="th-x" aria-label="Close">×</button></div>
-        <label class="th-pre"><span>Whole theme</span><select data-pre>${m ? '' : '<option value="" selected>Custom mix</option>'}${['Design-skill themes', 'Light themes', 'Dark themes'].map((g, gi) => `<optgroup label="${g}">${Object.entries(PRESETS).filter(([, [, o, sk]]) => gi === 0 ? !!sk : !sk && !!(PAL[o.pal || 'control'] || {}).dark === (gi === 2)).map(([k, [l, o]]) => `<option value="${k}"${m && m[0] === k ? ' selected' : ''}>${l}${gi === 0 && (PAL[o.pal] || {}).dark ? ' (dark)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        <label class="th-pre"><span>Whole theme</span><select data-pre>${m ? '' : '<option value="" selected>Custom mix</option>'}${['Design-skill themes', 'Light themes', 'Evening themes'].map((g, gi) => `<optgroup label="${g}">${Object.entries(PRESETS).filter(([, [, o, sk]]) => gi === 0 ? !!sk : !sk && !!(PAL[o.pal || 'control'] || {}).dark === (gi === 2)).map(([k, [l, o]]) => `<option value="${k}"${m && m[0] === k ? ' selected' : ''}>${l}${gi === 0 && (PAL[o.pal] || {}).dark ? ' (dark)' : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
         <p class="th-note">Or change any part on its own:</p>
         <div class="th-sw" role="group" aria-label="Colour palettes">${Object.entries(PAL).map(([k, v]) => `<button type="button" data-pal="${k}" class="${S.pal === k ? 'on' : ''}" title="${v.label}" aria-label="${v.label}" aria-pressed="${S.pal === k}" style="--a:${v.bg};--b:${v.brand === v.ink ? v.sh[0] : v.brand};--c:${v.acc}"><i></i><i></i><i></i></button>`).join('')}</div>
         <div class="th-grid">${PARTS.map(([k, l, o]) => `<label><span>${l}</span><select data-k="${k}">${k === 'pal' ? palOpts(S[k]) : opts(o, S[k])}</select></label>`).join('')}</div>

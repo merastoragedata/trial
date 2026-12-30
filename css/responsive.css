@@ -389,7 +389,7 @@ html body main.main{position:relative;isolation:isolate}
 .scene-l.on{opacity:1}
 .scene-l svg{width:100%;height:100%;display:block}
 html body main.main>.view{position:relative;z-index:1}
-html[data-theme="dark"] .scene-band{opacity:.42;filter:saturate(.75) brightness(.7)}
+html[data-theme="dark"] .scene-band{opacity:1;filter:none}
 @media (max-width:640px){.scene-band{height:200px}}
 @media (prefers-reduced-motion:reduce){.scene-l{transition:none}}
 @media print{.scene-band{display:none!important}}
@@ -1146,7 +1146,7 @@ html.no-findings:not(#_):not(#__):not(#___) body a[href^="#/findings"]{display:n
 /* ================= Round 26: soft-vibrant palette, compact chrome, phone layouts ================= */
 /* canvas: every palette gets a faint wash of its own link and accent hues, never flat wheat or black */
 html:not([data-theme="dark"]):not(#_) body{background-image:linear-gradient(rgba(37,99,235,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.028) 1px,transparent 1px),linear-gradient(160deg,color-mix(in srgb,var(--sig) 11%,var(--bg)) 0%,var(--bg) 40%,color-mix(in srgb,var(--th-accent,#7C3AED) 8%,var(--bg)) 78%,color-mix(in srgb,#14B8A6 7%,var(--bg)) 100%)!important;background-size:28px 28px,28px 28px,100% 100%!important;background-attachment:fixed!important}
-html[data-theme="dark"]:root:root:root:root:not(#_){--bg:#0F1930;--panel:#15213D;--panel-2:#1A2848;--panel-3:#22335A;--line:rgba(160,190,255,.13);--line-2:rgba(160,190,255,.22)}
+html[data-theme="dark"]:root:root:root:root:not(#_){--bg:#36395F;--panel:#42466F;--panel-2:#3C4067;--panel-3:#4C5180;--line:rgba(220,215,255,.16);--line-2:rgba(220,215,255,.28)}
 html[data-theme="dark"]:not(#_) body{background-image:linear-gradient(160deg,color-mix(in srgb,var(--sig) 14%,var(--bg)) 0%,var(--bg) 45%,color-mix(in srgb,#7C3AED 12%,var(--bg)) 100%)!important;background-size:100% 100%!important;background-attachment:fixed!important}
 html:not(#_) body :is(.card,.chart-card,details.sec,section.el-sec,.test-card,.ph-card,.xc,.pcard,.tile,.kpi,.hl){border-color:color-mix(in srgb,var(--sig) 15%,transparent)!important}
 html:not(#_) body .card-h{background:linear-gradient(90deg,color-mix(in srgb,var(--sig) 8%,var(--panel)),var(--panel) 72%)!important}
@@ -1156,7 +1156,7 @@ html:not(#_) body :is(table.t,.el-tbl) thead th:not(.np-plate th){background-col
 
 /* change values coloured by the circular limits, not by direction */
 html:not(#_) body .z-ok{color:#1a7f37!important}html:not(#_) body .z-watch{color:#9a6700!important}html:not(#_) body .z-alert{color:#c62828!important}
-html[data-theme="dark"]:not(#_) body .z-ok{color:#5fd38a!important}html[data-theme="dark"]:not(#_) body .z-watch{color:#f2c14e!important}html[data-theme="dark"]:not(#_) body .z-alert{color:#ff7b72!important}
+html[data-theme="dark"]:not(#_) body .z-ok{color:#8FE6B1!important}html[data-theme="dark"]:not(#_) body .z-watch{color:#f2c14e!important}html[data-theme="dark"]:not(#_) body .z-alert{color:#ff7b72!important}
 html:not(#_) body .sc-d.z-ok,html:not(#_) body .ph-card .d.z-ok{background:color-mix(in srgb,#1a7f37 9%,transparent);border-radius:6px;padding:0 5px}
 html:not(#_) body .sc-d.z-watch,html:not(#_) body .ph-card .d.z-watch{background:color-mix(in srgb,#e0a100 14%,transparent);border-radius:6px;padding:0 5px}
 html:not(#_) body .sc-d.z-alert,html:not(#_) body .ph-card .d.z-alert{background:color-mix(in srgb,#c62828 10%,transparent);border-radius:6px;padding:0 5px}
@@ -1454,12 +1454,12 @@ html[data-th-thead="dark"]:not([data-theme="dark"]):not(#_) body :is(table.t,.el
 html[data-th-hero="solid"][data-th-shell="glass"]:not(#_) body .hero-home{background:linear-gradient(135deg,color-mix(in srgb,var(--link) 34%,#0B1020),color-mix(in srgb,var(--link) 12%,#0B1020))!important}
 /* the "growth ahead" panel keeps readable violet in dark themes */
 html[data-theme="dark"]:not(#_) body .about-g .up{background:color-mix(in srgb,#8B5CF6 14%,var(--panel))!important;border-color:color-mix(in srgb,#8B5CF6 45%,var(--panel))!important}
-html[data-theme="dark"]:not(#_) body .about-g .up h3,html[data-theme="dark"]:not(#_) body :is(.held-rem,.oltc-bar b){color:#C4B5FD!important}
+html[data-theme="dark"]:not(#_) body .about-g .up h3,html[data-theme="dark"]:not(#_) body :is(.held-rem,.oltc-bar b){color:#DDD4FE!important}
 html[data-theme="dark"]:not(#_) body .due-held{color:#DDD6FE!important;background:color-mix(in srgb,#8B5CF6 20%,var(--panel))!important;border-color:#8B5CF6!important}
 /* rows that were hard-coded white stay on the theme's panel, so dark themes keep their light ink on a dark ground */
 html[data-theme="dark"]:not(#_) body :is(.puc-r){background:var(--panel-2)!important;border-color:var(--line)!important}
-html[data-theme="dark"]:not(#_) body .ex-t h3{color:#C4B5FD!important}
-html[data-theme="dark"]:not(#_) body .ex-card small{color:#C4B5FD!important}
+html[data-theme="dark"]:not(#_) body .ex-t h3{color:#DDD4FE!important}
+html[data-theme="dark"]:not(#_) body .ex-card small{color:#DDD4FE!important}
 html[data-th-thead="dark"]:not(#_) body .np-plate thead th{color:#151a20!important}
 
 /* ==========================================================================
@@ -1502,3 +1502,39 @@ html[data-theme="dark"]:not(#_) body :is(.pu-facts>div,.el-sr,.reg-bar select,.r
 html[data-theme="dark"]:not(#_) body :is(.pu-facts,.el-sr) b{color:var(--ink)}
 /* picture banner: a soft shade behind the words, the picture stays clear on the right */
 html[data-th-hero="art"]:not(#_) body .hero-home{box-shadow:inset 1000px 0 240px -200px rgba(5,14,28,.62),0 30px 60px -36px rgba(5,14,28,.65)!important}
+
+/* ===== Places of Maharashtra: day in the light themes, sunset in the evening themes ===== */
+.scene-l svg [class^=sc-]{animation:var(--k) var(--u) linear var(--d) infinite}
+.sc-drift{--k:sc-drift}.sc-fly{--k:sc-fly}.sc-boat{--k:sc-boat}.sc-train{--k:sc-train}.sc-spin{--k:sc-spin}.sc-flow{--k:sc-flow}.sc-fall{--k:sc-fall}.sc-puff{--k:sc-puff}.sc-mist{--k:sc-mist}.sc-wave{--k:sc-wave}.sc-twk{--k:sc-twk}.sc-glint{--k:sc-glint;opacity:0}.sc-sway{--k:sc-sway}.sc-bob{--k:sc-bob}.sc-flap{--k:sc-flap}.sc-set{--k:sc-set}.sc-rise{--k:sc-rise}.sc-glow{--k:sc-glow}
+@keyframes sc-drift{from{transform:translateX(-160px)}to{transform:translateX(1760px)}}
+@keyframes sc-fly{from{transform:translate(-60px,20px)}to{transform:translate(2000px,-24px)}}
+@keyframes sc-boat{from{transform:translateX(-140px)}to{transform:translateX(1640px)}}
+@keyframes sc-train{from{transform:translateX(-80px)}to{transform:translateX(2300px)}}
+@keyframes sc-spin{to{transform:rotate(360deg)}}
+@keyframes sc-flow{to{stroke-dashoffset:-180}}
+@keyframes sc-fall{to{stroke-dashoffset:-60}}
+@keyframes sc-puff{0%{transform:scale(.5);opacity:0}12%{opacity:var(--op)}100%{transform:translate(95px,-95px) scale(3.2);opacity:0}}
+@keyframes sc-mist{0%,100%{transform:scale(.7);opacity:.25}50%{transform:translateY(-8px) scale(1.15);opacity:.6}}
+@keyframes sc-wave{0%,100%{transform:translateX(-10px);opacity:.12}50%{transform:translateX(12px);opacity:.75}}
+@keyframes sc-twk{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes sc-glint{0%,8%{opacity:0}13%{opacity:.6}20%,100%{opacity:0}}
+@keyframes sc-sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(3deg)}}
+@keyframes sc-bob{0%,60%,100%{transform:rotate(0)}75%,88%{transform:rotate(70deg)}}
+@keyframes sc-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.7)}}
+@keyframes sc-set{0%,100%{transform:translateY(-8px)}50%{transform:translateY(20px)}}
+@keyframes sc-rise{0%,100%{transform:translateY(6px)}50%{transform:translateY(-10px)}}
+@keyframes sc-glow{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.scene-band.still svg *{animation:none!important}.scene-band.paused svg *{animation-play-state:paused!important}
+html[data-theme="dark"]:not(#_) .dl-sum span{color:var(--ink-2)}
+html[data-theme="dark"]:not(#_):not(#_) body :is(.sc-d,.ph-card .d):is(.z-ok,.z-watch,.z-alert){background:transparent;padding:0}
+@media (max-width:900px){html[data-theme="dark"]:not(#_):not(#_) body .tnav .tn.tn.tn.tn.on{background:var(--panel-2)!important}}
+/* the landscape is a strip of its own above the content, clear and moving on every page */
+html:root body main.main>.scene-band.scene-band{position:relative!important;inset:auto!important;top:auto!important;height:168px!important;margin:12px clamp(12px,2.6vw,36px) 12px;border-radius:var(--r-m,14px);overflow:hidden;opacity:1;filter:none!important;-webkit-mask-image:none!important;mask-image:none!important;z-index:0;box-shadow:0 0 0 1px var(--line)}
+html:root body main.main>.scene-band[hidden]{display:none}
+html:root body main.main>.scene-band .scene-l{inset:0;height:100%}
+.scene-n{position:absolute;right:10px;bottom:8px;background:var(--panel);color:var(--ink);font-size:15px;line-height:1.3;padding:4px 12px;border-radius:99px;max-width:calc(100% - 20px)}.scene-n i{font-style:normal}
+@media (max-width:640px){html:root body main.main>.scene-band.scene-band{height:112px!important;margin:8px 8px 10px}.scene-n i{display:none}}
+@media print{html:root body main.main>.scene-band.scene-band{display:none!important}}
+html[data-theme="dark"].has-scene{background:linear-gradient(var(--bg) 45%,color-mix(in srgb,#F0875A 14%,var(--bg))) fixed var(--bg)}
+html[data-theme="dark"]:is([data-th-toggle="glow"],[data-th-toggle="dot"]):not(#_):not(#_):not(#_) body .seg.seg>:is(button,a).on{background:var(--panel-2)!important;color:var(--ink)!important}
+html[data-theme="dark"]:not(#_):not(#_) body .hero-home .eyebrow b{color:#fff!important}

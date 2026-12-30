@@ -1,13 +1,13 @@
 // Explore results: the latest result of every element, grouped the way you choose.
 // Inside a group: one table per test, the bay named once, then its R / Y / B rows, then the next bay.
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, sortUnits } from './data.js?v=20261230.0759';
-import { statusOf, elemDue, lastRowDate } from './rules.js?v=20261230.0759';
-import { model, fullName, elHref, dueTxt, COLS, miniCell, fullCell, plainVal, dt2, cellSev } from './results.js?v=20261230.0759';
-import { cbInfo, ctInfo } from './nameplate.js?v=20261230.0759';
-import { esc, phase, modal } from './ui.js?v=20261230.0759';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, say, BW, phCell, XFILL, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261230.0759';
-import { abbr } from './downloads.js?v=20261230.0759';
-import { bay2 } from './data.js?v=20261230.0759';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, sortUnits } from './data.js?v=20261230.1000';
+import { statusOf, elemDue, lastRowDate } from './rules.js?v=20261230.1000';
+import { model, fullName, elHref, dueTxt, COLS, miniCell, fullCell, plainVal, dt2, cellSev } from './results.js?v=20261230.1000';
+import { cbInfo, ctInfo } from './nameplate.js?v=20261230.1000';
+import { esc, phase, modal } from './ui.js?v=20261230.1000';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, footer, iso, say, BW, phCell, XFILL, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20261230.1000';
+import { abbr } from './downloads.js?v=20261230.1000';
+import { bay2 } from './data.js?v=20261230.1000';
 
 export const BY = [['bay', 'Bay / equipment'], ['eq', 'Equipment type'], ['test', 'Test'], ['ses', 'Test session (FY)']];
 const EQ = { bushing: 'Transformer bushings', winding: 'Transformer windings', dga: 'Transformer oil (DGA)', ct: 'Current transformers', cb_crm: 'Circuit breakers', cb_timing: 'Circuit breakers', sf6: 'Circuit breakers', la: 'Lightning arresters' };

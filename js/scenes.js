@@ -1,6 +1,7 @@
 // Animated top scenes (Theme menu → "Top scene"). Original flat illustrations drawn as SVG;
 // soft colours so the page stays readable. SMIL animation is paused when the device asks for
 // reduced motion or the tab is hidden.
+import { PLACES, scene as placeSVG } from './places.js?v=20261230.1000';
 const W = 1600, H = 300, G = 250;   // canvas and ground line
 const R = (a, b) => a + Math.random() * (b - a);
 
@@ -163,36 +164,39 @@ S.nature = () => {
     `<rect y="${G - 10}" width="${W}" height="${H - G + 10}" fill="#8fb592"/>` + trees + birds(5, 70);
 };
 export const SCENES = { substation: 'EHV substation', river: 'River crossing', wind: 'Wind farm on the hills', thermal: 'Thermal power plant', patriotic: 'Tricolour', hydro: 'Hydro dam', solar: 'Solar park', drone: 'Drone inspecting a substation', nature: 'Western Ghats nature' };
-const ORDER = Object.keys(SCENES);
-const svg = (k) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${SCENES[k]}">${S[k]()}</svg>`;
+const PL = Object.keys(PLACES), OLD = Object.keys(SCENES);
+const NEAR = { substation: 'khandala', drone: 'khandala', river: 'bhigwan', wind: 'chalkewadi', thermal: 'chandrapur', hydro: 'koyna', solar: 'sakri', nature: 'bhandardara', patriotic: 'dabhol' };   // the evening view of a daytime scene
+const evening = () => document.documentElement.dataset.theme === 'dark';
+const svg = (k) => PLACES[k] ? placeSVG(k, evening()) : evening() ? placeSVG(NEAR[k], true) : `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${SCENES[k]}">${S[k]()}</svg>`;
 
 let band, layers, cur = -1, timer, mode;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.thMotion !== 'on' || document.documentElement.dataset.thMotion === 'none';
-function playState() { band?.querySelectorAll('svg').forEach(s => { try { (still() || document.hidden) ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) { /* old browser */ } }); }
+function playState() { band?.classList.toggle('still', still()); band?.classList.toggle('paused', document.hidden); band?.querySelectorAll('svg').forEach(s => { try { (still() || document.hidden) ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) { /* old browser */ } }); }
 function show(k) {
   const next = layers[(cur + 1) % 2]; cur = (cur + 1) % 2;
   next.innerHTML = svg(k); next.dataset.scene = k;
+  { const p = PLACES[PLACES[k] ? k : evening() ? NEAR[k] : '']; band.querySelector('.scene-n').innerHTML = p ? `<b>${p[0]}</b><i> · ${p[1]}</i>` : `<b>${SCENES[k]}</b>`; }
   { const st = [...next.querySelectorAll('linearGradient')[0]?.querySelectorAll('stop') || []].map(x => x.getAttribute('stop-color')); if (st.length) band.style.setProperty('--sky', `linear-gradient(${st[0]}, ${st.at(-1)})`); }
   requestAnimationFrame(() => { layers.forEach(l => l.classList.toggle('on', l === next)); });
   playState();
 }
 function apply() {
   const m = document.documentElement.dataset.thScene || 'cycle';
-  if (m === mode) return; mode = m; clearInterval(timer);
+  const now = m + evening(); if (now === mode) return; mode = now; clearInterval(timer);
   document.documentElement.classList.toggle('has-scene', m !== 'none');
   if (m === 'none') { band.hidden = true; return; }
   band.hidden = false;
   if (m === 'cycle') {
-    let i = Math.floor(Math.random() * ORDER.length); show(ORDER[i]);
+    const ORDER = evening() ? PL : [...PL, ...OLD]; let i = Math.floor(Math.random() * PL.length); show(ORDER[i]);
     if (!still()) timer = setInterval(() => { if (!document.hidden) { i = (i + 1) % ORDER.length; show(ORDER[i]); } }, 20000);
-  } else show(SCENES[m] ? m : 'substation');
+  } else show(SCENES[m] || PLACES[m] ? m : 'khandala');
 }
 export function initScenes() {
   const main = document.querySelector('main.main'); if (!main || band) return;
   band = document.createElement('div'); band.className = 'scene-band'; band.setAttribute('aria-hidden', 'true');
-  band.innerHTML = '<div class="scene-l"></div><div class="scene-l"></div>';
-  document.body.prepend(band); layers = [...band.children];   // whole-page backdrop, under everything
+  band.innerHTML = '<div class="scene-l"></div><div class="scene-l"></div><span class="scene-n"></span>';
+  const view = main.querySelector(':scope > .view, :scope > #view'); main.insertBefore(band, view || main.firstChild); layers = [...band.querySelectorAll('.scene-l')];   // a strip above the page's content
   apply();
-  new MutationObserver(() => { apply(); playState(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-th-scene', 'data-th-motion'] });
+  new MutationObserver(() => { apply(); playState(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-th-scene', 'data-th-motion', 'data-theme'] });
   document.addEventListener('visibilitychange', playState);
 }
