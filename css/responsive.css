@@ -1553,3 +1553,55 @@ html:root body>.scene-band.scene-band .scene-n{position:fixed;left:12px;right:au
 .eq-jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.eq-jump a{padding:8px 14px;text-decoration:none}.eq-jump b{font-variant-numeric:tabular-nums;margin-left:4px;opacity:.75}
 h2.xc-h[id^="eq-"]{scroll-margin-top:90px}
 html:not(.sev-on) :is(.xcs .hbar,.xcs .xc-k,.sev-t){display:none!important}
+
+/* ---- Test page at-a-glance band (option A): FY target ring + three big figures */
+html:not(#_) body .tga{display:grid;grid-template-columns:minmax(300px,1.25fr) repeat(3,1fr);padding:0;overflow:hidden;margin:14px 0}
+html:not(#_) body .tga>div{padding:22px 24px;border-left:1px solid var(--line,rgba(20,33,61,.1));min-width:0}
+html:not(#_) body .tga>.tga-ring{border:0;display:flex;align-items:center;gap:18px;background:color-mix(in srgb,var(--ink,#14213D) 4%,var(--panel,#fff))}
+.tga .ring{--p:0;width:132px;height:132px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--ink,#14213D) calc(var(--p)*1%),color-mix(in srgb,var(--ink,#14213D) 12%,transparent) 0)}
+.tga .ring i{width:104px;height:104px;border-radius:50%;background:var(--panel,#fff);display:grid;place-items:center;font-style:normal;font-size:40px;font-weight:500;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.tga .ring sup{font-size:17px;margin-left:2px}
+.tga-ring b{display:block;font-size:18px;font-weight:500;color:var(--ink)}.tga-ring small{display:block;margin-top:4px;font-size:15px;color:var(--ink-2,var(--ink3))}
+.tga-c .k{display:block;font-size:15px;color:var(--ink-2,#4A5568)}
+.tga-c .v{display:block;font-size:46px;font-weight:500;line-height:1.05;margin:8px 0 6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tga-c .v em{font-size:22px;font-style:normal;color:var(--ink-3,#7A8699)}.tga-c .v.bad{color:var(--bad,#C0392B)}
+.tga-c small{display:block;font-size:14px;color:var(--ink-3,#7A8699)}
+@property --p{syntax:'<number>';inherits:true;initial-value:0}@keyframes tgaIn{from{--p:0}}
+@media (prefers-reduced-motion:no-preference){.tga .ring{animation:tgaIn .9s cubic-bezier(.2,.8,.2,1) both}}
+@media (max-width:900px){html:not(#_) body .tga{grid-template-columns:1fr 1fr}html:not(#_) body .tga>.tga-ring{grid-column:1/-1}html:not(#_) body .tga>div:nth-child(2){border-left:0}html:not(#_) body .tga>div:nth-child(n+2){border-top:1px solid var(--line,rgba(20,33,61,.1))}html:not(#_) body .tga>div:last-child{grid-column:1/-1;border-left:0}}
+@media (max-width:420px){.tga .ring{width:108px;height:108px}.tga .ring i{width:84px;height:84px;font-size:32px}.tga-c .v{font-size:38px}}
+
+/* ---- Bay page: test results by phase (option 1, phase matrix) */
+html:not(#_) body .bm{padding:0;overflow:hidden}
+html:not(#_) body .bm .card-h{padding:18px 22px 10px}
+.bm-wrap{overflow:visible}
+html:not(#_) body table.bm-t{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;border:0}
+html:not(#_) body table.bm-t :is(th,td){padding:14px 16px;border:0;border-bottom:1px solid var(--line,rgba(20,33,61,.1));text-align:center;vertical-align:middle;background:transparent}
+html:not(#_) body table.bm-t thead th{background:color-mix(in srgb,var(--ink,#14213D) 4%,var(--panel,#fff));color:var(--ink-2,#4A5568);font-weight:500;font-size:15px}
+html:not(#_) body table.bm-t :is(thead th,tbody th):first-child{text-align:left;width:30%}
+html:not(#_) body table.bm-t thead th:last-child{width:18%}
+table.bm-t th small,table.bm-t td.bm-d span{display:block;font-size:13px;font-weight:400;color:var(--ink-3,#7A8699);margin-top:3px}
+table.bm-t td.bm-d span{margin-top:6px;color:inherit}
+table.bm-t tbody th a{font-weight:500;font-size:16px;color:var(--ink);text-decoration:none}table.bm-t tbody th a:hover{text-decoration:underline}
+.bm-ph{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--phc);color:#fff!important;font-weight:600;font-size:16px;text-decoration:none}
+.bm-ph.ph-Y{color:#1b1b1b!important}
+table.bm-t td.bm-v b{font-size:30px;font-weight:500;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+table.bm-t td.bm-v i{font-style:normal;font-size:13px;color:var(--ink-3,#7A8699);margin-left:3px}
+table.bm-t td.bm-v .bm-s{display:block;margin-top:6px;font:400 12px var(--mono,monospace);color:var(--ink-3,#7A8699)}
+table.bm-t td.bm-v.c-alert b,table.bm-t td.bm-v.c-critical b{color:var(--bad,#C0392B)}table.bm-t td.bm-v.c-watch b{color:var(--warn,#B7791F)}
+table.bm-t tbody tr:last-child :is(th,td){border-bottom:0}
+table.bm-t td.bm-d{font-size:14px;color:var(--ink-2,#4A5568)}
+@media (max-width:640px){html:not(#_) body table.bm-t :is(th,td){padding:10px 6px}html:not(#_) body table.bm-t :is(thead th,tbody th):first-child{width:32%}table.bm-t td.bm-v b{font-size:21px}table.bm-t td.bm-v .bm-s{font-size:11px}table.bm-t tbody th a{font-size:14px}table.bm-t th small{display:none}html:not(#_) body table.bm-t thead th:last-child{width:22%}table.bm-t td.bm-d{font-size:12px}}
+html:not(#_):not(#__) body .tga .ring i{display:grid!important;place-items:center;width:104px;height:104px;border-radius:50%;background:var(--panel,#fff)!important;font-style:normal;font-size:40px;font-weight:500;line-height:1;white-space:nowrap}
+html:not(#_):not(#__) body .tga .ring i sup{font-size:17px;display:inline;vertical-align:super;line-height:0}
+html:not(#_):not(#__) body .tga .ring i{display:flex!important;align-items:center;justify-content:center}
+html:not(#_):not(#__) body table.bm-t :is(thead th,tbody th):first-child{text-align:left!important;padding-left:22px}
+@media (max-width:420px){html:not(#_):not(#__) body .tga .ring i{width:84px;height:84px;font-size:32px}}
+.bm-dm{display:none}
+@media (max-width:640px){
+ html:not(#_):not(#__) body table.bm-t :is(.bm-dh,td.bm-d){display:none}
+ html:not(#_):not(#__) body table.bm-t :is(thead th,tbody th):first-child{width:34%;padding-left:12px}
+ .bm-dm{display:block;margin-top:6px;font-size:12px;font-weight:400;color:var(--ink-2,#4A5568)}.bm-dm .due{font-size:12px;padding:1px 6px}
+ table.bm-t td.bm-v b{font-size:19px;white-space:nowrap}table.bm-t td.bm-v i{display:block;margin:2px 0 0}
+ table.bm-t td.bm-v .bm-s{font-size:10.5px;white-space:normal}
+}

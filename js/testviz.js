@@ -1,10 +1,10 @@
 // Test page header: engineering facts as compact cards, a test-principle diagram (SVG) per test and
 // an at-a-glance strip computed from the data.
-import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270101.0602';
-import { LIM, schedule, statusOf } from './rules.js?v=20270101.0602';
-import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName } from './results.js?v=20270101.0602';
-import { esc } from './ui.js?v=20270101.0602';
-import { IC } from './icons.js?v=20270101.0602';
+import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270101.0637';
+import { LIM, schedule, statusOf } from './rules.js?v=20270101.0637';
+import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270101.0637';
+import { esc } from './ui.js?v=20270101.0637';
+import { IC } from './icons.js?v=20270101.0637';
 
 const SR = '@SR';   // replaced by the test's circular serial number
 const FI = { '⚡': IC.bolt, '🌡': IC.thermo, '⚑': IC.flag, '🧪': IC.dga, '🛢': IC.drop, '📈': IC.trend, '🔧': IC.wrench, '⏱': IC.timer, '⚠': IC.alert, '☂': IC.umbrella };
@@ -126,11 +126,16 @@ function glance(t) {
   const med = vals.length ? vals.map(x => x.v).sort((a, b) => a - b)[vals.length >> 1] : null;
   const bad = L.filter(e => ['alert', 'critical'].includes(statusOf(e.L))).length, lim = t === 'sf6' ? 'report limit' : 'circular';
   const hold = ['bushing', 'winding', 'dga'].includes(t) ? 'units' : 'bays';
-  return `<div class="glance g2">
-    <div class="gl"><span>Tested in FY ${curFY()} / population</span><b>${testedFY}<em> / ${M.elements.length}</em></b><small>${M.elements.length ? Math.round(testedFY / M.elements.length * 100) : 0} % · ${NOUN[t][1]} in ${M.units.length} ${hold} · latest ${lastAll ? fmtDate(lastAll) : '—'}</small></div>
-    <div class="gl gl-split"><div class="gl-l ${bad ? 'bad' : 'good'}"><span>Completed / beyond ${lim}</span><b>${L.length}<em> / </em><i class="${bad ? 'gl-bad' : 'gl-ok'}">${bad}</i></b><small>${bad ? `${bad === 1 ? NOUN[t][0] : NOUN[t][1]} for planned action` : `all within the ${lim}`}</small></div>
-      <div class="gl-r ${od ? 'bad' : 'good'}"><span>Overdue</span><b class="${od ? 'gl-bad' : 'gl-ok'}">${od}</b><small>${od === 1 ? 'bay / unit' : 'bays / units'}${nx ? ` · next ${fmtDate(nx.due)}` : ''}</small></div></div>
-  </div>`;
+  const pr = progress(t, M, curFY()).T, pct = pr.pct ?? 0, pop = M.elements.length, pTest = pop ? Math.round(testedFY / pop * 100) : 0;
+  const pOk = L.length ? Math.round((L.length - bad) / L.length * 100) : null, N = NOUN[t];
+  // option A: the FY target percent in a ring, then three big figures
+  return `<section class="tga card" aria-label="At a glance">
+    <div class="tga-ring"><div class="ring" style="--p:${Math.min(100, pct)}" role="img" aria-label="${pct} % of the FY ${curFY()} target"><i>${pct}<sup>%</sup></i></div>
+      <div><b>FY ${curFY()} target</b><small>${pr.prog} of ${pr.target} ${N[1]} · ${Math.max(0, pr.target - pr.prog)} to go</small></div></div>
+    <div class="tga-c"><span class="k">Tested this FY</span><b class="v">${pTest}<em> %</em></b><small>${testedFY} of ${pop} ${N[1]} · latest ${lastAll ? fmtDate(lastAll) : '—'}</small></div>
+    <div class="tga-c"><span class="k">Within the ${lim}</span><b class="v ${bad ? 'bad' : ''}">${pOk ?? '—'}<em>${pOk == null ? '' : ' %'}</em></b><small>${L.length} latest results · ${bad} beyond</small></div>
+    <div class="tga-c"><span class="k">Overdue</span><b class="v ${od ? 'bad' : ''}">${od}</b><small>${od === 1 ? 'bay / unit' : 'bays / units'}${nx ? ` · next due ${fmtDate(nx.due)}` : ''}</small></div>
+  </section>`;
 }
 
 export function testHeader(t, artHtml, actions) {
