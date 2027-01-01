@@ -1,10 +1,10 @@
 // Test page header: engineering facts as compact cards, a test-principle diagram (SVG) per test and
 // an at-a-glance strip computed from the data.
-import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270101.0637';
-import { LIM, schedule, statusOf } from './rules.js?v=20270101.0637';
-import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270101.0637';
-import { esc } from './ui.js?v=20270101.0637';
-import { IC } from './icons.js?v=20270101.0637';
+import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270101.0652';
+import { LIM, schedule, statusOf } from './rules.js?v=20270101.0652';
+import { model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270101.0652';
+import { esc } from './ui.js?v=20270101.0652';
+import { IC } from './icons.js?v=20270101.0652';
 
 const SR = '@SR';   // replaced by the test's circular serial number
 const FI = { '⚡': IC.bolt, '🌡': IC.thermo, '⚑': IC.flag, '🧪': IC.dga, '🛢': IC.drop, '📈': IC.trend, '🔧': IC.wrench, '⏱': IC.timer, '⚠': IC.alert, '☂': IC.umbrella };
@@ -121,7 +121,8 @@ function glance(t) {
   const L = M.elements.filter(e => e.L), vals = L.map(e => ({ e, v: P.get(e.L) })).filter(x => x.v != null);
   const worst = vals.sort((a, b) => P.asc ? a.v - b.v : b.v - a.v)[0];
   const lastAll = L.map(e => e.L.date).sort().pop();
-  const testedFY = M.elements.filter(e => e.done.some(r => r.date >= fs.toISOString().slice(0, 10) && r.date <= fe.toISOString().slice(0, 10))).length;
+  const loc = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const testedFY = M.elements.filter(e => e.done.some(r => r.date >= loc(fs) && r.date <= loc(fe))).length;
   const sch = schedule().filter(s => s.t === t), od = sch.filter(s => s.status === 'overdue').length, nx = sch.filter(s => s.due >= DB.today).sort((a, b) => a.due - b.due)[0];
   const med = vals.length ? vals.map(x => x.v).sort((a, b) => a - b)[vals.length >> 1] : null;
   const bad = L.filter(e => ['alert', 'critical'].includes(statusOf(e.L))).length, lim = t === 'sf6' ? 'report limit' : 'circular';

@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20270101.0637';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.0637';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.0637';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.0637';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.0637';
-import { art } from './art.js?v=20270101.0637';
-import { oltcBar, wireOltc } from './pages.js?v=20270101.0637';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.0637';
-import { dgaAnalysis } from './dga.js?v=20270101.0637';
-import { shareButtons, wireShare } from './report.js?v=20270101.0637';
-import { sapSection, sapChip } from './sap.js?v=20270101.0637';
-import { IC } from './icons.js?v=20270101.0637';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.0637';
-import { literature, wireLiterature } from './litbook.js?v=20270101.0637';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.0637';
-import { WORKS } from './works.js?v=20270101.0637';
-import { resetOf } from './resets.js?v=20270101.0637';
+import { abbr, bay2, bay2Lines } from './data.js?v=20270101.0652';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.0652';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.0652';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.0652';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.0652';
+import { art } from './art.js?v=20270101.0652';
+import { oltcBar, wireOltc } from './pages.js?v=20270101.0652';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.0652';
+import { dgaAnalysis } from './dga.js?v=20270101.0652';
+import { shareButtons, wireShare } from './report.js?v=20270101.0652';
+import { sapSection, sapChip } from './sap.js?v=20270101.0652';
+import { IC } from './icons.js?v=20270101.0652';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.0652';
+import { literature, wireLiterature } from './litbook.js?v=20270101.0652';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.0652';
+import { WORKS } from './works.js?v=20270101.0652';
+import { resetOf } from './resets.js?v=20270101.0652';
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };
@@ -57,7 +57,10 @@ const phOf = (t, sub) => { const p = sub.split('|')[0]; return /^[RYBN]$/.test(p
 
 // ------------------------------------------------------------------ financial year
 export function fyRange(fy) { const y = parseInt(fy, 10); return [new Date(y, 3, 1), new Date(y + 1, 2, 31, 23, 59)]; }
-export const curFY = () => DB.site.substation.fy;
+// current financial year (April–March) from today's date, not a fixed value in the data file
+export const curFY = () => { const d = DB.today || new Date(), y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; };
+const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export { isoLocal };
 const inFY = (iso, fy) => { const [a, b] = fyRange(fy), d = toDate(iso); return d >= a && d <= b; };
 export { codDue };
 /** Next-due colour: red = overdue, yellow = due within 30 days, green = not yet due. */
@@ -203,7 +206,8 @@ export function progress(t, M, fy) {
   });
   const tot = (k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
   const pop = tot('pop'), policy = policyTarget(t, pop), totOv = TG[`${t}|${fy}|*`];
-  const T = { pop, policy, due: tot('auto'), target: totOv ?? policy, autoTarget: policy, prog: tot('prog'), extra: tot('extra'), h1: tot('h1'), h1Target: Math.ceil(pop / 2), override: totOv != null };
+  const need = Math.max(policy, tot('target'));   // at least the policy, and never less than what falls due under the circular (sum of the rows)
+  const T = { pop, policy, due: tot('auto'), target: totOv ?? need, autoTarget: need, prog: tot('prog'), extra: tot('extra'), h1: tot('h1'), h1Target: Math.ceil(pop / 2), override: totOv != null };
   T.pct = T.target ? Math.min(100, Math.round(T.prog / T.target * 100)) : null;
   return { rows, T };
 }
@@ -744,7 +748,7 @@ function wireEditing(root) {
   });
   $$('[data-add]', root).forEach(b => b.onclick = (ev) => {
     ev.stopPropagation(); const [t, u, ...sub] = b.dataset.add.split('|'); const s = sub.join('|'), L = DB.records.filter(r => r.t === t && r.unit === u && ELEM[t](r) === `${u}|${s}`).at(-1);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = isoLocal(new Date());
     addRow({ t, ...(TANT.includes(t) && VIEW.tv === 5 ? { tv: 5 } : {}), unit: u, pos: L?.pos ?? (t === 'bushing' || t === 'dga' ? s.split('|')[t === 'bushing' ? 0 : 1] : ''), ph: L?.ph ?? phOf(t, s), acting: L?.acting, mode: L?.mode, date: today, ses: '', v: {}, rem: '' });
     refresh(); CTX.rerun(); CTX.rerender();
   });
@@ -865,7 +869,7 @@ export function renderSections(t, mount) {
     <div class="sec-b"><div class="rank-class"><span class="note">Comparable class</span><div class="seg" id="classSeg"></div></div><div class="seg" id="rankSeg">${RANKP[t].map((p, i) => `<button class="${(RANK_SEL[t] ?? 0) === i ? 'on' : ''}" data-i="${i}">${p.label}</button>`).join('')}</div>
     <div class="rank-wrap"><canvas id="rankCv2"></canvas></div><p class="note" id="rankNote"></p></div></details>
 
-  <details class="sec" open><summary><span class="sec-t">${IC.schedule} Yearly progress · ${esc(T.name)}</span><span class="dim">target policy: one more than half the population every year${t === 'la' ? ' (LA: all every year, half by 30 Sep)' : ''} · admin can declare the target</span><span class="caret">▾</span></summary>
+  <details class="sec" open><summary><span class="sec-t">${IC.schedule} Yearly progress · ${esc(T.name)}</span><span class="dim">target: the larger of what the circular makes due and one more than half the population${t === 'la' ? ' (LA: all every year, half by 30 Sep)' : ''} · admin can declare the target</span><span class="caret">▾</span></summary>
     <div class="sec-b"><div class="toolbar"><a class="btn pri" href="#/targets?t=${t}">${IC.schedule} Set FY targets</a><span class="note">${months(t, 'x') < 12 || t === 'ct' ? `Frequency: ${t === 'ct' ? '400 kV 2-yearly · 220 kV yearly' : t === 'la' ? 'pre- and post-monsoon (2 per year)' : t === 'dga' ? '½-yearly (2 per year)' : ''}` : `Frequency: every ${months(t, 'x') / 12 === 1 ? 'year' : months(t, 'x') / 12 + ' years'}`}</span></div>
     ${lastFyStrip(t, M, fy, pr)}${progressTable(t, pr, fy)}</div></details>
 
@@ -929,7 +933,7 @@ function lastFyStrip(t, M, fy, pr) {
   const tag = fy === cur ? 'current FY' : fy === nextFY() ? 'next FY' : fy < cur ? 'past FY' : '';
   const nav = (f, dir) => f ? `<button type="button" class="ly-nav" data-fy="${f}" aria-label="Show FY ${f}" title="FY ${f}">${dir < 0 ? '‹' : ''}<span>FY ${f}</span>${dir > 0 ? '›' : ''}</button>` : '<span class="ly-nav off" aria-hidden="true"></span>';
   return `<div class="ly ly1">${nav(prev, -1)}
-    <div class="ly-g cur"><div class="ly-h">FY ${fy} <span class="dim">${tag}</span>${fy !== cur ? ` <button type="button" class="ly-now" data-fy="${cur}">back to FY ${cur}</button>` : ''}</div>${chip('Target', pr.T.target, pr.T.override ? 'declared' : 'policy')}${chip('Achieved', pr.T.prog, `${pr.T.pct ?? 0} %`)}${t === 'la' ? chip('By 30 Sep', `${pr.T.h1} / ${pr.T.h1Target}`, 'half-year: 50 %') : ''}${chip('Pending', Math.max(0, pr.T.target - pr.T.prog))}</div>
+    <div class="ly-g cur"><div class="ly-h">FY ${fy} <span class="dim">${tag}</span>${fy !== cur ? ` <button type="button" class="ly-now" data-fy="${cur}">back to FY ${cur}</button>` : ''}</div>${chip('Target', pr.T.target, pr.T.override ? 'declared' : 'calculated')}${chip('Achieved', pr.T.prog, `${pr.T.pct ?? 0} %`)}${t === 'la' ? chip('By 30 Sep', `${pr.T.h1} / ${pr.T.h1Target}`, 'half-year: 50 %') : ''}${chip('Pending', Math.max(0, pr.T.target - pr.T.prog))}</div>
     ${nav(next, 1)}</div>`;
 }
 function progressTable(t, pr, fy) {
@@ -937,15 +941,15 @@ function progressTable(t, pr, fy) {
   const NN = NOUN[t][1];
   const pt = (prog, target, pop, inp, extra) => `<div class="pg-pt"><b class="pg-p">${prog}</b><span class="pg-s">/</span>${inp || `<span class="pg-t">${target}</span>`}${extra || ''}</div><div class="pg-n">of ${pop} ${NN}</div>`;
   const pm = (pct) => pct == null ? '' : `<div class="pg-pm">${pct} %</div>`;
-  const pc = (pct, full) => pct == null ? '<span class="dim">not due</span>' : `<div class="pg-pc"><span class="pnum">${pct} %</span><div class="pbar ${full ? 'big' : ''}"><span style="width:${pct}%" class="${pct >= 100 ? 'full' : ''}"></span></div></div>`;
+  const pc = (pct, full, prog) => pct == null ? (prog ? `<span class="dim">tested ahead of due</span>` : '<span class="dim">not due this FY</span>') : `<div class="pg-pc"><span class="pnum">${pct} %</span><div class="pbar ${full ? 'big' : ''}"><span style="width:${pct}%" class="${pct >= 100 ? 'full' : ''}"></span></div></div>`;
   const ld = (last, next, by) => `<div class="pg-ld"><span class="pg-l ${last && inFY(last, fy) ? 'c-fy' : ''}">${last ? fmtDate(last) : '<span class="dim">never tested</span>'}</span><span class="pg-nx">${dueTxt(next)}</span>${by || ''}</div>`;
   return `<div class="tbl-wrap"><table class="t prog pg2"><thead><tr><th>${HOLDER[t].includes('bay') ? 'Bay' : 'Unit'}</th><th>Progress / target<small class="nm-l">FY ${fy} · population</small></th><th class="pg-pch" style="min-width:120px">%</th><th>Last tested<small>next due</small></th><th>Pending</th></tr></thead><tbody>
   ${pr.rows.map(r => `<tr><td><a href="#/eq/${r.u}?t=${t}"><span class="nm-l">${bay2(r.u, true)}</span><span class="nm-s">${bay2(r.u)}</span></a>${isTF(r.u) ? '' : ` <span class="dim">${esc(bayTitle(r.u))}</span>`}</td>
     <td class="pg-c">${pm(r.pct)}${pt(r.prog, r.target, r.pop, adm ? `<input class="tgt" type="number" min="0" data-tgt="${t}|${fy}|${esc(r.u)}" value="${r.override ? r.target : ''}" placeholder="${r.auto}" title="Admin: target (blank = calculated)">` : '', `${r.override && !adm ? ' <span class="tag ver" title="Set by admin">set</span>' : ''}${r.extra ? ` <span class="dim" title="Tested though not due">+${r.extra}</span>` : ''}`)}</td>
-    <td class="pg-pcc">${pc(r.pct)}</td>
+    <td class="pg-pcc">${pc(r.pct, false, r.prog)}</td>
     <td class="pg-c">${ld(r.last, r.next, r.by && r.next && (!r.last || r.by.last !== r.last) ? `<div class="due-by">${esc(r.by.k)} · ${r.by.last ? 'last ' + fmtDate(r.by.last) : 'never tested'}</div>` : '')}</td><td class="pg-c"><b class="pg-pend">${Math.max(0, r.target - r.prog)}</b></td></tr>`).join('')}
   </tbody><tfoot><tr><td><b>Total</b></td><td class="pg-c">${pm(pr.T.pct)}${pt(pr.T.prog, pr.T.target, pr.T.pop, adm ? `<input class="tgt" type="number" min="0" data-tgt="${t}|${fy}|*" value="${pr.T.override ? pr.T.target : ''}" placeholder="${pr.T.autoTarget}" title="Annual target (blank = policy ⌊N/2⌋+1${t === 'la' ? ', LA 100 %' : ''})">` : '')}</td><td class="pg-pcc">${pc(pr.T.pct, true)}</td><td></td><td class="pg-c"><b class="pg-pend">${Math.max(0, pr.T.target - pr.T.prog)}</b></td></tr></tfoot></table></div>
-  <p class="note"><b>Target policy:</b> ${t === 'la' ? `all ${pr.T.pop} LAs every year (100 %) and half of them (${pr.T.h1Target}) by 30 Sep` : `one more than half of the population every year — ⌊${pr.T.pop} ÷ 2⌋ + 1 = <b>${pr.T.policy}</b>`}; per ${HOLDER[t].includes('bay') ? 'bay' : 'unit'} the calculated figure is what falls due under the circular (${pr.T.due} in total). </p>
+  <p class="note"><b>Target:</b> ${t === 'la' ? `all ${pr.T.pop} LAs every year (100 %) and half of them (${pr.T.h1Target}) by 30 Sep` : `the larger of what falls due under the circular (${pr.T.due}, the sum of the rows) and the policy of one more than half the population (⌊${pr.T.pop} ÷ 2⌋ + 1 = ${pr.T.policy}) — <b>${pr.T.autoTarget}</b>`}; per ${HOLDER[t].includes('bay') ? 'bay' : 'unit'} the calculated figure is what falls due under the circular (${pr.T.due} in total). </p>
   <p class="note">Next due: <b class="due due-red">overdue</b> <b class="due due-yel">within a month</b> <b class="due due-grn">not yet due</b> · <span class="lg c-fy">tested in FY ${fy}</span>. ${adm ? 'Type a number in "Target" to declare the annual target (leave blank for the calculated value).' : 'Admin can declare the annual target.'}</p>`;
 }
 
