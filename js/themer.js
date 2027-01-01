@@ -104,7 +104,7 @@
     ['motion', 'Motion', { auto: 'Full, unless the device asks for less', on: 'Full, always on (ignores the device setting)', calm: 'Calm (short and subtle)', none: 'None' }],
     ['toggle', 'Toggles and tabs', { liquid: 'Liquid glass (stretches, then settles)', glow: 'Glow line', pill: 'Expand pill', dot: 'Bounce dot', lens: 'Magnifier', plain: 'Plain (no moving marker)' }],
   ];
-  const DEF = { scene: 'cycle', pal: 'aurora', shell: 'tint', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'auto', toggle: 'liquid', layout: 'top', thh: 'std', style: 'flat', anim: 'rise', hover: 'lift' };
+  const DEF = { scene: 'cycle', pal: 'aurora', shell: 'tint', head: 'Fira Sans', body: 'Fira Sans', num: 'Fira Code', size: '16', weight: '650', radius: 'medium', density: 'standard', shadow: 'soft', border: 'hairline', bg: 'grid', stripe: 'ryb', marker: 'bar', thead: 'tint', rows: 'dotted', btn: 'outline', figs: 'large', hero: 'art', motion: 'on', toggle: 'liquid', layout: 'top', thh: 'std', style: 'flat', anim: 'rise', hover: 'lift' };
 
   const PRESETS = {
     control: ['Control room (current)', {}],
@@ -162,6 +162,7 @@
 
   const root = document.documentElement;
   const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY)) || {};
+    if (!o.v27m) { if (!o.motion || o.motion === 'auto') o.motion = 'on'; o.v27m = 1; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { } }   // animations on for every device (phones with reduce-motion / battery saver included)
     if (!o.v26) { if (!o.pal || o.pal === 'control') o.pal = 'aurora'; if (!o.shell || o.shell === 'dark') o.shell = 'tint'; o.v26 = 1; }   // move the old near-black defaults to the new soft ones once
     return { ...DEF, ...o }; } catch (e) { return { ...DEF }; } };
   matchMedia('(max-width:900px)').addEventListener('change', (e) => { root.dataset.thLayout = e.matches ? 'top' : (load().layout || 'top'); });
@@ -262,6 +263,7 @@
   const code = (s) => 'TH:' + PARTS.map(([k]) => `${k}=${String(s[k]).replace(/\s+/g, '_')}`).join(';');
 
   let forced = false; let S = load(); apply(S);
+  window.__thSet = (k, v) => { S = { ...S, [k]: v }; save(S); apply(S); forceMotion(S.motion === 'on'); };
   new MutationObserver(() => apply(S)).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   function ui() {

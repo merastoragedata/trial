@@ -59,25 +59,26 @@ function build() {
 const LABEL = (el) => el.matches('.share[data-share-u]') ? 'Share results' : el.matches('.share[data-page-title]') ? 'Export this page' : 'This page';
 
 let raf = 0;
+// The page's tool rows now live as a "Page tools" section inside the Accessibility menu (no second floating button).
+const host = () => document.querySelector('#a11y .a11y-tb');
 function scan() {
-  const found = [...document.querySelectorAll(SRC)].filter(el => !el.closest('.dock, .modal-bg, .th2-act .share') || el.matches('.th2-act'));
+  const found = [...document.querySelectorAll(SRC)].filter(el => !el.closest('.a11y, .modal-bg, .th2-act .share') || el.matches('.th2-act'));
   const fresh = found.filter(el => !el.__docked);
   if (!fresh.length) return;
-  if (!wrap) build();
-  const body = panel.querySelector('.dock-b'); body.innerHTML = '';
+  const body = host(); if (!body) { raf = requestAnimationFrame(scan); return; }
+  body.innerHTML = '';
   for (const el of found) {
     el.__docked = true;
     const sec = document.createElement('section'); sec.className = 'dock-s'; sec.dataset.dock = '';
     sec.innerHTML = `<h4>${LABEL(el)}</h4>`; sec.appendChild(el); body.appendChild(sec);
-    // export rows inside the page row become their own section
     el.querySelectorAll(':scope > .share').forEach(sh => { const s2 = document.createElement('section'); s2.className = 'dock-s'; s2.dataset.dock = ''; s2.innerHTML = `<h4>${LABEL(sh)}</h4>`; s2.appendChild(sh); body.appendChild(s2); });
   }
-  wrap.hidden = false; place();
+  body.closest('.a11y-tools').hidden = false;
 }
 
 export function initDock() {
   const v = document.getElementById('view'); if (!v) return;
   new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(scan); }).observe(v, { childList: true, subtree: true });
-  addEventListener('hashchange', () => { if (wrap) { close(); panel.querySelector('.dock-b').innerHTML = ''; wrap.hidden = true; } });
+  addEventListener('hashchange', () => { const b = host(); if (b) { b.innerHTML = ''; b.closest('.a11y-tools').hidden = true; } });
   scan();
 }

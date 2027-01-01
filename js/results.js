@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1638';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1638';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1638';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1638';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1638';
-import { art } from './art.js?v=20270101.1638';
-import { oltcBar, wireOltc } from './pages.js?v=20270101.1638';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1638';
-import { dgaAnalysis } from './dga.js?v=20270101.1638';
-import { shareButtons, wireShare } from './report.js?v=20270101.1638';
-import { sapSection, sapChip } from './sap.js?v=20270101.1638';
-import { IC } from './icons.js?v=20270101.1638';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1638';
-import { literature, wireLiterature } from './litbook.js?v=20270101.1638';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1638';
-import { WORKS } from './works.js?v=20270101.1638';
-import { resetOf } from './resets.js?v=20270101.1638';
+import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1717';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1717';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1717';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1717';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1717';
+import { art } from './art.js?v=20270101.1717';
+import { oltcBar, wireOltc } from './pages.js?v=20270101.1717';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1717';
+import { dgaAnalysis } from './dga.js?v=20270101.1717';
+import { shareButtons, wireShare } from './report.js?v=20270101.1717';
+import { sapSection, sapChip } from './sap.js?v=20270101.1717';
+import { IC } from './icons.js?v=20270101.1717';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1717';
+import { literature, wireLiterature } from './litbook.js?v=20270101.1717';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1717';
+import { WORKS } from './works.js?v=20270101.1717';
+import { resetOf } from './resets.js?v=20270101.1717';
 
 /** Overdue elements of a test (bushings, CTs, CB poles…), by the same rule as the Upcoming tests page:
  *  due = latest row date of the element + interval; OLTC compartments carry no date. */
@@ -767,7 +767,9 @@ const tvBanner = (t) => TANT.includes(t) && VIEW.tv === 5 ? `<div class="tv-ban"
 function wireTV(root) { $$('[data-tv]', root).forEach(b => b.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); setTestVoltage(+b.dataset.tv); CTX.rerender({ keepScroll: true }); }); }
 
 // ------------------------------------------------------------------ admin view toggles
-export const applyView = () => { const h = document.documentElement; h.classList.toggle('sev-on', isAdmin() && !!viewPref('sev')); if (!viewPref('show5') && VIEW.tv === 5) setTestVoltage(10); h.classList.toggle('no-graphs', !viewPref('graphs')); h.classList.toggle('no-health', !(isMaster() && viewPref('health'))); h.classList.toggle('no-history', !viewPref('history')); h.dataset.ts = viewPref('text') || 0; };
+export const applyView = () => { const h = document.documentElement; h.classList.toggle('sev-on', isAdmin() && !!viewPref('sev')); if (!viewPref('show5') && VIEW.tv === 5) setTestVoltage(10); h.classList.toggle('no-graphs', !viewPref('graphs')); h.classList.toggle('no-health', !(isMaster() && viewPref('health'))); h.classList.toggle('no-history', !viewPref('history')); h.dataset.ts = tsLevel(); };
+/** Text size step −2 … +2; default one step smaller than standard. */
+export const tsLevel = () => { const v = viewPref('tsz'); return v == null ? -1 : v; };
 const gBtn = () => isAdmin() ? `<button class="tg-btn ${viewPref('graphs') ? 'on' : ''}" data-gtog title="Admin: show or hide all graphs in the results">${IC.trend || ''}<span>Graphs ${viewPref('graphs') ? 'on' : 'off'}</span><i></i></button>` : '';
 function wireToggles(root) {
   $$('[data-gtog]', root).forEach(b => b.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); setViewPref('graphs', !viewPref('graphs')); applyView();
