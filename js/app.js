@@ -1,38 +1,38 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20270101.0553';
-import { startLive, onLive } from './live.js?v=20270101.0553';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20270101.0553';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20270101.0553';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20270101.0553';
-import { IC, LOGO } from './icons.js?v=20270101.0553';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20270101.0553';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20270101.0553';
-import { flowDiagram } from './flow.js?v=20270101.0553';
-import { art, skyline } from './art.js?v=20270101.0553';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20270101.0553';
-import { testHeader } from './testviz.js?v=20270101.0553';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20270101.0553';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20270101.0553';
-import { explorePage } from './explore.js?v=20270101.0553';
-import { loadExtra, extraUnits } from './extra.js?v=20270101.0553';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20270101.0553';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20270101.0553';
-import { loadSap, sapSection } from './sap.js?v=20270101.0553';
-import { loadBushings, libraryPage } from './library.js?v=20270101.0553';
-import { casePage } from './casefile.js?v=20270101.0553';
-import { otherPage } from './othertests.js?v=20270101.0553';
-import { worksPage } from './works.js?v=20270101.0553';
-import { bayArt } from './bayart.js?v=20270101.0553';
-import { puCards, puPage, bayPhaseCards } from './pu.js?v=20270101.0553';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20270101.0553';
-import { downloadsPage } from './downloads.js?v=20270101.0553';
-import { initMotion, pageMotion } from './motion.js?v=20270101.0553';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20270101.0553';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20270101.0553';
-import { refresh } from './data.js?v=20270101.0553';
-import { initScenes } from './scenes.js?v=20270101.0553';
-import { initDock } from './dock.js?v=20270101.0553';
-import { initPickers } from './picker.js?v=20270101.0553';
-import { polish, watch as watchPolish } from './polish.js?v=20270101.0553';
+import { entryPage, mountLiveChip } from './entry.js?v=20270101.0601';
+import { startLive, onLive } from './live.js?v=20270101.0601';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20270101.0601';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20270101.0601';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20270101.0601';
+import { IC, LOGO } from './icons.js?v=20270101.0601';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20270101.0601';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20270101.0601';
+import { flowDiagram } from './flow.js?v=20270101.0601';
+import { art, skyline } from './art.js?v=20270101.0601';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20270101.0601';
+import { testHeader } from './testviz.js?v=20270101.0601';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20270101.0601';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20270101.0601';
+import { explorePage } from './explore.js?v=20270101.0601';
+import { loadExtra, extraUnits } from './extra.js?v=20270101.0601';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20270101.0601';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20270101.0601';
+import { loadSap, sapSection } from './sap.js?v=20270101.0601';
+import { loadBushings, libraryPage } from './library.js?v=20270101.0601';
+import { casePage } from './casefile.js?v=20270101.0601';
+import { otherPage } from './othertests.js?v=20270101.0601';
+import { worksPage } from './works.js?v=20270101.0601';
+import { bayArt } from './bayart.js?v=20270101.0601';
+import { puCards, puPage, bayPhaseCards } from './pu.js?v=20270101.0601';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20270101.0601';
+import { downloadsPage } from './downloads.js?v=20270101.0601';
+import { initMotion, pageMotion } from './motion.js?v=20270101.0601';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20270101.0601';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20270101.0601';
+import { refresh } from './data.js?v=20270101.0601';
+import { initScenes } from './scenes.js?v=20270101.0601';
+import { initDock } from './dock.js?v=20270101.0601';
+import { initPickers } from './picker.js?v=20270101.0601';
+import { polish, watch as watchPolish } from './polish.js?v=20270101.0601';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -636,6 +636,7 @@ function a11yMenu() {
       if (act === 'health') { if (!isMaster()) return; setViewPref('health', !viewPref('health')); }
       if (act === 'mpin') { if (!isAdmin()) return; setMasterPin(); drawA11y(); return; }
       if (act === 'findings') { if (!isAdmin()) return; setViewPref('findings', !viewPref('findings')); drawA11y(); route({ keepScroll: true }); return; }
+      if (act === 'sev') { if (!isAdmin()) return; setViewPref('sev', !viewPref('sev')); }
       if (act === 'ranking') { if (!isAdmin()) return; setViewPref('ranking', !viewPref('ranking')); drawA11y(); route({ keepScroll: true }); return; }
       if (act === 'history') { if (!isAdmin()) return; setViewPref('history', !viewPref('history')); }
       if (act === 'show5') { if (!isAdmin()) return; setViewPref('show5', !viewPref('show5')); applyView(); drawA11y(); route({ keepScroll: true }); return; }
@@ -654,6 +655,7 @@ function drawA11y() {
     ${isMaster() ? `<button class="a11y-i" data-a="health">${IC.equipment}<span><b>Health index</b><small>show or hide the health scores (0–100) across the portal · ${esc(roleName())} only</small></span>${sw(viewPref('health'))}</button>` : ''}
     ${adm ? `<button class="a11y-i" data-a="show5">${IC.equipment}<span><b>5 kV results</b><small>kept hidden; switch on only on special occasions (shows the 10 / 5 kV selector)</small></span>${sw(viewPref('show5'))}</button>
     <button class="a11y-i" data-a="findings">${IC.findings || IC.schedule}<span><b>Findings</b><small>show the findings (observations with recommended action) on test, equipment and Needs attention pages · off by default</small></span>${sw(viewPref('findings'))}</button>
+    <button class="a11y-i" data-a="sev">${IC.findings || IC.schedule}<span><b>Status labels</b><small>show Healthy / Monitor / Planned action / Priority action on every page · hidden by default</small></span>${sw(viewPref('sev'))}</button>
     <button class="a11y-i" data-a="ranking">${IC.standards}<span><b>Fleet ranking</b><small>show the Fleet ranking section on test pages</small></span>${sw(viewPref('ranking'))}</button>
     <button class="a11y-i" data-a="history">${IC.schedule}<span><b>Latest results: full comparison</b><small>off = Latest test results show only the latest test row; previous, first and change rows are hidden</small></span>${sw(viewPref('history'))}</button>
     <button class="a11y-i" data-a="mpin">${IC.settings || IC.equipment}<span><b>Substation master PIN</b><small>${hasMasterPin() ? 'set · click to change' : 'not set · click to set'} — the master can see and switch the health index</small></span></button>` : ''}

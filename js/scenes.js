@@ -1,7 +1,7 @@
 // Animated top scenes (Theme menu → "Top scene"). Original flat illustrations drawn as SVG;
 // soft colours so the page stays readable. SMIL animation is paused when the device asks for
 // reduced motion or the tab is hidden.
-import { PLACES, scene as placeSVG } from './places.js?v=20270101.0553';
+import { PLACES, scene as placeSVG } from './places.js?v=20270101.0601';
 const W = 1600, H = 300, G = 250;   // canvas and ground line
 const R = (a, b) => a + Math.random() * (b - a);
 
@@ -195,7 +195,7 @@ export function initScenes() {
   const main = document.querySelector('main.main'); if (!main || band) return;
   band = document.createElement('div'); band.className = 'scene-band'; band.setAttribute('aria-hidden', 'true');
   band.innerHTML = '<div class="scene-l"></div><div class="scene-l"></div><span class="scene-n"></span>';
-  const view = main.querySelector(':scope > .view, :scope > #view'); main.insertBefore(band, view || main.firstChild); layers = [...band.querySelectorAll('.scene-l')];   // a strip above the page's content
+  document.body.insertBefore(band, document.body.firstChild); layers = [...band.querySelectorAll('.scene-l')];   // a strip above the page's content
   apply();
   new MutationObserver(() => { apply(); playState(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-th-scene', 'data-th-motion', 'data-theme'] });
   document.addEventListener('visibilitychange', playState);
