@@ -1,10 +1,10 @@
 // Shareable test results of one phase unit / bay (or one phase of a bay) in the portal's own sheet
 // format, exported as PNG (image) or PDF; on phones the system share sheet is offered.
-import { bwPrep } from './bw.js?v=20270101.0741';
-import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20270101.0741';
-import { findingsFor, SEV, elemDue, lastRowDate, worst, statusOf } from './rules.js?v=20270101.0741';
-import { model, fullName, cellSev, COLS, remOn } from './results.js?v=20270101.0741';
-import { esc } from './ui.js?v=20270101.0741';
+import { bwPrep } from './bw.js?v=20270101.0751';
+import { DB, TESTS, fmt, fmtDate, isTF, unitName, bayTitle } from './data.js?v=20270101.0751';
+import { findingsFor, SEV, elemDue, lastRowDate, worst, statusOf } from './rules.js?v=20270101.0751';
+import { model, fullName, cellSev, COLS, remOn } from './results.js?v=20270101.0751';
+import { esc } from './ui.js?v=20270101.0751';
 
 const SEVTXT = { ok: 'Healthy', watch: 'Monitor', alert: 'Planned action', critical: 'Priority action', none: 'Healthy' };
 
