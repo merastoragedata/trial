@@ -1,15 +1,15 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done, bay2 } from './data.js?v=20270101.1030';
-import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20270101.1030';
-import { NOUN, remOn, cellSev, LIMS } from './results.js?v=20270101.1030';
-import { oltcHeld, oltcRemark } from './rules.js?v=20270101.1030';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20270101.1030';
-import { esc, $, $$, modal, thirds, tickTxt } from './ui.js?v=20270101.1030';
-import { blankXlsx } from './xtests.js?v=20270101.1030';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, part, phBand, phCell, fontFor, XFILL, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20270101.1030';
-import { elemDue, lastRowDate } from './rules.js?v=20270101.1030';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done, bay2 } from './data.js?v=20270101.1424';
+import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20270101.1424';
+import { NOUN, remOn, cellSev, LIMS } from './results.js?v=20270101.1424';
+import { oltcHeld, oltcRemark } from './rules.js?v=20270101.1424';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20270101.1424';
+import { esc, $, $$, modal, thirds, tickTxt } from './ui.js?v=20270101.1424';
+import { blankXlsx } from './xtests.js?v=20270101.1424';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, part, phBand, phCell, fontFor, XFILL, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20270101.1424';
+import { elemDue, lastRowDate } from './rules.js?v=20270101.1424';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false, prog: true, det: true };
@@ -24,8 +24,8 @@ function allUnits() {
   return [...set].sort(sortUnits);
 }
 // short bay / equipment name for the picker: "404 · Girawali 1", "ICT 1" (full name on hover and in the files)
-export { abbr } from './data.js?v=20270101.1030';
-import { abbr } from './data.js?v=20270101.1030';
+export { abbr } from './data.js?v=20270101.1424';
+import { abbr } from './data.js?v=20270101.1424';
 const GROUP = (u) => isTF(u) ? 'tf' : String(u).startsWith('4') ? '400' : String(u).startsWith('2') ? '220' : 'oth';
 const GLABEL = { tf: 'Transformers & reactor', '400': '400 kV bays', '220': '220 kV bays', oth: 'Other equipment' };
 

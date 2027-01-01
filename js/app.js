@@ -1,38 +1,38 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20270101.1030';
-import { startLive, onLive } from './live.js?v=20270101.1030';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20270101.1030';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20270101.1030';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20270101.1030';
-import { IC, LOGO } from './icons.js?v=20270101.1030';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20270101.1030';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20270101.1030';
-import { flowDiagram } from './flow.js?v=20270101.1030';
-import { art, skyline } from './art.js?v=20270101.1030';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20270101.1030';
-import { testHeader } from './testviz.js?v=20270101.1030';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20270101.1030';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20270101.1030';
-import { explorePage } from './explore.js?v=20270101.1030';
-import { loadExtra, extraUnits } from './extra.js?v=20270101.1030';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20270101.1030';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20270101.1030';
-import { loadSap, sapSection } from './sap.js?v=20270101.1030';
-import { loadBushings, libraryPage } from './library.js?v=20270101.1030';
-import { casePage } from './casefile.js?v=20270101.1030';
-import { otherPage } from './othertests.js?v=20270101.1030';
-import { worksPage } from './works.js?v=20270101.1030';
-import { bayArt } from './bayart.js?v=20270101.1030';
-import { puCards, puPage, bayPhaseCards } from './pu.js?v=20270101.1030';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20270101.1030';
-import { downloadsPage } from './downloads.js?v=20270101.1030';
-import { initMotion, pageMotion } from './motion.js?v=20270101.1030';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20270101.1030';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20270101.1030';
-import { refresh } from './data.js?v=20270101.1030';
-import { initScenes } from './scenes.js?v=20270101.1030';
-import { initDock } from './dock.js?v=20270101.1030';
-import { initPickers } from './picker.js?v=20270101.1030';
-import { polish, watch as watchPolish } from './polish.js?v=20270101.1030';
+import { entryPage, mountLiveChip } from './entry.js?v=20270101.1424';
+import { startLive, onLive } from './live.js?v=20270101.1424';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20270101.1424';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20270101.1424';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20270101.1424';
+import { IC, LOGO } from './icons.js?v=20270101.1424';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20270101.1424';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20270101.1424';
+import { flowDiagram } from './flow.js?v=20270101.1424';
+import { art, skyline } from './art.js?v=20270101.1424';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20270101.1424';
+import { testHeader } from './testviz.js?v=20270101.1424';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20270101.1424';
+import { cbNameplateSection, ctNameplateSection, isoNameplateSection, maintSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20270101.1424';
+import { explorePage } from './explore.js?v=20270101.1424';
+import { loadExtra, extraUnits } from './extra.js?v=20270101.1424';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20270101.1424';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20270101.1424';
+import { loadSap, sapSection } from './sap.js?v=20270101.1424';
+import { loadBushings, libraryPage } from './library.js?v=20270101.1424';
+import { casePage } from './casefile.js?v=20270101.1424';
+import { otherPage } from './othertests.js?v=20270101.1424';
+import { worksPage } from './works.js?v=20270101.1424';
+import { bayArt } from './bayart.js?v=20270101.1424';
+import { puCards, puPage, bayPhaseCards } from './pu.js?v=20270101.1424';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20270101.1424';
+import { downloadsPage } from './downloads.js?v=20270101.1424';
+import { initMotion, pageMotion } from './motion.js?v=20270101.1424';
+import { overdueEls, progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20270101.1424';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20270101.1424';
+import { refresh } from './data.js?v=20270101.1424';
+import { initScenes } from './scenes.js?v=20270101.1424';
+import { initDock } from './dock.js?v=20270101.1424';
+import { initPickers } from './picker.js?v=20270101.1424';
+import { polish, watch as watchPolish } from './polish.js?v=20270101.1424';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -286,7 +286,7 @@ function vOverview() {
   const fs = findings();
   const n = (s) => fs.filter(f => f.sev === s).length;
   const od = SCHED.filter(s => s.status === 'overdue'), due = SCHED.filter(s => s.status === 'due');
-  const units = [...new Set(DB.records.map(r => r.unit))];
+  const units = [...new Set(DB.records.filter(done).map(r => r.unit))];   // in-service units only: future bays 409, 412 have placeholder rows without readings
   const tfs = units.filter(isTF).sort(sortUnits), bays = units.filter(u => !isTF(u)).sort(sortUnits);
   const tests = Object.keys(TESTS);
   const cell = (u, t) => { if (!DB.records.some(r => r.unit === u && r.t === t)) return '<span class="dim">·</span>'; const s = unitStatus(u, t); return `<a href="#/eq/${u}?t=${t}" title="${SEV_LABEL[s]}">${s === 'ok' ? '<span class="dim">✓</span>' : pill(s)}</a>`; };
@@ -392,7 +392,7 @@ function vUnit(u, q) {
     ${info ? '' : `<section class="card bay-art-card"><div class="card-h"><h2>Bay layout</h2><span class="sub">equipment in the order it is connected, as on the single-line diagram · click CT, CB or LA</span></div><div class="card-b">${bayArt(u)}</div></section>`}
     ${ts.length ? `${info ? `<div class="sec-h" style="margin-top:4px"><h2>Diagnostic tests</h2><span class="note">click a test for full results, graphs and history</span></div>
     <div class="test-cards">${ts.map(t => testCard(u, t)).join('')}</div>` : ''}
-    ${info ? '' : `<div class="sec-h mt"><h2>Nameplates and records</h2></div>${cbNameplateSection(u)}${ctNameplateSection(u)}${bayDetailsCard(u)}`}
+    ${info ? '' : `<div class="sec-h mt"><h2>Nameplates and records</h2></div>${cbNameplateSection(u)}${ctNameplateSection(u)}${isoNameplateSection(u)}${maintSection(u)}${bayDetailsCard(u)}`}
     <details class="sec mt eq-sched" open><summary><span class="sec-t">Test schedule</span><span class="dim">per test · last result and next due date, counted from the latest completed test</span><span class="caret">▾</span></summary><div class="sec-b">${schedTable(sch, true)}</div></details>
     ${h ? `<details class="sec mt eq-hi"><summary><span class="sec-t">${isTF(u) ? 'Health index' : 'Bay health'} · ${h.hi} / 100 · ${esc(h.band[2])}</span><span class="dim">what drives the score</span><span class="caret">▾</span></summary><div class="sec-b">${hiPanel(u)}</div></details>` : ''}
     ${findingsOn() ? `<details class="sec fnd-sec mt"><summary><span class="sec-t">Findings</span><span class="dim">${fs.length ? `${fs.length} observation${fs.length > 1 ? 's' : ''} with recommended action` : 'all evaluated values within limits'} · included in image / PDF exports only when this section is open</span><span class="caret">▾</span></summary><div class="sec-b">${findingList(fs)}</div></details>` : ''}`
@@ -402,7 +402,7 @@ function vUnit(u, q) {
   if (q.get('t') && ts.includes(q.get('t'))) { location.replace(`#/el/${q.get('t')}/${encodeURIComponent(u)}`); return; }
   { const h1 = $('.asset h1'); if (h1) { h1.parentElement.insertAdjacentHTML('afterend', `<div class="row-flex mt">${shareButtons(u, null, !['SPARE_ICT', 'BUS_REACTOR'].includes(u))}</div>`); wireShare(view()); } }
   if (!isTF(u)) { wireNameplates(view()); wireDetailChips(view(), () => route({ keepScroll: true })); }
-  { const as = $('.asset'); if (as && isTF(u)) { const recs_ = `<div class="sec-h mt"><h2>Nameplates and records</h2></div><div class="np-wrap">${nameplateSection(u, null)}</div>` + (/^(SPARE_ICT|BUS_REACTOR)$/.test(u) ? sapSection('bushing', u, null) : '') + detailsCard(u);
+  { const as = $('.asset'); if (as && isTF(u)) { const recs_ = `<div class="sec-h mt"><h2>Nameplates and records</h2></div><div class="np-wrap">${nameplateSection(u, null)}${isoNameplateSection(u)}</div>` + (/^(SPARE_ICT|BUS_REACTOR)$/.test(u) ? sapSection('bushing', u, null) : '') + detailsCard(u);
       const tc = $('.test-cards'); if (tc) tc.insertAdjacentHTML('afterend', recs_);
       as.insertAdjacentHTML('afterend', (tc ? '' : recs_) + puCards(u) + extraUnits().filter(e => e.u === u).map(e => `<a class="card ex-card" href="#/pu/${e.u}/${e.ph}"><b>${IC.doc} Other tests${/^[RYB]$/.test(e.ph || '') ? ` on the ${e.ph}-phase unit` : ''}: ${esc(e.title)}</b><span>${esc(e.work)} · voltage ratio, OC, SC, winding resistance, IR / PI</span><small>${/^[RYB]$/.test(e.ph || '') ? `Open the ${e.ph}-phase unit page` : 'Open'} →</small></a>`).join('') + (/^(ICT1|ICT2|SPARE_ICT)$/.test(u) ? `<a class="card ex-card" href="#/precomm"><b>${IC.doc} Pre-commissioning tests · Sep 2021</b><span>bushing C1 / C2, winding tan δ at 5 and 10 kV, excitation current, voltage ratio at all taps — with what they say about the bushings</span><small>Open the summary →</small></a>` : '') + (u === 'SPARE_ICT' ? precommSection(u, '-') : '')); wireDetails(view(), () => route({ keepScroll: true })); wireNameplates(view()); } }
 }
@@ -451,19 +451,20 @@ function unitCard(u) {
   return xcard({ href: `#/eq/${u}`, pic: art(artKind(u), { photo: u, alt: unitName(u) }), eye: esc(isTF(u) ? info.rating : bayTitle(u)), title: isTF(u) ? unitName(u) : abbr(u),
     meta: ts.map(t => `<span class="tag">${esc(TESTS[t].short)}</span>`).join(' '), sv, od, next: nx?.due });
 }
+const holderWord = (es, n) => { const tf = es.every(e => isTF(e.u)), by = es.every(e => !isTF(e.u)); return tf ? (n === 1 ? 'unit' : 'units') : by ? (n === 1 ? 'bay' : 'bays') : 'bays / units'; };
 function vTests() {
   setCrumbs([['Test results', '#/tests'], ['All tests']]);
   const fy = curFY();
   const KIND = { bushing: 'transformer', winding: 'transformer', dga: 'transformer', ct: 'ct', cb_crm: 'breaker2', cb_timing: 'breaker2', sf6: 'breaker2', la: 'la' };
   const cards = Object.values(TESTS).map(T => {
     const t = T.key, M = tModel(t), pr = progress(t, M, fy);
-    const sch = SCHED.filter(s => s.t === t), od = sch.filter(s => s.status === 'overdue').length, nx = sch.filter(s => s.due >= DB.today).sort((a, b) => a.due - b.due)[0];
+    const sch = SCHED.filter(s => s.t === t), odE = overdueEls(t, M), od = odE.length, odU = new Set(odE.map(e => e.u)).size, nx = sch.filter(s => s.due >= DB.today).sort((a, b) => a.due - b.due)[0];
     const L = M.elements.filter(e => e.L), bad = L.filter(e => ['alert', 'critical'].includes(statusOf(e.L))).length, pct = pr.T.pct ?? 0;
     const pOk = L.length ? Math.round((L.length - bad) / L.length * 100) : null;
     return `<a class="tac card" href="#/test/${t}"><div class="tac-h"><div class="tac-pic">${art(KIND[t], { alt: T.name })}</div><div><span class="tac-eye">${esc(T.eq)} · ${pr.T.pop} ${esc(NOUN[t][1])}${pr.T.pop < M.elements.length ? ` scheduled · ${M.elements.length - pr.T.pop} OLTC not scheduled` : ''}</span><h3>${esc(T.name)}</h3></div></div>
       <div class="tac-b"><div class="ring" style="--p:${Math.min(100, pct)}" role="img" aria-label="${pct} % of the FY ${fy} target"><i>${pct}<sup>%</sup></i></div>
-        <div class="tac-f"><div><span>FY ${fy} target</span><b>${pr.T.prog}<em> / ${pr.T.target}</em></b></div><div><span>Within ${t === 'sf6' ? 'report limit' : 'circular'}</span><b class="${bad ? 'bad' : ''}">${pOk ?? '—'}<em>${pOk == null ? '' : ' %'}</em></b></div><div><span>Overdue</span><b class="${od ? 'bad' : ''}">${od}</b></div></div></div>
-      <div class="tac-n">${nx ? `Next due ${fmtDate(nx.due)}` : 'Nothing due'}<span aria-hidden="true">›</span></div></a>`;
+        <div class="tac-f"><div><span>FY ${fy} target</span><b>${pr.T.prog}<em> / ${pr.T.target}</em></b></div><div><span>Within ${t === 'sf6' ? 'report limit' : 'circular'}</span><b class="${bad ? 'bad' : ''}">${pOk ?? '—'}<em>${pOk == null ? '' : ' %'}</em></b></div><div><span>Overdue${od ? `<small> ${esc(NOUN[t][od === 1 ? 0 : 1])} · ${odU} ${holderWord(odE, odU)}</small>` : ''}</span><b class="${od ? 'bad' : ''}">${od}</b></div></div></div>
+      <div class="tac-n">${nx ? `Next falling due ${fmtDate(nx.due)}` : 'Nothing else due'}<span aria-hidden="true">›</span></div></a>`;
   }).join('');
   view().innerHTML = xHead('tests', 'All tests', 'Progress against this year\'s target, the share of latest results within the circular and what is overdue, test by test.') + `<div class="tacs">${cards}</div>`;
 }
@@ -915,7 +916,7 @@ function shell() {
 function afterLoad() {
   const fs = findings();
   $('#nc-find').textContent = fs.filter(f => SEV[f.sev] >= 3).length || '';
-  $('#nc-sched').textContent = SCHED.filter(s => s.status === 'overdue').length || '';
+  $('#nc-sched').textContent = Object.keys(TESTS).reduce((n, t) => n + overdueEls(t).length, 0) || '';   // overdue elements, as on the Upcoming tests page
   $('#nav-tests').innerHTML = Object.values(TESTS).map(T => { const w = worst(fs.filter(f => f.t === T.key).map(f => f.sev)); return `<a href="#/test/${T.key}"><span class="ic">${IC[T.key]}</span>${esc(T.short)}${SEV[w] >= 3 ? `<span class="ct" title="${SEV_LABEL[w]}" style="background:var(--${w === 'critical' ? 'crit' : 'alert'});color:#fff">!</span>` : ''}</a>`; }).join('');
   $('#site-name').textContent = DB.site.substation.name; $('#site-name2').textContent = DB.site.substation.name;
   $('#tnav-tests').innerHTML = Object.values(TESTS).map(T => `<a href="#/test/${T.key}" role="menuitem"><span class="ic">${IC[T.key]}</span><b>${esc(T.name)}</b></a>`).join('');

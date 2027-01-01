@@ -1,8 +1,8 @@
 // Nameplate library: every nameplate in one place — ICTs, reactor, bushings, circuit breakers, and upload slots for the rest.
-import { DB, unitName, bayTitle } from './data.js?v=20270101.1030';
-import { esc, $, $$ } from './ui.js?v=20270101.1030';
-import { IC } from './icons.js?v=20270101.1030';
-import { nameplateSection, cbNameplateSection, ctNameplateSection, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20270101.1030';
+import { DB, unitName, bayTitle } from './data.js?v=20270101.1424';
+import { esc, $, $$ } from './ui.js?v=20270101.1424';
+import { IC } from './icons.js?v=20270101.1424';
+import { nameplateSection, cbNameplateSection, ctNameplateSection, isoNameplateSection, isoBays, ctBays, cbInfo, plateBlock, wireNameplates, openViewer, factoryUrl, npStore } from './nameplate.js?v=20270101.1424';
 
 let BU = null;
 export async function loadBushings() {
@@ -49,6 +49,9 @@ export function libraryPage(mount, headFn) {
   <section class="card pad lib-sec"><h2>Current transformers</h2>
     <p class="pc-lead">CT nameplates photographed so far. All three phases of a bay carry the same plate and differ only in serial number. Other bays can be added from the photo register below.</p>
     ${ctBays().map(u => ctNameplateSection(u)).join('')}</section>
+  <section class="card pad lib-sec"><h2>Isolators · 220 kV</h2>
+    <p class="pc-lead">Tritech HDB isolators, bay by bay. Serial numbers from SAP; ratings from the bay 209 plates photographed on site.</p>
+    ${isoBays().map(b => `<h3 class="iso-bh">${b === '200' ? 'Spare ICT' : `Bay ${b}`}</h3>${isoNameplateSection(b === '200' ? 'SPARE_ICT' : b)}`).join('')}</section>
   <section class="card pad lib-sec" id="np-reg"><h2>Nameplate photo register · every equipment</h2>
     <p class="pc-lead">One slot for each piece of equipment, phase by phase. Click a slot to add nameplate photographs and note the serial number and key ratings. A green slot already has a photo. Photos stay in this browser until the database is connected; use <b>Export backup</b> regularly and send the file, or import it on another computer.</p>
     <div class="reg-bar"><div class="reg-kpi" data-reg-kpi>Counting…</div><span class="sp"></span>

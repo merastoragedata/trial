@@ -1,8 +1,8 @@
 // Technical illustrations of EHV equipment (SVG, theme-aware), with a nameplate.
 // A site photo placed at assets/photos/<asset>.jpg (e.g. ICT1.jpg, 403.jpg)
 // automatically replaces the illustration.
-import { ctLive, cbLive, ict, A2 } from './art2.js?v=20270101.1030';
-import { esc } from './ui.js?v=20270101.1030';
+import { ctLive, cbLive, ict, A2 } from './art2.js?v=20270101.1424';
+import { esc } from './ui.js?v=20270101.1424';
 
 const P = { porc: '#8a6a52', porcD: '#6e523f', porcL: '#a8866b', steel: '#8e9aa8', steelD: '#66727f', steelL: '#c4ccd6', tank: '#5f7a8c', tankD: '#465d6c', tankL: '#7d97a8', al: '#b7c0ca', ring: '#c9d1da', cu: '#b87333' };
 
@@ -102,7 +102,10 @@ function bay(kv) {          // CT + CB + LA in a gantry, for bay headers
 const KINDS = { transformer: () => [A2.W, A2.H, ict()], reactor: () => [A2.W, A2.H, ict({ reactor: true })], breaker2: () => [A2.W, A2.H, cbLive()], breaker1: () => [A2.W, A2.H, cbLive()], ct: () => [A2.W, A2.H, ctLive()], la, bay400: () => bay(400), bay220: () => bay(220) };
 
 /** Illustration with optional nameplate; a matching site photo, if present, is shown instead. */
+// Names of site photos actually present in assets/photos (without .jpg); add a name here when a photo is added.
+const PHOTOS = new Set([]);
 export function art(kind, { photo, plate, alt } = {}) {
+  if (photo && !PHOTOS.has(photo)) photo = null;
   const [W, H, g] = KINDS[kind]();
   const pl = plate ? `<div class="plate-tag">${plate.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : '';
   return `<figure class="art">${photo ? `<img src="assets/photos/${encodeURIComponent(photo)}.jpg" alt="${esc(alt || photo)}" onerror="this.remove()">` : ''}

@@ -1661,3 +1661,67 @@ html:root body main.main>.scene-band+*::before{content:'';position:absolute;left
  mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.5) 5%,#000 12%,#000 88%,rgba(0,0,0,.5) 95%,transparent 100%),linear-gradient(180deg,transparent 0,rgba(0,0,0,.5) 6%,#000 15%,#000 76%,rgba(0,0,0,.5) 90%,transparent 100%)!important}
  html:root body main.main>.scene-band.scene-band .scene-n{bottom:20%;right:14%}
  html:root body main.main>.scene-band+*::before{top:-16px;height:22px}}
+
+/* ---- 220 kV isolator nameplates (Tritech HDB): black etched plate, silver frame, boxed values; reflows to one column on narrow plates */
+.iso-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:18px;margin:16px 0 8px}
+.iso-card{margin:0;min-width:0}.iso-card figcaption{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 8px;font-size:15px;color:var(--ink-2,#4A5568)}
+.iso-card figcaption b{font-size:17px;font-weight:600;color:var(--ink)}.iso-card figcaption em{font-style:normal;font-size:13px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--ink,#14213D) 7%,transparent)}
+.iso-bh{margin:18px 0 6px;font-size:17px;font-weight:500}
+.iso-t td:nth-child(n+4),.iso-t th:nth-child(n+4){text-align:center}
+html:not(#_) body .np-plate.isop{container-type:inline-size;margin:0;padding:clamp(10px,2.4cqi,18px);border-radius:6px;border:1px solid #2b2f33;
+ background:radial-gradient(120% 80% at 30% 0,#2a2e33 0,#121417 55%,#0b0c0e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 26px -16px rgba(0,0,0,.7);color:#eceff1;
+ font-family:'Times New Roman',Times,'Liberation Serif',serif;letter-spacing:0;max-width:620px}
+.np-plate.isop .plate-screws::before,.np-plate.isop .plate-screws::after,.np-plate.isop .isc::before,.np-plate.isop .isc::after{content:"";position:absolute;z-index:2;width:clamp(12px,3.2cqi,18px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 50% 50%,#6c737a 0 22%,#e9ecef 26% 48%,#9aa1a8 62%,#596067);box-shadow:0 0 0 2px #121417,0 0 0 3px #bfc4c9}
+.np-plate.isop .plate-screws::before{left:5%;top:14%}.np-plate.isop .plate-screws::after{right:5%;left:auto;top:14%}
+.np-plate.isop .isc::before{left:5%;bottom:15%;top:auto}.np-plate.isop .isc::after{right:5%;bottom:15%;top:auto}
+.isop-in{position:relative;border:2px solid #c8ccd0;border-radius:12px;padding:clamp(10px,3cqi,20px) clamp(12px,5.5cqi,34px);display:grid;gap:clamp(4px,1.1cqi,8px);font-size:clamp(11px,2.55cqi,15.5px);line-height:1.15}
+.isop .ir{display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr);align-items:center;gap:clamp(4px,1.4cqi,10px);min-width:0}
+.isop .ip{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,1.1cqi,8px) clamp(6px,1.8cqi,12px)}
+.isop .ir.h{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.isop .ik{text-transform:uppercase;color:#e6e9ec;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:.96em}
+.isop .ib{border:1px solid #cfd3d7;padding:.32em .5em;min-height:1.9em;display:flex;align-items:center;color:#f3f5f6;text-transform:uppercase;overflow-wrap:anywhere;font-size:.95em}
+.isop .ir.h .ib{justify-content:center;text-align:center}
+.isop .ib.nil{color:transparent}
+@container (max-width:430px){.isop .ip{grid-template-columns:1fr}.isop .ir,.isop .ir.h{grid-template-columns:minmax(0,42%) minmax(0,1fr)}.isop .ik{white-space:normal}.isop-in{font-size:max(11.5px,3.4cqi)}}
+@media (max-width:640px){.iso-grid{grid-template-columns:1fr;gap:14px}.iso-t th:nth-child(4),.iso-t td:nth-child(4){display:none}}
+@media print{.np-plate.isop{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* isolator plate: screws sit in the frame margin, clear of the text; values never break mid-word */
+html:not(#_) body .np-plate.isop{padding:clamp(10px,2.6cqi,18px) clamp(16px,6.5cqi,40px)}
+.np-plate.isop .plate-screws::before{left:clamp(3px,1.6cqi,12px)!important;top:13%!important}.np-plate.isop .plate-screws::after{right:clamp(3px,1.6cqi,12px)!important;top:13%!important}
+.np-plate.isop .isc::before{left:clamp(3px,1.6cqi,12px)!important}.np-plate.isop .isc::after{right:clamp(3px,1.6cqi,12px)!important}
+.np-plate.isop .plate-screws::before,.np-plate.isop .plate-screws::after,.np-plate.isop .isc::before,.np-plate.isop .isc::after{width:clamp(10px,3cqi,17px)}
+.isop-in{padding:clamp(8px,2.6cqi,18px) clamp(8px,3cqi,20px)}
+.isop .ir.h .ib{white-space:nowrap;font-size:.9em;padding-inline:.3em}
+@container (max-width:430px){.isop .ir.h .ib{white-space:normal;font-size:.95em}}
+.mt-t td.c,.mt-t th:not(:first-child){text-align:center}.mt-h{margin:16px 0 6px;font-size:16px;font-weight:500}
+
+/* ---- nameplates: recreated plate in front; the original photographs move to a floating side tool */
+.np-floated .np-right>.np-thumbs:not([data-up-list]),.np-floated .np-right>.np-ph-h:first-child{display:none!important}
+.np-float{position:fixed;z-index:60;right:16px;top:calc(var(--top-h,64px) + 96px);width:232px;max-height:calc(100vh - var(--top-h,64px) - 200px);display:flex;flex-direction:column;
+ background:var(--panel,#fff);border:1px solid color-mix(in srgb,var(--ink,#14213D) 12%,transparent);border-radius:14px;box-shadow:0 18px 40px -18px rgba(10,20,30,.45);overflow:hidden;
+ animation:npfIn .22s cubic-bezier(.2,.8,.2,1) both}
+.np-float[hidden]{display:none!important}
+@keyframes npfIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.npf-h{display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--ink,#14213D) 10%,transparent)}
+.npf-tog{flex:1;display:flex;gap:8px;align-items:center;min-height:44px;padding:0 12px;background:none;border:0;font:500 15px/1 inherit;color:var(--ink);cursor:pointer;text-align:left}
+.npf-n{font-size:12px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--ink,#14213D) 8%,transparent)}.npf-n:empty{display:none}
+.npf-x{width:44px;height:44px;background:none;border:0;font-size:22px;color:var(--ink-2,#4A5568);cursor:pointer}
+.npf-b{overflow:auto;padding:10px;display:grid;gap:10px}
+.npf-i{display:grid;gap:6px;padding:0;background:none;border:0;cursor:zoom-in;text-align:left;color:var(--ink-2,#4A5568);font-size:13px}
+.npf-i img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink,#14213D) 10%,transparent)}
+.npf-i:focus-visible,.npf-tog:focus-visible,.npf-x:focus-visible{outline:2px solid var(--link,#1D4ED8);outline-offset:2px}
+.np-float.min .npf-b{display:none}.np-float.min{width:auto}
+@media (max-width:760px){.np-float{right:10px;left:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));width:min(300px,calc(100vw - 20px));max-height:46vh}
+ .npf-b{grid-auto-flow:column;grid-auto-columns:120px;overflow-x:auto;overflow-y:hidden}.npf-i img{aspect-ratio:3/4}}
+@media print{.np-float{display:none!important}}
+@media (prefers-reduced-motion:reduce){.np-float{animation:none}}
+/* while the photo tool is open on a wide screen the page makes room for it, so no plate sits under it */
+@media (min-width:761px){html.npf-on body main.main{padding-right:256px!important;transition:padding .22s cubic-bezier(.2,.8,.2,1)}
+ html.npf-on body .dock{right:264px!important;left:auto!important}}
+@media (max-width:760px){.np-float.min{width:auto;border-radius:99px}.np-float.min .npf-tog{min-height:44px}.np-float.min .npf-x{width:40px}}
+/* upcoming tests: attempt after the last completed test */
+html:not(#_) body .pd-lt .pd-att{display:block;font-size:12px;color:var(--ink-3,#667);margin-top:2px;line-height:1.3;white-space:normal}
+html:not(#_) body .tac-f span small{display:block;font-size:11px;font-weight:400;opacity:.8}
+/* open sticky section headers: grow with their note lines instead of letting them spill over the content */
+html:not(#_) body details.sec:not(.inner)[open]>summary:has(.pts,.dim){height:auto;min-height:var(--sum-h);padding-top:8px;padding-bottom:8px}

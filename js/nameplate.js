@@ -1,9 +1,9 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20270101.1030';
-import { esc, $, $$ } from './ui.js?v=20270101.1030';
-import { IC } from './icons.js?v=20270101.1030';
-import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20270101.1030';
+import { DB, isTF, unitName } from './data.js?v=20270101.1424';
+import { esc, $, $$ } from './ui.js?v=20270101.1424';
+import { IC } from './icons.js?v=20270101.1424';
+import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20270101.1424';
 export { metaOf };
 
 let NP = null;
@@ -11,10 +11,12 @@ export async function loadNameplates() {
   if (!NP) NP = await fetch(`data/nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({}));
   if (!CBN) CBN = await fetch(`data/cb_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
   if (!CTN) CTN = await fetch(`data/ct_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {}, types: {} }));
+  if (!ISO) ISO = await fetch(`data/iso_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
+  if (!MT) MT = await fetch(`data/maint.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
   if (!BF) BF = await fetch(`data/bushing_factory.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ items: {} }));
   return NP;
 }
-let CBN = null, BF = null, CTN = null;
+let CBN = null, BF = null, CTN = null, ISO = null, MT = null;
 /** CT nameplate data of a bay, or null. */
 export const ctInfo = (u) => CTN?.bays?.[u] || null;
 export const ctSerial = (u, ph) => CTN?.bays?.[u]?.serials?.[ph] || '';
@@ -68,6 +70,49 @@ export function cbPlate(B) {
     <div class="cbp-c"><span>CUSTOMER</span><b>${hv ? 'MAHARASHTRA STATE ELECTRICITY TRANSMISSION CO. LTD.,' : 'MAHARASHTRA STATE ELECTRICITY TRANSMISSION COMPANY LTD.'}</b></div>
     <div class="cbp-c"><span>${mgo ? 'LOA No.' : hv ? 'P.O.No.' : 'P.O No.'}</span><b>MSETCL/CO/C&amp;M/PRE-T/SSPRE-TENDER/05458 DATED 24.07.2019</b></div>
     <div class="cbp-f">GE T&amp;D INDIA LIMITED, PADAPPAI, CHENNAI</div></div>`;
+}
+// ------------------------------------------------------------------ 220 kV isolators (Tritech HDB)
+const PHO = { R: 0, Y: 1, B: 2 };
+/** Isolators of a bay (SAP serials), in A, B, C, L, then single-phase R/Y/B order. */
+export const isoList = (u) => [...(ISO?.bays?.[u] || (u === 'SPARE_ICT' ? ISO?.bays?.['200'] : null) || [])]
+  .sort((a, b) => ({ '89A': 0, '89B': 1, '89C': 2, '89L': 3 }[a.code] ?? 9) - ({ '89A': 0, '89B': 1, '89C': 2, '89L': 3 }[b.code] ?? 9) || (PHO[a.code.slice(-1)] ?? 0) - (PHO[b.code.slice(-1)] ?? 0) || a.code.localeCompare(b.code));
+export const isoBays = () => Object.keys(ISO?.bays || {});
+const isoName = (c) => c === '89L' ? '89L (old 89D)' : c;
+/** Exact recreation of the Tritech isolator plate; values not on record stay blank. */
+export function isoPlate(x) {
+  const P = ISO.plate, three = x.phases === '3', E = x.earth && three;
+  const v = (k) => three ? P[k] : '';
+  const full = [['CUSTOMER', three ? P.customer : ''], ['PROJECT', three ? P.project : ''], ['CLIENT', three ? P.client : ''], ['PO.NO.', three ? P.po : '']];
+  const pairs = [[['YEAR OF MFG.', x.year || ''], ['SL.NO.', x.serial]], [['TYPE', v('type')], ['FREQUENCY (Hz)', P.freq]], [['VOLTAGE (KV)', P.kv], ['STC KA/SEC', v('stc')]],
+    [['CURRENT (A)', v('current')], ['I.W.VOLTAGE', v('iwv')]], [['SUPPLY VOL(DC)', v('supply_dc')], ['P.F.W.V.(DRY)', v('pfwv')]], [['MOTOR VOLT (AC)', v('motor_ac')], ['DRIVE MAIN', v('drive_main')]],
+    [['NO. OF PHASE', x.phases], ['DRIVE EARTH', E ? 'MANUAL' : three ? '-' : '']], [['AUX.FOR MAINS', v('aux_main')], ['AUX.FOR EARTH', E ? '4NO+4NC' : three ? '-' : '']]];
+  const cell = ([k, val]) => `<span class="ik">${k}</span><span class="ib${val ? '' : ' nil'}">${esc(val)}</span>`;
+  return `<div class="np-plate isop"><div class="plate-screws"></div><i class="isc" aria-hidden="true"></i><div class="isop-in">
+    ${full.map(r => `<div class="ir">${cell(r)}</div>`).join('')}
+    <div class="ip">${pairs.map(([a, b]) => `<div class="ir h">${cell(a)}</div><div class="ir h">${cell(b)}</div>`).join('')}</div>
+    <div class="ir">${cell(['MANUFACTURER', P.maker])}</div></div></div>`;
+}
+/** Collapsed isolator nameplate section for a bay: list, recreated plates, photographs and uploads. */
+export function isoNameplateSection(u, { open = false } = {}) {
+  const L = isoList(u); if (!L.length) return '';
+  const ph = L.filter(x => x.photo), eb = L.filter(x => x.earth).length, one = L.filter(x => x.phases === '1').length;
+  const rows = L.map(x => `<tr><td><b>${esc(isoName(x.code))}</b></td><td>${esc(x.role)}</td><td>${esc(x.serial)}${x.plateSerial && x.plateSerial.replace(/-0+/, '-') !== x.serial ? `<span class="fr-flag" title="SAP gives ${esc(x.serial)}; the plate on site reads ${esc(x.plateSerial)}">plate reads ${esc(x.plateSerial)}</span>` : ''}</td><td>${x.phases === '1' ? 'Single' : 'Three'}</td><td>${x.earth ? 'Yes' : '—'}</td></tr>`).join('');
+  return `<details class="sec inner np-sec iso-np" data-np-key="ISO|${esc(u)}" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.tag} Isolator nameplates · ${L.length} isolators</span><span class="dim">Tritech 220 kV · SAP serials${eb ? ` · ${eb} with earth switch` : ''}${one ? ` · ${one} single-phase` : ''}</span><span class="caret">▾</span></summary>
+    <div class="sec-b"><table class="tbl iso-t"><thead><tr><th>Isolator</th><th>Duty</th><th>Serial no. (SAP)</th><th>Poles</th><th>Earth switch</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="iso-grid">${L.map(x => `<figure class="iso-card"><figcaption><b>${esc(isoName(x.code))}</b><span>${esc(x.role)}</span>${x.paint ? `<em>painted ${esc(x.paint)}</em>` : ''}</figcaption>${isoPlate(x)}</figure>`).join('')}</div>
+    <p class="note">${esc(ISO.note)} Serial numbers shown as in SAP; where a photographed plate differs it is flagged. 89L is the new name of the line isolator (89D in the old nomenclature).</p>
+    <div class="np-right iso-ph">${ph.length ? `<div class="np-ph-h">Photographs</div><div class="np-thumbs">${ph.map(x => `<button class="np-th" data-view="${esc(x.photo)}" data-title="Bay ${esc(u)} · ${esc(isoName(x.code))} isolator plate"><img src="${esc(x.photo)}" alt="Bay ${esc(u)} ${esc(x.code)} isolator plate" loading="lazy"><span>${esc(isoName(x.code))} · ${esc(x.plateSerial || x.serial)}</span></button>`).join('')}</div>` : ''}
+      ${UPLOAD_UI('bay')}</div></div></details>`;
+}
+/** Outage maintenance log of a bay: checklist and isolator operation checks, as transcribed from the field sheets. */
+export function maintSection(u) {
+  const L = MT?.bays?.[u]; if (!L?.length) return '';
+  const fd = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return L.slice().reverse().map((m, i) => `<details class="sec inner mt-log" ${i ? '' : ''}><summary><span class="sec-t">${IC.tag} Outage maintenance · ${fd(m.date)}</span><span class="dim">${esc(m.outage || '')} · ${m.checks.length} checks done${m.iso ? ` · ${m.iso.length} isolator operation checks` : ''}</span><span class="caret">▾</span></summary>
+    <div class="sec-b"><table class="tbl mt-t"><thead><tr><th>Check</th><th>Done</th></tr></thead><tbody>${m.checks.map(c => `<tr><td>${esc(c)}</td><td class="c">✓</td></tr>`).join('')}</tbody></table>
+    <p class="note">${esc(m.checksNote || '')}</p>
+    ${m.iso ? `<h3 class="mt-h">Isolators and earth switches · operation checks</h3><table class="tbl mt-t"><thead><tr><th>Isolator / earth switch</th><th>Serial no.</th>${m.isoCols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${m.iso.map(x => `<tr><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.sr)}</td>${m.isoCols.map(() => '<td class="c">✓</td>').join('')}</tr>`).join('')}</tbody></table><p class="note">${esc(m.isoNote || '')}</p>` : ''}
+    ${m.open ? `<p class="note">${esc(m.open)}</p>` : ''}</div></details>`).join('');
 }
 /** Collapsed CB nameplate section (bay page, element page, add-results): recreated plate, the site photograph and uploads. */
 export function cbNameplateSection(u, { open = false } = {}) {
@@ -219,9 +264,33 @@ export function nameplateSection(u, ph, { open = false } = {}) {
         <div class="np-thumbs">${photos.map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>
         ${UPLOAD_UI(ph ? 'unit' : 'equipment')}</div></div></details>`;
 }
+// ---- floating photo tool: the recreated plate stays in front; the site photographs of the open section float at the side of the window
+let FLOAT = null, FSEC = null, FOBS = null;
+function floatPanel() {
+  if (FLOAT && document.body.contains(FLOAT)) return FLOAT;
+  FLOAT = document.createElement('aside'); FLOAT.className = 'np-float'; FLOAT.hidden = true; FLOAT.setAttribute('aria-label', 'Original nameplate photographs');
+  FLOAT.innerHTML = `<div class="npf-h"><button class="npf-tog" aria-expanded="true"><span class="npf-t">Original photo</span><span class="npf-n"></span></button><button class="npf-x" aria-label="Close">×</button></div><div class="npf-b"></div>`;
+  document.body.appendChild(FLOAT);
+  FLOAT.querySelector('.npf-x').onclick = () => { FLOAT.hidden = true; if (FSEC) FSEC.dataset.npfOff = '1'; npfSync(); };
+  FLOAT.querySelector('.npf-tog').onclick = (e) => { const c = FLOAT.classList.toggle('min'); e.currentTarget.setAttribute('aria-expanded', String(!c)); npfSync(); };
+  FLOAT.addEventListener('click', (e) => { const v = e.target.closest('[data-view]'); if (v) openViewer(v.dataset.view, v.dataset.title); });
+  FOBS = new IntersectionObserver((en) => { for (const x of en) if (x.target === FSEC) { FLOAT.hidden = !x.isIntersecting || !!FSEC.dataset.npfOff; npfSync(); } }, { rootMargin: '-80px 0px -25% 0px' });
+  window.addEventListener('hashchange', () => { FLOAT.hidden = true; FSEC = null; FOBS.disconnect(); npfSync(); });
+  return FLOAT;
+}
+const npfSync = () => document.documentElement.classList.toggle('npf-on', !!FLOAT && !FLOAT.hidden && !FLOAT.classList.contains('min'));
+function floatFor(sec) {
+  const ph = [...sec.querySelectorAll('.np-thumbs:not([data-up-list]) .np-th[data-view]')]; if (!ph.length) return;
+  const F = floatPanel(); FOBS.disconnect(); FSEC = sec; delete sec.dataset.npfOff;
+  F.querySelector('.npf-n').textContent = ph.length > 1 ? `${ph.length}` : '';
+  F.querySelector('.npf-b').innerHTML = ph.map(b => `<button class="npf-i" data-view="${esc(b.dataset.view)}" data-title="${esc(b.dataset.title || '')}"><img src="${esc(b.querySelector('img')?.getAttribute('src') || b.dataset.view)}" alt="${esc(b.dataset.title || '')}" loading="lazy"><span>${esc(b.querySelector('span')?.textContent || b.dataset.title || '')}</span></button>`).join('');
+  F.classList.toggle('min', innerWidth <= 760); F.querySelector('.npf-tog').setAttribute('aria-expanded', String(innerWidth > 760));
+  F.hidden = false; FOBS.observe(sec); npfSync();
+}
 export function wireNameplates(root) {
   $$('.np-sec[data-np-key]', root).forEach(sec => {
     const key = sec.dataset.npKey;
+    if (sec.querySelector('.np-thumbs:not([data-up-list]) .np-th[data-view]')) { sec.classList.add('np-floated'); sec.addEventListener('toggle', () => { if (sec.open) floatFor(sec); else if (FSEC === sec && FLOAT) { FLOAT.hidden = true; FOBS.disconnect(); FSEC = null; npfSync(); } }); if (sec.open) floatFor(sec); }
     $$('[data-np]', sec).forEach(b => b.onclick = () => { $$('[data-np]', sec).forEach(x => x.classList.toggle('on', x === b)); $$('[data-npp]', sec).forEach(p => p.hidden = p.dataset.npp !== b.dataset.np); });
     const draw = async () => { const box = sec.querySelector('[data-up-list]'); if (!box) return;
       let L = await listUploads(key).catch(() => []); const R = filesOf(key), have = new Set(R.map(f => f.id)), lids = new Set(R.map(f => f.lid));

@@ -100,7 +100,7 @@ function phaseRows(root) {
 // nameplates keep their desktop proportions; on a narrow screen the whole plate is scaled down (pinch to read)
 const PLATE_W = 720;
 function plates(root) {
-  root.querySelectorAll('.np-plate').forEach(pl => {
+  root.querySelectorAll('.np-plate:not(.isop)').forEach(pl => {   // isolator plates reflow on their own (container query)
     const box = pl.parentElement; if (!box) return;
     pl.style.zoom = '';
     const w = box.clientWidth;
