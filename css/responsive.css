@@ -6,7 +6,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 img,svg,canvas,video{max-width:100%}
 
 @media (max-width:1024px){
-  html:not(#_) body{overflow-x:hidden}
+  html:not(#_) body{overflow-x:clip}
   /* header: brand, then icons; main sections move to a tab bar at the bottom */
   html:not(#_) body .top.topnav{gap:6px!important;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))!important;min-height:56px}
   html:not(#_) body .top.topnav .crumbs{display:none!important}
