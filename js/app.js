@@ -1,38 +1,38 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20270101.1638';
-import { startLive, onLive, isAdminUser } from './live.js?v=20270101.1638';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20270101.1638';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20270101.1638';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20270101.1638';
-import { IC, LOGO } from './icons.js?v=20270101.1638';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20270101.1638';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20270101.1638';
-import { flowDiagram } from './flow.js?v=20270101.1638';
-import { art, skyline } from './art.js?v=20270101.1638';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20270101.1638';
-import { testHeader } from './testviz.js?v=20270101.1638';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20270101.1638';
-import { cbNameplateSection, ctNameplateSection, isoNameplateSection, maintSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20270101.1638';
-import { explorePage } from './explore.js?v=20270101.1638';
-import { loadExtra, extraUnits } from './extra.js?v=20270101.1638';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20270101.1638';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20270101.1638';
-import { loadSap, sapSection } from './sap.js?v=20270101.1638';
-import { loadBushings, libraryPage } from './library.js?v=20270101.1638';
-import { casePage } from './casefile.js?v=20270101.1638';
-import { otherPage } from './othertests.js?v=20270101.1638';
-import { worksPage } from './works.js?v=20270101.1638';
-import { bayArt } from './bayart.js?v=20270101.1638';
-import { puCards, puPage, bayPhaseCards } from './pu.js?v=20270101.1638';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20270101.1638';
-import { downloadsPage } from './downloads.js?v=20270101.1638';
-import { initMotion, pageMotion } from './motion.js?v=20270101.1638';
-import { overdueEls, progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20270101.1638';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20270101.1638';
-import { refresh } from './data.js?v=20270101.1638';
-import { initScenes } from './scenes.js?v=20270101.1638';
-import { initDock } from './dock.js?v=20270101.1638';
-import { initPickers } from './picker.js?v=20270101.1638';
-import { polish, watch as watchPolish } from './polish.js?v=20270101.1638';
+import { entryPage, mountLiveChip } from './entry.js?v=20270101.1717';
+import { startLive, onLive, isAdminUser } from './live.js?v=20270101.1717';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20270101.1717';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20270101.1717';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20270101.1717';
+import { IC, LOGO } from './icons.js?v=20270101.1717';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20270101.1717';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20270101.1717';
+import { flowDiagram } from './flow.js?v=20270101.1717';
+import { art, skyline } from './art.js?v=20270101.1717';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20270101.1717';
+import { testHeader } from './testviz.js?v=20270101.1717';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20270101.1717';
+import { cbNameplateSection, ctNameplateSection, isoNameplateSection, maintSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20270101.1717';
+import { explorePage } from './explore.js?v=20270101.1717';
+import { loadExtra, extraUnits } from './extra.js?v=20270101.1717';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20270101.1717';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20270101.1717';
+import { loadSap, sapSection } from './sap.js?v=20270101.1717';
+import { loadBushings, libraryPage } from './library.js?v=20270101.1717';
+import { casePage } from './casefile.js?v=20270101.1717';
+import { otherPage } from './othertests.js?v=20270101.1717';
+import { worksPage } from './works.js?v=20270101.1717';
+import { bayArt } from './bayart.js?v=20270101.1717';
+import { puCards, puPage, bayPhaseCards } from './pu.js?v=20270101.1717';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20270101.1717';
+import { downloadsPage } from './downloads.js?v=20270101.1717';
+import { initMotion, pageMotion } from './motion.js?v=20270101.1717';
+import { tsLevel, overdueEls, progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20270101.1717';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20270101.1717';
+import { refresh } from './data.js?v=20270101.1717';
+import { initScenes } from './scenes.js?v=20270101.1717';
+import { initDock } from './dock.js?v=20270101.1717';
+import { initPickers } from './picker.js?v=20270101.1717';
+import { polish, watch as watchPolish } from './polish.js?v=20270101.1717';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -620,7 +620,7 @@ function a11yMenu() {
   let w = $('#a11y');
   if (!w) {
     w = document.createElement('div'); w.id = 'a11y'; w.className = 'a11y';
-    w.innerHTML = `<div class="a11y-panel" role="dialog" aria-label="Accessibility and view"></div><button class="a11y-fab" aria-expanded="false" title="Accessibility & view · drag to move · double-click to return to the corner">${IC.norms}<span>Accessibility</span></button>`;
+    w.innerHTML = `<div class="a11y-panel" role="dialog" aria-label="Accessibility and view"><div class="a11y-dyn"></div><section class="a11y-tools" hidden><h4 class="a11y-st">Page tools<small>print, download, share and norms for this page</small></h4><div class="a11y-tb"></div></section></div><button class="a11y-fab" aria-expanded="false" title="Accessibility & view · drag to move · double-click to return to the corner">${IC.norms}<span>Accessibility</span></button>`;
     document.body.appendChild(w);
     const fab = w.querySelector('.a11y-fab'), panel = w.querySelector('.a11y-panel');
     // position: anchored to the bottom-right by default; a dragged position is kept as a share of the screen
@@ -660,14 +660,15 @@ function a11yMenu() {
       if (act === 'ranking') { if (!isAdmin()) return; setViewPref('ranking', !viewPref('ranking')); drawA11y(); route({ keepScroll: true }); return; }
       if (act === 'history') { if (!isAdmin()) return; setViewPref('history', !viewPref('history')); }
       if (act === 'show5') { if (!isAdmin()) return; setViewPref('show5', !viewPref('show5')); applyView(); drawA11y(); route({ keepScroll: true }); return; }
-      if (act.startsWith('ts')) setViewPref('text', +act.slice(2));
+      if (act.startsWith('ts')) setViewPref('tsz', +act.slice(2));
+      if (act.startsWith('mo-')) { window.__thSet?.('motion', act.slice(3)); drawA11y(); return; }
       applyView(); drawA11y(); stickHeads();
     });
   }
   w.classList.remove('open'); applyView();
 }
 function drawA11y() {
-  const p = $('#a11y .a11y-panel'); if (!p) return; const adm = isAdmin();
+  const p = $('#a11y .a11y-dyn'); if (!p) return; const adm = isAdmin();
   const sw = (on) => `<i class="sw ${on ? 'on' : ''}"></i>`;
   p.innerHTML = `<div class="a11y-h"><b>Accessibility & view</b><span class="dim">tap outside to close</span></div>
     <button class="a11y-i" data-a="norms">${IC.standards}<span><b>Norms & standards</b><small>${A11Y_T ? 'circular clause + industry practice for this test' : 'MSETCL circular and industry standards'}</small></span></button>
@@ -679,7 +680,8 @@ function drawA11y() {
     <button class="a11y-i" data-a="ranking">${IC.standards}<span><b>Fleet ranking</b><small>show the Fleet ranking section on test pages</small></span>${sw(viewPref('ranking'))}</button>
     <button class="a11y-i" data-a="history">${IC.schedule}<span><b>Latest results: full comparison</b><small>off = Latest test results show only the latest test row; previous, first and change rows are hidden</small></span>${sw(viewPref('history'))}</button>
     <button class="a11y-i" data-a="mpin">${IC.settings || IC.equipment}<span><b>Substation master PIN</b><small>${hasMasterPin() ? 'set · click to change' : 'not set · click to set'} — the master can see and switch the health index</small></span></button>` : ''}
-    <div class="a11y-i ts"><span class="ts-a">A</span><span><b>Text size</b><small>larger text for easier reading</small></span><span class="seg">${['A', 'A+', 'A++'].map((l, i) => `<button data-a="ts${i}" class="${viewPref('text') === i ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
+    <div class="a11y-i ts"><span class="ts-a">A</span><span><b>Text size</b><small>smaller or larger text; layout adjusts</small></span><span class="seg">${[[-2, 'A−−'], [-1, 'A−'], [0, 'A'], [1, 'A+'], [2, 'A++']].map(([v, l]) => `<button data-a="ts${v}" aria-label="Text size ${l}" class="${tsLevel() === v ? 'on' : ''}">${l}</button>`).join('')}</span></div>
+    <div class="a11y-i ts"><span class="ts-a">${IC.trend}</span><span><b>Animations</b><small>On runs them on every device, even when the phone asks for less motion</small></span><span class="seg">${[['on', 'On'], ['calm', 'Calm'], ['none', 'Off']].map(([v, l]) => `<button data-a="mo-${v}" class="${(document.documentElement.dataset.thMotion === 'auto' ? 'on' : document.documentElement.dataset.thMotion) === v ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
 }
 
 // Frozen table headers: a table's header row slides down under the frozen section / bay headings while
@@ -977,7 +979,8 @@ function adminBar() {
     run(); SCHED = schedule();
     bindRise((u) => findings().some(f => f.t === 'bushing' && f.unit === u && /rising/i.test(f.title)));
     afterLoad();
-    window.addEventListener('hashchange', () => route()); initPickers(); initDock(); initRowSelect(); initScenes();
+    window.addEventListener('hashchange', () => { const m = document.documentElement.dataset.thMotion;   // page change: a short cross-fade where the browser supports it
+      if (document.startViewTransition && m !== 'none' && !document.querySelector('.modal-bg')) document.startViewTransition(() => route()); else route(); }); initPickers(); initDock(); initRowSelect(); initScenes();
     route();
     // live link to the Google Sheet: results typed in the sheet, or added here, show at once
     mountLiveChip();
