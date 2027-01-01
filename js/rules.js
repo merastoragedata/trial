@@ -1,6 +1,6 @@
 // Engineering rule engine. Every finding records its basis (MSETCL circular Sr./clause
 // or an industry reference) so the reasoning stays auditable.
-import { DB, recs, groupBy, years, kvOf, unitName, addMonths, TESTS, fmt, isTF, done, toDate, codOf, population, ELEM } from './data.js?v=20270101.1243';
+import { DB, recs, groupBy, years, kvOf, unitName, addMonths, TESTS, fmt, isTF, done, toDate, codOf, population, ELEM } from './data.js?v=20270101.1419';
 
 export const SEV = { critical: 4, alert: 3, watch: 2, info: 1, ok: 0, none: -1 };
 export const SEV_LABEL = { critical: 'Priority action', alert: 'Planned action', watch: 'Monitor', info: 'Info', ok: 'Healthy', none: 'No data' };
@@ -127,7 +127,7 @@ function crm() {
         action: 'Clarify basis with S.E. PAC. Adopt IEC 62271-1: ≤ 1.2 × manufacturer\'s value per pole, measured at ≥ 50 A DC (Karjat uses ~100 A ✓).', basis: 'MSETCL Sr 24 vs IEC 62271-1' });
     } else over.forEach(r => add({ t: 'cb_crm', unit: r.unit, ph: r.ph, date: r.date, sev: 'alert', recIds: [r.id], where: label(r), title: `CRM ${fmt(r.v.R, 1)} µΩ > ${lim} µΩ`, detail: '', action: 'Inspect / clean main contacts; re-measure.', basis: 'MSETCL Sr 24' }));
   }
-  all.filter(r => r.v.R == null).forEach(r => add({ t: 'cb_crm', unit: r.unit, ph: r.ph, date: r.date, sev: 'info', recIds: [r.id], where: label(r), title: 'Test logged without a value', detail: `Remark: "${r.rem}".`, action: 'Enter the measured µΩ value in the source sheet.', basis: 'Data quality' }));
+  all.filter(r => r.v.R == null && !all.some(x => x.unit === r.unit && x.ph === r.ph && x.v.R != null && x.date > r.date)).forEach(r => add({ t: 'cb_crm', unit: r.unit, ph: r.ph, date: r.date, sev: 'info', recIds: [r.id], where: label(r), title: 'Test logged without a value', detail: `Remark: "${r.rem}".`, action: 'Enter the measured µΩ value in the source sheet.', basis: 'Data quality' }));
 }
 
 function timing() {

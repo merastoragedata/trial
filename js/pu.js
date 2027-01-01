@@ -1,16 +1,16 @@
 // ICT phase units (R / Y / B single-phase 167 MVA units): big cards on the ICT page and a dedicated
 // phase-unit page bringing bushing, winding and DGA results of one unit together.
-import { DB, TESTS, fmt, fmtDate, unitName, isTF, testsForUnit, abbr } from './data.js?v=20270101.1243';
-import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20270101.1243';
-import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt, resetCard, RANKP } from './results.js?v=20270101.1243';
-import { precommSection } from './precomm.js?v=20270101.1243';
-import { extraSection } from './extra.js?v=20270101.1243';
-import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1243';
-import { shareButtons, wireShare } from './report.js?v=20270101.1243';
-import { art } from './art.js?v=20270101.1243';
-import { esc, $, pill } from './ui.js?v=20270101.1243';
-import { sapSection } from './sap.js?v=20270101.1243';
-import { IC } from './icons.js?v=20270101.1243';
+import { DB, TESTS, fmt, fmtDate, unitName, isTF, testsForUnit, abbr } from './data.js?v=20270101.1419';
+import { elemDue, lastRowDate, statusOf, oltcHeld } from './rules.js?v=20270101.1419';
+import { model, fullName, elemHealth, elHref, dueTxt, cellSev, findingsSection, heldTxt, resetCard, RANKP } from './results.js?v=20270101.1419';
+import { precommSection } from './precomm.js?v=20270101.1419';
+import { extraSection } from './extra.js?v=20270101.1419';
+import { bushingSrChip, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1419';
+import { shareButtons, wireShare } from './report.js?v=20270101.1419';
+import { art } from './art.js?v=20270101.1419';
+import { esc, $, pill } from './ui.js?v=20270101.1419';
+import { sapSection } from './sap.js?v=20270101.1419';
+import { IC } from './icons.js?v=20270101.1419';
 
 const TESTS3 = [['bushing', 'Bushings', 'tand20', 'Corr. tan δ', '%', 3], ['winding', 'Winding insulation', 'tand20', 'Corr. tan δ', '%', 3], ['dga', 'Main tank & OLTC (DGA)', 'TDCG', 'TDCG', 'ppm', 0]];
 const PHC = { R: '#c4161c', Y: '#b78a00', B: '#1a5fc2' };
