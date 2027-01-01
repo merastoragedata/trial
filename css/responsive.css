@@ -1605,3 +1605,21 @@ html:not(#_):not(#__) body table.bm-t :is(thead th,tbody th):first-child{text-al
  table.bm-t td.bm-v b{font-size:19px;white-space:nowrap}table.bm-t td.bm-v i{display:block;margin:2px 0 0}
  table.bm-t td.bm-v .bm-s{font-size:10.5px;white-space:normal}
 }
+
+/* ---- All tests page: one card per test in the glance-band style (ring = FY target) */
+.tacs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:14px}
+html:not(#_) body a.tac{display:flex;flex-direction:column;padding:0;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
+html:not(#_) body a.tac:hover{transform:translateY(-2px)}a.tac:focus-visible{outline:2px solid var(--link,#1D4ED8);outline-offset:2px}
+.tac-h{display:flex;gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line,rgba(20,33,61,.1))}
+.tac-pic{width:64px;height:64px;flex:none;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ink,#14213D) 5%,var(--panel,#fff))}.tac-pic :is(svg,img){width:100%;height:100%;object-fit:cover;display:block}
+.tac-eye{display:block;font-size:13px;color:var(--ink-3,#7A8699)}.tac-h h3{margin:2px 0 0;font-size:19px;font-weight:500;color:var(--ink)}
+.tac-b{display:flex;align-items:center;gap:18px;padding:18px}
+.tac .ring{--p:0;width:112px;height:112px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--ink,#14213D) calc(var(--p)*1%),color-mix(in srgb,var(--ink,#14213D) 12%,transparent) 0)}
+html:not(#_):not(#__) body .tac .ring i{display:flex!important;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;background:var(--panel,#fff)!important;font-style:normal;font-size:32px;font-weight:500;line-height:1;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+html:not(#_):not(#__) body .tac .ring i sup{font-size:14px;line-height:0;vertical-align:super}
+.tac-f{display:grid;gap:8px;flex:1;min-width:0}.tac-f>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px dashed var(--line,rgba(20,33,61,.1));padding-bottom:6px}.tac-f>div:last-child{border:0;padding:0}
+.tac-f span{font-size:14px;color:var(--ink-2,#4A5568)}.tac-f b{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}.tac-f b em{font-size:14px;font-style:normal;color:var(--ink-3,#7A8699)}.tac-f b.bad{color:var(--bad,#C0392B)}
+.tac-n{margin-top:auto;display:flex;justify-content:space-between;padding:12px 18px;font-size:14px;color:var(--ink-2,#4A5568);border-top:1px solid var(--line,rgba(20,33,61,.1))}
+@media (prefers-reduced-motion:no-preference){.tac .ring{animation:tgaIn .9s cubic-bezier(.2,.8,.2,1) both}}
+@media (prefers-reduced-motion:reduce){html:not(#_) body a.tac{transition:none}html:not(#_) body a.tac:hover{transform:none}}
+@media (max-width:420px){.tacs{grid-template-columns:1fr}.tac .ring{width:96px;height:96px}html:not(#_):not(#__) body .tac .ring i{width:76px;height:76px;font-size:27px}}
