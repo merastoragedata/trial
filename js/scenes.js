@@ -1,7 +1,7 @@
 // Animated top scenes (Theme menu → "Top scene"). Original flat illustrations drawn as SVG;
 // soft colours so the page stays readable. SMIL animation is paused when the device asks for
 // reduced motion or the tab is hidden.
-import { PLACES, scene as placeSVG } from './places.js?v=20270101.0652';
+import { PLACES, scene as placeSVG } from './places.js?v=20270101.0656';
 const W = 1600, H = 300, G = 250;   // canvas and ground line
 const R = (a, b) => a + Math.random() * (b - a);
 
@@ -172,11 +172,22 @@ const svg = (k) => PLACES[k] ? placeSVG(k, evening()) : evening() ? placeSVG(NEA
 let band, layers, cur = -1, timer, mode;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.thMotion !== 'on' || document.documentElement.dataset.thMotion === 'none';
 function playState() { band?.classList.toggle('still', still()); band?.classList.toggle('paused', document.hidden); band?.querySelectorAll('svg').forEach(s => { try { (still() || document.hidden) ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) { /* old browser */ } }); }
+// the page takes its colours from the scene playing: sky at the top fading into the page, ground colour as a quiet accent,
+// text ink chosen for contrast on that ground
+const rgb = (c) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = '#000'; x.fillStyle = c; const h = x.fillStyle; if (h[0] === '#') return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const m = h.match(/[\d.]+/g) || [0, 0, 0]; return m.slice(0, 3).map(Number); };
+const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+function tint(top, bot, layer) {
+  const R = document.documentElement, fills = [...layer.querySelectorAll('rect[fill], path[fill]')].map(e => e.getAttribute('fill')).filter(f => f && f[0] === '#');
+  const ground = fills.at(-1) || bot;
+  R.style.setProperty('--sc-top', top); R.style.setProperty('--sc-bot', bot); R.style.setProperty('--sc-ground', ground);
+  R.style.setProperty('--sc-ink', lum(rgb(bot)) > .35 ? '#14213D' : '#F4F7FB');
+  R.style.setProperty('--sc-gink', lum(rgb(ground)) > .35 ? '#14213D' : '#F4F7FB');
+}
 function show(k) {
   const next = layers[(cur + 1) % 2]; cur = (cur + 1) % 2;
   next.innerHTML = svg(k); next.dataset.scene = k;
   { const p = PLACES[PLACES[k] ? k : evening() ? NEAR[k] : '']; band.querySelector('.scene-n').innerHTML = p ? `<b>${p[0]}</b><i> · ${p[1]}</i>` : `<b>${SCENES[k]}</b>`; }
-  { const st = [...next.querySelectorAll('linearGradient')[0]?.querySelectorAll('stop') || []].map(x => x.getAttribute('stop-color')); if (st.length) band.style.setProperty('--sky', `linear-gradient(${st[0]}, ${st.at(-1)})`); }
+  { const st = [...next.querySelectorAll('linearGradient')[0]?.querySelectorAll('stop') || []].map(x => x.getAttribute('stop-color')); if (st.length) { band.style.setProperty('--sky', `linear-gradient(${st[0]}, ${st.at(-1)})`); tint(st[0], st.at(-1), next); } }
   requestAnimationFrame(() => { layers.forEach(l => l.classList.toggle('on', l === next)); });
   playState();
 }
@@ -195,7 +206,7 @@ export function initScenes() {
   const main = document.querySelector('main.main'); if (!main || band) return;
   band = document.createElement('div'); band.className = 'scene-band'; band.setAttribute('aria-hidden', 'true');
   band.innerHTML = '<div class="scene-l"></div><div class="scene-l"></div><span class="scene-n"></span>';
-  document.body.insertBefore(band, document.body.firstChild); layers = [...band.querySelectorAll('.scene-l')];   // a strip above the page's content
+  const view = main.querySelector(':scope > .view, :scope > #view'); main.insertBefore(band, view || main.firstChild);  /* full-width banner above the page, at the landscape's own proportions */ layers = [...band.querySelectorAll('.scene-l')];   // a strip above the page's content
   apply();
   new MutationObserver(() => { apply(); playState(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-th-scene', 'data-th-motion', 'data-theme'] });
   document.addEventListener('visibilitychange', playState);
