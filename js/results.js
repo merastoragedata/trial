@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1451';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1451';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1451';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1451';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1451';
-import { art } from './art.js?v=20270101.1451';
-import { oltcBar, wireOltc } from './pages.js?v=20270101.1451';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1451';
-import { dgaAnalysis } from './dga.js?v=20270101.1451';
-import { shareButtons, wireShare } from './report.js?v=20270101.1451';
-import { sapSection, sapChip } from './sap.js?v=20270101.1451';
-import { IC } from './icons.js?v=20270101.1451';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1451';
-import { literature, wireLiterature } from './litbook.js?v=20270101.1451';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1451';
-import { WORKS } from './works.js?v=20270101.1451';
-import { resetOf } from './resets.js?v=20270101.1451';
+import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1547';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1547';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1547';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1547';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1547';
+import { art } from './art.js?v=20270101.1547';
+import { oltcBar, wireOltc } from './pages.js?v=20270101.1547';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1547';
+import { dgaAnalysis } from './dga.js?v=20270101.1547';
+import { shareButtons, wireShare } from './report.js?v=20270101.1547';
+import { sapSection, sapChip } from './sap.js?v=20270101.1547';
+import { IC } from './icons.js?v=20270101.1547';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1547';
+import { literature, wireLiterature } from './litbook.js?v=20270101.1547';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1547';
+import { WORKS } from './works.js?v=20270101.1547';
+import { resetOf } from './resets.js?v=20270101.1547';
 
 /** Overdue elements of a test (bushings, CTs, CB poles…), by the same rule as the Upcoming tests page:
  *  due = latest row date of the element + interval; OLTC compartments carry no date. */

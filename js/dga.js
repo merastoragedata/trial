@@ -1,13 +1,13 @@
 // DGA analysis report for one tank (an ICT phase unit's main tank, the spare ICT or the reactor):
 // every recognised interpretation method applied to the samples on record, oil quality, paper
 // condition, top/bottom and OLTC cross-checks, and correlation with the same unit's electrical tests.
-import { DB, recs, fmt, fmtDate, toDate, done, unitName, codOf } from './data.js?v=20270101.1451';
-import { duval1, oltcCorrelation, LIM } from './rules.js?v=20270101.1451';
-import { duvalSVG, esc, chem } from './ui.js?v=20270101.1451';
-import { IC } from './icons.js?v=20270101.1451';
-import { svgChart } from './results.js?v=20270101.1451';
-import { WORKS } from './works.js?v=20270101.1451';
-import { resetOf } from './resets.js?v=20270101.1451';
+import { DB, recs, fmt, fmtDate, toDate, done, unitName, codOf } from './data.js?v=20270101.1547';
+import { duval1, oltcCorrelation, LIM } from './rules.js?v=20270101.1547';
+import { duvalSVG, esc, chem } from './ui.js?v=20270101.1547';
+import { IC } from './icons.js?v=20270101.1547';
+import { svgChart } from './results.js?v=20270101.1547';
+import { WORKS } from './works.js?v=20270101.1547';
+import { resetOf } from './resets.js?v=20270101.1547';
 
 const GASES = ['H2', 'CH4', 'C2H6', 'C2H4', 'C2H2', 'CO', 'CO2'];
 const GN = { H2: 'hydrogen', CH4: 'methane', C2H6: 'ethane', C2H4: 'ethylene', C2H2: 'acetylene', CO: 'carbon monoxide', CO2: 'carbon dioxide' };

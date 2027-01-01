@@ -1,7 +1,7 @@
 // Animated top scenes (Theme menu → "Top scene"). Original flat illustrations drawn as SVG;
 // soft colours so the page stays readable. SMIL animation is paused when the device asks for
 // reduced motion or the tab is hidden.
-import { PLACES, scene as placeSVG } from './places.js?v=20270101.1451';
+import { PLACES, scene as placeSVG } from './places.js?v=20270101.1547';
 const W = 1600, H = 300, G = 250;   // canvas and ground line
 const R = (a, b) => a + Math.random() * (b - a);
 
