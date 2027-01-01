@@ -1724,7 +1724,6 @@ html:not(#_) body .np-plate.isop{padding:clamp(10px,2.6cqi,18px) clamp(16px,6.5c
 html:not(#_) body .pd-lt .pd-att{display:block;font-size:12px;color:var(--ink-3,#667);margin-top:2px;line-height:1.3;white-space:normal}
 html:not(#_) body .tac-f span small{display:block;font-size:11px;font-weight:400;opacity:.8}
 /* open sticky section headers: grow with their note lines instead of letting them spill over the content */
-html:not(#_) body details.sec:not(.inner)[open]>summary:has(.pts,.dim){height:auto;min-height:var(--sum-h);padding-top:8px;padding-bottom:8px}
 html:root [data-adm][hidden]{display:none!important} /* Other pages: admin accounts only */
 /* accessibility menu: scrolls when tall; page tools section inside it */
 html:not(#_) body .a11y-panel{max-height:calc(100dvh - 130px);overflow:auto;overscroll-behavior:contain}
@@ -1749,16 +1748,13 @@ html[data-ts="-1"] .main{zoom:.93}
 @keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
 html[data-th-motion="none"]::view-transition-old(root),html[data-th-motion="none"]::view-transition-new(root){animation:none}
 /* sections: content opens with a short fade and rise, caret turns */
-html:not([data-th-motion="none"]):not(#_) body details[open]>:not(summary){animation:trOpen var(--tr-m) var(--tr-e) both}
-html:not([data-th-motion="none"]):not(#_) body details>summary .caret{transition:transform var(--tr-m) var(--tr-e)}
-html:not([data-th-motion="none"]):not(#_) body details[open]>summary .caret{transform:rotate(180deg)}
 /* menus, panels, pop-ups */
 html:not([data-th-motion="none"]):not(#_) body .a11y.open .a11y-panel,html:not([data-th-motion="none"]):not(#_) body .th-panel:not([hidden]),html:not([data-th-motion="none"]):not(#_) body .tn-menu:not([hidden]),html:not([data-th-motion="none"]):not(#_) body .pk-pop,html:not([data-th-motion="none"]):not(#_) body .drawer{animation:trPop var(--tr-m) var(--tr-e) both;transform-origin:bottom right}
 html:not([data-th-motion="none"]):not(#_) body .modal-bg{animation:trFade var(--tr-f) ease-out both}
 html:not([data-th-motion="none"]):not(#_) body .modal-bg>*{animation:trPop var(--tr-m) var(--tr-e) both}
 html:not([data-th-motion="none"]):not(#_) body .a11y-tools:not([hidden]){animation:trOpen var(--tr-m) var(--tr-e) both}
 /* every control: colour, border, shadow and a small press */
-html:not([data-th-motion="none"]):not(#_) body :is(a,button,.btn,summary,.pd-sg,.seg button,.a11y-i,.pd-r,.tac,.pd-tile,.kpi,.hl,.np-th,.bay-rank a,tr){transition:color var(--tr-f) ease,background-color var(--tr-f) ease,border-color var(--tr-f) ease,box-shadow var(--tr-m) var(--tr-e),opacity var(--tr-f) ease,transform var(--tr-f) var(--tr-e)}
+html:not([data-th-motion="none"]):not(#_) body :is(a,button,.btn,.pd-sg,.seg button,.a11y-i,.pd-r,.tac,.pd-tile,.kpi,.hl,.np-th,.bay-rank a,tr){transition:color var(--tr-f) ease,background-color var(--tr-f) ease,border-color var(--tr-f) ease,box-shadow var(--tr-m) var(--tr-e),opacity var(--tr-f) ease,transform var(--tr-f) var(--tr-e)}
 html:not([data-th-motion="none"]):not(#_) body :is(button,.btn,.pd-sg,.seg button,.a11y-i,.tac,.pd-tile,.kpi,.dock-s a):active{transform:scale(.97)}
 html:not([data-th-motion="none"]):not(#_) body :is(.tac,.pd-tile,.kpi,.hl):hover{transform:translateY(-2px)}
 /* switches and progress fill slide rather than jump */
