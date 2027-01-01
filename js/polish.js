@@ -146,10 +146,22 @@ function kvTint(root) {
   const vw = document.getElementById('view'); if (vw) { if (kv) vw.dataset.kv = kv; else delete vw.dataset.kv; }
 }
 
+// Status columns (Healthy / Monitor / action): marked so they stay hidden unless the admin switches status labels on
+function sevCols(root) {
+  root.querySelectorAll('table:not([data-sevc])').forEach(t => {
+    t.dataset.sevc = '1';
+    const hr = t.tHead?.rows; if (!hr?.length) return;
+    const row = hr[hr.length - 1]; let x = 0; const idx = [];
+    for (const c of row.cells) { if (/^\s*(status|health status|verdict)\s*$/i.test(c.textContent)) { idx.push(x); c.classList.add('sev-col'); } x += c.colSpan || 1; }
+    if (!idx.length) return;
+    for (const b of t.tBodies) for (const r of b.rows) { let k = 0; for (const c of r.cells) { if (idx.includes(k) && (c.colSpan || 1) === 1) c.classList.add('sev-col'); k += c.colSpan || 1; } }
+  });
+}
+
 export function polish(root = document.getElementById('view') || document.body) {
   wireOnce();
   root.querySelectorAll('.lim-tg:not([data-more0])').forEach(b => b.dataset.more0 = b.textContent);
-  points(root); headPoints(root); phaseRows(root); limitCols(root); plates(root); kvTint(root);
+  points(root); headPoints(root); phaseRows(root); sevCols(root); limitCols(root); plates(root); kvTint(root);
 }
 
 export function watch(root) {

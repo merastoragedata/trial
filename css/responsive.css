@@ -1538,3 +1538,18 @@ html:root body main.main>.scene-band .scene-l{inset:0;height:100%}
 html[data-theme="dark"].has-scene{background:linear-gradient(var(--bg) 45%,color-mix(in srgb,#F0875A 14%,var(--bg))) fixed var(--bg)}
 html[data-theme="dark"]:is([data-th-toggle="glow"],[data-th-toggle="dot"]):not(#_):not(#_):not(#_) body .seg.seg>:is(button,a).on{background:var(--panel-2)!important;color:var(--ink)!important}
 html[data-theme="dark"]:not(#_):not(#_) body .hero-home .eyebrow b{color:#fff!important}
+
+/* ---- Status labels: hidden unless the admin switches them on (Accessibility & view → Status labels) */
+html:not(.sev-on) :is(.pill.s-ok,.pill.s-watch,.pill.s-alert,.pill.s-critical,.pill.s-none,.sev-ic,.sev-col):not(.fd-grp *,.fcard2 *,.pg2-stat *){display:none!important}
+
+/* ---- Animated scene: the whole landscape behind every page, not a cropped strip */
+html:root body>.scene-band.scene-band{position:fixed!important;inset:0!important;height:auto!important;margin:0!important;border-radius:0!important;z-index:-1!important;overflow:hidden;pointer-events:none;-webkit-mask-image:none!important;mask-image:none!important;background:var(--sky,var(--bg))!important;opacity:1!important}
+html:root body>.scene-band.scene-band .scene-l{inset:auto 0 0 0!important;top:auto!important;height:max(calc(100vw * 340 / 1600),42vh)!important;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%)!important;mask-image:linear-gradient(180deg,transparent 0,#000 18%)!important}
+html:root body>.scene-band.scene-band .scene-l.on{opacity:.9!important}
+html:root body>.scene-band.scene-band::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg,#eef2f6) 30%,transparent)!important}
+html:root body>.scene-band.scene-band .scene-n{position:fixed;left:12px;right:auto;bottom:12px;z-index:1;font-size:13px;opacity:.9}
+@media (max-width:640px){html:root body>.scene-band.scene-band .scene-l{height:34vh!important}html:root body>.scene-band.scene-band .scene-n{display:none}}
+@media print{html:root body>.scene-band.scene-band{display:none!important}}
+.eq-jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.eq-jump a{padding:8px 14px;text-decoration:none}.eq-jump b{font-variant-numeric:tabular-nums;margin-left:4px;opacity:.75}
+h2.xc-h[id^="eq-"]{scroll-margin-top:90px}
+html:not(.sev-on) :is(.xcs .hbar,.xcs .xc-k,.sev-t){display:none!important}
