@@ -1,23 +1,29 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1243';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1243';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1243';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1243';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1243';
-import { art } from './art.js?v=20270101.1243';
-import { oltcBar, wireOltc } from './pages.js?v=20270101.1243';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1243';
-import { dgaAnalysis } from './dga.js?v=20270101.1243';
-import { shareButtons, wireShare } from './report.js?v=20270101.1243';
-import { sapSection, sapChip } from './sap.js?v=20270101.1243';
-import { IC } from './icons.js?v=20270101.1243';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1243';
-import { literature, wireLiterature } from './litbook.js?v=20270101.1243';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1243';
-import { WORKS } from './works.js?v=20270101.1243';
-import { resetOf } from './resets.js?v=20270101.1243';
+import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1419';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1419';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1419';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1419';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1419';
+import { art } from './art.js?v=20270101.1419';
+import { oltcBar, wireOltc } from './pages.js?v=20270101.1419';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1419';
+import { dgaAnalysis } from './dga.js?v=20270101.1419';
+import { shareButtons, wireShare } from './report.js?v=20270101.1419';
+import { sapSection, sapChip } from './sap.js?v=20270101.1419';
+import { IC } from './icons.js?v=20270101.1419';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1419';
+import { literature, wireLiterature } from './litbook.js?v=20270101.1419';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1419';
+import { WORKS } from './works.js?v=20270101.1419';
+import { resetOf } from './resets.js?v=20270101.1419';
+
+/** Overdue elements of a test (bushings, CTs, CB poles…), by the same rule as the Upcoming tests page:
+ *  due = latest row date of the element + interval; OLTC compartments carry no date. */
+export function overdueEls(t, M = model(t)) {
+  return M.elements.filter(e => { if (oltcHeld(t, e.sub)) return false; const d = elemDue(t, e.u, lastRowDate(e.rows), e.sub); return d && d < DB.today; });
+}
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
 export const bindResults = (c) => { CTX = c; };

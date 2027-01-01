@@ -1,13 +1,13 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits, bay2 } from './data.js?v=20270101.1243';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20270101.1243';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20270101.1243';
-import { esc, $, $$, pill, phase } from './ui.js?v=20270101.1243';
-import { upcomingFile } from './downloads.js?v=20270101.1243';
-import { orientPicker, wireOrient } from './xport.js?v=20270101.1243';
-import { extraInRange } from './extra.js?v=20270101.1243';
-import { isAdmin } from './edit.js?v=20270101.1243';
-import { IC } from './icons.js?v=20270101.1243';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits, bay2 } from './data.js?v=20270101.1419';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20270101.1419';
+import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20270101.1419';
+import { esc, $, $$, pill, phase } from './ui.js?v=20270101.1419';
+import { upcomingFile } from './downloads.js?v=20270101.1419';
+import { orientPicker, wireOrient } from './xport.js?v=20270101.1419';
+import { extraInRange } from './extra.js?v=20270101.1419';
+import { isAdmin } from './edit.js?v=20270101.1419';
+import { IC } from './icons.js?v=20270101.1419';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
@@ -55,6 +55,9 @@ export function pendingData(tests, horizon) {
     return { t, L, byU, od: L.filter(isOd).length }; });
   return { all, sections, isOd, od: all.filter(isOd).length, falling: all.filter(x => x.due && x.due >= today).length, held: all.filter(x => !x.due).length };
 }
+/** A dated row after the last completed test (e.g. "Rain! Couldn't be tested") still sets the due date, as in the sheet: say so. */
+const attempt = (e) => { const a = e.rows.filter(r => !r.excluded && r.date && (!e.L || r.date > e.L.date)).sort((x, y) => y.date.localeCompare(x.date))[0];
+  return a ? `<small class="pd-att">attempted ${fmtDate(a.date)}${a.rem ? ' · ' + esc(a.rem) : ''}</small>` : ''; };
 export const PEND_INTRO = 'Every CT, bushing, winding insulation, oil sampling point, CB pole and LA whose next due date falls on or before the chosen date — counted from its own latest completed test (never tested: commissioning + circular interval). Overdue items are always included.';
 /** Every element whose next due date (from its own latest test, else commissioning) falls on or before the horizon. */
 export function pendingPage(mount, q, head) {
@@ -72,12 +75,12 @@ export function pendingPage(mount, q, head) {
   const sect = (t, i) => { const L = all.filter(x => x.t === t).sort((a, b) => (a.due || 9e15) - (b.due || 9e15)); if (!L.length) return '';
     const byU = new Map(); for (const x of L) { if (!byU.has(x.e.u)) byU.set(x.e.u, []); byU.get(x.e.u).push(x); }
     const odN = L.filter(isOd).length;
-    return `<details class="sec pd-sec" id="pend-${t}" ${i === 0 || tSel !== 'all' ? 'open' : ''}><summary><span class="sec-t">${IC[t]} ${esc(TESTS[t].name)}</span><span class="pd-sum"><span>${L.length} ${NOUN[t][L.length === 1 ? 0 : 1]}</span><span>${byU.size} ${byU.size === 1 ? 'bay / unit' : 'bays / units'}</span>${odN ? `<b class="pd-chip od">${odN} overdue</b>` : ''}</span><span class="caret">▾</span></summary>
+    return `<details class="sec pd-sec" id="pend-${t}" ${i === 0 || tSel !== 'all' ? 'open' : ''}><summary><span class="sec-t">${IC[t]} ${esc(TESTS[t].name)}</span><span class="pd-sum"><span>${L.length} ${NOUN[t][L.length === 1 ? 0 : 1]}</span><span>${byU.size} ${(() => { const k = [...byU.keys()], tf = k.every(isTF), by = k.every(u => !isTF(u)), one = byU.size === 1; return tf ? (one ? 'unit' : 'units') : by ? (one ? 'bay' : 'bays') : (one ? 'bay / unit' : 'bays / units'); })()}</span>${odN ? `<b class="pd-chip od">${odN} overdue</b>` : ''}</span><span class="caret">▾</span></summary>
       <div class="sec-b">${t === 'dga' ? oltcBar() : ''}<div class="pd-head" aria-hidden="true"><span>${esc(NOUN[t][0][0].toUpperCase() + NOUN[t][0].slice(1))}</span><span>Last tested</span><span>Last result</span><span>Next due</span><span></span></div>
       ${[...byU].map(([u, xs]) => { const o = xs.filter(isOd).length;
         return `<section class="pd-bay ${o ? 'has-od' : ''}"><header class="pd-bh"><a href="#/eq/${esc(u)}?t=${t}">${bay2(u)}</a><span class="dim">${esc(isTF(u) ? DB.site.units[u].rating : bayTitle(u))}</span><span class="pd-bn">${xs.length} due${o ? ` · <b>${o} overdue</b>` : ''}</span></header>
         ${[...xs].sort((a, b) => (a.due || 9e15) - (b.due || 9e15) || fullName(t, u, a.e.sub, true).replace(/^[RYB]ph,\s*/, '').localeCompare(fullName(t, u, b.e.sub, true).replace(/^[RYB]ph,\s*/, '')) || 'RYB'.indexOf(a.e.ph) - 'RYB'.indexOf(b.e.ph)).map(x => { const ph = /^[RYB]$/.test(x.e.ph) ? x.e.ph : '';
-          return `<a class="pd-r ${isOd(x) ? 'od' : ''}" href="${elHref(t, u, x.e.sub)}"><span class="pd-el">${ph ? phase(ph) : ''}<b>${esc(fullName(t, u, x.e.sub, true).replace(/^[RYB]ph,\s*/, '') || NOUN[t][0])}</b></span><span class="pd-lt"><i>Last tested</i>${x.e.L ? fmtDate(x.e.L.date) : '<span class="dim">never tested</span>'}</span><span class="pd-kv"><i>Last result</i>${x.e.L ? esc(keyText(t, x.e.L)) : '<span class="dim">—</span>'}</span><span class="pd-du"><i>Next due</i>${oltcHeld(t, x.e.sub) ? '<span class="dim">no date</span>' : dueTxt(x.due)}</span>${chip(x)}</a>`; }).join('')}</section>`; }).join('')}
+          return `<a class="pd-r ${isOd(x) ? 'od' : ''}" href="${elHref(t, u, x.e.sub)}"><span class="pd-el">${ph ? phase(ph) : ''}<b>${esc(fullName(t, u, x.e.sub, true).replace(/^[RYB]ph,\s*/, '') || NOUN[t][0])}</b></span><span class="pd-lt"><i>Last tested</i>${x.e.L ? fmtDate(x.e.L.date) : '<span class="dim">never tested</span>'}${attempt(x.e)}</span><span class="pd-kv"><i>Last result</i>${x.e.L ? esc(keyText(t, x.e.L)) : '<span class="dim">—</span>'}</span><span class="pd-du"><i>Next due</i>${oltcHeld(t, x.e.sub) ? '<span class="dim">no date</span>' : dueTxt(x.due)}</span>${chip(x)}</a>`; }).join('')}</section>`; }).join('')}
       </div></details>`; };
   mount.innerHTML = `<header class="pg2-hd"><div><div class="eyebrow">Planning</div><h1>Upcoming tests</h1><p class="pg2-lede">Every element whose next test falls due ${esc(hLabel)}, counted from its own latest completed test. Overdue items are always included.</p></div>
       <div class="pg2-stat"><div><b>${all.length}</b><span>pending</span></div><div class="od"><b>${od}</b><span>overdue</span></div><div><b>${due}</b><span>falling due</span></div>${held ? `<div><b>${held}</b><span>no date</span></div>` : ''}</div></header>
