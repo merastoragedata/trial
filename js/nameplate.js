@@ -1,9 +1,9 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20261230.1000';
-import { esc, $, $$ } from './ui.js?v=20261230.1000';
-import { IC } from './icons.js?v=20261230.1000';
-import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20261230.1000';
+import { DB, isTF, unitName } from './data.js?v=20270101.0550';
+import { esc, $, $$ } from './ui.js?v=20270101.0550';
+import { IC } from './icons.js?v=20270101.0550';
+import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20270101.0550';
 export { metaOf };
 
 let NP = null;
