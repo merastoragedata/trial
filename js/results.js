@@ -1,28 +1,41 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1727';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1727';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1727';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1727';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1727';
-import { art } from './art.js?v=20270101.1727';
-import { oltcBar, wireOltc } from './pages.js?v=20270101.1727';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1727';
-import { dgaAnalysis } from './dga.js?v=20270101.1727';
-import { shareButtons, wireShare } from './report.js?v=20270101.1727';
-import { sapSection, sapChip } from './sap.js?v=20270101.1727';
-import { IC } from './icons.js?v=20270101.1727';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1727';
-import { literature, wireLiterature } from './litbook.js?v=20270101.1727';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1727';
-import { WORKS } from './works.js?v=20270101.1727';
-import { resetOf } from './resets.js?v=20270101.1727';
+import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1745';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1745';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1745';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1745';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1745';
+import { art } from './art.js?v=20270101.1745';
+import { oltcBar, wireOltc } from './pages.js?v=20270101.1745';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1745';
+import { dgaAnalysis } from './dga.js?v=20270101.1745';
+import { shareButtons, wireShare } from './report.js?v=20270101.1745';
+import { sapSection, sapChip } from './sap.js?v=20270101.1745';
+import { IC } from './icons.js?v=20270101.1745';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1745';
+import { literature, wireLiterature } from './litbook.js?v=20270101.1745';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1745';
+import { WORKS } from './works.js?v=20270101.1745';
+import { resetOf } from './resets.js?v=20270101.1745';
 
 /** Overdue elements of a test (bushings, CTs, CB poles…), by the same rule as the Upcoming tests page:
  *  due = latest row date of the element + interval; OLTC compartments carry no date. */
+/** What the yearly progress, targets and overdue counts count. Winding tan δ is one test of a phase unit
+ *  (its HV–LV / LV–HV insulations in UST, GSTg and GST are readings of that one test), so it is counted per
+ *  phase unit, like DGA; every other test counts its elements (bushings, CTs, CB poles, LAs). */
+export const PNOUN = new Proxy({}, { get: (_, k) => k === 'winding' ? ['phase unit', 'phase units'] : NOUN[k] });
+export function countEls(t, es) {
+  if (t !== 'winding') return es;
+  const g = new Map();
+  for (const e of es) { const k = e.u + '|' + e.ph; if (!g.has(k)) g.set(k, { u: e.u, sub: e.ph, ph: e.ph, rows: [], done: [], parts: [] }); const x = g.get(k); x.rows.push(...e.rows); x.done.push(...(e.done || [])); x.parts.push(e); }
+  for (const x of g.values()) { x.rows.sort((a, b) => a.date.localeCompare(b.date)); x.done.sort((a, b) => a.date.localeCompare(b.date)); x.L = x.done.at(-1); }
+  return [...g.values()];
+}
+/** Count of a list of pending / listed elements, in the units above. */
+export const countN = (t, es) => t === 'winding' ? new Set(es.map(e => e.u + '|' + e.ph)).size : es.length;
 export function overdueEls(t, M = model(t)) {
-  return M.elements.filter(e => { if (oltcHeld(t, e.sub)) return false; const d = elemDue(t, e.u, lastRowDate(e.rows), e.sub); return d && d < DB.today; });
+  return countEls(t, M.elements).filter(e => { if (oltcHeld(t, e.sub)) return false; const d = elemDue(t, e.u, lastRowDate(e.rows), e.sub); return d && d < DB.today; });
 }
 
 let CTX = {};                     // callbacks from app.js: rerun(), rerender(), clauseCard(), standardsCard()
@@ -195,7 +208,8 @@ export const prevFY = (fy) => { const y = parseInt(fy, 10) - 1; return `${y}-${S
 export function progress(t, M, fy) {
   const [start, end] = fyRange(fy), TG = targets(), SCH = new Map(schedule().filter(x => x.t === t).map(x => [x.unit, x]));
   const h1End = new Date(start.getFullYear(), 8, 30, 23, 59);
-  const rows = M.units.map(({ u, es }) => {
+  const rows = M.units.map(({ u, es: es0 }) => {
+    const es = countEls(t, es0);
     let pop = es.length, due = 0, prog = 0, h1 = 0, extra = 0, last = null;
     for (const e of es) {
       if (oltcHeld(t, e.sub)) { pop--; continue; }
@@ -860,7 +874,7 @@ export function renderSections(t, mount) {
   const pr = progress(t, M, fy);
   const latest = M.elements.filter(e => e.L);
   const sevs = latest.map(e => statusOf(e.L));
-  const testedFY = M.elements.filter(e => e.done.some(r => inFY(r.date, fy))).length;
+  const testedFY = countEls(t, M.elements).filter(e => e.done.some(r => inFY(r.date, fy))).length;
   const unitsFY = new Set(M.elements.filter(e => e.done.some(r => inFY(r.date, fy))).map(e => e.u)).size;
   const bad = sevs.filter(s => SEV[s] >= 3).length, watch = sevs.filter(s => s === 'watch').length;
   const hs = latest.map(e => e.health).filter(x => x != null), avgH = hs.length ? Math.round(hs.reduce((a, b) => a + b, 0) / hs.length) : null;
@@ -946,8 +960,8 @@ function lastFyStrip(t, M, fy, pr) {
 }
 function progressTable(t, pr, fy) {
   const adm = isAdmin(), [, end] = fyRange(fy);
-  const NN = NOUN[t][1];
-  const pt = (prog, target, pop, inp, extra) => `<div class="pg-pt"><b class="pg-p">${prog}</b><span class="pg-s">/</span>${inp || `<span class="pg-t">${target}</span>`}${extra || ''}</div><div class="pg-n">of ${pop} ${NN}</div>`;
+  const NN = PNOUN[t][1];
+  const pt = (prog, target, pop, inp, extra) => `<div class="pg-pt"><b class="pg-p">${prog}</b><span class="pg-s">/</span>${inp || `<span class="pg-t">${target}</span>`}${extra || ''}</div><div class="pg-n">of ${pop} ${pop === 1 ? PNOUN[t][0] : NN}</div>`;
   const pm = (pct) => pct == null ? '' : `<div class="pg-pm">${pct} %</div>`;
   const pc = (pct, full, prog) => pct == null ? (prog ? `<span class="dim">tested ahead of due</span>` : '<span class="dim">not due this FY</span>') : `<div class="pg-pc"><span class="pnum">${pct} %</span><div class="pbar ${full ? 'big' : ''}"><span style="width:${pct}%" class="${pct >= 100 ? 'full' : ''}"></span></div></div>`;
   const ld = (last, next, by) => `<div class="pg-ld"><span class="pg-l ${last && inFY(last, fy) ? 'c-fy' : ''}">${last ? fmtDate(last) : '<span class="dim">never tested</span>'}</span><span class="pg-nx">${dueTxt(next)}</span>${by || ''}</div>`;
@@ -1145,14 +1159,14 @@ export function targetsPage(mount, focusT) {
     const row = (fy, p, label) => `<tr><td><b>FY ${fy}</b> <span class="dim">${label}</span></td><td class="r">${p.T.pop}</td><td class="r">${p.T.autoTarget}</td>
       <td class="r">${adm ? `<input class="tgt big" type="number" min="0" data-tgt="${t}|${fy}|*" value="${p.T.override ? p.T.target : ''}" placeholder="${p.T.autoTarget}">` : `<b>${p.T.target}</b>${p.T.override ? ' <span class="tag ver">declared</span>' : ' <span class="dim">(calculated)</span>'}`}</td>
       <td class="r">${p.T.prog}</td><td>${p.T.pct == null ? '<span class="dim">—</span>' : `<div class="pbar big"><span style="width:${p.T.pct}%"></span></div><span class="pnum">${p.T.pct}%</span>`}</td></tr>`;
-    return `<section class="card tgt-card ${focusT === t ? 'focus' : ''}" id="tg-${t}"><div class="card-h"><span class="tc-ic">${IC[t]}</span><h2>${esc(T.name)}</h2><span class="sub">${NOUN[t][1]} · ${FREQ_TXT[t]} · circular Sr ${T.sr}</span><div class="sp"></div><a class="btn sm" href="#/test/${t}">Open test ${IC.arrow}</a></div>
-      <div class="tbl-wrap"><table class="t prog"><thead><tr><th>Financial year</th><th class="r">${NOUN[t][0][0].toUpperCase() + NOUN[t][0].slice(1)} population</th><th class="r">Calculated target</th><th class="r">Declared annual target</th><th class="r">Done</th><th style="min-width:160px">Progress</th></tr></thead>
+    return `<section class="card tgt-card ${focusT === t ? 'focus' : ''}" id="tg-${t}"><div class="card-h"><span class="tc-ic">${IC[t]}</span><h2>${esc(T.name)}</h2><span class="sub">${PNOUN[t][1]} · ${FREQ_TXT[t]} · circular Sr ${T.sr}</span><div class="sp"></div><a class="btn sm" href="#/test/${t}">Open test ${IC.arrow}</a></div>
+      <div class="tbl-wrap"><table class="t prog"><thead><tr><th>Financial year</th><th class="r">${PNOUN[t][0][0].toUpperCase() + PNOUN[t][0].slice(1)} population</th><th class="r">Calculated target</th><th class="r">Declared annual target</th><th class="r">Done</th><th style="min-width:160px">Progress</th></tr></thead>
       <tbody>${row(prevFY(fyC), pl, '(last year)')}${row(fyC, pc, '(current)')}${row(fyN, pn, '(next)')}</tbody></table></div>
       <details class="sec inner" ${focusT === t ? 'open' : ''}><summary><span class="sec-t">${HOLDER[t].includes('bay') ? 'Bay' : 'Unit'}-wise targets</span><span class="dim">calculated from last completed test + circular frequency; overwrite any of them</span><span class="caret">▾</span></summary>
         <div class="sec-b"><div class="stack">${[[fyC, pc], [fyN, pn]].map(([fy, p]) => `<div><h3 class="mb">FY ${fy}</h3>${progressTable(t, p, fy)}</div>`).join('')}</div></div></details></section>`;
   }).join('');
   mount.innerHTML = `<section class="hero hero-s"><div class="hero-in"><div class="eyebrow">Planning · annual targets</div><h1>FY targets — ${fyC} and ${fyN}</h1>
-      <p class="lede">For every diagnostic test, the calculated target is the number of phase units (CTs, CB poles, LAs, bushings, winding insulations, oil sampling points) falling due in the financial year (overdue and never-tested included; LA and DGA count each season / half-year). Admin can declare the annual target for the whole test or per bay; progress is measured against the declared figure.</p>
+      <p class="lede">For every diagnostic test, the calculated target is the number of phase units (CTs, CB poles, LAs, bushings, transformer phase units for winding tan δ, oil sampling points) falling due in the financial year (overdue and never-tested included; LA and DGA count each season / half-year). Admin can declare the annual target for the whole test or per bay; progress is measured against the declared figure.</p>
       <div class="actions" style="display:flex;gap:8px;margin-top:14px">${adm ? '<span class="tag ver" style="font-size:12.5px">Admin mode · type a number to declare, clear it to return to the calculated target</span>' : '<button class="btn pri" id="tgAdmin">Sign in as admin to set targets</button>'}</div></div></section>
     <div class="stack">${cards}</div>`;
   $$('[data-tgt]', mount).forEach(inp => inp.onchange = () => { setTarget(inp.dataset.tgt, inp.value === '' ? null : inp.value); CTX.rerender({ keepScroll: true }); });
