@@ -1,13 +1,13 @@
 // Planning & reporting pages: pending tests by horizon, and results by date.
-import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits, bay2 } from './data.js?v=20270101.1727';
-import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20270101.1727';
-import { model, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20270101.1727';
-import { esc, $, $$, pill, phase } from './ui.js?v=20270101.1727';
-import { upcomingFile } from './downloads.js?v=20270101.1727';
-import { orientPicker, wireOrient } from './xport.js?v=20270101.1727';
-import { extraInRange } from './extra.js?v=20270101.1727';
-import { isAdmin } from './edit.js?v=20270101.1727';
-import { IC } from './icons.js?v=20270101.1727';
+import { DB, TESTS, fmt, fmtDate, toDate, kvOf, isTF, unitName, bayTitle, done, recs, ELEM, sortUnits, bay2 } from './data.js?v=20270101.1745';
+import { elemDue, lastRowDate, statusOf, oltcHeld, oltcRemark, setOltcRemark } from './rules.js?v=20270101.1745';
+import { model, countEls, countN, PNOUN, fullName, dueTxt, fyRange, curFY, cellSev, NOUN, elHref, COLS } from './results.js?v=20270101.1745';
+import { esc, $, $$, pill, phase } from './ui.js?v=20270101.1745';
+import { upcomingFile } from './downloads.js?v=20270101.1745';
+import { orientPicker, wireOrient } from './xport.js?v=20270101.1745';
+import { extraInRange } from './extra.js?v=20270101.1745';
+import { isAdmin } from './edit.js?v=20270101.1745';
+import { IC } from './icons.js?v=20270101.1745';
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
@@ -52,8 +52,9 @@ export function pendingData(tests, horizon) {
   const isOd = (x) => x.due && x.due < today;
   const sections = tests.map(t => { const L = all.filter(x => x.t === t).sort((a, b) => (a.due || 9e15) - (b.due || 9e15));
     const byU = new Map(); for (const x of L) { if (!byU.has(x.e.u)) byU.set(x.e.u, []); byU.get(x.e.u).push(x); }
-    return { t, L, byU, od: L.filter(isOd).length }; });
-  return { all, sections, isOd, od: all.filter(isOd).length, falling: all.filter(x => x.due && x.due >= today).length, held: all.filter(x => !x.due).length };
+    return { t, L, byU, od: countN(t, L.filter(isOd).map(x => x.e)), n: countN(t, L.map(x => x.e)) }; });
+  const C = (xs) => tests.reduce((a, t) => a + countN(t, xs.filter(x => x.t === t).map(x => x.e)), 0);   // winding counted per phase unit
+  return { all, sections, isOd, C, od: C(all.filter(isOd)), falling: C(all.filter(x => x.due && x.due >= today)), held: C(all.filter(x => !x.due)) };
 }
 /** A dated row after the last completed test (e.g. "Rain! Couldn't be tested") still sets the due date, as in the sheet: say so. */
 const attempt = (e) => { const a = e.rows.filter(r => !r.excluded && r.date && (!e.L || r.date > e.L.date)).sort((x, y) => y.date.localeCompare(x.date))[0];
@@ -68,14 +69,14 @@ export function pendingPage(mount, q, head) {
   const tests = tSel === 'all' ? TKEYS() : [tSel];
   const PD = pendingData(tests, horizon), all = PD.all, isOd = PD.isOd, od = PD.od;
   const hLabel = h === 'fy' ? `this FY (to ${fmtDate(fyEnd)})` : h === 'date' ? `up to ${fmtDate(horizon)}` : `next ${h} days`;
-  const due = all.filter(x => x.due && x.due >= today).length, held = all.filter(x => !x.due).length;
-  const tile = (t) => { const n = all.filter(x => x.t === t), o = n.filter(isOd).length;
+  const due = PD.C(all.filter(x => x.due && x.due >= today)), held = PD.C(all.filter(x => !x.due));
+  const tile = (t) => { const n0 = all.filter(x => x.t === t), n = { length: countN(t, n0.map(x => x.e)) }, o = countN(t, n0.filter(isOd).map(x => x.e));
     return `<a class="pd-tile ${n.length ? '' : 'zero'} ${tSel === t ? 'on' : ''}" href="${base({ t: tSel === t ? 'all' : t })}" title="${tSel === t ? 'Show every test' : 'Show only ' + esc(TESTS[t].name)}"><span class="pd-ti">${IC[t]}</span><span class="pd-tn"><b>${n.length}</b><small>${esc(TESTS[t].short || TESTS[t].name)}</small></span>${o ? `<i class="pd-od">${o} overdue</i>` : `<i class="pd-ok">${n.length ? 'none overdue' : 'nothing due'}</i>`}<span class="pd-bar"><span style="width:${n.length ? Math.round(o / n.length * 100) : 0}%"></span></span></a>`; };
   const chip = (x) => oltcHeld(x.t, x.e.sub) ? '<span class="pd-chip held">Not scheduled</span>' : x.due < today ? `<span class="pd-chip od">${-days(x.due)} d overdue</span>` : `<span class="pd-chip soon">in ${days(x.due)} d</span>`;
   const sect = (t, i) => { const L = all.filter(x => x.t === t).sort((a, b) => (a.due || 9e15) - (b.due || 9e15)); if (!L.length) return '';
     const byU = new Map(); for (const x of L) { if (!byU.has(x.e.u)) byU.set(x.e.u, []); byU.get(x.e.u).push(x); }
-    const odN = L.filter(isOd).length;
-    return `<details class="sec pd-sec" id="pend-${t}" ${i === 0 || tSel !== 'all' ? 'open' : ''}><summary><span class="sec-t">${IC[t]} ${esc(TESTS[t].name)}</span><span class="pd-sum"><span>${L.length} ${NOUN[t][L.length === 1 ? 0 : 1]}</span><span>${byU.size} ${(() => { const k = [...byU.keys()], tf = k.every(isTF), by = k.every(u => !isTF(u)), one = byU.size === 1; return tf ? (one ? 'unit' : 'units') : by ? (one ? 'bay' : 'bays') : (one ? 'bay / unit' : 'bays / units'); })()}</span>${odN ? `<b class="pd-chip od">${odN} overdue</b>` : ''}</span><span class="caret">▾</span></summary>
+    const odN = countN(t, L.filter(isOd).map(x => x.e)), LN = countN(t, L.map(x => x.e));
+    return `<details class="sec pd-sec" id="pend-${t}" ${i === 0 || tSel !== 'all' ? 'open' : ''}><summary><span class="sec-t">${IC[t]} ${esc(TESTS[t].name)}</span><span class="pd-sum"><span>${LN} ${PNOUN[t][LN === 1 ? 0 : 1]}</span><span>${byU.size} ${(() => { const k = [...byU.keys()], tf = k.every(isTF), by = k.every(u => !isTF(u)), one = byU.size === 1; return tf ? (one ? 'unit' : 'units') : by ? (one ? 'bay' : 'bays') : (one ? 'bay / unit' : 'bays / units'); })()}</span>${odN ? `<b class="pd-chip od">${odN} overdue</b>` : ''}</span><span class="caret">▾</span></summary>
       <div class="sec-b">${t === 'dga' ? oltcBar() : ''}<div class="pd-head" aria-hidden="true"><span>${esc(NOUN[t][0][0].toUpperCase() + NOUN[t][0].slice(1))}</span><span>Last tested</span><span>Last result</span><span>Next due</span><span></span></div>
       ${[...byU].map(([u, xs]) => { const o = xs.filter(isOd).length;
         return `<section class="pd-bay ${o ? 'has-od' : ''}"><header class="pd-bh"><a href="#/eq/${esc(u)}?t=${t}">${bay2(u)}</a><span class="dim">${esc(isTF(u) ? DB.site.units[u].rating : bayTitle(u))}</span><span class="pd-bn">${xs.length} due${o ? ` · <b>${o} overdue</b>` : ''}</span></header>

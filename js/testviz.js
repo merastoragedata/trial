@@ -1,10 +1,10 @@
 // Test page header: engineering facts as compact cards, a test-principle diagram (SVG) per test and
 // an at-a-glance strip computed from the data.
-import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270101.1727';
-import { LIM, schedule, statusOf } from './rules.js?v=20270101.1727';
-import { overdueEls, model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270101.1727';
-import { esc } from './ui.js?v=20270101.1727';
-import { IC } from './icons.js?v=20270101.1727';
+import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270101.1745';
+import { LIM, schedule, statusOf } from './rules.js?v=20270101.1745';
+import { overdueEls, countEls, PNOUN, model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270101.1745';
+import { esc } from './ui.js?v=20270101.1745';
+import { IC } from './icons.js?v=20270101.1745';
 
 const SR = '@SR';   // replaced by the test's circular serial number
 const FI = { '⚡': IC.bolt, '🌡': IC.thermo, '⚑': IC.flag, '🧪': IC.dga, '🛢': IC.drop, '📈': IC.trend, '🔧': IC.wrench, '⏱': IC.timer, '⚠': IC.alert, '☂': IC.umbrella };
@@ -122,13 +122,13 @@ function glance(t) {
   const worst = vals.sort((a, b) => P.asc ? a.v - b.v : b.v - a.v)[0];
   const lastAll = L.map(e => e.L.date).sort().pop();
   const loc = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const testedFY = M.elements.filter(e => e.done.some(r => r.date >= loc(fs) && r.date <= loc(fe))).length;
+  const testedFY = countEls(t, M.elements).filter(e => e.done.some(r => r.date >= loc(fs) && r.date <= loc(fe))).length;
   const sch = schedule().filter(s => s.t === t), odE = overdueEls(t, M), od = odE.length, odU = new Set(odE.map(e => e.u)).size, nx = sch.filter(s => s.due >= DB.today).sort((a, b) => a.due - b.due)[0];
   const med = vals.length ? vals.map(x => x.v).sort((a, b) => a - b)[vals.length >> 1] : null;
   const bad = L.filter(e => ['alert', 'critical'].includes(statusOf(e.L))).length, lim = t === 'sf6' ? 'report limit' : 'circular';
   const hold = ['bushing', 'winding', 'dga'].includes(t) ? 'units' : 'bays';
-  const pr = progress(t, M, curFY()).T, pct = pr.pct ?? 0, pop = M.elements.length, pTest = pop ? Math.round(testedFY / pop * 100) : 0;
-  const pOk = L.length ? Math.round((L.length - bad) / L.length * 100) : null, N = NOUN[t];
+  const pr = progress(t, M, curFY()).T, pct = pr.pct ?? 0, pop = countEls(t, M.elements).length, pTest = pop ? Math.round(testedFY / pop * 100) : 0;
+  const pOk = L.length ? Math.round((L.length - bad) / L.length * 100) : null, N = PNOUN[t];
   // option A: the FY target percent in a ring, then three big figures
   return `<section class="tga card" aria-label="At a glance">
     <div class="tga-ring"><div class="ring" style="--p:${Math.min(100, pct)}" role="img" aria-label="${pct} % of the FY ${curFY()} target"><i>${pct}<sup>%</sup></i></div>

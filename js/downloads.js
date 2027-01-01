@@ -1,15 +1,15 @@
 // Downloads page: pick tests, bays / equipment and a period, then save the results as
 // an Excel workbook (one sheet per test) or a PDF (one table per test). Values are the
 // same records, columns and decimals as the detailed results tables on the test pages.
-import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done, bay2 } from './data.js?v=20270101.1727';
-import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20270101.1727';
-import { NOUN, remOn, cellSev, LIMS } from './results.js?v=20270101.1727';
-import { oltcHeld, oltcRemark } from './rules.js?v=20270101.1727';
-import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20270101.1727';
-import { esc, $, $$, modal, thirds, tickTxt } from './ui.js?v=20270101.1727';
-import { blankXlsx } from './xtests.js?v=20270101.1727';
-import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, part, phBand, phCell, fontFor, XFILL, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20270101.1727';
-import { elemDue, lastRowDate } from './rules.js?v=20270101.1727';
+import { DB, TESTS, unitName, bayLabel, bayTitle, isTF, fmt, fmtDate, sortUnits, done, bay2 } from './data.js?v=20270101.1745';
+import { pendingData, keyText, PEND_INTRO, EYE } from './pages.js?v=20270101.1745';
+import { NOUN, remOn, cellSev, LIMS } from './results.js?v=20270101.1745';
+import { oltcHeld, oltcRemark } from './rules.js?v=20270101.1745';
+import { model, COLS, fullName, curFY, fyRange, prevFY, nextFY, progress } from './results.js?v=20270101.1745';
+import { esc, $, $$, modal, thirds, tickTxt } from './ui.js?v=20270101.1745';
+import { blankXlsx } from './xtests.js?v=20270101.1745';
+import { XL, saveBook, addSheet, zebra, pdfDoc, heading, table, band, part, phBand, phCell, fontFor, XFILL, footer, say, BW, orientPicker, wireOrient, pdfPreview } from './xport.js?v=20270101.1745';
+import { elemDue, lastRowDate } from './rules.js?v=20270101.1745';
 
 const TK = () => Object.keys(TESTS);
 const SEL = { tests: null, units: null, period: 'all', from: '', to: '', latest: false, withFY: false, prog: true, det: true };
@@ -24,8 +24,8 @@ function allUnits() {
   return [...set].sort(sortUnits);
 }
 // short bay / equipment name for the picker: "404 · Girawali 1", "ICT 1" (full name on hover and in the files)
-export { abbr } from './data.js?v=20270101.1727';
-import { abbr } from './data.js?v=20270101.1727';
+export { abbr } from './data.js?v=20270101.1745';
+import { abbr } from './data.js?v=20270101.1745';
 const GROUP = (u) => isTF(u) ? 'tf' : String(u).startsWith('4') ? '400' : String(u).startsWith('2') ? '220' : 'oth';
 const GLABEL = { tf: 'Transformers & reactor', '400': '400 kV bays', '220': '220 kV bays', oth: 'Other equipment' };
 
@@ -399,7 +399,7 @@ async function upcomingPdf(o) {
   let y = heading(pdf, `${M.title}`, M.sub);
   say(pdf, M.sum, 10, y + 2, { size: 11, bold: true }); y += 4;
   table(pdf, { startY: y + 1, head: [o.tests.map(t => TESTS[t].name)],
-    body: [o.tests.map(t => { const s = M.P.sections.find(z => z.t === t); return `${s.L.length} pending · ${s.od ? s.od + ' overdue' : 'none overdue'}`; })],
+    body: [o.tests.map(t => { const s = M.P.sections.find(z => z.t === t); return `${s.n} pending · ${s.od ? s.od + ' overdue' : 'none overdue'}`; })],
     styles: { fontSize: 9.4 }, didParseCell: (d) => { if (d.section === 'body' && /\d+ overdue/.test(d.cell.raw)) d.cell.styles.fontStyle = 'bold'; } });
   y = pdf.lastAutoTable.finalY + 7;
   for (const s of M.secs) {
