@@ -1,9 +1,9 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20270101.1029';
-import { esc, $, $$ } from './ui.js?v=20270101.1029';
-import { IC } from './icons.js?v=20270101.1029';
-import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20270101.1029';
+import { DB, isTF, unitName } from './data.js?v=20270101.1205';
+import { esc, $, $$ } from './ui.js?v=20270101.1205';
+import { IC } from './icons.js?v=20270101.1205';
+import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20270101.1205';
 export { metaOf };
 
 let NP = null;
@@ -12,10 +12,11 @@ export async function loadNameplates() {
   if (!CBN) CBN = await fetch(`data/cb_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
   if (!CTN) CTN = await fetch(`data/ct_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {}, types: {} }));
   if (!ISO) ISO = await fetch(`data/iso_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
+  if (!MT) MT = await fetch(`data/maint.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
   if (!BF) BF = await fetch(`data/bushing_factory.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ items: {} }));
   return NP;
 }
-let CBN = null, BF = null, CTN = null, ISO = null;
+let CBN = null, BF = null, CTN = null, ISO = null, MT = null;
 /** CT nameplate data of a bay, or null. */
 export const ctInfo = (u) => CTN?.bays?.[u] || null;
 export const ctSerial = (u, ph) => CTN?.bays?.[u]?.serials?.[ph] || '';
@@ -102,6 +103,16 @@ export function isoNameplateSection(u, { open = false } = {}) {
     <p class="note">${esc(ISO.note)} Serial numbers shown as in SAP; where a photographed plate differs it is flagged. 89L is the new name of the line isolator (89D in the old nomenclature).</p>
     <div class="np-right iso-ph">${ph.length ? `<div class="np-ph-h">Photographs</div><div class="np-thumbs">${ph.map(x => `<button class="np-th" data-view="${esc(x.photo)}" data-title="Bay ${esc(u)} · ${esc(isoName(x.code))} isolator plate"><img src="${esc(x.photo)}" alt="Bay ${esc(u)} ${esc(x.code)} isolator plate" loading="lazy"><span>${esc(isoName(x.code))} · ${esc(x.plateSerial || x.serial)}</span></button>`).join('')}</div>` : ''}
       ${UPLOAD_UI('bay')}</div></div></details>`;
+}
+/** Outage maintenance log of a bay: checklist and isolator operation checks, as transcribed from the field sheets. */
+export function maintSection(u) {
+  const L = MT?.bays?.[u]; if (!L?.length) return '';
+  const fd = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return L.slice().reverse().map((m, i) => `<details class="sec inner mt-log" ${i ? '' : ''}><summary><span class="sec-t">${IC.tag} Outage maintenance · ${fd(m.date)}</span><span class="dim">${esc(m.outage || '')} · ${m.checks.length} checks done${m.iso ? ` · ${m.iso.length} isolator operation checks` : ''}</span><span class="caret">▾</span></summary>
+    <div class="sec-b"><table class="tbl mt-t"><thead><tr><th>Check</th><th>Done</th></tr></thead><tbody>${m.checks.map(c => `<tr><td>${esc(c)}</td><td class="c">✓</td></tr>`).join('')}</tbody></table>
+    <p class="note">${esc(m.checksNote || '')}</p>
+    ${m.iso ? `<h3 class="mt-h">Isolators and earth switches · operation checks</h3><table class="tbl mt-t"><thead><tr><th>Isolator / earth switch</th><th>Serial no.</th>${m.isoCols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${m.iso.map(x => `<tr><td><b>${esc(x.code)}</b> ${esc(x.name)}</td><td>${esc(x.sr)}</td>${m.isoCols.map(() => '<td class="c">✓</td>').join('')}</tr>`).join('')}</tbody></table><p class="note">${esc(m.isoNote || '')}</p>` : ''}
+    ${m.open ? `<p class="note">${esc(m.open)}</p>` : ''}</div></details>`).join('');
 }
 /** Collapsed CB nameplate section (bay page, element page, add-results): recreated plate, the site photograph and uploads. */
 export function cbNameplateSection(u, { open = false } = {}) {
@@ -253,9 +264,33 @@ export function nameplateSection(u, ph, { open = false } = {}) {
         <div class="np-thumbs">${photos.map(p => `<button class="np-th" data-view="${esc(p.src)}" data-title="${esc(p.title)}"><img src="${esc(p.src)}" alt="${esc(p.title)}" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>
         ${UPLOAD_UI(ph ? 'unit' : 'equipment')}</div></div></details>`;
 }
+// ---- floating photo tool: the recreated plate stays in front; the site photographs of the open section float at the side of the window
+let FLOAT = null, FSEC = null, FOBS = null;
+function floatPanel() {
+  if (FLOAT && document.body.contains(FLOAT)) return FLOAT;
+  FLOAT = document.createElement('aside'); FLOAT.className = 'np-float'; FLOAT.hidden = true; FLOAT.setAttribute('aria-label', 'Original nameplate photographs');
+  FLOAT.innerHTML = `<div class="npf-h"><button class="npf-tog" aria-expanded="true"><span class="npf-t">Original photo</span><span class="npf-n"></span></button><button class="npf-x" aria-label="Close">×</button></div><div class="npf-b"></div>`;
+  document.body.appendChild(FLOAT);
+  FLOAT.querySelector('.npf-x').onclick = () => { FLOAT.hidden = true; if (FSEC) FSEC.dataset.npfOff = '1'; npfSync(); };
+  FLOAT.querySelector('.npf-tog').onclick = (e) => { const c = FLOAT.classList.toggle('min'); e.currentTarget.setAttribute('aria-expanded', String(!c)); npfSync(); };
+  FLOAT.addEventListener('click', (e) => { const v = e.target.closest('[data-view]'); if (v) openViewer(v.dataset.view, v.dataset.title); });
+  FOBS = new IntersectionObserver((en) => { for (const x of en) if (x.target === FSEC) { FLOAT.hidden = !x.isIntersecting || !!FSEC.dataset.npfOff; npfSync(); } }, { rootMargin: '-80px 0px -25% 0px' });
+  window.addEventListener('hashchange', () => { FLOAT.hidden = true; FSEC = null; FOBS.disconnect(); npfSync(); });
+  return FLOAT;
+}
+const npfSync = () => document.documentElement.classList.toggle('npf-on', !!FLOAT && !FLOAT.hidden && !FLOAT.classList.contains('min'));
+function floatFor(sec) {
+  const ph = [...sec.querySelectorAll('.np-thumbs:not([data-up-list]) .np-th[data-view]')]; if (!ph.length) return;
+  const F = floatPanel(); FOBS.disconnect(); FSEC = sec; delete sec.dataset.npfOff;
+  F.querySelector('.npf-n').textContent = ph.length > 1 ? `${ph.length}` : '';
+  F.querySelector('.npf-b').innerHTML = ph.map(b => `<button class="npf-i" data-view="${esc(b.dataset.view)}" data-title="${esc(b.dataset.title || '')}"><img src="${esc(b.querySelector('img')?.getAttribute('src') || b.dataset.view)}" alt="${esc(b.dataset.title || '')}" loading="lazy"><span>${esc(b.querySelector('span')?.textContent || b.dataset.title || '')}</span></button>`).join('');
+  F.classList.toggle('min', innerWidth <= 760); F.querySelector('.npf-tog').setAttribute('aria-expanded', String(innerWidth > 760));
+  F.hidden = false; FOBS.observe(sec); npfSync();
+}
 export function wireNameplates(root) {
   $$('.np-sec[data-np-key]', root).forEach(sec => {
     const key = sec.dataset.npKey;
+    if (sec.querySelector('.np-thumbs:not([data-up-list]) .np-th[data-view]')) { sec.classList.add('np-floated'); sec.addEventListener('toggle', () => { if (sec.open) floatFor(sec); else if (FSEC === sec && FLOAT) { FLOAT.hidden = true; FOBS.disconnect(); FSEC = null; npfSync(); } }); if (sec.open) floatFor(sec); }
     $$('[data-np]', sec).forEach(b => b.onclick = () => { $$('[data-np]', sec).forEach(x => x.classList.toggle('on', x === b)); $$('[data-npp]', sec).forEach(p => p.hidden = p.dataset.npp !== b.dataset.np); });
     const draw = async () => { const box = sec.querySelector('[data-up-list]'); if (!box) return;
       let L = await listUploads(key).catch(() => []); const R = filesOf(key), have = new Set(R.map(f => f.id)), lids = new Set(R.map(f => f.lid));
