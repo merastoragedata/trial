@@ -23,6 +23,7 @@ img,svg,canvas,video{max-width:100%}
   html:not(#_) body .tnav .ic,html:not(#_) body .tnav .ic svg{width:22px!important;height:22px!important}
   html:not(#_) body .tnav .caret{display:none!important}
   html:not(#_) body .tnav .tn-dd{position:static!important;display:flex}
+  html:not(#_) body .tnav .tn-dd.tn-other{display:none!important} /* five slots on phones: Other pages is in the side menu */
   html:not(#_) body .tnav .ct{position:absolute;transform:translate(14px,-12px);font-size:10.5px!important;min-width:18px;height:18px;padding:0 4px!important}
   html:not(#_) body .tnav>.tn,html:not(#_) body .tnav>.tn-dd>.tn{position:relative}
   html:not(#_) body .tnav .tg-ind{display:none!important}

@@ -27,16 +27,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20270101.0808">
-<link rel="stylesheet" href="css/theme.css?v=20270101.0808">
-<link rel="stylesheet" href="css/ea.css?v=20270101.0808">
-<link rel="stylesheet" href="css/ctguide.css?v=20270101.0808">
-<link rel="stylesheet" href="css/scheme.css?v=20270101.0808">
-<link rel="stylesheet" href="css/responsive.css?v=20270101.0808">
-<script src="js/themer.js?v=20270101.0808"></script>
-<script src="js/toggles.js?v=20270101.0808" defer></script>
-<script src="vendor/chart.umd.min.js?v=20270101.0808"></script>
-<script type="module" src="js/app.js?v=20270101.0808"></script>
+<link rel="stylesheet" href="css/app.css?v=20270101.1030">
+<link rel="stylesheet" href="css/theme.css?v=20270101.1030">
+<link rel="stylesheet" href="css/ea.css?v=20270101.1030">
+<link rel="stylesheet" href="css/ctguide.css?v=20270101.1030">
+<link rel="stylesheet" href="css/scheme.css?v=20270101.1030">
+<link rel="stylesheet" href="css/responsive.css?v=20270101.1030">
+<script src="js/themer.js?v=20270101.1030"></script>
+<script src="js/toggles.js?v=20270101.1030" defer></script>
+<script src="vendor/chart.umd.min.js?v=20270101.1030"></script>
+<script type="module" src="js/app.js?v=20270101.1030"></script>
 </head>
 <body>
 <a class="hide" href="#view">Skip to content</a>
@@ -52,6 +52,8 @@
       <a href="#/pending" data-ic="schedule" class="tn"><span class="ic"></span>Upcoming tests<span class="ct" id="nc-sched"></span></a>
       <a href="#/findings" data-ic="findings" class="tn"><span class="ic"></span>Needs attention</a>
       <a href="#/downloads" data-ic="download" class="tn"><span class="ic"></span>Downloads</a>
+      <div class="tn-dd tn-other"><button class="tn" id="tnOther" aria-haspopup="true" aria-expanded="false"><span class="ic" data-icn="menu"></span>Other pages<span class="caret">▾</span></button>
+        <div class="tn-menu" id="tnOtherMenu" role="menu"><a href="https://merastoragedata.github.io/Lines/" role="menuitem"><b>Lines</b><small>line maps, LMSD and contacts</small></a><a href="https://merastoragedata.github.io/Lines/network.html" role="menuitem"><b>Network &amp; Outage</b><small>what happens if a line or ICT trips</small></a></div></div>
     </nav>
     <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
     <div class="sp"></div>
@@ -86,8 +88,11 @@
       <a href="#/standards" data-ic="standards"><span class="ic"></span>Industry standards</a>
       <a href="#/data" data-ic="data"><span class="ic"></span>Data &amp; sources</a>
       <a href="#/about" data-ic="roadmap"><span class="ic"></span>Roadmap</a>
+      <div class="g">Other pages</div>
+      <a href="https://merastoragedata.github.io/Lines/" data-ic="sld"><span class="ic"></span>Lines</a>
+      <a href="https://merastoragedata.github.io/Lines/network.html" data-ic="sld"><span class="ic"></span>Network &amp; Outage</a>
     </nav>
-    <div class="sb-foot">Evaluated per MSETCL circular 06961 (18 Oct 2024) · IEC / IEEE cross-check<br>Build <span id="build" class="mono">20270101.0808</span></div>
+    <div class="sb-foot">Evaluated per MSETCL circular 06961 (18 Oct 2024) · IEC / IEEE cross-check<br>Build <span id="build" class="mono">20270101.1030</span></div>
   </aside>
   <main class="main">
     <div class="view" id="view" tabindex="-1"><div class="empty">Loading data…</div></div>
