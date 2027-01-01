@@ -4,16 +4,16 @@
 // plausible range, jump from the last test), and the calculated columns are worked out live exactly as the
 // sheet does: corrected tan δ (temperature factor from the sheet's own table), tan δ rise, change in C,
 // CRM millivolts, DGA TDCG; with the circular's colour and the next due date.
-import { DB, TESTS, KEY, fmt, fmtDate, unitName, isTF } from './data.js?v=20270101.1629';
-import { COLS, cellSev, fullName, model } from './results.js?v=20270101.1629';
-import { dueFrom } from './rules.js?v=20270101.1629';
-import { makeK } from './edit.js?v=20270101.1629';
-import { esc, $, $$, modal } from './ui.js?v=20270101.1629';
-import { LIVE, onLive, signIn, signOut, canEnter, saveResults, outbox, syncNow, setOwnServiceUrl } from './live.js?v=20270101.1629';
-import { sessionOf } from './sheetparse.js?v=20270101.1629';
-import { phase } from './ui.js?v=20270101.1629';
-import { detailChips, wireDetailChips, detailsOf, onMeta } from './eqdetails.js?v=20270101.1629';
-import { cbNameplateSection, ctNameplateSection, nameplateSection, plateBlock, genericPlate, wireNameplates } from './nameplate.js?v=20270101.1629';
+import { DB, TESTS, KEY, fmt, fmtDate, unitName, isTF } from './data.js?v=20270101.1638';
+import { COLS, cellSev, fullName, model } from './results.js?v=20270101.1638';
+import { dueFrom } from './rules.js?v=20270101.1638';
+import { makeK } from './edit.js?v=20270101.1638';
+import { esc, $, $$, modal } from './ui.js?v=20270101.1638';
+import { LIVE, onLive, signIn, signOut, canEnter, saveResults, outbox, syncNow, setOwnServiceUrl } from './live.js?v=20270101.1638';
+import { sessionOf } from './sheetparse.js?v=20270101.1638';
+import { phase } from './ui.js?v=20270101.1638';
+import { detailChips, wireDetailChips, detailsOf, onMeta } from './eqdetails.js?v=20270101.1638';
+import { cbNameplateSection, ctNameplateSection, nameplateSection, plateBlock, genericPlate, wireNameplates } from './nameplate.js?v=20270101.1638';
 
 const RANGE = {   // [hard min, hard max, usual min, usual max]
   C: [1, 200000, 50, 60000], tand: [0, 10, 0.05, 1.5], U: [0.5, 12, 2, 10.5], I: [0, 1e7, 0, 1e6], phi: [45, 90.5, 85, 90.2], P: [0, 1e7, 0, 1e6], F: [40, 60, 49, 51], temp: [0, 80, 10, 60],
@@ -53,14 +53,6 @@ export function openLivePanel() {
     $('#lpSync', bg).onclick = async () => { $('#lpSync', bg).textContent = 'Checking…'; await syncNow(); bg.remove(); };
     const s = $('#lpSet', bg); if (s) s.onclick = () => { setOwnServiceUrl($('#lpUrl', bg).value); location.reload(); };
   });
-}
-/** Opened from Lines with ?signin=1: ask for the login unless this browser already has one. */
-export function askSignIn() {
-  const u = new URL(location.href); if (!u.searchParams.has('signin')) return;
-  u.searchParams.delete('signin'); history.replaceState(null, '', u);
-  let open = false;
-  const ask = () => { if (LIVE.user || open) return; open = true; modal('Sign in to the Diagnostic Portal', `<div class="lp"><div class="lp-sec"><p>Sign in with your <b>EPM user ID and password</b>.</p>${signInForm()}</div></div>`, (bg) => { wireSignIn(bg, () => { bg.remove(); }); const i = $('input[name=u]', bg); if (i) i.focus(); }); };
-  ask(); onLive((w) => { if (w === 'expired') ask(); });
 }
 const signInForm = () => `<form class="si" autocomplete="on"><label>User ID<input class="inp" name="u" autocomplete="username" required></label><label>Password<input class="inp" name="p" type="password" autocomplete="current-password" required></label>
   <label class="chk"><input type="checkbox" name="r" checked> Remember me on this device (30 days)</label><div class="si-err"></div><button class="btn pri" type="submit">Sign in</button></form>`;
