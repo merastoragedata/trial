@@ -1623,3 +1623,16 @@ html:not(#_):not(#__) body .tac .ring i sup{font-size:14px;line-height:0;vertica
 @media (prefers-reduced-motion:no-preference){.tac .ring{animation:tgaIn .9s cubic-bezier(.2,.8,.2,1) both}}
 @media (prefers-reduced-motion:reduce){html:not(#_) body a.tac{transition:none}html:not(#_) body a.tac:hover{transform:none}}
 @media (max-width:420px){.tacs{grid-template-columns:1fr}.tac .ring{width:96px;height:96px}html:not(#_):not(#__) body .tac .ring i{width:76px;height:76px;font-size:27px}}
+
+/* ---- Scene banner v3: the whole landscape at the top, at its own 1600×340 proportions (nothing cropped on
+   desktop and tablet); the page background follows the scene's sky and ground, and the label ink follows the ground */
+html:root body main.main>.scene-band.scene-band{position:relative!important;inset:auto!important;top:auto!important;height:auto!important;aspect-ratio:1600/340;width:auto;margin:10px clamp(12px,2.6vw,36px) 14px!important;border-radius:var(--r-m,16px)!important;overflow:hidden;z-index:0!important;-webkit-mask-image:none!important;mask-image:none!important;background:var(--sky,var(--sc-top,#cfe3f1))!important;opacity:1!important;box-shadow:0 1px 0 color-mix(in srgb,var(--sc-ground,#8fb592) 40%,transparent),0 10px 30px -18px color-mix(in srgb,var(--sc-ground,#3b5d46) 70%,transparent)}
+html:root body main.main>.scene-band.scene-band .scene-l{position:absolute;inset:0!important;height:100%!important;top:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+html:root body main.main>.scene-band.scene-band .scene-l.on{opacity:1!important}
+html:root body main.main>.scene-band.scene-band::after{content:none!important}
+html:root body main.main>.scene-band.scene-band .scene-n{position:absolute;right:12px;bottom:10px;left:auto;background:color-mix(in srgb,var(--sc-ground,#fff) 88%,transparent);color:var(--sc-gink,var(--ink));font-size:15px;padding:5px 14px;border-radius:99px;backdrop-filter:none}
+@media (max-width:640px){html:root body main.main>.scene-band.scene-band{aspect-ratio:1600/520;margin:8px 8px 10px!important}html:root body main.main>.scene-band.scene-band .scene-n{font-size:12px;padding:3px 10px}}
+html:not(#_):not(#__).has-scene{background:linear-gradient(180deg,color-mix(in srgb,var(--sc-top,var(--bg)) 42%,var(--bg,#eef2f6)) 0,color-mix(in srgb,var(--sc-bot,var(--bg)) 26%,var(--bg,#eef2f6)) 480px,color-mix(in srgb,var(--sc-ground,var(--bg)) 12%,var(--bg,#eef2f6)) 100%) fixed,var(--bg,#eef2f6)!important;transition:background .8s}
+html:not(#_):not(#__).has-scene body{background:transparent!important}
+html:not(#_):not(#__).has-scene body main.main>.view>:is(.crumbs,.path,nav.bc,.bc){color:var(--ink)}
+@media print{html:root body main.main>.scene-band.scene-band{display:none!important}}
