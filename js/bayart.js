@@ -5,9 +5,9 @@
 //   220 kV — line bays: single ACSR Zebra; ICT IV bays and TBC: twin ACSR Zebra;
 //            bus coupler: IPS tube between equipment with quad-conductor jumpers to the buses.
 // Tie bays, the bus coupler and the TBC have no lightning arrester. One pole of three is drawn.
-import { DB, unitName, kvOf } from './data.js?v=20270101.0601';
-import { unitStatus, worst, SEV_LABEL } from './rules.js?v=20270101.0601';
-import { esc } from './ui.js?v=20270101.0601';
+import { DB, unitName, kvOf } from './data.js?v=20270101.0602';
+import { unitStatus, worst, SEV_LABEL } from './rules.js?v=20270101.0602';
+import { esc } from './ui.js?v=20270101.0602';
 
 const DIAS = [['401', '402', '403'], ['404', '405', '406'], ['407', '408', '409'], ['410', '411', '412'], ['413', '414', '415']];
 const ENDS = {
@@ -174,4 +174,4 @@ export function bayArt(u) {
   const cap = tie ? `Tie bay of diameter ${DIAS.findIndex(d => d.includes(u)) + 1}: joins the two feeders of the diameter through their stub buses; no lightning arrester in a tie bay.` : kv === 220 ? (u === '207' ? 'Bus coupler: connects 220 kV Main Bus-I and Main Bus-II.' : u === '208' ? 'Transfer bus coupler: takes over any feeder through the transfer bus during breaker maintenance.' : 'Double main + transfer bus bay: either main bus through its bus isolator; transfer-bus bypass available.') : 'Main bay of the one-and-a-half breaker diameter.';
   return `<figure class="bay-art"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Layout of ${esc(unitName(u))}">${g}</svg><figcaption>${esc(cap)} <b>Conductors:</b> ${esc(legend.join(' · '))}. One pole of three is drawn; coloured dots show the latest test status.</figcaption></figure>`;
 }
-const label = (x, name, sub, href, st) => `<a href="${href}" class="ba-it"><text x="${x}" y="${GY + 22}" text-anchor="middle" class="ba-n">${esc(name)}</text><text x="${x}" y="${GY + 40}" text-anchor="middle" class="ba-s" fill="${COL[st]}">${esc(sub)}</text></a>`;
+const label = (x, name, sub, href, st) => `<a href="${href}" class="ba-it"><text x="${x}" y="${GY + 22}" text-anchor="middle" class="ba-n">${esc(name)}</text><text x="${x}" y="${GY + 40}" text-anchor="middle" class="ba-s" fill="${COL[st]}">${esc(sub.split(' · ')[0])}<tspan class="sev-t">${sub.includes(' · ') ? esc(' · ' + sub.split(' · ').slice(1).join(' · ')) : ''}</tspan></text></a>`;

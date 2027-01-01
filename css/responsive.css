@@ -1550,3 +1550,6 @@ html:root body>.scene-band.scene-band::after{content:"";position:absolute;inset:
 html:root body>.scene-band.scene-band .scene-n{position:fixed;left:12px;right:auto;bottom:12px;z-index:1;font-size:13px;opacity:.9}
 @media (max-width:640px){html:root body>.scene-band.scene-band .scene-l{height:34vh!important}html:root body>.scene-band.scene-band .scene-n{display:none}}
 @media print{html:root body>.scene-band.scene-band{display:none!important}}
+.eq-jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.eq-jump a{padding:8px 14px;text-decoration:none}.eq-jump b{font-variant-numeric:tabular-nums;margin-left:4px;opacity:.75}
+h2.xc-h[id^="eq-"]{scroll-margin-top:90px}
+html:not(.sev-on) :is(.xcs .hbar,.xcs .xc-k,.sev-t){display:none!important}
