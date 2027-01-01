@@ -1,0 +1,560 @@
+{
+"source": "SAP equipment register (serial numbers) and the site photographs of the bay 209 isolator plates (ratings)",
+"plate": {
+"customer": "STELMEC LIMITED",
+"project": "A/C MSETCL,KARJAT PROJECT",
+"client": "-",
+"po": "SL-EPC/MSETCL/PQ-394/KARJAT/TRITECH/PO-11 DT:14.10.19",
+"type": "H.D.B.",
+"kv": "220",
+"current": "2000",
+"supply_dc": "220 V",
+"motor_ac": "415",
+"freq": "50",
+"stc": "40/3",
+"iwv": "1050",
+"pfwv": "530",
+"drive_main": "MOTOR",
+"aux_main": "8NO+8NC+2MBB",
+"maker": "TRITECH DISCONNECTORS (IND) PVT LTD., NASHIK"
+},
+"note": "Ratings are from the three bay 209 plates (same purchase order PO-11 and type for every three-phase 220 kV isolator). Serial numbers are from SAP. Single-phase RRS and spare-ICT isolators are not photographed yet, so their ratings are left blank.",
+"bays": {
+"203": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "400/220 ICT-2 LV BUS 1 ISO (89 A)",
+"serial": "TT/AHM-59",
+"sap": "2104501",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "400/220 ICT-2 LV BUS 2 ISO (89 B)",
+"serial": "TT/AHM-60",
+"sap": "2104502",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "400/220 ICT-2 LV Aux BUS ISO (89 C)",
+"serial": "TT/AHM-61",
+"sap": "2104503",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89L",
+"role": "Line isolator",
+"desc": "400/220 ICT-2 LV LINE ISO (89 D)",
+"serial": "TT/AHM-88",
+"sap": "2104500",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89S1B",
+"role": "Reactor / RRS single-phase isolator (S1)",
+"desc": "400/220 ICT-2 LV RRS 1 PH ISO (89 S1 B)",
+"serial": "TT/AHM-101",
+"sap": "2104509",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89S1R",
+"role": "Reactor / RRS single-phase isolator (S1)",
+"desc": "400/220 ICT-2 LV RRS 1 PH ISO (89 S1 R)",
+"serial": "TT/AHM-99",
+"sap": "2104505",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89S1Y",
+"role": "Reactor / RRS single-phase isolator (S1)",
+"desc": "400/220 ICT-2 LV RRS 1 PH ISO (89 S1 Y )",
+"serial": "TT/AHM-100",
+"sap": "2104507",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89T1B",
+"role": "Reactor / RRS single-phase isolator (T1)",
+"desc": "400/220 ICT-2 LV RRS 1 PH ISO (89 T1 B )",
+"serial": "TT/AHM-107",
+"sap": "2104508",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89T1R",
+"role": "Reactor / RRS single-phase isolator (T1)",
+"desc": "400/220 ICT-2 LV RRS 1 PH ISO (89 T1 R)",
+"serial": "TT/AHM-105",
+"sap": "2104504",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89T1Y",
+"role": "Reactor / RRS single-phase isolator (T1)",
+"desc": "400/220 ICT-2 LV RRS 1 PH ISO (89 T1 Y)",
+"serial": "TT/AHM-106",
+"sap": "2104506",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+}
+],
+"204": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "400/220 ICT-1 LV BUS 1 ISO (89 A)",
+"serial": "TT/AHM-62",
+"sap": "2104518",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "400/220 ICT-1 LV BUS 2 ISO (89 B)",
+"serial": "TT/AHM-63",
+"sap": "2104519",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "400/220 ICT-1 LV Aux BUS ISO(89 C)",
+"serial": "TT/AHM-64",
+"sap": "2104520",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89L",
+"role": "Line isolator",
+"desc": "400/220 ICT-1 LV LINE ISO (89 D)",
+"serial": "TT/AHM-89",
+"sap": "2104517",
+"phases": "3",
+"earth": true,
+"start": "11.01.2022"
+},
+{
+"code": "89S1B",
+"role": "Reactor / RRS single-phase isolator (S1)",
+"desc": "400/220 ICT-1 LV RRS 1 PH ISO(89 S1 B )",
+"serial": "TT/AHM-98",
+"sap": "2104526",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89S1R",
+"role": "Reactor / RRS single-phase isolator (S1)",
+"desc": "400/220 ICT-1 LV RRS 1 PH ISO(89 S1 R)",
+"serial": "TT/AHM-96",
+"sap": "2104522",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89S1Y",
+"role": "Reactor / RRS single-phase isolator (S1)",
+"desc": "400/220 ICT-1 LV RRS 1 PH ISO(89 S1 Y)",
+"serial": "TT/AHM-97",
+"sap": "2104524",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89T1B",
+"role": "Reactor / RRS single-phase isolator (T1)",
+"desc": "400/220 ICT-1 LV RRS 1 PH ISO(89 T1 B)",
+"serial": "TT/AHM-104",
+"sap": "2104525",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89T1R",
+"role": "Reactor / RRS single-phase isolator (T1)",
+"desc": "400/220 ICT-1 LV RRS 1 PH ISO (89 T1 R)",
+"serial": "TT/AHM-102",
+"sap": "2104521",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89T1Y",
+"role": "Reactor / RRS single-phase isolator (T1)",
+"desc": "400/220 ICT-1 LV RRS 1 PH ISO (89 T1 Y)",
+"serial": "TT/AHM-103",
+"sap": "2104523",
+"phases": "1",
+"earth": false,
+"start": "11.01.2022"
+}
+],
+"205": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "220 KV AHILYANAGAR BUS 1 ISO (89 A)",
+"serial": "TT/AHM-65",
+"sap": "2104539",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "220 KV AHILYANAGAR BUS 2 ISO (89 B)",
+"serial": "TT/AHM-66",
+"sap": "2104540",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "220 KV AHILYANAGAR AUX BUS ISO (89 C)",
+"serial": "TT/AHM-67",
+"sap": "2104541",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89L",
+"role": "Line isolator",
+"desc": "220 KV AHILYANAGAR LINE ISO",
+"serial": "TT/AHM-90",
+"sap": "2104538",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+}
+],
+"206": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "220 KV BHOSE BUS 1 ISO (89 A)",
+"serial": "TT/AHM-68",
+"sap": "2104554",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "220 KV BHOSE BUS 2 ISO (89 B)",
+"serial": "TT/AHM-69",
+"sap": "2104555",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "220 KV BHOSE AUX BUS ISO(89 C)",
+"serial": "TT/AHM-70",
+"sap": "2104556",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89L",
+"role": "Line isolator",
+"desc": "220 KV BHOSE LINE ISO WITH EB (89 L)",
+"serial": "TT/AHM-91",
+"sap": "2104553",
+"phases": "3",
+"earth": true,
+"start": "11.01.2022"
+}
+],
+"207": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "220 KV BUS COUPLER BUS 1 SIDE ISO 89A",
+"serial": "TT/AHM-71",
+"sap": "2104561",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "220 KV BUS COUPLER BUS 2 SIDE ISO (89 B)",
+"serial": "TT/AHM-72",
+"sap": "2104562",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+}
+],
+"208": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "220 KV TBC BUS 1 ISO (89 A)",
+"serial": "TT/AHM-73",
+"sap": "2104567",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "220 KV TBC BUS 2 ISO (89 B)",
+"serial": "TT/AHM-74",
+"sap": "2104568",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "220 KV TBC AUX BUS ISO (89 C)",
+"serial": "TT/AHM-75",
+"sap": "2104569",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+}
+],
+"209": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "220 KV SHIRSUPHAL BUS 1 ISO (89 A)",
+"serial": "TT/AHM-76",
+"sap": "2104582",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022",
+"plateSerial": "TT/AHM-076",
+"photo": "assets/nameplates/iso_209_89A.jpg",
+"year": 2019,
+"paint": "209-ISO-89A"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "220 KV SHIRSUPHAL BUS 2 ISO (89 B)",
+"serial": "TT/AHM-77",
+"sap": "2104583",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022",
+"plateSerial": "TT/AHM-077",
+"photo": "assets/nameplates/iso_209_89B.jpg",
+"year": 2019,
+"paint": "209-ISO-89B"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "220 KV SHIRSUPHAL AUX BUS ISO(89 C)",
+"serial": "TT/AHM-78",
+"sap": "2104584",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89L",
+"role": "Line isolator",
+"desc": "220 KV SHIRSUPHAL LINE ISO WITH EB 89 L",
+"serial": "TT/AHM-92",
+"sap": "2104581",
+"phases": "3",
+"earth": true,
+"start": "11.01.2022",
+"plateSerial": "TT/AHE-092",
+"photo": "assets/nameplates/iso_209_89L.jpg",
+"year": 2019,
+"paint": "209-ISO-89D",
+"aux_earth": "4NO+4NC",
+"drive_earth": "MANUAL"
+}
+],
+"210": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "220 KV BHIGWAN BUS 1 ISO (89 A)",
+"serial": "TT/AHM-79",
+"sap": "2104597",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "220 KV BHIGWAN BUS 2 ISO (89 B)",
+"serial": "TT/AHM-80",
+"sap": "2104598",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "220 KV BHIGWAN AUX BUS ISO(89 C)",
+"serial": "TT/AHM-81",
+"sap": "2104599",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89L",
+"role": "Line isolator",
+"desc": "220 KV BHIGWAN LINE ISO WITH EB(89L)",
+"serial": "TT/AHM-93",
+"sap": "2104596",
+"phases": "3",
+"earth": true,
+"start": "11.01.2022"
+}
+],
+"211": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "220 KV JEUR-1 BUS 1 ISO (89 A)",
+"serial": "TT/AHM-82",
+"sap": "2104612",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "220 KV JEUR-1 BUS 2 ISO (89 B)",
+"serial": "TT/AHM-83",
+"sap": "2104613",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "220 KV JEUR-1 AUX BUS ISO(89 C)",
+"serial": "TT/AHM-84",
+"sap": "2104614",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89L",
+"role": "Line isolator",
+"desc": "220 KV JEUR-1 LINE ISO WITH EB (89 L)",
+"serial": "TT/AHM-94",
+"sap": "2104611",
+"phases": "3",
+"earth": true,
+"start": "11.01.2022"
+}
+],
+"212": [
+{
+"code": "89A",
+"role": "Bus 1 isolator",
+"desc": "220 KV JEUR-2 BUS 1 ISO (89 A)",
+"serial": "TT/AHM-85",
+"sap": "2104627",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89B",
+"role": "Bus 2 isolator",
+"desc": "220 KV JEUR-2 BUS 2 ISO (89 B)",
+"serial": "TT/AHM-86",
+"sap": "2104628",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89C",
+"role": "Auxiliary bus isolator",
+"desc": "220 KV JEUR-2 AUX BUS ISO(89 C)",
+"serial": "TT/AHM-87",
+"sap": "2104629",
+"phases": "3",
+"earth": false,
+"start": "11.01.2022"
+},
+{
+"code": "89L",
+"role": "Line isolator",
+"desc": "220 KV JEUR-2 LINE ISO WITH EB (89 L)",
+"serial": "TT/AHM-95",
+"sap": "2104626",
+"phases": "3",
+"earth": true,
+"start": "11.01.2022"
+}
+],
+"200": [
+{
+"code": "89S",
+"role": "Spare ICT single-phase isolator",
+"desc": "400/220 KV SPARE ICT IV 1 PH ISO (89S)",
+"serial": "TT/AHE-108",
+"sap": "2114627",
+"phases": "1",
+"earth": true,
+"start": "12.01.2022"
+}
+]
+}
+}

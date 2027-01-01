@@ -1,9 +1,9 @@
 // Nameplates: recreated plates (from the site photographs), photo viewer and per-unit uploads.
 // ICT plates are identical for all single-phase units except the serial number.
-import { DB, isTF, unitName } from './data.js?v=20270101.0808';
-import { esc, $, $$ } from './ui.js?v=20270101.0808';
-import { IC } from './icons.js?v=20270101.0808';
-import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20270101.0808';
+import { DB, isTF, unitName } from './data.js?v=20270101.1029';
+import { esc, $, $$ } from './ui.js?v=20270101.1029';
+import { IC } from './icons.js?v=20270101.1029';
+import { metaOf, filesOf, sendFile, removeFile, driveThumb, driveView } from './eqmeta.js?v=20270101.1029';
 export { metaOf };
 
 let NP = null;
@@ -11,10 +11,11 @@ export async function loadNameplates() {
   if (!NP) NP = await fetch(`data/nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({}));
   if (!CBN) CBN = await fetch(`data/cb_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
   if (!CTN) CTN = await fetch(`data/ct_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {}, types: {} }));
+  if (!ISO) ISO = await fetch(`data/iso_nameplates.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ bays: {} }));
   if (!BF) BF = await fetch(`data/bushing_factory.json?v=${Date.now() >> 16}`).then(r => r.json()).catch(() => ({ items: {} }));
   return NP;
 }
-let CBN = null, BF = null, CTN = null;
+let CBN = null, BF = null, CTN = null, ISO = null;
 /** CT nameplate data of a bay, or null. */
 export const ctInfo = (u) => CTN?.bays?.[u] || null;
 export const ctSerial = (u, ph) => CTN?.bays?.[u]?.serials?.[ph] || '';
@@ -68,6 +69,39 @@ export function cbPlate(B) {
     <div class="cbp-c"><span>CUSTOMER</span><b>${hv ? 'MAHARASHTRA STATE ELECTRICITY TRANSMISSION CO. LTD.,' : 'MAHARASHTRA STATE ELECTRICITY TRANSMISSION COMPANY LTD.'}</b></div>
     <div class="cbp-c"><span>${mgo ? 'LOA No.' : hv ? 'P.O.No.' : 'P.O No.'}</span><b>MSETCL/CO/C&amp;M/PRE-T/SSPRE-TENDER/05458 DATED 24.07.2019</b></div>
     <div class="cbp-f">GE T&amp;D INDIA LIMITED, PADAPPAI, CHENNAI</div></div>`;
+}
+// ------------------------------------------------------------------ 220 kV isolators (Tritech HDB)
+const PHO = { R: 0, Y: 1, B: 2 };
+/** Isolators of a bay (SAP serials), in A, B, C, L, then single-phase R/Y/B order. */
+export const isoList = (u) => [...(ISO?.bays?.[u] || (u === 'SPARE_ICT' ? ISO?.bays?.['200'] : null) || [])]
+  .sort((a, b) => ({ '89A': 0, '89B': 1, '89C': 2, '89L': 3 }[a.code] ?? 9) - ({ '89A': 0, '89B': 1, '89C': 2, '89L': 3 }[b.code] ?? 9) || (PHO[a.code.slice(-1)] ?? 0) - (PHO[b.code.slice(-1)] ?? 0) || a.code.localeCompare(b.code));
+export const isoBays = () => Object.keys(ISO?.bays || {});
+const isoName = (c) => c === '89L' ? '89L (old 89D)' : c;
+/** Exact recreation of the Tritech isolator plate; values not on record stay blank. */
+export function isoPlate(x) {
+  const P = ISO.plate, three = x.phases === '3', E = x.earth && three;
+  const v = (k) => three ? P[k] : '';
+  const full = [['CUSTOMER', three ? P.customer : ''], ['PROJECT', three ? P.project : ''], ['CLIENT', three ? P.client : ''], ['PO.NO.', three ? P.po : '']];
+  const pairs = [[['YEAR OF MFG.', x.year || ''], ['SL.NO.', x.serial]], [['TYPE', v('type')], ['FREQUENCY (Hz)', P.freq]], [['VOLTAGE (KV)', P.kv], ['STC KA/SEC', v('stc')]],
+    [['CURRENT (A)', v('current')], ['I.W.VOLTAGE', v('iwv')]], [['SUPPLY VOL(DC)', v('supply_dc')], ['P.F.W.V.(DRY)', v('pfwv')]], [['MOTOR VOLT (AC)', v('motor_ac')], ['DRIVE MAIN', v('drive_main')]],
+    [['NO. OF PHASE', x.phases], ['DRIVE EARTH', E ? 'MANUAL' : three ? '-' : '']], [['AUX.FOR MAINS', v('aux_main')], ['AUX.FOR EARTH', E ? '4NO+4NC' : three ? '-' : '']]];
+  const cell = ([k, val]) => `<span class="ik">${k}</span><span class="ib${val ? '' : ' nil'}">${esc(val)}</span>`;
+  return `<div class="np-plate isop"><div class="plate-screws"></div><i class="isc" aria-hidden="true"></i><div class="isop-in">
+    ${full.map(r => `<div class="ir">${cell(r)}</div>`).join('')}
+    <div class="ip">${pairs.map(([a, b]) => `<div class="ir h">${cell(a)}</div><div class="ir h">${cell(b)}</div>`).join('')}</div>
+    <div class="ir">${cell(['MANUFACTURER', P.maker])}</div></div></div>`;
+}
+/** Collapsed isolator nameplate section for a bay: list, recreated plates, photographs and uploads. */
+export function isoNameplateSection(u, { open = false } = {}) {
+  const L = isoList(u); if (!L.length) return '';
+  const ph = L.filter(x => x.photo), eb = L.filter(x => x.earth).length, one = L.filter(x => x.phases === '1').length;
+  const rows = L.map(x => `<tr><td><b>${esc(isoName(x.code))}</b></td><td>${esc(x.role)}</td><td>${esc(x.serial)}${x.plateSerial && x.plateSerial.replace(/-0+/, '-') !== x.serial ? `<span class="fr-flag" title="SAP gives ${esc(x.serial)}; the plate on site reads ${esc(x.plateSerial)}">plate reads ${esc(x.plateSerial)}</span>` : ''}</td><td>${x.phases === '1' ? 'Single' : 'Three'}</td><td>${x.earth ? 'Yes' : '—'}</td></tr>`).join('');
+  return `<details class="sec inner np-sec iso-np" data-np-key="ISO|${esc(u)}" ${open ? 'open' : ''}><summary><span class="sec-t">${IC.tag} Isolator nameplates · ${L.length} isolators</span><span class="dim">Tritech 220 kV · SAP serials${eb ? ` · ${eb} with earth switch` : ''}${one ? ` · ${one} single-phase` : ''}</span><span class="caret">▾</span></summary>
+    <div class="sec-b"><table class="tbl iso-t"><thead><tr><th>Isolator</th><th>Duty</th><th>Serial no. (SAP)</th><th>Poles</th><th>Earth switch</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="iso-grid">${L.map(x => `<figure class="iso-card"><figcaption><b>${esc(isoName(x.code))}</b><span>${esc(x.role)}</span>${x.paint ? `<em>painted ${esc(x.paint)}</em>` : ''}</figcaption>${isoPlate(x)}</figure>`).join('')}</div>
+    <p class="note">${esc(ISO.note)} Serial numbers shown as in SAP; where a photographed plate differs it is flagged. 89L is the new name of the line isolator (89D in the old nomenclature).</p>
+    <div class="np-right iso-ph">${ph.length ? `<div class="np-ph-h">Photographs</div><div class="np-thumbs">${ph.map(x => `<button class="np-th" data-view="${esc(x.photo)}" data-title="Bay ${esc(u)} · ${esc(isoName(x.code))} isolator plate"><img src="${esc(x.photo)}" alt="Bay ${esc(u)} ${esc(x.code)} isolator plate" loading="lazy"><span>${esc(isoName(x.code))} · ${esc(x.plateSerial || x.serial)}</span></button>`).join('')}</div>` : ''}
+      ${UPLOAD_UI('bay')}</div></div></details>`;
 }
 /** Collapsed CB nameplate section (bay page, element page, add-results): recreated plate, the site photograph and uploads. */
 export function cbNameplateSection(u, { open = false } = {}) {
