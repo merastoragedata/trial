@@ -1636,3 +1636,10 @@ html:not(#_):not(#__).has-scene{background:linear-gradient(180deg,color-mix(in s
 html:not(#_):not(#__).has-scene body{background:transparent!important}
 html:not(#_):not(#__).has-scene body main.main>.view>:is(.crumbs,.path,nav.bc,.bc){color:var(--ink)}
 @media print{html:root body main.main>.scene-band.scene-band{display:none!important}}
+/* scene banner: edges dissolve into the page on all four sides (no frame, no shadow) */
+html:root body main.main>.scene-band.scene-band{margin:0 0 6px!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,transparent 0,#000 14%,#000 80%,transparent 100%)!important;
+ mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,transparent 0,#000 14%,#000 80%,transparent 100%)!important;
+ -webkit-mask-composite:source-in;mask-composite:intersect}
+html:root body main.main>.scene-band.scene-band .scene-n{bottom:16%;right:10%}
+@media (max-width:640px){html:root body main.main>.scene-band.scene-band{margin:0 0 4px!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 12%,#000 82%,transparent 100%)!important;mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(180deg,transparent 0,#000 12%,#000 82%,transparent 100%)!important}}
