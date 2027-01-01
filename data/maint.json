@@ -1,0 +1,65 @@
+{
+ "source": "Outage maintenance sheets (field records, transcribed)",
+ "bays": {
+  "209": [
+   {
+    "date": "2027-01-01",
+    "outage": "Shirsuphal line outage",
+    "ambient": 31,
+    "checks": [
+     "CB operating mechanism: lubrication, spring charging, latches",
+     "CB local / remote operation and anti-pumping",
+     "CB marshalling box: heater, glands, wiring, door seal",
+     "CB pole and density monitor: no leaks, gauge readable",
+     "LA (Lamco 1267 / 1268 / 1269): surge counter reading and leakage meter, insulator clean",
+     "Wave trap R and B phase: mounting, connections, no bird nests",
+     "Coupling capacitors R and B phase: no oil leak, earth switch, connections",
+     "CT terminal box: secondary connections tight, glands sealed",
+     "Isolators: contact cleaning and lubrication, linkages",
+     "Earthing of all equipment and structures intact",
+     "Insulators cleaned (CB, CT, isolators, post insulators)",
+     "Clamps, connectors and jumpers tight, no hot-spot signs",
+     "Bay marshalling kiosk: heater, lamp, terminal tightness",
+     "Structure and foundation bolts, bay labels, danger boards",
+     "Cable trench covers, gravel, vegetation cleared"
+    ],
+    "checksNote": "All 15 items ticked done; no remarks or abnormalities written. The first words of the first two items are cut off in the photograph and read as \"CB\".",
+    "iso": [
+     {
+      "code": "89A",
+      "name": "Bus-1 isolator",
+      "sr": "TT/AHM-76"
+     },
+     {
+      "code": "89B",
+      "name": "Bus-2 isolator",
+      "sr": "TT/AHM-77"
+     },
+     {
+      "code": "89C",
+      "name": "Aux-bus isolator",
+      "sr": "TT/AHM-78"
+     },
+     {
+      "code": "89L",
+      "name": "Line isolator",
+      "sr": "TT/AHM-92"
+     },
+     {
+      "code": "89LE",
+      "name": "Earth blade on 89L",
+      "sr": "TT/AHM-92"
+     }
+    ],
+    "isoCols": [
+     "Manual op.",
+     "Electrical op.",
+     "Alignment, contacts",
+     "Interlock"
+    ],
+    "isoNote": "All operation checks ticked for every isolator and the earth blade; no remarks.",
+    "open": "The \"CB made OPEN\" and \"tan δ test point CLOSED\" boxes were left unticked on the sheet, and the test kit details were not filled in."
+   }
+  ]
+ }
+}
