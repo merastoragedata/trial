@@ -1,38 +1,38 @@
-import { entryPage, mountLiveChip } from './entry.js?v=20270101.0602';
-import { startLive, onLive } from './live.js?v=20270101.0602';
-import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20270101.0602';
-import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20270101.0602';
-import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20270101.0602';
-import { IC, LOGO } from './icons.js?v=20270101.0602';
-import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20270101.0602';
-import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20270101.0602';
-import { flowDiagram } from './flow.js?v=20270101.0602';
-import { art, skyline } from './art.js?v=20270101.0602';
-import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20270101.0602';
-import { testHeader } from './testviz.js?v=20270101.0602';
-import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20270101.0602';
-import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20270101.0602';
-import { explorePage } from './explore.js?v=20270101.0602';
-import { loadExtra, extraUnits } from './extra.js?v=20270101.0602';
-import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20270101.0602';
-import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20270101.0602';
-import { loadSap, sapSection } from './sap.js?v=20270101.0602';
-import { loadBushings, libraryPage } from './library.js?v=20270101.0602';
-import { casePage } from './casefile.js?v=20270101.0602';
-import { otherPage } from './othertests.js?v=20270101.0602';
-import { worksPage } from './works.js?v=20270101.0602';
-import { bayArt } from './bayart.js?v=20270101.0602';
-import { puCards, puPage, bayPhaseCards } from './pu.js?v=20270101.0602';
-import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20270101.0602';
-import { downloadsPage } from './downloads.js?v=20270101.0602';
-import { initMotion, pageMotion } from './motion.js?v=20270101.0602';
-import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20270101.0602';
-import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20270101.0602';
-import { refresh } from './data.js?v=20270101.0602';
-import { initScenes } from './scenes.js?v=20270101.0602';
-import { initDock } from './dock.js?v=20270101.0602';
-import { initPickers } from './picker.js?v=20270101.0602';
-import { polish, watch as watchPolish } from './polish.js?v=20270101.0602';
+import { entryPage, mountLiveChip } from './entry.js?v=20270101.0637';
+import { startLive, onLive } from './live.js?v=20270101.0637';
+import { DB, TESTS, loadAll, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, unitsFor, sortUnits, testsForUnit, done, years, abbr } from './data.js?v=20270101.0637';
+import { run, findings, statusOf, unitStatus, schedule, SEV, SEV_LABEL, LIM, duval1, DUVAL_NAMES, worst } from './rules.js?v=20270101.0637';
+import { esc, chem, pill, sevIcon, phase, $, $$, lineChart, barChart, thirdsAxis, destroyCharts, PHASE_COLOR, circularBtn, modal, drawSnippet, bandsFrom, duvalSVG, setPaletteItems, openPalette } from './ui.js?v=20270101.0637';
+import { IC, LOGO } from './icons.js?v=20270101.0637';
+import { healthIndex, gaugeSVG, HI_WEIGHTS, HI_BANDS, bindRise, assetHealth } from './health.js?v=20270101.0637';
+import { sld400, sld220, SLD_LEGEND } from './sld.js?v=20270101.0637';
+import { flowDiagram } from './flow.js?v=20270101.0637';
+import { art, skyline } from './art.js?v=20270101.0637';
+import { pageShareButtons, wirePageShare, shareButtons, wireShare } from './report.js?v=20270101.0637';
+import { testHeader } from './testviz.js?v=20270101.0637';
+import { bayDetailsCard, wireDetailChips } from './eqdetails.js?v=20270101.0637';
+import { cbNameplateSection, ctNameplateSection, loadNameplates, nameplateSection, wireNameplates, detailsCard, wireDetails } from './nameplate.js?v=20270101.0637';
+import { explorePage } from './explore.js?v=20270101.0637';
+import { loadExtra, extraUnits } from './extra.js?v=20270101.0637';
+import { loadPrecomm, precommPage, precommSection } from './precomm.js?v=20270101.0637';
+import { loadX, xIndexPage, xTestPage } from './xtests.js?v=20270101.0637';
+import { loadSap, sapSection } from './sap.js?v=20270101.0637';
+import { loadBushings, libraryPage } from './library.js?v=20270101.0637';
+import { casePage } from './casefile.js?v=20270101.0637';
+import { otherPage } from './othertests.js?v=20270101.0637';
+import { worksPage } from './works.js?v=20270101.0637';
+import { bayArt } from './bayart.js?v=20270101.0637';
+import { puCards, puPage, bayPhaseCards } from './pu.js?v=20270101.0637';
+import { pendingPage, resultsPage, keyVals, keyGrid } from './pages.js?v=20270101.0637';
+import { downloadsPage } from './downloads.js?v=20270101.0637';
+import { initMotion, pageMotion } from './motion.js?v=20270101.0637';
+import { progress, curFY, model as tModel, renderSections, bindResults, openElement, openNorms, NOUN, renderElementPage, targetsPage, elemLabel, phaseUnitName, fullName, applyView, dueTxt, findingCard, findingsOn } from './results.js?v=20270101.0637';
+import { isAdmin, isMaster, roleName, setMasterPin, hasMasterPin, toggleAdmin, exportEdits, importEdits, resetEdits, editCount, viewPref, setViewPref } from './edit.js?v=20270101.0637';
+import { refresh } from './data.js?v=20270101.0637';
+import { initScenes } from './scenes.js?v=20270101.0637';
+import { initDock } from './dock.js?v=20270101.0637';
+import { initPickers } from './picker.js?v=20270101.0637';
+import { polish, watch as watchPolish } from './polish.js?v=20270101.0637';
 
 const view = () => $('#view');
 const setCrumbs = (parts) => {
@@ -390,8 +390,8 @@ function vUnit(u, q) {
       ${info ? `<div class="asset-art">${art(artKind(u), { photo: u, plate: artPlate, alt: unitName(u) })}</div>` : ''}</section>
     ${info ? '' : bayPhaseCards(u)}
     ${info ? '' : `<section class="card bay-art-card"><div class="card-h"><h2>Bay layout</h2><span class="sub">equipment in the order it is connected, as on the single-line diagram · click CT, CB or LA</span></div><div class="card-b">${bayArt(u)}</div></section>`}
-    ${ts.length ? `<div class="sec-h" style="margin-top:4px"><h2>Diagnostic tests</h2><span class="note">click a test for full results, graphs and history</span></div>
-    <div class="test-cards">${ts.map(t => testCard(u, t)).join('')}</div>
+    ${ts.length ? `${info ? `<div class="sec-h" style="margin-top:4px"><h2>Diagnostic tests</h2><span class="note">click a test for full results, graphs and history</span></div>
+    <div class="test-cards">${ts.map(t => testCard(u, t)).join('')}</div>` : ''}
     ${info ? '' : `<div class="sec-h mt"><h2>Nameplates and records</h2></div>${cbNameplateSection(u)}${ctNameplateSection(u)}${bayDetailsCard(u)}`}
     <details class="sec mt eq-sched" open><summary><span class="sec-t">Test schedule</span><span class="dim">per test · last result and next due date, counted from the latest completed test</span><span class="caret">▾</span></summary><div class="sec-b">${schedTable(sch, true)}</div></details>
     ${h ? `<details class="sec mt eq-hi"><summary><span class="sec-t">${isTF(u) ? 'Health index' : 'Bay health'} · ${h.hi} / 100 · ${esc(h.band[2])}</span><span class="dim">what drives the score</span><span class="caret">▾</span></summary><div class="sec-b">${hiPanel(u)}</div></details>` : ''}
