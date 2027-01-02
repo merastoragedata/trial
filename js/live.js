@@ -91,6 +91,7 @@ export async function startLive() {
   LIVE.url = await serviceUrl();
   if (!LIVE.url) { LIVE.state = 'off'; emit('tick'); return; }
   LIVE.state = 'connecting'; emit('tick');
+  await fromDms();
   await pull(!Object.keys(LIVE.grids).length);
   clearInterval(timer); timer = setInterval(() => { if (!document.hidden) pull(false); }, POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(false); });
@@ -99,6 +100,16 @@ export async function startLive() {
 export const syncNow = () => pull(true);
 
 // ------------------------------------------------------------------ sign-in
+/** Signed in at DMS: no second sign-in here; signed out there: signed out here too. */
+async function fromDms() {
+  const t = LS.get('dms.session'), had = LS.get('diag-dms'); if (t === had && (LIVE.user || !t)) return;
+  if (had && !t) { LS.set('diag-dms', null); return signOut(); }
+  try {   // not through call(): an older data service answers this as "sign in again"
+    const r = await (await fetch(LIVE.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'dms', session: t }) })).json();
+    if (!r.ok || !r.token) return;
+    signOut(); LIVE.token = r.token; LIVE.user = r.user; LS.set(K_TOK, r.token); LS.set(K_USER, r.user); LS.set('diag-dms', t); emit('auth');
+  } catch { }
+}
 export async function signIn(name, pin, remember) {
   LIVE.url ||= await serviceUrl();
   const r = await call('login', { name, pin, remember });

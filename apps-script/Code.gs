@@ -75,6 +75,7 @@ function doPost(e) {
   try {
     var req = JSON.parse(e.postData.contents || '{}'), a = req.action;
     if (a === 'login') return json_(login_(req.name, req.pin, req.remember === true));
+    if (a === 'dms') return json_(dmsLogin_(req.session));
     if (a === 'grids') return json_(grids_(req.since || {}));
     if (a === 'stamp') return json_({ ok: true, version: SERVICE_VERSION, stamps: stamps_() });
     var user = verify_(req.token);
@@ -413,7 +414,7 @@ function unfile_(user, req) {
 /* ------------------------------------------------------------------ sign-in (DMS accounts, as the energy-audit portal) */
 function sign_(p) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(p, prop_('TOKEN_SECRET') || 'change-me')); }
 function token_(u, remember) {
-  var p = Utilities.base64EncodeWebSafe(JSON.stringify({ n: u.name, r: u.role, s: u.sess || '', x: Date.now() + (remember ? REMEMBER_DAYS * 24 : TOKEN_HOURS) * 3600e3 }));
+  var p = Utilities.base64EncodeWebSafe(JSON.stringify({ n: u.name, r: u.role, s: u.sess || '', d: u.dms ? 1 : 0, x: Date.now() + (remember ? REMEMBER_DAYS * 24 : TOKEN_HOURS) * 3600e3 }));
   return p + '.' + sign_(p);
 }
 function verify_(t) {
@@ -421,6 +422,7 @@ function verify_(t) {
   var parts = t.split('.'); if (sign_(parts[0]) !== parts[1]) return null;
   var o = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString());
   if (o.x < Date.now()) return null;
+  if (o.s && o.d) return dmsUser_(o.s);
   if (o.s) {
     var c = CacheService.getScriptCache(), key = 'ks' + o.s.slice(0, 48), v = c.get(key);
     if (!v) { var r = rpc_('kea_session_check', { p_session: o.s }); if (r.down) return { name: o.n, role: o.r }; v = JSON.stringify(r); c.put(key, v, 120); }
@@ -436,6 +438,17 @@ function rpc_(fn, args) {
     if (r.getResponseCode() !== 200) return { ok: false, error: 'DMS sign-in service unavailable (' + r.getResponseCode() + ').', down: true };
     return JSON.parse(r.getContentText());
   } catch (e) { return { ok: false, error: 'DMS sign-in service unavailable.', down: true }; }
+}
+/** The person behind a DMS session, if DMS lets them use this portal; asked again every 2 minutes. */
+function dmsUser_(session) {
+  var c = CacheService.getScriptCache(), key = 'dm' + String(session).slice(0, 48), v = c.get(key);
+  if (!v) { var r = rpc_('dms_check', { p_session: String(session), p_portal: 'trial' }); if (r.down) return null; v = JSON.stringify(r); c.put(key, v, 120); }
+  var d = JSON.parse(v); if (!d.ok) return null;
+  return { name: d.name, role: d.admin ? 'Admin' : (d.ss || {}).KARJAT === 'editor' ? 'Operator' : 'Viewer', sess: String(session), dms: true };
+}
+function dmsLogin_(session) {
+  var u = session && dmsUser_(session); if (!u) return { ok: false, error: 'DMS does not allow this person here.' };
+  log_(u, 'sign-in', 'DMS', ''); return { ok: true, token: token_(u, true), user: { name: u.name, role: u.role } };
 }
 function login_(name, pin, remember) {
   if (!name || !pin) return { ok: false, error: 'Enter user ID and password.' };

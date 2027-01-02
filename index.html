@@ -2,6 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
+<script src="https://merastoragedata.github.io/dms/dms.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EHV Diagnostic Portal</title>
 <meta name="description" content="Condition monitoring for EHV substation equipment: diagnostic test health, MSETCL 2024 test-frequency norms and industry-standard comparison.">
@@ -52,8 +53,6 @@
       <a href="#/pending" data-ic="schedule" class="tn"><span class="ic"></span>Upcoming tests<span class="ct" id="nc-sched"></span></a>
       <a href="#/findings" data-ic="findings" class="tn"><span class="ic"></span>Needs attention</a>
       <a href="#/downloads" data-ic="download" class="tn"><span class="ic"></span>Downloads</a>
-      <div class="tn-dd tn-other" data-adm hidden><button class="tn" id="tnOther" aria-haspopup="true" aria-expanded="false"><span class="ic" data-icn="menu"></span>Other pages<span class="caret">▾</span></button>
-        <div class="tn-menu" id="tnOtherMenu" role="menu"><a href="https://merastoragedata.github.io/energy-audit/" role="menuitem"><b>Energy Audit</b><small>readings, report cards and losses</small></a><a href="https://merastoragedata.github.io/Lines/" role="menuitem"><b>Lines</b><small>line maps, contacts, grid and outage study</small></a></div></div>
     </nav>
     <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
     <div class="sp"></div>
@@ -66,9 +65,6 @@
   <aside class="sb" id="sb" aria-label="All pages">
     <div class="sb-h"><div><div class="l">Substation</div><div class="n" id="site-name2">—</div><div class="m" id="site-fy"></div></div><button class="x" id="sbClose" aria-label="Close menu">×</button></div>
     <nav class="nav">
-      <div class="g" data-adm hidden>Other pages</div>
-      <a href="https://merastoragedata.github.io/energy-audit/" data-ic="data" data-adm hidden><span class="ic"></span>Energy Audit</a>
-      <a href="https://merastoragedata.github.io/Lines/" data-ic="sld" data-adm hidden><span class="ic"></span>Lines</a>
       <div class="g">Overview &amp; planning</div>
       <a href="#/" data-ic="overview"><span class="ic"></span>Home · overview</a>
       <a href="#/findings" data-ic="findings"><span class="ic"></span>Findings<span class="ct hot" id="nc-find"></span></a>

@@ -885,14 +885,12 @@ function shell() {
   $('#menuBtn').onclick = () => $('#sb').classList.toggle('open');
   $('#sbClose').onclick = $('#sbBack').onclick = () => $('#sb').classList.toggle('open', false);
   $$('.tnav [data-ic] .ic').forEach(el => el.innerHTML = IC[el.parentElement.dataset.ic] || ''); $$('.tnav [data-icn]').forEach(el => el.innerHTML = IC[el.dataset.icn] || '');
-  const menus = [['#tnTests', '#tnTestsMenu'], ['#tnOther', '#tnOtherMenu']].map(([b, m]) => [$(b), $(m)]);
+  const menus = [['#tnTests', '#tnTestsMenu']].map(([b, m]) => [$(b), $(m)]);
   const setMenu = ([b, m], o) => { m.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
   menus.forEach((x) => {
     x[0].onclick = (e) => { e.stopPropagation(); const o = !x[1].classList.contains('open'); menus.forEach((y) => setMenu(y, y === x && o)); };
     x[1].addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(x, false); });
   });
-  const otherPages = () => { const on = isAdminUser(); $$('[data-adm]').forEach((el) => { el.hidden = !on; }); if (!on) setMenu(menus[1], false); };
-  otherPages(); onLive((w) => { if (w === 'auth' || w === 'expired') otherPages(); });
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.tn-dd')) menus.forEach((x) => setMenu(x, false)); });
   $('#printBtn').onclick = () => window.print();
   // in-page graph toggles while graphs are folded (Accessibility → Graphs off)
