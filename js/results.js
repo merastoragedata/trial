@@ -1,23 +1,23 @@
 // Test-page sections: FY cards, parameter ranking, yearly progress, sequence-wise
 // results (all-time + latest) with colour rules and historic graphs, element / bay
 // pop-ups, norms drawer and admin cell editing.
-import { abbr, bay2, bay2Lines } from './data.js?v=20270101.1745';
-import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270101.1745';
-import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270101.1745';
-import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270101.1745';
-import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270101.1745';
-import { art } from './art.js?v=20270101.1745';
-import { oltcBar, wireOltc } from './pages.js?v=20270101.1745';
-import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270101.1745';
-import { dgaAnalysis } from './dga.js?v=20270101.1745';
-import { shareButtons, wireShare } from './report.js?v=20270101.1745';
-import { sapSection, sapChip } from './sap.js?v=20270101.1745';
-import { IC } from './icons.js?v=20270101.1745';
-import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270101.1745';
-import { literature, wireLiterature } from './litbook.js?v=20270101.1745';
-import { detailChips, wireDetailChips } from './eqdetails.js?v=20270101.1745';
-import { WORKS } from './works.js?v=20270101.1745';
-import { resetOf } from './resets.js?v=20270101.1745';
+import { abbr, bay2, bay2Lines } from './data.js?v=20270102.0328';
+import { DB, TESTS, recs, groupBy, unitName, bayTitle, kvOf, isTF, fmt, fmtDate, sortUnits, done, years, addMonths, toDate, population, refresh, ELEM, codOf, VIEW, setTestVoltage, TANT } from './data.js?v=20270102.0328';
+import { findingsFor, LIM, SEV, SEV_LABEL, statusOf, worst, laWindow, oltcCorrelation, shortUnit, intervalMonths, dueFrom, codDue, elemDue, lastRowDate, schedule, oltcHeld, oltcRemark } from './rules.js?v=20270102.0328';
+import { esc, chem, pill, phase, $, $$, thirds, axisPref, tickTxt, thirdsAxis, lineChart, bandsFrom, PHASE_COLOR, circularBtn, modal, avgRefs, niceStep, trendLine } from './ui.js?v=20270102.0328';
+import { isAdmin, isMaster, toggleAdmin, setCell, addRow, deleteNewRow, targets, setTarget, viewPref, setViewPref, setCod } from './edit.js?v=20270102.0328';
+import { art } from './art.js?v=20270102.0328';
+import { oltcBar, wireOltc } from './pages.js?v=20270102.0328';
+import { bushingSrChip, bushingFactory, cbInfo, ctInfo, ctSerial, ctNameplateSection, nameplateSection, wireNameplates } from './nameplate.js?v=20270102.0328';
+import { dgaAnalysis } from './dga.js?v=20270102.0328';
+import { shareButtons, wireShare } from './report.js?v=20270102.0328';
+import { sapSection, sapChip } from './sap.js?v=20270102.0328';
+import { IC } from './icons.js?v=20270102.0328';
+import { ctLiterature, wireCtLiterature } from './ctlit.js?v=20270102.0328';
+import { literature, wireLiterature } from './litbook.js?v=20270102.0328';
+import { detailChips, wireDetailChips } from './eqdetails.js?v=20270102.0328';
+import { WORKS } from './works.js?v=20270102.0328';
+import { resetOf } from './resets.js?v=20270102.0328';
 
 /** Overdue elements of a test (bushings, CTs, CB poles…), by the same rule as the Upcoming tests page:
  *  due = latest row date of the element + interval; OLTC compartments carry no date. */
@@ -961,7 +961,7 @@ function lastFyStrip(t, M, fy, pr) {
 function progressTable(t, pr, fy) {
   const adm = isAdmin(), [, end] = fyRange(fy);
   const NN = PNOUN[t][1];
-  const pt = (prog, target, pop, inp, extra) => `<div class="pg-pt"><b class="pg-p">${prog}</b><span class="pg-s">/</span>${inp || `<span class="pg-t">${target}</span>`}${extra || ''}</div><div class="pg-n">of ${pop} ${pop === 1 ? PNOUN[t][0] : NN}</div>`;
+  const pt = (prog, target, pop, inp, extra) => `<div class="pg-pt"><b class="pg-p">${prog}</b><span class="pg-s">/</span>${inp || `<span class="pg-t">${target}</span>`}${extra || ''}</div><div class="pg-n tot">total ${pop} ${pop === 1 ? PNOUN[t][0] : NN}</div>`;
   const pm = (pct) => pct == null ? '' : `<div class="pg-pm">${pct} %</div>`;
   const pc = (pct, full, prog) => pct == null ? (prog ? `<span class="dim">tested ahead of due</span>` : '<span class="dim">not due this FY</span>') : `<div class="pg-pc"><span class="pnum">${pct} %</span><div class="pbar ${full ? 'big' : ''}"><span style="width:${pct}%" class="${pct >= 100 ? 'full' : ''}"></span></div></div>`;
   const ld = (last, next, by) => `<div class="pg-ld"><span class="pg-l ${last && inFY(last, fy) ? 'c-fy' : ''}">${last ? fmtDate(last) : '<span class="dim">never tested</span>'}</span><span class="pg-nx">${dueTxt(next)}</span>${by || ''}</div>`;
@@ -1156,7 +1156,7 @@ export function targetsPage(mount, focusT) {
   const fyC = curFY(), fyN = nextFY(), adm = isAdmin(), TG = targets();
   const cards = Object.values(TESTS).map(T => {
     const t = T.key, M = model(t), pc = progress(t, M, fyC), pn = progress(t, M, fyN), pl = progress(t, M, prevFY(fyC));
-    const row = (fy, p, label) => `<tr><td><b>FY ${fy}</b> <span class="dim">${label}</span></td><td class="r">${p.T.pop}</td><td class="r">${p.T.autoTarget}</td>
+    const row = (fy, p, label) => `<tr><td><b>FY ${fy}</b> <span class="dim">${label}</span></td><td class="r"><span class="tot">${p.T.pop}</span></td><td class="r">${p.T.autoTarget}</td>
       <td class="r">${adm ? `<input class="tgt big" type="number" min="0" data-tgt="${t}|${fy}|*" value="${p.T.override ? p.T.target : ''}" placeholder="${p.T.autoTarget}">` : `<b>${p.T.target}</b>${p.T.override ? ' <span class="tag ver">declared</span>' : ' <span class="dim">(calculated)</span>'}`}</td>
       <td class="r">${p.T.prog}</td><td>${p.T.pct == null ? '<span class="dim">—</span>' : `<div class="pbar big"><span style="width:${p.T.pct}%"></span></div><span class="pnum">${p.T.pct}%</span>`}</td></tr>`;
     return `<section class="card tgt-card ${focusT === t ? 'focus' : ''}" id="tg-${t}"><div class="card-h"><span class="tc-ic">${IC[t]}</span><h2>${esc(T.name)}</h2><span class="sub">${PNOUN[t][1]} · ${FREQ_TXT[t]} · circular Sr ${T.sr}</span><div class="sp"></div><a class="btn sm" href="#/test/${t}">Open test ${IC.arrow}</a></div>

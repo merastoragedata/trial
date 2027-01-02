@@ -1,10 +1,10 @@
 // Test page header: engineering facts as compact cards, a test-principle diagram (SVG) per test and
 // an at-a-glance strip computed from the data.
-import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270101.1745';
-import { LIM, schedule, statusOf } from './rules.js?v=20270101.1745';
-import { overdueEls, countEls, PNOUN, model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270101.1745';
-import { esc } from './ui.js?v=20270101.1745';
-import { IC } from './icons.js?v=20270101.1745';
+import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270102.0328';
+import { LIM, schedule, statusOf } from './rules.js?v=20270102.0328';
+import { overdueEls, countEls, PNOUN, model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270102.0328';
+import { esc } from './ui.js?v=20270102.0328';
+import { IC } from './icons.js?v=20270102.0328';
 
 const SR = '@SR';   // replaced by the test's circular serial number
 const FI = { '⚡': IC.bolt, '🌡': IC.thermo, '⚑': IC.flag, '🧪': IC.dga, '🛢': IC.drop, '📈': IC.trend, '🔧': IC.wrench, '⏱': IC.timer, '⚠': IC.alert, '☂': IC.umbrella };
@@ -133,7 +133,7 @@ function glance(t) {
   return `<section class="tga card" aria-label="At a glance">
     <div class="tga-ring"><div class="ring" style="--p:${Math.min(100, pct)}" role="img" aria-label="${pct} % of the FY ${curFY()} target"><i>${pct}<sup>%</sup></i></div>
       <div><b>FY ${curFY()} target</b><small>${pr.prog} of ${pr.target} ${N[1]} · ${Math.max(0, pr.target - pr.prog)} to go</small></div></div>
-    <div class="tga-c"><span class="k">Tested this FY</span><b class="v">${pTest}<em> %</em></b><small>${testedFY} of ${pop} ${N[1]} · latest ${lastAll ? fmtDate(lastAll) : '—'}</small></div>
+    <div class="tga-c"><span class="k">Tested this FY</span><b class="v">${pTest}<em> %</em></b><small>${testedFY} tested <span class="tot">of total ${pop} ${N[pop === 1 ? 0 : 1]}</span> · latest ${lastAll ? fmtDate(lastAll) : '—'}</small></div>
     <div class="tga-c"><span class="k">Within the ${lim}</span><b class="v ${bad ? 'bad' : ''}">${pOk ?? '—'}<em>${pOk == null ? '' : ' %'}</em></b><small>${L.length} latest results · ${bad} beyond</small></div>
     <div class="tga-c"><span class="k">Overdue</span><b class="v ${od ? 'bad' : ''}">${od}</b><small>${od ? `${N[od === 1 ? 0 : 1]} in ${odU} ${hold === 'units' ? (odU === 1 ? 'unit' : 'units') : (odU === 1 ? 'bay' : 'bays')}` : N[1]}${nx ? ` · next due ${fmtDate(nx.due)}` : ''}</small></div>
   </section>`;
