@@ -1771,3 +1771,9 @@ html:not(#_) body .a11y-i.ts>.seg button{flex:1}
 /* total population: small and muted, so it is not read against the target or the percent */
 html:not(#_) body .tot{font-size:11.5px!important;font-style:normal;font-weight:400;color:var(--ink-3,#7A8699);letter-spacing:0}
 html:not(#_) body .tac-h .tot{display:block;margin-top:2px}
+/* expanded view (All columns) shows every column, including those the phone layout drops */
+@media (max-width:760px){
+  html:root:root:root:root:root body .lim-wrap.all table.pg2 :is(.pg-pch,.pg-pcc){display:table-cell!important}
+  html:root:root:root:root:root body .lim-wrap.all table.never-t .nv-x:not(.sev-col){display:table-cell!important}
+  html:root:root:root:root:root body .lim-wrap.all .iso-t :is(th,td):nth-child(4){display:table-cell!important}
+}

@@ -1,10 +1,10 @@
 // Test page header: engineering facts as compact cards, a test-principle diagram (SVG) per test and
 // an at-a-glance strip computed from the data.
-import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270102.0328';
-import { LIM, schedule, statusOf } from './rules.js?v=20270102.0328';
-import { overdueEls, countEls, PNOUN, model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270102.0328';
-import { esc } from './ui.js?v=20270102.0328';
-import { IC } from './icons.js?v=20270102.0328';
+import { DB, TESTS, fmt, fmtDate, kvOf, unitName } from './data.js?v=20270102.0420';
+import { LIM, schedule, statusOf } from './rules.js?v=20270102.0420';
+import { overdueEls, countEls, PNOUN, model, RANKP, NOUN, curFY, fyRange, dueTxt, fullName, progress } from './results.js?v=20270102.0420';
+import { esc } from './ui.js?v=20270102.0420';
+import { IC } from './icons.js?v=20270102.0420';
 
 const SR = '@SR';   // replaced by the test's circular serial number
 const FI = { '⚡': IC.bolt, '🌡': IC.thermo, '⚑': IC.flag, '🧪': IC.dga, '🛢': IC.drop, '📈': IC.trend, '🔧': IC.wrench, '⏱': IC.timer, '⚠': IC.alert, '☂': IC.umbrella };
