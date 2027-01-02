@@ -161,7 +161,8 @@ function sevCols(root) {
 export function polish(root = document.getElementById('view') || document.body) {
   wireOnce();
   root.querySelectorAll('.lim-tg:not([data-more0])').forEach(b => b.dataset.more0 = b.textContent);
-  points(root); headPoints(root); phaseRows(root); sevCols(root); limitCols(root); plates(root); kvTint(root);
+  points(root); headPoints(root); phaseRows(root); sevCols(root); plates(root);   // no key-columns view: tables always show every column
+  kvTint(root);
 }
 
 export function watch(root) {
