@@ -17,7 +17,7 @@ Results typed directly in the sheet reach the portal within about 15 seconds.
    ```
    Or an admin can paste it once in the portal (header chip → Advanced) for their own browser.
 
-Sign-in uses the EPM accounts of the energy-audit portal: admin → Admin, user → Operator, viewer → view only.
+Sign-in uses the DMS accounts of the energy-audit portal: admin → Admin, user → Operator, viewer → view only.
 Every save is logged in the hidden tab `Portal_Log`.
 
 When `Code.gs` changes: Deploy → Manage deployments → edit → Version: New version (the link stays the same).

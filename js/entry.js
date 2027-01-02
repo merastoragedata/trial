@@ -44,7 +44,7 @@ export function openLivePanel() {
       <div class="dim">${LIVE.at ? 'Last checked ' + LIVE.at.toLocaleTimeString() + ' · checked every 15 seconds' : ''}${LIVE.err ? ' · ' + esc(LIVE.err) : ''}</div></div></div>
     ${outbox().length ? `<div class="callout warn">${outbox().length} result(s) saved in this browser are waiting to go to the sheet. They are sent automatically.</div>` : ''}
     <div class="lp-sec">${LIVE.user ? `<p>Signed in as <b>${esc(LIVE.user.name)}</b> · ${esc(LIVE.user.role)}${LIVE.user.role === 'Viewer' ? ' (view only)' : ''}</p><button class="btn" id="lpOut">Sign out</button>`
-      : `<p>Sign in with your <b>EPM user ID and password</b> to add test results.</p>${signInForm()}`}</div>
+      : `<p>Sign in with your <b>DMS user ID and password</b> to add test results.</p>${signInForm()}`}</div>
     <div class="lp-sec"><button class="btn" id="lpSync">Check the sheet now</button></div>
     ${LIVE.user?.role === 'Admin' || st === 'off' ? `<details class="lp-adv"><summary>Data service link (admin)</summary><p class="dim">Normally read from the database. Paste a link here only to try a new deployment in this browser.</p><input class="inp" id="lpUrl" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn sm mt" id="lpSet">Use in this browser</button></details>` : ''}
   </div>`, (bg) => {
@@ -231,8 +231,8 @@ export function entryPage(mount, q, heroHead, setCrumbs) {
     const auth = $('#enAuth', mount), ak = [LIVE.state === 'off' && !LIVE.url, LIVE.user?.name, LIVE.user?.role].join('|');
     if (auth.dataset.k === ak) return; auth.dataset.k = ak;
     if (LIVE.state === 'off' && !LIVE.url) auth.innerHTML = `<div class="callout warn">The data service is not connected yet: everything you type is kept on this device and is sent to the sheet once it is connected.</div>`;
-    else if (!LIVE.user) { auth.innerHTML = `<div class="ent-si card"><b>Sign in to send to the sheet</b> · EPM user ID and password. What you type is already saved on this device.${signInForm()}</div>`; wireSignIn(auth, () => { drawAuth(); sel().forEach(e => schedule(e, 50)); }); }
-    else if (!canEnter()) auth.innerHTML = `<div class="callout warn">Signed in as ${esc(LIVE.user.name)} (view only). Ask the EPM admin for operator rights to add results.</div>`;
+    else if (!LIVE.user) { auth.innerHTML = `<div class="ent-si card"><b>Sign in to send to the sheet</b> · DMS user ID and password. What you type is already saved on this device.${signInForm()}</div>`; wireSignIn(auth, () => { drawAuth(); sel().forEach(e => schedule(e, 50)); }); }
+    else if (!canEnter()) auth.innerHTML = `<div class="callout warn">Signed in as ${esc(LIVE.user.name)} (view only). Ask the DMS admin for operator rights to add results.</div>`;
     else auth.innerHTML = '';
   }
 

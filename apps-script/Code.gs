@@ -14,13 +14,13 @@
  *  - meta:  equipment details typed on the portal (make, type, serial no., year …) in the tab Portal_Equipment.
  *  - upload: nameplate photos / PDFs saved in the Drive folder "Karjat diagnostic portal · nameplates",
  *           listed in the tab Portal_Files, viewable by anyone with the link.
- *  - sign-in with the EPM user ID and password (Supabase project msetcl-prod), the same accounts as the
- *           energy-audit portal. EPM admin -> Admin, user -> Operator, viewer -> Viewer (view only).
+ *  - sign-in with the DMS user ID and password (Supabase project msetcl-prod), the same accounts as the
+ *           energy-audit portal. DMS admin -> Admin, user -> Operator, viewer -> Viewer (view only).
  *
  * Script properties (Project Settings > Script properties):
  *   TOKEN_SECRET  any long random text (signs session tokens)
  *   SHEET_ID      the sheet's ID, needed only when this script is not opened from the sheet
- *   ADMIN_NAME / ADMIN_PIN  optional fallback admin when EPM sign-in is unreachable
+ *   ADMIN_NAME / ADMIN_PIN  optional fallback admin when DMS sign-in is unreachable
  *
  * After pasting this file: run `setup` once from the editor (it authorises and installs the triggers),
  * then Deploy > New deployment > Web app. See apps-script/DEPLOY.md.
@@ -410,7 +410,7 @@ function unfile_(user, req) {
   return { ok: false, error: 'File not found.' };
 }
 
-/* ------------------------------------------------------------------ sign-in (EPM accounts, as the energy-audit portal) */
+/* ------------------------------------------------------------------ sign-in (DMS accounts, as the energy-audit portal) */
 function sign_(p) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(p, prop_('TOKEN_SECRET') || 'change-me')); }
 function token_(u, remember) {
   var p = Utilities.base64EncodeWebSafe(JSON.stringify({ n: u.name, r: u.role, s: u.sess || '', x: Date.now() + (remember ? REMEMBER_DAYS * 24 : TOKEN_HOURS) * 3600e3 }));
@@ -433,9 +433,9 @@ function epmHash_(p) { var h = 0; for (var i = 0; i < p.length; i++) { h = ((h <
 function rpc_(fn, args) {
   try {
     var r = UrlFetchApp.fetch(SUPA_URL + '/rest/v1/rpc/' + fn, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { apikey: SUPA_KEY }, payload: JSON.stringify(args) });
-    if (r.getResponseCode() !== 200) return { ok: false, error: 'EPM sign-in service unavailable (' + r.getResponseCode() + ').', down: true };
+    if (r.getResponseCode() !== 200) return { ok: false, error: 'DMS sign-in service unavailable (' + r.getResponseCode() + ').', down: true };
     return JSON.parse(r.getContentText());
-  } catch (e) { return { ok: false, error: 'EPM sign-in service unavailable.', down: true }; }
+  } catch (e) { return { ok: false, error: 'DMS sign-in service unavailable.', down: true }; }
 }
 function login_(name, pin, remember) {
   if (!name || !pin) return { ok: false, error: 'Enter user ID and password.' };

@@ -3,7 +3,7 @@
 //  - on load the result tabs are fetched; every 15 s (and when the page comes back into view) the portal
 //    asks for the per-tab stamps and fetches only the tabs that changed, so a result typed in the sheet
 //    appears here within seconds, and a result added here is in the sheet at once
-//  - sign-in with the EPM user ID and password (same accounts as the energy-audit portal)
+//  - sign-in with the DMS user ID and password (same accounts as the energy-audit portal)
 //  - results saved while the service cannot be reached wait in an outbox in this browser and are sent later
 import { DB, refresh } from './data.js?v=20270102.0438';
 import { parseSheet, parseK } from './sheetparse.js?v=20270102.0438';
