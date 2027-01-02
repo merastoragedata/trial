@@ -1768,3 +1768,6 @@ html[data-th-motion="calm"]{--tr-f:.1s;--tr-m:.14s}
 html:not(#_) body .a11y-i.ts{display:grid!important;grid-template-columns:28px 1fr;align-items:center;column-gap:10px;row-gap:8px}
 html:not(#_) body .a11y-i.ts>.seg{grid-column:1/-1;justify-self:stretch;display:flex;justify-content:space-between}
 html:not(#_) body .a11y-i.ts>.seg button{flex:1}
+/* total population: small and muted, so it is not read against the target or the percent */
+html:not(#_) body .tot{font-size:11.5px!important;font-style:normal;font-weight:400;color:var(--ink-3,#7A8699);letter-spacing:0}
+html:not(#_) body .tac-h .tot{display:block;margin-top:2px}
